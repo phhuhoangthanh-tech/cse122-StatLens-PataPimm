@@ -4,9 +4,13 @@
  * Kiến trúc tách biệt giúp dễ dàng thay thế bằng REST API trong tương lai.
  */
 
-const DB_KEY = 'statlens_db_v1';
-const AUTH_KEY = 'statlens_auth_v1';
+const DB_KEY = 'statlens_db_v2';
+const AUTH_KEY = 'statlens_auth_v2';
 const PROGRESS_KEY = 'statlens_progress_v1';
+
+// Xóa cache phiên bản cũ để tự động nạp tên mới từ db.json
+localStorage.removeItem('statlens_db_v1');
+localStorage.removeItem('statlens_auth_v1');
 
 let memorySeedCache = null;
 

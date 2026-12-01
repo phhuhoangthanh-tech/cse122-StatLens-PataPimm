@@ -181,7 +181,7 @@
             signal: 'normal',
             reviewNote: ''
           });
-          localStorage.setItem('statlens_db_v1', JSON.stringify(db));
+          localStorage.setItem('statlens_db_v2', JSON.stringify(db));
           addAuditLog(`${user.code || user.name}`, 'Điểm danh buổi học trực tuyến (kèm IP/GPS Demo)');
           showToast('Điểm danh thành công!', 'success');
           renderOverview();
@@ -199,7 +199,7 @@
       }
 
       function renderAttendanceTab() {
-        const freshDB = JSON.parse(localStorage.getItem('statlens_db_v1') || 'null') || db;
+        const freshDB = JSON.parse(localStorage.getItem('statlens_db_v2') || 'null') || db;
         const activeSess = freshDB.activeAttendanceSession;
         const myRecords = (freshDB.attendanceRecords || []).filter(
           (r) => r.studentId === user.id || r.studentCode === user.code
@@ -310,7 +310,7 @@
               signal: outOfRange ? 'review_gps_out_of_range' : 'normal',
               reviewNote: `${methodLabel}${isSimulatedGps ? ' • GPS mô phỏng' : ''}`
             });
-            localStorage.setItem('statlens_db_v1', JSON.stringify(freshDB));
+            localStorage.setItem('statlens_db_v2', JSON.stringify(freshDB));
             Object.assign(db, freshDB);
             addAuditLog(`${user.code || user.name}`, `Điểm danh (${methodLabel}, mã ${code}, cách phòng ${dist}m)`);
             showToast(
