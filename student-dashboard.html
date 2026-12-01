@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Không gian Sinh viên — StatLens</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="tabs" id="sv-tabs">
+        <button class="tab-btn active" data-tab="overview">🏠 Trang chủ &amp; Tiến độ</button>
+        <button class="tab-btn" data-tab="attendance">📍 Điểm danh (Mã &amp; QR)</button>
+        <button class="tab-btn" data-tab="curriculum">📘 Giáo trình &amp; Lộ trình</button>
+        <button class="tab-btn" data-tab="aitutor">🤖 AI Tutor (Demo)</button>
+        <button class="tab-btn" data-tab="errordna">🧬 Error DNA</button>
+        <button class="tab-btn" data-tab="detective">🕵️ Statistical Detective</button>
+        <button class="tab-btn" data-tab="quiz">📝 Quiz, Flashcard &amp; Thi</button>
+      </div>
+
+      <div id="tab-overview" class="sv-panel"></div>
+      <div id="tab-attendance" class="sv-panel" style="display:none;"></div>
+      <div id="tab-curriculum" class="sv-panel" style="display:none;"></div>
+      <div id="tab-aitutor" class="sv-panel" style="display:none;"></div>
+      <div id="tab-errordna" class="sv-panel" style="display:none;"></div>
+      <div id="tab-detective" class="sv-panel" style="display:none;"></div>
+      <div id="tab-quiz" class="sv-panel" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      requireRole, ensureDB, getStudentProgress, saveStudentProgress,
+      markLessonViewed, recordExerciseResult, addAuditLog
+    } from './js/api.js';
+    import { renderAppShell, renderKatexIn, showToast } from './js/main.js';
+    import { computeDescriptiveStats } from './js/modules/calculator.js';
+
+    const user = requireRole(['student', 'lecturer', 'admin']);
+    if (user) {
+      renderAppShell({
+        role: user.role,
+        activeId: 'dashboard',
+        title: 'Không gian học tập Sinh viên',
+        subtitle: `Xin chào, ${user.name} • Hôm nay: ${new Date().toLocaleDateString('vi-VN')}`
+      });
+
+      const db = await ensureDB();
+      let activeChapterId = 1;
+
+      function switchTab(tabName) {
+        document.querySelectorAll('#sv-tabs .tab-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === tabName);
+        });
+        document.querySelectorAll('.sv-panel').forEach((p) => {
+          p.style.display = p.id === `tab-${tabName}` ? 'block' : 'none';
+        });
+        if (tabName === 'overview') renderOverview();
+        if (tabName === 'attendance') renderAttendanceTab();
+        if (tabName === 'curriculum') renderCurriculum();
+        if (tabName === 'aitutor') renderAITutor();
+        if (tabName === 'errordna') renderErrorDNA();
+        if (tabName === 'detective') renderDetective();
+        if (tabName === 'quiz') renderQuizPanel();
+      }
+
+      document.querySelectorAll('#sv-tabs .tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Hash navigation from sidebar
+      function checkHash() {
+        const h = window.location.hash.replace('#', '');
+        if (['attendance', 'curriculum', 'aitutor', 'errordna', 'detective', 'quiz'].includes(h)) {
+          switchTab(h);
+        }
+      }
+      window.addEventListener('hashchange', checkHash);
+
+      /* ---------- 1. OVERVIEW & PROGRESS ---------- */
+      function renderOverview() {
+        const p = getStudentProgress();
+        const att = user.attendanceScore ?? 9.5;
+        const asg = user.assignmentScore ?? 8.6;
+        const qz = user.quizScore ?? 8.8;
+        const processScore = (0.2 * att + 0.4 * asg + 0.4 * qz).toFixed(2);
+        const pct = Math.round((p.completedChapters.length / (db.chapters.length || 8)) * 100);
+        const nextChap = db.chapters.find((c) => c.id === p.unlockedChapter) || db.chapters[0];
+        const recentTitles = p.recentLessons
+          .map((id) => db.chapters.find((c) => c.id === id))
+          .filter(Boolean);
+
+        document.getElementById('tab-overview').innerHTML = `
+          <div class="grid grid-4 mb-4">
+            <div class="kpi-card">
+              <span class="kpi-label">Điểm quá trình (tạm tính)</span>
+              <span class="kpi-value" style="color:var(--primary);">${processScore}</span>
+              <span class="kpi-meta">20% CC + 40% BT + 40% Quiz</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Điểm chuyên cần</span>
+              <span class="kpi-value">${att.toFixed(1)}</span>
+              <span class="kpi-meta">${p.attendanceCheckedToday ? 'Đã điểm danh hôm nay ✓' : 'Chưa điểm danh buổi hôm nay'}</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Điểm bài tập / Quiz</span>
+              <span class="kpi-value">${asg.toFixed(1)} / ${qz.toFixed(1)}</span>
+              <span class="kpi-meta">Detective: ${p.detectivePoints} điểm</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Tiến độ giáo trình</span>
+              <span class="kpi-value" style="color:var(--success);">${pct}%</span>
+              <div class="progress-track mt-1"><div class="progress-fill" style="width:${pct}%;background:var(--success);"></div></div>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <h2 class="card-title mb-2">Tiếp tục học &amp; Nhiệm vụ đề xuất</h2>
+              <div class="notebook-callout">
+                <div style="font-weight:700;">Chương đang mở: ${nextChap ? nextChap.code + ' — ' + nextChap.title : 'Hoàn thành'}</div>
+                <div style="font-size:0.86rem;color:var(--muted);margin:0.25rem 0;">Hoàn thành bài tập cuối chương để mở khóa chương tiếp theo.</div>
+                <button class="btn btn-primary btn-sm mt-2" id="btn-continue-chap">Mở ${nextChap?.code || 'CH01'} ngay</button>
+              </div>
+              <div class="mt-3">
+                <h3 style="font-size:0.92rem;">Bài học vừa xem gần đây</h3>
+                <div class="flex wrap gap-2 mt-1">
+                  ${recentTitles.map((c) => `<span class="badge badge-muted">${c.code}: ${c.shortTitle}</span>`).join('')}
+                </div>
+              </div>
+              <div class="mt-3 pt-2" style="border-top:1px solid var(--border);">
+                <button class="btn btn-soft btn-sm" id="btn-checkin" ${p.attendanceCheckedToday ? 'disabled' : ''}>
+                  ${p.attendanceCheckedToday ? '✓ Đã điểm danh hôm nay' : '📍 Điểm danh buổi học hôm nay'}
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title mb-2">Bài tập chờ &amp; Hạn nộp sắp tới</h2>
+              <div class="flex-col gap-2">
+                <div class="notebook-callout warning">
+                  <strong>Bài tập Chương ${p.unlockedChapter}:</strong> Hoàn thành trắc nghiệm mở khóa chương.
+                  <div style="font-size:0.78rem;color:var(--muted);">Hạn đề xuất: Tuần học hiện tại</div>
+                </div>
+                <div class="notebook-callout violet">
+                  <strong>Statistical Detective:</strong> Đã hoàn thành ${p.detectiveCompleted.length}/3 nhiệm vụ điều tra dữ liệu.
+                </div>
+                <div class="flex wrap gap-2 mt-2">
+                  <a href="./student-distribution-explorer.html" class="btn btn-secondary btn-sm">Mở Visual Lab</a>
+                  <a href="./student-stats-calculator.html" class="btn btn-secondary btn-sm">Mở Máy tính thống kê</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btn-continue-chap')?.addEventListener('click', () => {
+          activeChapterId = nextChap?.id || 1;
+          switchTab('curriculum');
+        });
+        document.getElementById('btn-checkin')?.addEventListener('click', () => {
+          const prog = getStudentProgress();
+          prog.attendanceCheckedToday = true;
+          saveStudentProgress(prog);
+          db.attendanceRecords = db.attendanceRecords || [];
+          db.attendanceRecords.unshift({
+            id: 'att-' + Date.now(),
+            studentId: user.id,
+            studentName: user.name,
+            studentCode: user.code || 'SV',
+            className: user.className || '23CT1',
+            session: 'Buổi học hôm nay',
+            time: new Date().toLocaleString('vi-VN'),
+            ip: '113.161.72.14',
+            gps: { lat: 10.7721, lng: 106.6983, distanceMeters: 12 },
+            status: 'present',
+            signal: 'normal',
+            reviewNote: ''
+          });
+          localStorage.setItem('statlens_db_v1', JSON.stringify(db));
+          addAuditLog(`${user.code || user.name}`, 'Điểm danh buổi học trực tuyến (kèm IP/GPS Demo)');
+          showToast('Điểm danh thành công!', 'success');
+          renderOverview();
+        });
+      }
+
+      /* ---------- 1B. STUDENT ATTENDANCE (CODE + QR + GPS) ---------- */
+      function haversineMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const toRad = (d) => (d * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      }
+
+      function renderAttendanceTab() {
+        const freshDB = JSON.parse(localStorage.getItem('statlens_db_v1') || 'null') || db;
+        const activeSess = freshDB.activeAttendanceSession;
+        const myRecords = (freshDB.attendanceRecords || []).filter(
+          (r) => r.studentId === user.id || r.studentCode === user.code
+        );
+
+        document.getElementById('tab-attendance').innerHTML = `
+          <div class="grid grid-2 mb-4">
+            <div class="card">
+              <h2 class="card-title mb-2">Điểm danh bằng Mã hoặc Quét QR</h2>
+              <p class="card-subtitle mb-3">Nhập mã 6 ký tự từ Giảng viên hoặc quét QR Code trên màn hình lớp.</p>
+
+              ${activeSess ? `
+                <div class="notebook-callout success mb-3" style="font-size:0.86rem;">
+                  <strong>Phiên đang mở:</strong> ${activeSess.sessionName} (${activeSess.className})<br/>
+                  Mã phiên hiện tại: <code class="font-mono" style="font-weight:700;">${activeSess.code}</code> • Bán kính GPS: ${activeSess.radius}m
+                </div>
+              ` : `
+                <div class="notebook-callout warning mb-3" style="font-size:0.85rem;">
+                  Chưa có phiên điểm danh mới từ Giảng viên. Bạn có thể đăng nhập Giảng viên để mở phiên tạo mã QR, hoặc nhập mã bất kỳ để thử nghiệm Demo.
+                </div>
+              `}
+
+              <form id="sv-att-form">
+                <div class="form-group">
+                  <label class="form-label">Mã điểm danh (6 ký tự)</label>
+                  <input id="sv-att-code" class="form-control font-mono" style="text-transform:uppercase;letter-spacing:0.12em;" maxlength="8" placeholder="VD: ${activeSess ? activeSess.code : 'STAT09'}" required />
+                </div>
+                <div class="flex wrap gap-2">
+                  <button type="submit" class="btn btn-primary">📍 Xác nhận điểm danh (kèm GPS)</button>
+                  <button type="button" id="btn-scan-qr" class="btn btn-soft">📷 Quét mã QR</button>
+                  ${activeSess ? `<button type="button" id="btn-quick-qr" class="btn btn-secondary btn-sm">Quét nhanh QR phiên GV (Demo)</button>` : ''}
+                </div>
+              </form>
+
+              <div id="qr-scanner-box" style="display:none;margin-top:1rem;padding:0.75rem;border:1px solid var(--border);border-radius:10px;background:var(--surface-subtle);">
+                <div class="flex justify-between items-center mb-2">
+                  <strong style="font-size:0.85rem;">Camera quét QR Code</strong>
+                  <button type="button" id="btn-stop-qr" class="btn btn-secondary btn-sm">Đóng camera</button>
+                </div>
+                <video id="qr-video" autoplay playsinline style="width:100%;max-height:220px;border-radius:8px;background:#000;"></video>
+                <div id="qr-status" style="font-size:0.8rem;color:var(--muted);margin-top:0.35rem;"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title mb-2">Lịch sử điểm danh của bạn</h2>
+              ${myRecords.length ? `
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead><tr><th>Buổi học</th><th>Thời gian</th><th>GPS</th><th>Trạng thái</th></tr></thead>
+                    <tbody>
+                      ${myRecords.map((r) => `
+                        <tr>
+                          <td><strong>${r.session}</strong></td>
+                          <td class="font-mono" style="font-size:0.8rem;">${r.time}</td>
+                          <td class="font-mono" style="font-size:0.8rem;">${r.gps ? r.gps.distanceMeters + 'm' : '—'}</td>
+                          <td><span class="badge ${r.status === 'present' ? 'badge-success' : (r.status === 'absent' ? 'badge-danger' : 'badge-warning')}">${r.status === 'present' ? 'Có mặt' : (r.status === 'absent' ? 'Vắng' : 'Chờ duyệt')}</span></td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : `<div class="state-box">Chưa có lịch sử điểm danh nào.</div>`}
+            </div>
+          </div>
+        `;
+
+        let qrStream = null;
+        function stopCamera() {
+          if (qrStream) {
+            qrStream.getTracks().forEach((t) => t.stop());
+            qrStream = null;
+          }
+          const box = document.getElementById('qr-scanner-box');
+          if (box) box.style.display = 'none';
+        }
+
+        function submitCheckIn(codeInput, methodLabel) {
+          const code = codeInput.trim().toUpperCase();
+          if (!code) return showToast('Vui lòng nhập mã điểm danh.', 'danger');
+          if (activeSess && code !== activeSess.code) {
+            return showToast(`Mã "${code}" không khớp với phiên đang mở (${activeSess.code}).`, 'danger');
+          }
+
+          const finishWithCoords = (lat, lng, isSimulatedGps) => {
+            const roomLat = activeSess?.roomLat ?? 10.7721;
+            const roomLng = activeSess?.roomLng ?? 106.6983;
+            const radius = activeSess?.radius ?? 100;
+            const dist = haversineMeters(roomLat, roomLng, lat, lng);
+            const outOfRange = dist > radius;
+
+            const prog = getStudentProgress();
+            prog.attendanceCheckedToday = true;
+            saveStudentProgress(prog);
+
+            freshDB.attendanceRecords = freshDB.attendanceRecords || [];
+            freshDB.attendanceRecords.unshift({
+              id: 'att-' + Date.now(),
+              studentId: user.id,
+              studentName: user.name,
+              studentCode: user.code || 'SV',
+              className: user.className || '23CT1',
+              session: activeSess ? activeSess.sessionName : `Buổi học (Mã ${code})`,
+              time: new Date().toLocaleString('vi-VN'),
+              ip: '113.161.72.14',
+              gps: { lat, lng, distanceMeters: dist },
+              status: outOfRange ? 'late' : 'present',
+              signal: outOfRange ? 'review_gps_out_of_range' : 'normal',
+              reviewNote: `${methodLabel}${isSimulatedGps ? ' • GPS mô phỏng' : ''}`
+            });
+            localStorage.setItem('statlens_db_v1', JSON.stringify(freshDB));
+            Object.assign(db, freshDB);
+            addAuditLog(`${user.code || user.name}`, `Điểm danh (${methodLabel}, mã ${code}, cách phòng ${dist}m)`);
+            showToast(
+              outOfRange
+                ? `Đã ghi nhận điểm danh (${dist}m > ${radius}m) — gửi Giảng viên xem xét.`
+                : `Điểm danh thành công (${methodLabel}, cách phòng ${dist}m)!`,
+              outOfRange ? 'warning' : 'success'
+            );
+            renderAttendanceTab();
+          };
+
+          if (navigator.geolocation) {
+            showToast('Đang lấy tọa độ GPS...', 'info');
+            navigator.geolocation.getCurrentPosition(
+              (pos) => finishWithCoords(pos.coords.latitude, pos.coords.longitude, false),
+              () => finishWithCoords(10.7722, 106.6984, true),
+              { timeout: 3500 }
+            );
+          } else {
+            finishWithCoords(10.7722, 106.6984, true);
+          }
+        }
+
+        document.getElementById('sv-att-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          submitCheckIn(document.getElementById('sv-att-code').value, 'Nhập mã');
+        });
+
+        document.getElementById('btn-quick-qr')?.addEventListener('click', () => {
+          if (activeSess) {
+            document.getElementById('sv-att-code').value = activeSess.code;
+            submitCheckIn(activeSess.code, 'Quét QR (Demo)');
+          }
+        });
+
+        document.getElementById('btn-stop-qr')?.addEventListener('click', stopCamera);
+
+        document.getElementById('btn-scan-qr')?.addEventListener('click', async () => {
+          const box = document.getElementById('qr-scanner-box');
+          const video = document.getElementById('qr-video');
+          const status = document.getElementById('qr-status');
+          box.style.display = 'block';
+          if (!navigator.mediaDevices?.getUserMedia) {
+            status.textContent = 'Trình duyệt không hỗ trợ camera. Hãy nhập mã 6 ký tự hoặc dùng nút Quét nhanh QR.';
+            return;
+          }
+          try {
+            qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+            video.srcObject = qrStream;
+            if ('BarcodeDetector' in window) {
+              status.textContent = 'Đưa mã QR vào khung hình...';
+              const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+              const scanLoop = async () => {
+                if (!qrStream) return;
+                try {
+                  const codes = await detector.detect(video);
+                  if (codes.length > 0) {
+                    const raw = codes[0].rawValue;
+                    stopCamera();
+                    let parsedCode = raw;
+                    try { parsedCode = JSON.parse(raw).code || raw; } catch {}
+                    document.getElementById('sv-att-code').value = parsedCode;
+                    submitCheckIn(parsedCode, 'Quét QR Camera');
+                    return;
+                  }
+                } catch {}
+                requestAnimationFrame(scanLoop);
+              };
+              requestAnimationFrame(scanLoop);
+            } else {
+              status.textContent = 'Camera đã bật nhưng trình duyệt chưa hỗ trợ BarcodeDetector tự động. Vui lòng nhập mã 6 ký tự bên trên.';
+            }
+          } catch (err) {
+            status.textContent = `Không mở được camera (${err.message}). Hãy nhập mã 6 ký tự hoặc dùng nút Quét nhanh QR.`;
+          }
+        });
+      }
+
+      /* ---------- 2. CURRICULUM (8 CHAPTERS + S-ROADMAP) ---------- */
+      function renderCurriculum() {
+        const p = getStudentProgress();
+        const chapters = db.chapters || [];
+        const ch = chapters.find((c) => c.id === activeChapterId) || chapters[0];
+        if (!ch) return;
+        markLessonViewed(ch.id);
+
+        // S-shaped ordering: row 1 (1,2,3,4), row 2 reversed visually (8,7,6,5)
+        const orderedForS = [chapters[0], chapters[1], chapters[2], chapters[3], chapters[7], chapters[6], chapters[5], chapters[4]].filter(Boolean);
+
+        const roadmapHtml = orderedForS.map((item) => {
+          const isCompleted = p.completedChapters.includes(item.id);
+          const isUnlocked = item.id <= p.unlockedChapter;
+          const cls = isCompleted ? 'completed' : (isUnlocked ? 'current' : 'locked');
+          const statusBadge = isCompleted
+            ? '<span class="badge badge-success">Đã xong</span>'
+            : (isUnlocked ? '<span class="badge badge-primary">Đang mở</span>' : '<span class="badge badge-muted">🔒 Khóa</span>');
+          return `
+            <div class="roadmap-node ${cls}" data-chap="${item.id}">
+              <div class="flex justify-between items-center mb-1">
+                <strong class="font-mono" style="font-size:0.82rem;">${item.code}</strong>
+                ${statusBadge}
+              </div>
+              <div style="font-weight:600;font-size:0.88rem;">${item.shortTitle}</div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('tab-curriculum').innerHTML = `
+          <div class="card mb-4">
+            <div class="flex justify-between items-center wrap gap-2 mb-3">
+              <div>
+                <h2 class="card-title">Lộ trình 8 chương hình chữ S</h2>
+                <p class="card-subtitle">Hoàn thành bài tập cuối chương để mở khóa chương tiếp theo (hiện mở đến Chương ${p.unlockedChapter}).</p>
+              </div>
+            </div>
+            <div class="s-roadmap">${roadmapHtml}</div>
+          </div>
+
+          <div class="card">
+            <div class="flex justify-between items-center wrap gap-2 mb-3">
+              <div>
+                <span class="badge badge-primary">${ch.code}</span>
+                <h2 style="margin-top:0.35rem;">${ch.title}</h2>
+              </div>
+            </div>
+
+            <div class="grid grid-2">
+              <div>
+                <h3 style="font-size:0.95rem;">🎯 Mục tiêu chương</h3>
+                <ul style="font-size:0.88rem;padding-left:1.2rem;">${ch.objectives.map((o) => `<li>${o}</li>`).join('')}</ul>
+
+                <h3 style="font-size:0.95rem;margin-top:1rem;">📖 Lý thuyết trọng tâm</h3>
+                <p style="font-size:0.9rem;">${ch.theory}</p>
+
+                <h3 style="font-size:0.95rem;margin-top:1rem;">📐 Công thức toán học</h3>
+                ${ch.formulas.map((f) => `<div class="formula-box" data-katex="${f}" data-display="true">${f}</div>`).join('')}
+              </div>
+
+              <div>
+                <div class="notebook-callout success">
+                  <strong>💡 Ví dụ thực tế:</strong><br/>${ch.example}
+                </div>
+                <div class="notebook-callout danger">
+                  <strong>⚠️ Lỗi sinh viên hay mắc phải (Cần nhớ kỹ):</strong>
+                  <ul style="margin:0.35rem 0 0 1rem;padding:0;font-size:0.88rem;">
+                    ${ch.commonMistakes.map((m) => `<li>${m}</li>`).join('')}
+                  </ul>
+                </div>
+                <div class="notebook-callout violet">
+                  <strong>📊 Hướng dẫn vẽ &amp; đọc đồ thị:</strong><br/>${ch.graphGuide}
+                </div>
+                <div class="notebook-callout">
+                  <strong>📝 Tóm tắt &amp; Câu hỏi ôn tập:</strong><br/>${ch.summary}
+                  <ul style="margin:0.35rem 0 0 1rem;padding:0;font-size:0.86rem;">
+                    ${ch.reviewQuestions.map((q) => `<li>${q}</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3" style="border-top:1px solid var(--border);">
+              <h3 style="font-size:1rem;">🔓 Bài tập mở khóa chương tiếp theo</h3>
+              <div id="chap-exercises" class="flex-col gap-3 mt-2">
+                ${ch.exercises.map((ex, idx) => `
+                  <div class="card" style="background:var(--surface-subtle);">
+                    <div style="font-weight:600;margin-bottom:0.5rem;">Câu ${idx + 1}: ${ex.question}</div>
+                    <div class="flex wrap gap-2">
+                      ${ex.options.map((opt, oi) => `
+                        <button class="btn btn-secondary btn-sm ex-opt" data-ex="${ex.id}" data-oi="${oi}">${opt}</button>
+                      `).join('')}
+                    </div>
+                    <div id="ex-fb-${ex.id}" class="mt-2" style="font-size:0.86rem;"></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+
+        renderKatexIn(document.getElementById('tab-curriculum'));
+
+        document.querySelectorAll('.roadmap-node').forEach((node) => {
+          node.addEventListener('click', () => {
+            const cid = parseInt(node.dataset.chap, 10);
+            if (cid > p.unlockedChapter) {
+              showToast(`Bạn cần hoàn thành bài tập Chương ${p.unlockedChapter} để mở khóa Chương ${cid}!`, 'warning');
+              return;
+            }
+            activeChapterId = cid;
+            renderCurriculum();
+          });
+        });
+
+        document.querySelectorAll('.ex-opt').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const exId = btn.dataset.ex;
+            const oi = parseInt(btn.dataset.oi, 10);
+            const ex = ch.exercises.find((x) => x.id === exId);
+            const isCorrect = oi === ex.correctIndex;
+            recordExerciseResult({
+              chapterId: ch.id,
+              topic: ch.shortTitle,
+              exerciseId: ex.id,
+              isCorrect,
+              errorType: ex.errorType,
+              detail: `${ex.question} (Chọn: ${ex.options[oi]})`
+            });
+            const fb = document.getElementById(`ex-fb-${ex.id}`);
+            if (isCorrect) {
+              fb.innerHTML = `<span class="badge badge-success">Chính xác!</span> ${ex.explanation} <strong>(Đã mở khóa chương tiếp theo!)</strong>`;
+              showToast('Chính xác! Tiến độ & mở khóa chương đã được cập nhật.', 'success');
+              setTimeout(() => renderCurriculum(), 900);
+            } else {
+              fb.innerHTML = `<span class="badge badge-danger">Chưa đúng (${ex.errorType})</span> Gợi ý: ${ex.explanation}`;
+              showToast('Lỗi sai đã được ghi nhận vào Error DNA để bạn ôn tập.', 'warning');
+            }
+          });
+        });
+      }
+
+      /* ---------- 3. AI TUTOR (DEMO) ---------- */
+      let tutorMessages = [
+        { role: 'bot', text: 'Xin chào! Tôi là Trợ lý AI Tutor (Chế độ Demo). Tôi sẽ gợi ý từng bước để bạn tự tìm ra đáp án thay vì giải hộ ngay. Bạn cần hỗ trợ gì?' }
+      ];
+
+      function renderAITutor() {
+        const PROMPTS = {
+          concept: { label: 'Giải thích khái niệm', q: 'Khoảng tin cậy 95% nghĩa là gì?', a: 'Gợi ý bước 1: Mức tin cậy 95% không nói về xác suất của riêng một khoảng cố định sau khi đã tính, mà nói về độ tin cậy của *phương pháp* lấy mẫu. Nếu lặp lại việc lấy mẫu 100 lần và dựng 100 khoảng, bạn kỳ vọng bao nhiêu khoảng sẽ chứa μ?' },
+          formula: { label: 'Giải thích công thức', q: 'Khi nào dùng Z và khi nào dùng Student t?', a: 'Gợi ý: Hãy kiểm tra xem đề bài có cho biết **độ lệch chuẩn tổng thể σ** hay không. Nếu chỉ có độ lệch chuẩn mẫu **s** (tính từ mẫu), bạn nên chọn phân phối nào?' },
+          exercise: { label: 'Hướng dẫn bài tập', q: 'Hướng dẫn tính Z-score cho X ~ N(50, 25) tại X=60', a: 'Gợi ý từng bước: (1) Lưu ý số 25 trong N(50, 25) là phương sai σ², vậy σ bằng bao nhiêu? (2) Áp dụng Z = (X - μ) / σ.' },
+          mistake: { label: 'Phân tích lỗi sai', q: 'Tại sao em hay tính sai phương sai mẫu?', a: 'Lỗi phổ biến nhất là chia cho n thay vì (n - 1). Chia cho (n - 1) gọi là hiệu chỉnh Bessel giúp ước lượng không chệch phương sai tổng thể.' },
+          revision: { label: 'Tạo câu hỏi ôn tập', q: 'Cho em 1 câu hỏi ôn tập Chương 7', a: 'Câu hỏi ôn tập: Nếu α = 0.05 và bạn tính được p-value = 0.032, bạn có bác bỏ H₀ không? Hãy thử trả lời trước khi xem đáp án!' }
+        };
+
+        document.getElementById('tab-aitutor').innerHTML = `
+          <div class="card">
+            <div class="flex justify-between items-center wrap gap-2 mb-3">
+              <div>
+                <h2 class="card-title">AI Tutor — Trợ lý học tập từng bước</h2>
+                <p class="card-subtitle">Chế độ Demo nội bộ (không kết nối API AI bên ngoài), sử dụng gợi ý sư phạm.</p>
+              </div>
+              <span class="badge badge-violet">Demo Assistant</span>
+            </div>
+            <div class="flex wrap gap-2 mb-3">
+              ${Object.entries(PROMPTS).map(([k, v]) => `<button class="btn btn-soft btn-sm tutor-quick" data-k="${k}">${v.label}</button>`).join('')}
+            </div>
+            <div id="tutor-chat-box" style="height:300px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:1rem;background:var(--surface-subtle);display:flex;flex-direction:column;gap:0.65rem;">
+              ${tutorMessages.map((m) => `
+                <div style="align-self:${m.role === 'user' ? 'flex-end' : 'flex-start'};max-width:80%;padding:0.65rem 0.9rem;border-radius:10px;background:${m.role === 'user' ? 'var(--primary)' : '#FFFFFF'};color:${m.role === 'user' ? '#FFF' : 'var(--text)'};border:1px solid var(--border);font-size:0.9rem;">
+                  ${m.text}
+                </div>
+              `).join('')}
+            </div>
+            <form id="tutor-form" class="flex gap-2 mt-3">
+              <input id="tutor-input" class="form-control" placeholder="Hỏi khái niệm, công thức hoặc dán bài tập cần gợi ý..." required />
+              <button type="submit" class="btn btn-primary">Gửi</button>
+            </form>
+          </div>
+        `;
+
+        document.querySelectorAll('.tutor-quick').forEach((b) => {
+          b.addEventListener('click', () => {
+            const item = PROMPTS[b.dataset.k];
+            tutorMessages.push({ role: 'user', text: item.q }, { role: 'bot', text: item.a });
+            renderAITutor();
+          });
+        });
+
+        document.getElementById('tutor-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const txt = document.getElementById('tutor-input').value.trim();
+          if (!txt) return;
+          tutorMessages.push({ role: 'user', text: txt });
+          const lower = txt.toLowerCase();
+          let reply = 'Gợi ý: Bạn hãy xác định rõ biến ngẫu nhiên đang xét là rời rạc hay liên tục, và đã biết tham số tổng thể (μ, σ) chưa nhé.';
+          if (lower.includes('p-value') || lower.includes('kiểm định')) {
+            reply = 'Gợi ý kiểm định: Bước 1 viết H₀ và H₁. Bước 2 so sánh p-value với α. Nếu p-value ≤ α thì bác bỏ H₀.';
+          } else if (lower.includes('tin cậy') || lower.includes('ci')) {
+            reply = 'Gợi ý khoảng tin cậy: Nếu chưa biết σ, hãy dùng bảng Student t với bậc tự do df = n - 1.';
+          }
+          tutorMessages.push({ role: 'bot', text: reply });
+          renderAITutor();
+        });
+      }
+
+      /* ---------- 4. ERROR DNA ---------- */
+      function renderErrorDNA() {
+        const p = getStudentProgress();
+        const categories = ['Sai công thức', 'Sai điều kiện áp dụng', 'Sai phép tính', 'Sai suy luận', 'Sai đọc biểu đồ'];
+        const counts = Object.fromEntries(categories.map((c) => [c, 0]));
+        p.errorRecords.forEach((e) => {
+          counts[e.type] = (counts[e.type] || 0) + 1;
+        });
+        const maxC = Math.max(1, ...Object.values(counts));
+        const sortedTypes = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+        document.getElementById('tab-errordna').innerHTML = `
+          <div class="grid grid-2 mb-4">
+            <div class="card">
+              <h2 class="card-title mb-3">Tần suất 5 nhóm lỗi sai (Error DNA)</h2>
+              <div class="flex-col gap-3">
+                ${categories.map((cat) => {
+                  const val = counts[cat];
+                  const w = Math.round((val / maxC) * 100);
+                  return `
+                    <div>
+                      <div class="flex justify-between" style="font-size:0.85rem;margin-bottom:0.25rem;">
+                        <span><strong>${cat}</strong></span>
+                        <span class="font-mono">${val} lần</span>
+                      </div>
+                      <div class="progress-track"><div class="progress-fill" style="width:${w}%;background:${val > 0 ? 'var(--danger)' : 'var(--border)'};"></div></div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+            <div class="card">
+              <h2 class="card-title mb-3">Chẩn đoán điểm yếu &amp; Gợi ý ôn tập</h2>
+              <div class="notebook-callout danger">
+                <strong>Lỗi gặp nhiều nhất:</strong> ${sortedTypes[0][0]} (${sortedTypes[0][1]} lần).
+              </div>
+              <div class="notebook-callout success">
+                <strong>Chủ đề vững nhất:</strong> ${p.completedChapters.length ? 'Chương ' + p.completedChapters.join(', ') : 'Đang tích lũy dữ liệu làm bài'}.
+              </div>
+              <div class="notebook-callout">
+                <strong>Khuyến nghị:</strong> Mở mục <em>Công thức tham khảo</em> và làm lại bài tập ở Chương 4 &amp; Chương 6 để giảm lỗi điều kiện áp dụng.
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title mb-3">Lịch sử lỗi sai ghi nhận từ bài làm thực tế</h2>
+            ${p.errorRecords.length ? `
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Thời gian</th><th>Chủ đề</th><th>Phân loại lỗi</th><th>Chi tiết</th></tr></thead>
+                  <tbody>
+                    ${p.errorRecords.map((er) => `
+                      <tr>
+                        <td class="font-mono">${er.timestamp}</td>
+                        <td>${er.topic}</td>
+                        <td><span class="badge badge-danger">${er.type}</span></td>
+                        <td>${er.detail}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<div class="state-box">Chưa có lỗi sai nào được ghi nhận.</div>`}
+          </div>
+        `;
+      }
+
+      /* ---------- 5. STATISTICAL DETECTIVE ---------- */
+      function renderDetective() {
+        const p = getStudentProgress();
+        const missions = db.detectiveMissions || [];
+        document.getElementById('tab-detective').innerHTML = `
+          <div class="card mb-4">
+            <div class="flex justify-between items-center wrap gap-2">
+              <div>
+                <h2 class="card-title">Thám tử Thống kê (Statistical Detective)</h2>
+                <p class="card-subtitle">Giải 3 vụ án dữ liệu thực tế để tích lũy điểm thưởng.</p>
+              </div>
+              <span class="badge badge-success font-mono">Tổng điểm Detective: ${p.detectivePoints}</span>
+            </div>
+          </div>
+          <div class="flex-col gap-4">
+            ${missions.map((m, idx) => {
+              const ds = db.datasets.find((d) => d.id === m.datasetId);
+              const stats = ds ? computeDescriptiveStats(ds.values) : null;
+              const done = p.detectiveCompleted.includes(m.id);
+              return `
+                <div class="card">
+                  <div class="flex justify-between items-center wrap gap-2 mb-2">
+                    <h3 style="font-size:1.05rem;">Nhiệm vụ #${idx + 1}: ${m.title}</h3>
+                    <span class="badge ${done ? 'badge-success' : 'badge-violet'}">${done ? 'Đã phá án ✓' : '+' + m.points + ' điểm'}</span>
+                  </div>
+                  <p style="font-size:0.9rem;">${m.scenario}</p>
+                  <div class="notebook-callout">
+                    <strong>Mục tiêu:</strong> ${m.objective}<br/>
+                    ${stats ? `<span class="font-mono" style="font-size:0.83rem;">Dữ liệu mẫu (${ds.name}): n=${stats.n}, x̄=${stats.mean.toFixed(3)}, s=${stats.sampleSD.toFixed(3)}</span>` : ''}
+                  </div>
+                  <div class="grid grid-2 mt-3" style="gap:0.75rem;">
+                    <div class="form-group">
+                      <label class="form-label">1. Chọn phương pháp kiểm định</label>
+                      <select class="form-control det-method" data-m="${m.id}">
+                        ${m.methodOptions.map((o) => `<option value="${o.value}">${o.label}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">2. Kết luận điều tra (α = 0.05)</label>
+                      <select class="form-control det-conc" data-m="${m.id}">
+                        <option value="reject">Bác bỏ H₀ (Có sự khác biệt có ý nghĩa)</option>
+                        <option value="keep">Chưa đủ bằng chứng bác bỏ H₀</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button class="btn btn-primary btn-sm det-submit" data-m="${m.id}" ${done ? 'disabled' : ''}>
+                    ${done ? 'Đã hoàn thành' : 'Nộp báo cáo điều tra'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        document.querySelectorAll('.det-submit').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mId = btn.dataset.m;
+            const m = missions.find((x) => x.id === mId);
+            const chosenMethod = document.querySelector(`.det-method[data-m="${mId}"]`).value;
+            const chosenConc = document.querySelector(`.det-conc[data-m="${mId}"]`).value;
+            if (chosenMethod === m.expectedMethod && chosenConc === m.referenceConclusion) {
+              const prog = getStudentProgress();
+              if (!prog.detectiveCompleted.includes(mId)) {
+                prog.detectiveCompleted.push(mId);
+                prog.detectivePoints += m.points;
+                saveStudentProgress(prog);
+              }
+              showToast(`Phá án chính xác! Bạn nhận được +${m.points} điểm.`, 'success');
+              renderDetective();
+            } else {
+              showToast('Phương pháp hoặc kết luận chưa khớp! Hãy kiểm tra lại giả định biết σ hay chưa.', 'warning');
+            }
+          });
+        });
+      }
+
+      /* ---------- 6. QUIZ, FLASHCARD & EXAM MODE ---------- */
+      let fcIndex = 0;
+      let fcFlipped = false;
+      let examState = { active: false, timeLeft: 300, answers: {}, flags: {}, timerId: null };
+
+      function renderQuizPanel() {
+        const cards = db.flashcards || [];
+        const card = cards[fcIndex % cards.length];
+        const quizzes = db.quizzes || [];
+
+        document.getElementById('tab-quiz').innerHTML = `
+          <div class="grid grid-2 mb-4">
+            <!-- Flashcard -->
+            <div class="card">
+              <div class="flex justify-between items-center mb-2">
+                <h2 class="card-title">Thẻ ghi nhớ (Flashcard)</h2>
+                <span class="badge badge-primary">${fcIndex + 1} / ${cards.length}</span>
+              </div>
+              <div id="fc-box" style="min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;padding:1.25rem;border:2px dashed var(--primary);border-radius:12px;background:#F8FAFF;cursor:pointer;font-weight:600;">
+                ${fcFlipped ? card.back : card.front}
+              </div>
+              <div class="flex justify-between mt-3">
+                <button id="fc-flip" class="btn btn-soft btn-sm">Lật thẻ</button>
+                <button id="fc-next" class="btn btn-secondary btn-sm">Thẻ tiếp theo →</button>
+              </div>
+            </div>
+
+            <!-- Exam Mode Launch -->
+            <div class="card">
+              <h2 class="card-title mb-2">Thi trắc nghiệm (Có đồng hồ &amp; gắn cờ)</h2>
+              <p class="card-subtitle mb-3">Gồm ${quizzes.length} câu hỏi Xác suất Thống kê, tự động lưu đáp án (Autosave).</p>
+              <button id="btn-start-exam" class="btn btn-primary">${examState.active ? 'Đang làm bài thi bên dưới' : 'Bắt đầu bài thi thử (5 phút)'}</button>
+            </div>
+          </div>
+
+          <div id="exam-workspace"></div>
+        `;
+
+        document.getElementById('fc-box').addEventListener('click', () => { fcFlipped = !fcFlipped; renderQuizPanel(); });
+        document.getElementById('fc-flip').addEventListener('click', () => { fcFlipped = !fcFlipped; renderQuizPanel(); });
+        document.getElementById('fc-next').addEventListener('click', () => { fcIndex = (fcIndex + 1) % cards.length; fcFlipped = false; renderQuizPanel(); });
+
+        document.getElementById('btn-start-exam').addEventListener('click', () => {
+          if (examState.timerId) clearInterval(examState.timerId);
+          examState = { active: true, timeLeft: 300, answers: {}, flags: {}, timerId: null };
+          renderExamWorkspace();
+          examState.timerId = setInterval(() => {
+            examState.timeLeft -= 1;
+            const timerEl = document.getElementById('exam-timer');
+            if (timerEl) {
+              const m = String(Math.floor(examState.timeLeft / 60)).padStart(2, '0');
+              const s = String(examState.timeLeft % 60).padStart(2, '0');
+              timerEl.textContent = `${m}:${s}`;
+            }
+            if (examState.timeLeft <= 0) {
+              clearInterval(examState.timerId);
+              finishExam();
+            }
+          }, 1000);
+        });
+
+        if (examState.active) renderExamWorkspace();
+      }
+
+      function renderExamWorkspace() {
+        const quizzes = db.quizzes || [];
+        const ws = document.getElementById('exam-workspace');
+        if (!ws) return;
+        ws.innerHTML = `
+          <div class="card">
+            <div class="flex justify-between items-center wrap gap-2 mb-3">
+              <h3 style="margin:0;">Bài thi trắc nghiệm Xác suất Thống kê</h3>
+              <span class="badge badge-danger font-mono" id="exam-timer">05:00</span>
+            </div>
+            <div class="flex-col gap-3">
+              ${quizzes.map((q, idx) => `
+                <div class="card" style="background:var(--surface-subtle);">
+                  <div class="flex justify-between items-center mb-2">
+                    <strong>Câu ${idx + 1}: ${q.question}</strong>
+                    <button class="btn btn-secondary btn-sm flag-btn" data-q="${q.id}">${examState.flags[q.id] ? '🚩 Đã gắn cờ' : 'Gắn cờ'}</button>
+                  </div>
+                  <div class="flex-col gap-1">
+                    ${q.options.map((opt, oi) => `
+                      <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.9rem;">
+                        <input type="radio" name="q_${q.id}" value="${oi}" ${examState.answers[q.id] === oi ? 'checked' : ''} />
+                        <span>${opt}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <button id="btn-submit-exam" class="btn btn-success mt-4">Nộp bài &amp; Xem kết quả</button>
+            <div id="exam-result" class="mt-3"></div>
+          </div>
+        `;
+
+        ws.querySelectorAll('input[type="radio"]').forEach((inp) => {
+          inp.addEventListener('change', () => {
+            const qId = inp.name.replace('q_', '');
+            examState.answers[qId] = parseInt(inp.value, 10);
+          });
+        });
+        ws.querySelectorAll('.flag-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            examState.flags[b.dataset.q] = !examState.flags[b.dataset.q];
+            renderExamWorkspace();
+          });
+        });
+        document.getElementById('btn-submit-exam').addEventListener('click', () => {
+          if (confirm('Xác nhận nộp bài thi trắc nghiệm?')) {
+            if (examState.timerId) clearInterval(examState.timerId);
+            finishExam();
+          }
+        });
+      }
+
+      function finishExam() {
+        const quizzes = db.quizzes || [];
+        let correct = 0;
+        const details = quizzes.map((q, idx) => {
+          const ans = examState.answers[q.id];
+          const ok = ans === q.correctIndex;
+          if (ok) correct++;
+          return `<div class="notebook-callout ${ok ? 'success' : 'danger'}" style="font-size:0.86rem;">
+            <strong>Câu ${idx + 1}:</strong> ${ok ? 'Đúng ✓' : 'Sai ✗'} — ${q.explanation}
+          </div>`;
+        }).join('');
+        const score = ((correct / quizzes.length) * 10).toFixed(1);
+        document.getElementById('exam-result').innerHTML = `
+          <div class="kpi-card mb-3">
+            <span class="kpi-label">Tổng điểm bài thi</span>
+            <span class="kpi-value" style="color:var(--primary);">${score} / 10 (${correct}/${quizzes.length} câu đúng)</span>
+          </div>
+          ${details}
+        `;
+        showToast(`Đã nộp bài! Điểm của bạn: ${score}/10`, 'success');
+      }
+
+      renderOverview();
+      checkHash();
+    }
+  </script>
+</body>
+</html>

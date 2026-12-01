@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Công thức tham khảo — StatLens</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="grid grid-2 mb-4" id="formula-cards"></div>
+      <div class="card">
+        <h2 class="card-title mb-2">Bảng tra nhanh giá trị tới hạn (Z, Student's t, Chi-square)</h2>
+        <div class="table-wrap">
+          <table class="data-table font-mono">
+            <thead>
+              <tr><th>Bậc tự do (df)</th><th>t (90%, 2 phía)</th><th>t (95%, 2 phía)</th><th>t (99%, 2 phía)</th><th>χ² (α = 0.05)</th></tr>
+            </thead>
+            <tbody id="critical-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireRole, ensureDB } from '../../js/api.js';
+    import { renderAppShell, renderKatexIn } from '../../js/main.js';
+    import { studentTQuantile, chiSquareCDF } from '../../js/modules/distribution.js';
+
+    const user = requireRole(['student', 'lecturer', 'admin']);
+    if (user) {
+      renderAppShell({ role: user.role, activeId: 'formula', title: 'Công thức & Bảng phân phối', subtitle: 'Tra cứu công thức chuẩn KaTeX và bảng giá trị tới hạn' });
+      const db = await ensureDB();
+      document.getElementById('formula-cards').innerHTML = (db.chapters || []).map((ch) => `
+        <div class="card">
+          <span class="badge badge-primary mb-2">${ch.code}</span>
+          <h3 style="font-size:1rem;">${ch.title}</h3>
+          ${(ch.formulas || []).map((f) => `<div class="formula-box" data-katex="${f}" data-display="true">${f}</div>`).join('')}
+        </div>
+      `).join('');
+
+      const dfs = [1, 2, 5, 10, 15, 20, 25, 30, 60];
+      function chiQuantile(p, df) {
+        let lo = 0, hi = df + 10 * Math.sqrt(2 * df);
+        for (let i = 0; i < 40; i++) {
+          const mid = (lo + hi) / 2;
+          if (chiSquareCDF(mid, df) < p) lo = mid; else hi = mid;
+        }
+        return (lo + hi) / 2;
+      }
+
+      document.getElementById('critical-table').innerHTML = dfs.map((df) => `
+        <tr>
+          <td>${df}</td>
+          <td>${studentTQuantile(0.95, df).toFixed(3)}</td>
+          <td>${studentTQuantile(0.975, df).toFixed(3)}</td>
+          <td>${studentTQuantile(0.995, df).toFixed(3)}</td>
+          <td>${chiQuantile(0.95, df).toFixed(3)}</td>
+        </tr>
+      `).join('') + `<tr><td>∞ (Z)</td><td>1.645</td><td>1.960</td><td>2.576</td><td>—</td></tr>`;
+
+      window.addEventListener('load', () => renderKatexIn());
+      setTimeout(() => renderKatexIn(), 300);
+    }
+  </script>
+</body>
+</html>

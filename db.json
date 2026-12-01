@@ -1,0 +1,598 @@
+{
+  "meta": {
+    "appName": "StatLens",
+    "slogan": "Học thống kê bằng cách nhìn, thực hành và khám phá.",
+    "version": "1.0.0-demo"
+  },
+  "users": [
+    {
+      "id": "sv-01",
+      "role": "student",
+      "name": "Nguyễn Minh Anh",
+      "code": "23110123",
+      "className": "23CT1",
+      "email": "minhanh.23110123@sv.edu.vn",
+      "status": "active",
+      "attendanceScore": 9.5,
+      "assignmentScore": 8.6,
+      "quizScore": 8.8
+    },
+    {
+      "id": "sv-02",
+      "role": "student",
+      "name": "Trần Quốc Bảo",
+      "code": "23110145",
+      "className": "23CT1",
+      "email": "quocbao.23110145@sv.edu.vn",
+      "status": "active",
+      "attendanceScore": 8.0,
+      "assignmentScore": 7.5,
+      "quizScore": 7.8
+    },
+    {
+      "id": "sv-03",
+      "role": "student",
+      "name": "Lê Thảo Vy",
+      "code": "23110208",
+      "className": "23CT2",
+      "email": "thaovy.23110208@sv.edu.vn",
+      "status": "active",
+      "attendanceScore": 10.0,
+      "assignmentScore": 9.2,
+      "quizScore": 9.1
+    },
+    {
+      "id": "gv-01",
+      "role": "lecturer",
+      "name": "TS. Phạm Hoàng Nam",
+      "code": "GV001",
+      "phone": "0912345678",
+      "department": "Khoa Toán - Thống kê",
+      "email": "nam.pham@gv.edu.vn",
+      "status": "active"
+    },
+    {
+      "id": "ad-01",
+      "role": "admin",
+      "name": "Quản trị viên Hệ thống",
+      "githubHandle": "statlens-admin-demo",
+      "email": "admin@statlens.edu.vn",
+      "status": "active"
+    }
+  ],
+  "classes": [
+    { "id": "23CT1", "name": "Lớp 23CT1 - Xác suất Thống kê", "lecturerId": "gv-01", "studentCount": 42, "schedule": "Thứ 2 (Tiết 1-3)" },
+    { "id": "23CT2", "name": "Lớp 23CT2 - Xác suất Thống kê", "lecturerId": "gv-01", "studentCount": 38, "schedule": "Thứ 4 (Tiết 4-6)" }
+  ],
+  "chapters": [
+    {
+      "id": 1,
+      "code": "CH01",
+      "title": "Xác suất cơ bản & Không gian mẫu",
+      "shortTitle": "Xác suất cơ bản",
+      "objectives": [
+        "Xác định không gian mẫu Ω và các biến cố ngẫu nhiên.",
+        "Tính xác suất theo định nghĩa cổ điển, hình học và thống kê.",
+        "Phân biệt biến cố xung khắc và biến cố độc lập."
+      ],
+      "theory": "Phép thử ngẫu nhiên là phép thử mà ta không thể biết trước kết quả chính xác, nhưng biết được tập hợp tất cả các kết quả có thể xảy ra (không gian mẫu Ω). Xác suất của biến cố A đo lường khả năng xảy ra của A trong khoảng [0, 1].",
+      "formulas": [
+        "P(A) = \\frac{|A|}{|\\Omega|}",
+        "P(A \\cup B) = P(A) + P(B) - P(A \\cap B)",
+        "P(\\overline{A}) = 1 - P(A)"
+      ],
+      "example": "Một hộp có 6 bi xanh và 4 bi đỏ. Rút ngẫu nhiên 2 bi. Xác suất rút được 1 bi xanh và 1 bi đỏ là P(A) = (C(6,1) * C(4,1)) / C(10,2) = 24 / 45 ≈ 0.5333.",
+      "commonMistakes": [
+        "Nhầm lẫn giữa biến cố xung khắc (A ∩ B = ∅) và biến cố độc lập (P(A∩B) = P(A)P(B)).",
+        "Quên trừ phần giao P(A ∩ B) khi tính xác suất hợp hai biến cố không xung khắc."
+      ],
+      "graphGuide": "Sử dụng biểu đồ Venn để biểu diễn không gian mẫu Ω và phần giao A ∩ B trước khi áp dụng công thức cộng.",
+      "summary": "Chương 1 cung cấp nền tảng về không gian mẫu, phép toán trên biến cố và quy tắc cộng/nhân xác suất cơ bản.",
+      "reviewQuestions": [
+        "Khi nào hai biến cố xung khắc có thể đồng thời độc lập?",
+        "Phân biệt hoán vị, chỉnh hợp và tổ hợp trong bài toán đếm?"
+      ],
+      "exercises": [
+        {
+          "id": "ex-1-1",
+          "question": "Tung đồng thời 2 con xúc xắc cân đối. Xác suất để tổng số chấm bằng 7 là bao nhiêu?",
+          "options": ["1/6", "1/12", "5/36", "7/36"],
+          "correctIndex": 0,
+          "errorType": "Sai phép tính",
+          "explanation": "Có 6 cặp cho tổng bằng 7: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) trên tổng 36 kết quả → 6/36 = 1/6."
+        },
+        {
+          "id": "ex-1-2",
+          "question": "Nếu A và B là hai biến cố xung khắc với P(A) = 0.3 và P(B) = 0.4, thì P(A ∪ B) bằng:",
+          "options": ["0.7", "0.12", "0.58", "0.1"],
+          "correctIndex": 0,
+          "errorType": "Sai công thức",
+          "explanation": "Vì A và B xung khắc nên P(A ∩ B) = 0, suy ra P(A ∪ B) = P(A) + P(B) = 0.3 + 0.4 = 0.7."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "code": "CH02",
+      "title": "Xác suất có điều kiện & Công thức Bayes",
+      "shortTitle": "Xác suất & Bayes",
+      "objectives": [
+        "Hiểu và tính xác suất có điều kiện P(A|B).",
+        "Áp dụng công thức xác suất đầy đủ và công thức Bayes."
+      ],
+      "theory": "Xác suất có điều kiện P(A|B) đánh giá lại khả năng xảy ra biến cố A khi đã biết biến cố B chắc chắn xảy ra (với P(B) > 0).",
+      "formulas": [
+        "P(A|B) = \\frac{P(A \\cap B)}{P(B)}",
+        "P(B_i|A) = \\frac{P(B_i)P(A|B_i)}{\\sum_{j=1}^n P(B_j)P(A|B_j)}"
+      ],
+      "example": "Trong xét nghiệm y khoa, dù độ nhạy 99%, nếu tỷ lệ bệnh trong dân số rất thấp (1%), xác suất thực sự mắc bệnh khi dương tính (theo Bayes) chỉ khoảng 50%.",
+      "commonMistakes": [
+        "Đánh đồng P(A|B) với P(B|A) (ngụy biện đảo ngược xác suất).",
+        "Không kiểm tra hệ đầy đủ các biến cố B_i có xung khắc đôi một và hợp bằng Ω hay không."
+      ],
+      "graphGuide": "Vẽ sơ đồ cây xác suất (Probability Tree): nhánh cấp 1 là xác suất tiên nghiệm P(B_i), nhánh cấp 2 là P(A|B_i).",
+      "summary": "Công thức Bayes giúp cập nhật niềm tin xác suất dựa trên bằng chứng mới thu được.",
+      "reviewQuestions": [
+        "Điều kiện để áp dụng công thức xác suất đầy đủ là gì?",
+        "Tại sao P(A|B) thường khác P(B|A)?"
+      ],
+      "exercises": [
+        {
+          "id": "ex-2-1",
+          "question": "Cho P(A) = 0.5, P(B) = 0.4 và P(A ∩ B) = 0.2. Giá trị P(A|B) là:",
+          "options": ["0.5", "0.4", "0.2", "0.8"],
+          "correctIndex": 0,
+          "errorType": "Sai công thức",
+          "explanation": "P(A|B) = P(A ∩ B) / P(B) = 0.2 / 0.4 = 0.5."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "code": "CH03",
+      "title": "Biến ngẫu nhiên & Phân phối rời rạc",
+      "shortTitle": "Biến ngẫu nhiên rời rạc",
+      "objectives": [
+        "Lập bảng phân phối xác suất của biến ngẫu nhiên rời rạc.",
+        "Tính kỳ vọng E(X), phương sai Var(X) và sử dụng phân phối Nhị thức, Poisson."
+      ],
+      "theory": "Biến ngẫu nhiên rời rạc nhận giá trị đếm được. Phân phối Nhị thức B(n, p) mô tả số lần thành công trong n phép thử Bernoulli độc lập; Poisson P(λ) mô tả số sự kiện xảy ra trong một khoảng thời gian/không gian cố định.",
+      "formulas": [
+        "E(X) = \\sum x_i p_i, \\quad \\mathrm{Var}(X) = E(X^2) - [E(X)]^2",
+        "P(X = k) = C_n^k p^k (1-p)^{n-k}",
+        "P(X = k) = \\frac{e^{-\\lambda} \\lambda^k}{k!}"
+      ],
+      "example": "Một tổng đài nhận trung bình λ = 4 cuộc gọi/phút. Xác suất nhận đúng 2 cuộc gọi trong 1 phút là e^-4 * 4^2 / 2! ≈ 0.1465.",
+      "commonMistakes": [
+        "Áp dụng phân phối Nhị thức khi các phép thử không độc lập hoặc xác suất p thay đổi.",
+        "Tính sai phương sai do nhầm Var(aX + b) = a·Var(X) thay vì a²·Var(X)."
+      ],
+      "graphGuide": "Dùng biểu đồ cột (Bar chart) cho phân phối rời rạc; chiều cao mỗi cột biểu thị P(X = k).",
+      "summary": "Nắm vững kỳ vọng, phương sai và hai phân phối rời rạc kinh điển: Nhị thức và Poisson.",
+      "reviewQuestions": [
+        "Khi nào có thể xấp xỉ Nhị thức bằng Poisson?",
+        "Ý nghĩa của độ lệch chuẩn σ là gì?"
+      ],
+      "exercises": [
+        {
+          "id": "ex-3-1",
+          "question": "Biến ngẫu nhiên X ~ B(10, 0.3). Kỳ vọng E(X) và phương sai Var(X) lần lượt là:",
+          "options": ["3 và 2.1", "3 và 0.9", "7 và 2.1", "3 và 1.45"],
+          "correctIndex": 0,
+          "errorType": "Sai công thức",
+          "explanation": "Với X ~ B(n, p): E(X) = np = 10×0.3 = 3; Var(X) = np(1-p) = 10×0.3×0.7 = 2.1."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "code": "CH04",
+      "title": "Biến ngẫu nhiên liên tục & Phân phối Chuẩn",
+      "shortTitle": "Phân phối Chuẩn",
+      "objectives": [
+        "Hiểu hàm mật độ xác suất f(x) và hàm phân phối tích lũy F(x).",
+        "Chuẩn hóa về N(0, 1) bằng Z-score và áp dụng quy tắc 68-95-99.7."
+      ],
+      "theory": "Với biến ngẫu nhiên liên tục, xác suất tại một điểm đơn lẻ bằng 0; xác suất trên một khoảng [a, b] bằng diện tích dưới đường cong mật độ f(x). Phân phối chuẩn N(μ, σ²) có dạng hình chuông đối xứng quanh μ.",
+      "formulas": [
+        "P(a \\le X \\le b) = \\int_a^b f(x)\\,dx",
+        "Z = \\frac{X - \\mu}{\\sigma} \\sim N(0, 1)"
+      ],
+      "example": "Điểm thi có phân phối chuẩn N(7.0, 1.0²). Sinh viên đạt 8.5 điểm có Z = (8.5 - 7.0)/1.0 = 1.5, thuộc nhóm khoảng 6.68% cao nhất.",
+      "commonMistakes": [
+        "Nhầm giá trị hàm mật độ f(x) là xác suất P(X = x).",
+        "Quên lấy căn bậc hai của phương sai σ² khi tính Z = (X - μ) / σ."
+      ],
+      "graphGuide": "Quan sát diện tích tô màu dưới đường cong hình chuông trên Phòng thí nghiệm trực quan để thấy tác động của μ (dịch chuyển tâm) và σ (độ rộng).",
+      "summary": "Phân phối chuẩn là trung tâm của thống kê suy diễn nhờ tính đối xứng và phép chuẩn hóa Z.",
+      "reviewQuestions": [
+        "Thay đổi σ làm hình dạng đường cong chuông biến đổi ra sao?",
+        "Tại sao P(X = a) = 0 đối với biến liên tục?"
+      ],
+      "exercises": [
+        {
+          "id": "ex-4-1",
+          "question": "Cho X ~ N(50, 25) (tức σ² = 25). Giá trị Z-score ứng với X = 60 là:",
+          "options": ["2.0", "0.4", "10.0", "2.5"],
+          "correctIndex": 0,
+          "errorType": "Sai phép tính",
+          "explanation": "Phương sai σ² = 25 nên độ lệch chuẩn σ = 5. Vậy Z = (60 - 50) / 5 = 2.0."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "code": "CH05",
+      "title": "Mẫu ngẫu nhiên & Định lý Giới hạn Trung tâm",
+      "shortTitle": "Mẫu & CLT",
+      "objectives": [
+        "Phân biệt tham số tổng thể (μ, σ) và thống kê mẫu (x̄, s).",
+        "Hiểu và vận dụng Định lý Giới hạn Trung tâm (CLT)."
+      ],
+      "theory": "Khi lấy mẫu ngẫu nhiên kích thước n đủ lớn từ tổng thể có trung bình μ và độ lệch chuẩn σ, trung bình mẫu X̄ có phân phối xấp xỉ chuẩn N(μ, σ²/n) bất kể phân phối gốc.",
+      "formulas": [
+        "\\bar{x} = \\frac{1}{n}\\sum_{i=1}^n x_i, \\quad s^2 = \\frac{1}{n-1}\\sum_{i=1}^n (x_i - \\bar{x})^2",
+        "SE = \\frac{\\sigma}{\\sqrt{n}}"
+      ],
+      "example": "Nếu chiều cao tổng thể có σ = 6 cm và lấy mẫu n = 36 sinh viên, sai số chuẩn của trung bình mẫu là SE = 6 / √36 = 1 cm.",
+      "commonMistakes": [
+        "Chia cho n thay vì n-1 khi tính phương sai mẫu không chệch s².",
+        "Nhầm lẫn độ lệch chuẩn tổng thể σ với sai số chuẩn SE = σ/√n."
+      ],
+      "graphGuide": "So sánh biểu đồ phân phối của X̄ khi n = 5 và n = 40 để thấy độ phân tán thu hẹp theo 1/√n.",
+      "summary": "Định lý Giới hạn Trung tâm là cầu nối từ xác suất sang thống kê suy diễn.",
+      "reviewQuestions": [
+        "Tại sao công thức phương sai mẫu chia cho (n - 1)?",
+        "Sai số chuẩn thay đổi thế nào khi tăng kích thước mẫu lên 4 lần?"
+      ],
+      "exercises": [
+        {
+          "id": "ex-5-1",
+          "question": "Một mẫu gồm 4 giá trị: 4, 6, 8, 10. Phương sai mẫu s² (chia cho n-1) bằng:",
+          "options": ["6.67", "5.00", "2.58", "20.00"],
+          "correctIndex": 0,
+          "errorType": "Sai công thức",
+          "explanation": "x̄ = 7. Tổng bình phương độ lệch = (4-7)²+(6-7)²+(8-7)²+(10-7)² = 9+1+1+9 = 20. Chia (4-1)=3 được s² = 20/3 ≈ 6.67."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "code": "CH06",
+      "title": "Ước lượng điểm & Khoảng tin cậy",
+      "shortTitle": "Khoảng tin cậy",
+      "objectives": [
+        "Xây dựng khoảng tin cậy 90%, 95%, 99% cho trung bình tổng thể.",
+        "Chọn đúng phân phối Z hoặc Student's t theo giả định phương sai."
+      ],
+      "theory": "Khoảng tin cậy (Confidence Interval) cung cấp một khoảng giá trị có khả năng chứa tham số tổng thể μ với độ tin cậy 1 - α. Nếu biết σ (và tổng thể chuẩn hoặc n lớn) dùng Z; nếu chưa biết σ dùng phân phối Student's t với bậc tự do df = n - 1.",
+      "formulas": [
+        "CI = \\bar{x} \\pm z_{\\alpha/2} \\frac{\\sigma}{\\sqrt{n}} \\quad (\\text{biết } \\sigma)",
+        "CI = \\bar{x} \\pm t_{\\alpha/2, n-1} \\frac{s}{\\sqrt{n}} \\quad (\\text{chưa biết } \\sigma)"
+      ],
+      "example": "Mẫu n = 25 có x̄ = 7.2, s = 1.0. Với độ tin cậy 95% (df = 24, t ≈ 2.064), khoảng tin cậy là 7.2 ± 2.064×(1/5) = [6.787, 7.613].",
+      "commonMistakes": [
+        "Diễn giải sai: nói rằng 'xác suất μ nằm trong [a, b] là 95%' (đúng ra là 95% các khoảng xây dựng theo cách này sẽ chứa μ).",
+        "Dùng Z thay cho t khi chưa biết σ và kích thước mẫu nhỏ."
+      ],
+      "graphGuide": "Dùng biểu đồ biên sai số (Margin of Error) trong Máy tính thống kê để quan sát độ rộng khoảng tin cậy theo mức 90%, 95%, 99%.",
+      "summary": "Khoảng tin cậy cân bằng giữa độ chính xác (độ rộng khoảng) và độ tin cậy (90%, 95%, 99%).",
+      "reviewQuestions": [
+        "Khi tăng độ tin cậy từ 95% lên 99%, độ rộng khoảng tin cậy tăng hay giảm?",
+        "Vì sao khoảng tin cậy t rộng hơn khoảng tin cậy Z?"
+      ],
+      "exercises": [
+        {
+          "id": "ex-6-1",
+          "question": "Khi chưa biết phương sai tổng thể σ² và mẫu n = 16 từ tổng thể chuẩn, ta dùng phân phối nào để tìm khoảng tin cậy cho μ?",
+          "options": ["Student's t với df = 15", "Chuẩn tắc Z", "Student's t với df = 16", "Chi-square với df = 15"],
+          "correctIndex": 0,
+          "errorType": "Sai điều kiện áp dụng",
+          "explanation": "Chưa biết σ² và mẫu nhỏ (từ tổng thể chuẩn) bắt buộc dùng phân phối t với bậc tự do df = n - 1 = 15."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "code": "CH07",
+      "title": "Kiểm định giả thuyết thống kê",
+      "shortTitle": "Kiểm định giả thuyết",
+      "objectives": [
+        "Thiết lập cặp giả thuyết H₀ và H₁ (hai phía hoặc một phía).",
+        "Tính thống kê kiểm định, p-value và đưa ra kết luận theo mức ý nghĩa α."
+      ],
+      "theory": "Kiểm định giả thuyết đánh giá xem dữ liệu mẫu có cung cấp đủ bằng chứng để bác bỏ giả thuyết không H₀ hay không. Nếu p-value ≤ α, ta bác bỏ H₀.",
+      "formulas": [
+        "t = \\frac{\\bar{x} - \\mu_0}{s / \\sqrt{n}}, \\quad z = \\frac{\\bar{x} - \\mu_0}{\\sigma / \\sqrt{n}}"
+      ],
+      "example": "Kiểm định H₀: μ = 500g cho túi đường với mẫu n = 30, x̄ = 496g, s = 8g. Ta có t = -2.739, p-value ≈ 0.0104 < 0.05 → Bác bỏ H₀.",
+      "commonMistakes": [
+        "Nhầm p-value là xác suất H₀ đúng (thực chất là xác suất thấy dữ liệu cực đoan như vậy nếu H₀ đúng).",
+        "Kết luận 'chấp nhận H₀' thay vì 'chưa đủ bằng chứng bác bỏ H₀'."
+      ],
+      "graphGuide": "Quan sát vùng bác bỏ (Rejection Region) tô đỏ ở hai đuôi hoặc một đuôi của phân phối.",
+      "summary": "Quy trình 5 bước kiểm định: Đặt H₀/H₁ → Chọn α → Tính thống kê kiểm định → Tìm p-value → Kết luận.",
+      "reviewQuestions": [
+        "Phân biệt sai lầm loại I (α) và sai lầm loại II (β)?",
+        "Khi nào dùng kiểm định một phía thay vì hai phía?"
+      ],
+      "exercises": [
+        {
+          "id": "ex-7-1",
+          "question": "Trong kiểm định giả thuyết với α = 0.05, nếu p-value = 0.018 thì kết luận đúng là:",
+          "options": [
+            "Bác bỏ H₀ ở mức ý nghĩa 5%",
+            "Chấp nhận H₀ hoàn toàn",
+            "Không đủ bằng chứng bác bỏ H₀",
+            "Cần tăng α lên 0.10"
+          ],
+          "correctIndex": 0,
+          "errorType": "Sai suy luận",
+          "explanation": "Vì p-value = 0.018 ≤ α = 0.05 nên dữ liệu có ý nghĩa thống kê để bác bỏ H₀."
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "code": "CH08",
+      "title": "Kiểm định Chi-bình phương & Tương quan",
+      "shortTitle": "Chi-square & Tương quan",
+      "objectives": [
+        "Thực hiện kiểm định tính độc lập / phù hợp bằng phân phối χ².",
+        "Tính và diễn giải hệ số tương quan tuyến tính Pearson r."
+      ],
+      "theory": "Phân phối Chi-square (χ²) dùng cho dữ liệu định tính (bảng chéo) hoặc kiểm định phương sai. Hệ số tương quan r ∈ [-1, 1] đo mức độ liên hệ tuyến tính giữa hai biến định lượng.",
+      "formulas": [
+        "\\chi^2 = \\sum \\frac{(O_i - E_i)^2}{E_i}",
+        "r = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sqrt{\\sum (x_i - \\bar{x})^2 \\sum (y_i - \\bar{y})^2}}"
+      ],
+      "example": "Khảo sát 100 sinh viên về giờ tự học (X) và điểm thi (Y) thu được r = 0.78 → Mối liên hệ tuyến tính thuận khá mạnh.",
+      "commonMistakes": [
+        "Suy diễn 'tương quan đồng nghĩa với nhân quả' (Correlation ≠ Causation).",
+        "Dùng kiểm định χ² khi tần số kỳ vọng E_i < 5 quá nhiều."
+      ],
+      "graphGuide": "Sử dụng biểu đồ phân tán (Scatter plot) để kiểm tra xu hướng tuyến tính trước khi tính r.",
+      "summary": "Hoàn thành bức tranh Xác suất Thống kê ứng dụng với dữ liệu định tính (χ²) và mối liên hệ hai biến (r).",
+      "reviewQuestions": [
+        "Hệ số r = 0 có chắc chắn hai biến độc lập hoàn toàn không?",
+        "Điều kiện về tần số kỳ vọng E_i trong kiểm định χ² là gì?"
+      ],
+      "exercises": [
+        {
+          "id": "ex-8-1",
+          "question": "Nếu hệ số tương quan Pearson giữa X và Y là r = -0.85, nhận xét nào đúng?",
+          "options": [
+            "X và Y có tương quan tuyến tính nghịch khá mạnh",
+            "X gây ra sự giảm của Y",
+            "X và Y hầu như không liên hệ",
+            "Phương sai của X âm"
+          ],
+          "correctIndex": 0,
+          "errorType": "Sai suy luận",
+          "explanation": "|r| = 0.85 gần 1 và dấu âm biểu thị tương quan tuyến tính nghịch mạnh, không suy ra quan hệ nhân quả."
+        }
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "id": "ds-spending",
+      "name": "Chi tiêu hàng tháng của sinh viên (triệu VNĐ)",
+      "description": "Khảo sát 20 sinh viên năm 2 tại ký túc xá về chi tiêu sinh hoạt (triệu VNĐ/tháng).",
+      "unit": "triệu VNĐ",
+      "values": [3.2, 3.8, 4.1, 3.5, 4.5, 3.9, 4.2, 5.0, 3.6, 4.0, 3.7, 4.4, 3.3, 4.8, 4.1, 3.9, 4.3, 3.4, 4.6, 3.7]
+    },
+    {
+      "id": "ds-scores-a",
+      "name": "Điểm giữa kỳ lớp 23CT1",
+      "description": "Mẫu 15 điểm thi giữa kỳ môn Xác suất Thống kê lớp 23CT1.",
+      "unit": "điểm",
+      "values": [7.5, 8.0, 6.5, 9.0, 7.0, 8.5, 7.5, 6.0, 8.0, 7.5, 9.5, 7.0, 8.0, 6.5, 8.5]
+    },
+    {
+      "id": "ds-scores-b",
+      "name": "Điểm giữa kỳ lớp 23CT2",
+      "description": "Mẫu 15 điểm thi giữa kỳ môn Xác suất Thống kê lớp 23CT2.",
+      "unit": "điểm",
+      "values": [6.5, 7.0, 5.5, 8.0, 6.5, 7.5, 6.0, 7.0, 7.5, 6.5, 8.5, 6.0, 7.0, 5.5, 7.5]
+    },
+    {
+      "id": "ds-quality",
+      "name": "Khối lượng gói cà phê đóng máy (gram)",
+      "description": "Kiểm tra ngẫu nhiên 16 gói cà phê định mức 250g trên dây chuyền đóng gói.",
+      "unit": "gram",
+      "values": [248.5, 249.2, 247.8, 250.1, 248.9, 249.5, 246.9, 248.4, 249.0, 247.5, 248.8, 249.3, 248.1, 247.9, 249.4, 248.7]
+    }
+  ],
+  "detectiveMissions": [
+    {
+      "id": "mission-1",
+      "title": "Phân tích chi tiêu trung bình của sinh viên",
+      "scenario": "Ban quản lý Ký túc xá cho rằng chi tiêu trung bình hàng tháng của sinh viên năm 2 là 3.6 triệu VNĐ. Bạn thu thập mẫu 20 sinh viên để kiểm chứng nhận định này.",
+      "datasetId": "ds-spending",
+      "objective": "Ước lượng khoảng tin cậy 95% cho chi tiêu trung bình và kiểm định giả thuyết H₀: μ = 3.6 ở mức α = 0.05.",
+      "expectedMethod": "t-test-1-sample",
+      "methodOptions": [
+        { "value": "z-test-1-sample", "label": "Kiểm định Z một mẫu (biết σ)" },
+        { "value": "t-test-1-sample", "label": "Kiểm định t một mẫu (chưa biết σ)" },
+        { "value": "chi-square", "label": "Kiểm định Chi-square" }
+      ],
+      "referenceMean": 4.0,
+      "referenceConclusion": "reject",
+      "points": 100
+    },
+    {
+      "id": "mission-2",
+      "title": "So sánh điểm thi giữa hai lớp 23CT1 và 23CT2",
+      "scenario": "Giảng viên muốn kiểm tra xem phương pháp học trực quan có tạo ra chênh lệch điểm trung bình giữa lớp 23CT1 và lớp 23CT2 hay không.",
+      "datasetId": "ds-scores-a",
+      "datasetId2": "ds-scores-b",
+      "objective": "So sánh hai trung bình mẫu độc lập (23CT1 vs 23CT2) ở mức ý nghĩa α = 0.05.",
+      "expectedMethod": "t-test-2-sample",
+      "methodOptions": [
+        { "value": "t-test-2-sample", "label": "Kiểm định t hai mẫu độc lập" },
+        { "value": "t-test-1-sample", "label": "Kiểm định t một mẫu" },
+        { "value": "pearson", "label": "Hệ số tương quan Pearson" }
+      ],
+      "referenceConclusion": "reject",
+      "points": 120
+    },
+    {
+      "id": "mission-3",
+      "title": "Kiểm định chất lượng sản phẩm (Gói cà phê 250g)",
+      "scenario": "Nhà máy cam kết khối lượng tịnh trung bình mỗi gói cà phê là 250g. Tổ KCS cân ngẫu nhiên 16 gói để kiểm tra xem máy có bị đóng thiếu trọng lượng hay không.",
+      "datasetId": "ds-quality",
+      "objective": "Kiểm định một phía H₀: μ = 250g, H₁: μ < 250g với α = 0.05.",
+      "expectedMethod": "t-test-1-sample-left",
+      "methodOptions": [
+        { "value": "t-test-1-sample-left", "label": "Kiểm định t một mẫu (đuôi trái)" },
+        { "value": "z-test-1-sample", "label": "Kiểm định Z một mẫu (biết σ)" },
+        { "value": "chi-square", "label": "Kiểm định Chi-square độc lập" }
+      ],
+      "referenceMean": 248.625,
+      "referenceConclusion": "reject",
+      "points": 120
+    }
+  ],
+  "flashcards": [
+    { "id": "fc-1", "topic": "Khoảng tin cậy", "front": "Công thức khoảng tin cậy cho μ khi chưa biết σ?", "back": "CI = x̄ ± t_(α/2, n-1) · (s / √n)" },
+    { "id": "fc-2", "topic": "Phân phối Chuẩn", "front": "Quy tắc 68 - 95 - 99.7 nói lên điều gì?", "back": "Trong N(μ, σ²), khoảng μ±σ chứa ~68%, μ±2σ chứa ~95%, μ±3σ chứa ~99.7% dữ liệu." },
+    { "id": "fc-3", "topic": "Kiểm định giả thuyết", "front": "Khi nào bác bỏ H₀ theo p-value?", "back": "Khi p-value ≤ α (mức ý nghĩa đã chọn, thường là 0.05 hoặc 0.01)." },
+    { "id": "fc-4", "topic": "Phân phối Nhị thức", "front": "Kỳ vọng và phương sai của X ~ B(n, p)?", "back": "E(X) = n·p và Var(X) = n·p·(1 - p)." },
+    { "id": "fc-5", "topic": "Sai số chuẩn", "front": "Phân biệt độ lệch chuẩn mẫu s và sai số chuẩn SE?", "back": "s đo độ phân tán giữa các cá thể; SE = s/√n đo độ biến động của trung bình mẫu x̄." }
+  ],
+  "quizzes": [
+    {
+      "id": "q-1",
+      "chapterId": 1,
+      "question": "Xác suất của một biến cố chắc chắn bằng:",
+      "options": ["1", "0", "0.5", "Không xác định"],
+      "correctIndex": 0,
+      "errorType": "Sai suy luận",
+      "explanation": "Biến cố chắc chắn luôn xảy ra trong mọi phép thử nên P(Ω) = 1."
+    },
+    {
+      "id": "q-2",
+      "chapterId": 4,
+      "question": "Nếu Z ~ N(0, 1), giá trị P(Z > 0) bằng:",
+      "options": ["0.5", "0.68", "0.95", "0"],
+      "correctIndex": 0,
+      "errorType": "Sai đọc biểu đồ",
+      "explanation": "Phân phối chuẩn tắc đối xứng qua 0 nên diện tích bên phải 0 bằng đúng 0.5."
+    },
+    {
+      "id": "q-3",
+      "chapterId": 6,
+      "question": "Giữ nguyên mẫu và độ lệch chuẩn, nếu tăng độ tin cậy từ 90% lên 99% thì khoảng tin cậy sẽ:",
+      "options": ["Rộng hơn", "Hẹp hơn", "Không đổi", "Bằng 0"],
+      "correctIndex": 0,
+      "errorType": "Sai suy luận",
+      "explanation": "Độ tin cậy cao hơn đòi hỏi giá trị tới hạn z hoặc t lớn hơn, làm biên sai số tăng."
+    },
+    {
+      "id": "q-4",
+      "chapterId": 7,
+      "question": "Sai lầm loại I (Type I Error) xảy ra khi:",
+      "options": [
+        "Bác bỏ H₀ trong khi H₀ đúng",
+        "Không bác bỏ H₀ trong khi H₀ sai",
+        "Tính sai p-value",
+        "Chọn mẫu quá lớn"
+      ],
+      "correctIndex": 0,
+      "errorType": "Sai điều kiện áp dụng",
+      "explanation": "Xác suất mắc sai lầm loại I chính là mức ý nghĩa α = P(Bác bỏ H₀ | H₀ đúng)."
+    },
+    {
+      "id": "q-5",
+      "chapterId": 5,
+      "question": "Khi kích thước mẫu n tăng gấp 4 lần, sai số chuẩn SE = σ/√n sẽ:",
+      "options": ["Giảm đi 2 lần", "Giảm đi 4 lần", "Tăng lên 2 lần", "Không thay đổi"],
+      "correctIndex": 0,
+      "errorType": "Sai phép tính",
+      "explanation": "Vì mẫu số là √n nên √(4n) = 2√n, tức SE giảm đi một nửa."
+    }
+  ],
+  "submissions": [
+    {
+      "id": "sub-1",
+      "studentId": "sv-01",
+      "studentName": "Nguyễn Minh Anh",
+      "className": "23CT1",
+      "title": "Bài tập Chương 4: Chuẩn hóa Z-score",
+      "answer": "Z = (8.5 - 7.0)/1.0 = 1.5, xác suất đạt từ 8.5 trở lên khoảng 6.68%.",
+      "submittedAt": "2026-11-28 14:20",
+      "status": "graded",
+      "score": 9.0,
+      "feedback": "Lập luận chính xác, trình bày rõ bước chuẩn hóa."
+    },
+    {
+      "id": "sub-2",
+      "studentId": "sv-02",
+      "studentName": "Trần Quốc Bảo",
+      "className": "23CT1",
+      "title": "Bài tập Chương 6: Khoảng tin cậy 95%",
+      "answer": "CI = 7.2 ± 1.96 * (1.0 / √16) = [6.71, 7.69]",
+      "submittedAt": "2026-11-30 20:15",
+      "status": "pending",
+      "score": null,
+      "feedback": ""
+    }
+  ],
+  "attendanceRecords": [
+    {
+      "id": "att-1",
+      "studentId": "sv-01",
+      "studentName": "Nguyễn Minh Anh",
+      "studentCode": "23110123",
+      "className": "23CT1",
+      "session": "Buổi 8 - Khoảng tin cậy",
+      "time": "2026-11-30 07:32",
+      "ip": "113.161.72.14",
+      "gps": { "lat": 10.7722, "lng": 106.6984, "distanceMeters": 16 },
+      "status": "present",
+      "signal": "normal",
+      "reviewNote": ""
+    },
+    {
+      "id": "att-2",
+      "studentId": "sv-02",
+      "studentName": "Trần Quốc Bảo",
+      "studentCode": "23110145",
+      "className": "23CT1",
+      "session": "Buổi 8 - Khoảng tin cậy",
+      "time": "2026-11-30 07:59",
+      "ip": "113.161.72.14",
+      "gps": { "lat": 10.7855, "lng": 106.7110, "distanceMeters": 2030 },
+      "status": "late",
+      "signal": "review_ip_overlap",
+      "reviewNote": "Trùng IP với SV 23110123 và vị trí GPS cách phòng học 2.03 km (cần xem xét thủ công)"
+    },
+    {
+      "id": "att-3",
+      "studentId": "sv-03",
+      "studentName": "Lê Thảo Vy",
+      "studentCode": "23110208",
+      "className": "23CT2",
+      "session": "Buổi 8 - Khoảng tin cậy",
+      "time": "2026-11-30 10:01",
+      "ip": "171.244.19.88",
+      "gps": { "lat": 10.7720, "lng": 106.6981, "distanceMeters": 24 },
+      "status": "present",
+      "signal": "normal",
+      "reviewNote": ""
+    }
+  ],
+  "examActivities": [
+    { "id": "exa-1", "studentId": "sv-01", "studentName": "Nguyễn Minh Anh", "exam": "Kiểm tra giữa kỳ", "tabSwitches": 0, "durationMin": 24, "score": 8.8, "signal": "normal" },
+    { "id": "exa-2", "studentId": "sv-02", "studentName": "Trần Quốc Bảo", "exam": "Kiểm tra giữa kỳ", "tabSwitches": 4, "durationMin": 6, "score": 7.8, "signal": "review_fast_submit" }
+  ],
+  "auditLogs": [
+    { "id": "log-1", "time": "2026-12-01 09:10", "actor": "GV001 (TS. Phạm Hoàng Nam)", "action": "Cập nhật bài giảng Chương 6: Khoảng tin cậy" },
+    { "id": "log-2", "time": "2026-12-01 10:25", "actor": "statlens-admin-demo", "action": "Xem báo cáo tín hiệu điểm danh buổi 8 (cần xem xét thủ công)" },
+    { "id": "log-3", "time": "2026-12-01 14:05", "actor": "23110123 (Nguyễn Minh Anh)", "action": "Hoàn thành nhiệm vụ Statistical Detective #1" }
+  ],
+  "guestFeedback": [
+    { "id": "fb-1", "author": "Bạn đọc ẩn danh", "topic": "Phân phối Poisson", "message": "Mong có thêm ví dụ thực tế về hàng đợi ở siêu thị.", "createdAt": "2026-11-29" }
+  ]
+}

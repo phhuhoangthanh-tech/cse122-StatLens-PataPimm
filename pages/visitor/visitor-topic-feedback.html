@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Góp ý chủ đề — StatLens</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header id="public-header"></header>
+  <main class="app-content" style="max-width:820px;">
+    <div class="grid grid-2">
+      <div class="card">
+        <h1 style="font-size:1.3rem;">Đề xuất chủ đề thống kê mới</h1>
+        <p class="card-subtitle mb-3">Đóng góp của bạn giúp StatLens hoàn thiện hơn.</p>
+        <form id="fb-form">
+          <div class="form-group">
+            <label class="form-label">Tên của bạn (hoặc ẩn danh)</label>
+            <input id="fb-author" class="form-control" type="text" placeholder="VD: Sinh viên K23" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Chủ đề đề xuất</label>
+            <input id="fb-topic" class="form-control" type="text" placeholder="VD: Hồi quy tuyến tính đơn" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nội dung góp ý</label>
+            <textarea id="fb-msg" class="form-control" rows="4" required placeholder="Mô tả ví dụ hoặc tính năng bạn mong muốn..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Gửi góp ý</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2 class="card-title mb-3">Các góp ý đã ghi nhận</h2>
+        <div id="fb-list" class="flex-col gap-2"></div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderPublicHeader, showToast } from '../../js/main.js';
+    import { ensureDB, saveDBSync } from '../../js/api.js';
+
+    renderPublicHeader('feedback');
+    const db = await ensureDB();
+
+    function renderList() {
+      const list = document.getElementById('fb-list');
+      const items = db.guestFeedback || [];
+      if (!items.length) {
+        list.innerHTML = `<div class="state-box">Chưa có góp ý nào.</div>`;
+        return;
+      }
+      list.innerHTML = items.map((f) => `
+        <div class="notebook-callout">
+          <div style="font-weight:700;font-size:0.9rem;">${f.topic}</div>
+          <div style="font-size:0.86rem;margin:0.25rem 0;">${f.message}</div>
+          <div style="font-size:0.75rem;color:var(--muted);">${f.author} • ${f.createdAt}</div>
+        </div>
+      `).join('');
+    }
+    renderList();
+
+    document.getElementById('fb-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      db.guestFeedback = db.guestFeedback || [];
+      db.guestFeedback.unshift({
+        id: 'fb-' + Date.now(),
+        author: document.getElementById('fb-author').value.trim(),
+        topic: document.getElementById('fb-topic').value.trim(),
+        message: document.getElementById('fb-msg').value.trim(),
+        createdAt: new Date().toISOString().slice(0, 10)
+      });
+      saveDBSync(db);
+      e.target.reset();
+      renderList();
+      showToast('Cảm ơn bạn! Góp ý đã được lưu.', 'success');
+    });
+  </script>
+</body>
+</html>

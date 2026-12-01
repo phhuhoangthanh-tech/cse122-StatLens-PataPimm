@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng điều khiển Giảng viên — StatLens</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="grid grid-4 mb-4" id="gv-kpis"></div>
+
+      <div class="grid grid-2 mb-4">
+        <!-- Class & Student List -->
+        <div class="card">
+          <h2 class="card-title mb-2">Quản lý lớp &amp; Danh sách sinh viên</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>Điểm CC</th><th>Điểm BT</th></tr></thead>
+              <tbody id="gv-students"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Lesson Editor -->
+        <div class="card">
+          <h2 class="card-title mb-2">Soạn &amp; Xuất bản bài giảng (Giáo trình)</h2>
+          <form id="lesson-editor-form">
+            <div class="form-group">
+              <label class="form-label">Chọn chương cần cập nhật</label>
+              <select id="le-chap" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nội dung lý thuyết</label>
+              <textarea id="le-theory" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ví dụ thực tế minh họa</label>
+              <textarea id="le-example" class="form-control" rows="2" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Lưu &amp; Xuất bản lên Giáo trình</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title mb-2">Công cụ giảng dạy chuyên sâu</h2>
+        <div class="flex wrap gap-2">
+          <a href="./pages/teacher/teacher-attendance.html" class="btn btn-soft">📍 Điểm danh &amp; Giám sát IP/GPS</a>
+          <a href="./pages/teacher/teacher-dataset-builder.html" class="btn btn-soft">🗄️ Xây bộ dữ liệu mẫu</a>
+          <a href="./pages/teacher/teacher-exercise-build.html" class="btn btn-soft">✍️ Tạo bài tập &amp; Quiz</a>
+          <a href="./pages/teacher/teacher-grading.html" class="btn btn-soft">✅ Chấm bài &amp; Phản hồi</a>
+          <a href="./pages/teacher/teacher-class-analysis.html" class="btn btn-soft">📈 Phân tích năng lực lớp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireRole, ensureDB, saveDBSync, addAuditLog } from './js/api.js';
+    import { renderAppShell, showToast } from './js/main.js';
+
+    const user = requireRole(['lecturer', 'admin']);
+    if (user) {
+      renderAppShell({
+        role: user.role,
+        activeId: 'dashboard',
+        title: 'Bảng điều khiển Giảng viên',
+        subtitle: `${user.name} • ${user.department || 'Khoa Toán - Thống kê'}`
+      });
+
+      const db = await ensureDB();
+      const students = db.users.filter((u) => u.role === 'student');
+      const pendingSubs = (db.submissions || []).filter((s) => s.status === 'pending').length;
+
+      document.getElementById('gv-kpis').innerHTML = `
+        <div class="kpi-card"><span class="kpi-label">Lớp phụ trách</span><span class="kpi-value">${(db.classes || []).length}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Sinh viên</span><span class="kpi-value">${students.length}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Bộ dữ liệu mẫu</span><span class="kpi-value">${(db.datasets || []).length}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Bài nộp chờ chấm</span><span class="kpi-value" style="color:var(--warning);">${pendingSubs}</span></div>
+      `;
+
+      document.getElementById('gv-students').innerHTML = students.map((sv) => `
+        <tr>
+          <td class="font-mono">${sv.code}</td>
+          <td><strong>${sv.name}</strong></td>
+          <td>${sv.className}</td>
+          <td class="font-mono">${sv.attendanceScore ?? 0}</td>
+          <td class="font-mono">${sv.assignmentScore ?? 0}</td>
+        </tr>
+      `).join('');
+
+      const chapSel = document.getElementById('le-chap');
+      (db.chapters || []).forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = `${c.code}: ${c.title}`;
+        chapSel.appendChild(opt);
+      });
+
+      function loadChapterIntoEditor() {
+        const ch = db.chapters.find((c) => c.id === parseInt(chapSel.value, 10));
+        if (ch) {
+          document.getElementById('le-theory').value = ch.theory;
+          document.getElementById('le-example').value = ch.example;
+        }
+      }
+      chapSel.addEventListener('change', loadChapterIntoEditor);
+      loadChapterIntoEditor();
+
+      document.getElementById('lesson-editor-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ch = db.chapters.find((c) => c.id === parseInt(chapSel.value, 10));
+        if (ch) {
+          ch.theory = document.getElementById('le-theory').value.trim();
+          ch.example = document.getElementById('le-example').value.trim();
+          saveDBSync(db);
+          addAuditLog(`${user.code || user.name}`, `Xuất bản cập nhật bài giảng ${ch.code}`);
+          showToast(`Đã lưu & xuất bản nội dung ${ch.code}!`, 'success');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

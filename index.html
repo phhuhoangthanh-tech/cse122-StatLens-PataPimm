@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StatLens — Học Xác suất Thống kê bằng hình ảnh trực quan</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+</head>
+<body>
+  <header id="public-header"></header>
+
+  <main class="app-content" style="max-width:1240px;">
+    <!-- Hero -->
+    <section class="card" style="padding:2rem;background:linear-gradient(135deg,#FFFFFF 0%,#F0F4FF 100%);">
+      <div class="grid grid-2 items-center">
+        <div>
+          <span class="badge badge-primary mb-2">Nền tảng EdTech Xác suất &amp; Thống kê</span>
+          <h1 style="font-size:2.1rem;line-height:1.2;margin-bottom:0.75rem;">
+            Học Xác suất Thống kê bằng hình ảnh trực quan.
+          </h1>
+          <p style="color:var(--muted);font-size:1.02rem;margin-bottom:1.25rem;">
+            “Học thống kê bằng cách nhìn, thực hành và khám phá.” — Kết hợp giáo trình 8 chương có cảnh báo lỗi sai, phòng thí nghiệm phân phối động và máy tính giải thích từng bước.
+          </p>
+          <div class="flex wrap gap-2">
+            <a href="./login.html" class="btn btn-primary">Trải nghiệm ngay (4 vai trò)</a>
+            <a href="./pages/visitor/visitor-distribution-preview.html" class="btn btn-secondary">Thử biểu đồ phân phối</a>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="padding:1rem;">
+            <div class="flex justify-between items-center mb-2">
+              <strong style="font-size:0.9rem;">Đường cong chuông tương tác N(μ, σ²)</strong>
+              <span class="badge badge-violet font-mono" id="hero-dist-label">μ = 0.0, σ = 1.0</span>
+            </div>
+            <div id="hero-bell-chart"></div>
+            <div class="grid grid-2 mt-2" style="gap:0.75rem;">
+              <div>
+                <label class="form-label" style="font-size:0.78rem;">Trung bình μ: <span id="lbl-mu" class="font-mono">0</span></label>
+                <input type="range" id="hero-mu" min="-2" max="2" step="0.2" value="0" style="width:100%;" />
+              </div>
+              <div>
+                <label class="form-label" style="font-size:0.78rem;">Độ lệch chuẩn σ: <span id="lbl-sigma" class="font-mono">1</span></label>
+                <input type="range" id="hero-sigma" min="0.5" max="2" step="0.1" value="1" style="width:100%;" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="mt-6">
+      <h2 class="mb-3">Điểm nổi bật của StatLens</h2>
+      <div class="grid grid-4">
+        <div class="card">
+          <img src="./assets/images/icons/icon-lab.svg" alt="Visual Lab" width="36" height="36" class="mb-2" />
+          <div class="badge badge-primary mb-2">01 • Visual Lab</div>
+          <h3 style="font-size:1rem;">Phòng thí nghiệm phân phối</h3>
+          <p style="font-size:0.88rem;color:var(--muted);">Kéo thanh trượt tham số để quan sát ngay đường cong Chuẩn, Nhị thức, Poisson, Student's t và Chi-square.</p>
+        </div>
+        <div class="card">
+          <img src="./assets/images/icons/icon-calculator.svg" alt="Smart Calculator" width="36" height="36" class="mb-2" />
+          <div class="badge badge-success mb-2">02 • Smart Calculator</div>
+          <h3 style="font-size:1rem;">Máy tính giải từng bước</h3>
+          <p style="font-size:0.88rem;color:var(--muted);">Tính thống kê mô tả, khoảng tin cậy 90%/95%/99% và kiểm định giả thuyết với 7 bước giải thích tiếng Việt.</p>
+        </div>
+        <div class="card">
+          <img src="./assets/images/icons/icon-dna.svg" alt="Error DNA" width="36" height="36" class="mb-2" />
+          <div class="badge badge-danger mb-2">03 • Error DNA</div>
+          <h3 style="font-size:1rem;">Nhận diện lỗi sai thường gặp</h3>
+          <p style="font-size:0.88rem;color:var(--muted);">Phân loại lỗi sai công thức, điều kiện áp dụng, phép tính, suy luận và gợi ý ôn tập đúng trọng tâm.</p>
+        </div>
+        <div class="card">
+          <img src="./assets/images/icons/icon-detective.svg" alt="Statistical Detective" width="36" height="36" class="mb-2" />
+          <div class="badge badge-violet mb-2">04 • Detective</div>
+          <h3 style="font-size:1rem;">Thám tử Thống kê</h3>
+          <p style="font-size:0.88rem;color:var(--muted);">Giải quyết các tình huống dữ liệu thực tế như chi tiêu sinh viên, điểm thi hai lớp và kiểm định chất lượng.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-2 mt-4">
+        <div class="card flex items-center gap-3">
+          <img src="./assets/images/statlens-hero-notebook.jpg" alt="Modern Statistics Notebook" style="width:140px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--border);" />
+          <div>
+            <h3 style="font-size:0.98rem;">Trải nghiệm Sổ tay Thống kê Hiện đại</h3>
+            <p style="font-size:0.85rem;color:var(--muted);margin:0;">Kết hợp công thức KaTeX sắc nét, ví dụ thực tế và cảnh báo lỗi sai lặp lại theo từng chương.</p>
+          </div>
+        </div>
+        <div class="card flex items-center gap-3">
+          <img src="./assets/images/statlens-detective.jpg" alt="Statistical Detective" style="width:140px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--border);" />
+          <div>
+            <h3 style="font-size:0.98rem;">Điều tra dữ liệu thực tế</h3>
+            <p style="font-size:0.85rem;color:var(--muted);margin:0;">Thực hành trên bộ dữ liệu mẫu chi tiêu, điểm thi và kiểm định chất lượng sản phẩm.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Sample Calculator + Curriculum Preview -->
+    <section class="grid grid-2 mt-6">
+      <div class="card">
+        <h2 class="card-title">Máy tính mẫu nhanh (Khách)</h2>
+        <p class="card-subtitle mb-3">Nhập dãy số cách nhau bởi dấu phẩy để xem thống kê mô tả tức thì.</p>
+        <div class="form-group">
+          <input id="guest-calc-input" class="form-control font-mono" value="7.5, 8.0, 6.5, 9.0, 7.0, 8.5, 7.5" />
+        </div>
+        <button id="btn-guest-calc" class="btn btn-primary btn-sm">Tính toán ngay</button>
+        <div id="guest-calc-out" class="mt-3"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Xem trước giáo trình 8 chương</h2>
+        <p class="card-subtitle mb-3">Lộ trình từ xác suất cơ bản đến kiểm định và tương quan.</p>
+        <div id="guest-chapters" class="flex-col gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Learning Roadmap -->
+    <section class="card mt-6">
+      <div class="flex justify-between items-center wrap gap-2 mb-3">
+        <div>
+          <h2 class="card-title">Lộ trình học đề xuất trên StatLens</h2>
+          <p class="card-subtitle">4 bước tiếp cận trực quan dành cho sinh viên năm 2.</p>
+        </div>
+        <a href="./pages/visitor/visitor-topic-feedback.html" class="btn btn-soft btn-sm">Góp ý chủ đề cần bổ sung</a>
+      </div>
+      <div class="grid grid-4">
+        <div class="notebook-callout"><strong>Bước 1:</strong> Đọc lý thuyết &amp; cảnh báo lỗi sai từng chương.</div>
+        <div class="notebook-callout success"><strong>Bước 2:</strong> Thử nghiệm tham số trên Visual Lab.</div>
+        <div class="notebook-callout violet"><strong>Bước 3:</strong> Thực hành tính từng bước trên bộ dữ liệu mẫu.</div>
+        <div class="notebook-callout warning"><strong>Bước 4:</strong> Làm bài tập mở khóa chương &amp; xem Error DNA.</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { renderPublicHeader } from './js/main.js';
+    import { ensureDB } from './js/api.js';
+    import { renderDistributionSVG } from './js/modules/distribution.js';
+    import { parseDatasetInput, computeDescriptiveStats } from './js/modules/calculator.js';
+
+    renderPublicHeader('home');
+
+    const muSlider = document.getElementById('hero-mu');
+    const sigmaSlider = document.getElementById('hero-sigma');
+    const chartEl = document.getElementById('hero-bell-chart');
+
+    function updateHeroChart() {
+      const mu = parseFloat(muSlider.value);
+      const sigma = parseFloat(sigmaSlider.value);
+      document.getElementById('lbl-mu').textContent = mu.toFixed(1);
+      document.getElementById('lbl-sigma').textContent = sigma.toFixed(1);
+      document.getElementById('hero-dist-label').textContent = `μ = ${mu.toFixed(1)}, σ = ${sigma.toFixed(1)}`;
+      renderDistributionSVG(chartEl, {
+        type: 'normal',
+        params: { mu, sigma },
+        shadeRange: [mu - sigma, mu + sigma]
+      });
+    }
+    muSlider.addEventListener('input', updateHeroChart);
+    sigmaSlider.addEventListener('input', updateHeroChart);
+    updateHeroChart();
+
+    function runGuestCalc() {
+      const parsed = parseDatasetInput(document.getElementById('guest-calc-input').value);
+      const out = document.getElementById('guest-calc-out');
+      if (parsed.error) {
+        out.innerHTML = `<div class="form-error">${parsed.error}</div>`;
+        return;
+      }
+      const s = computeDescriptiveStats(parsed.values);
+      out.innerHTML = `
+        <div class="grid grid-3" style="gap:0.5rem;">
+          <div class="kpi-card"><span class="kpi-label">Cỡ mẫu (n)</span><span class="kpi-value" style="font-size:1.15rem;">${s.n}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Trung bình (x̄)</span><span class="kpi-value" style="font-size:1.15rem;">${s.mean.toFixed(3)}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Độ lệch chuẩn (s)</span><span class="kpi-value" style="font-size:1.15rem;">${s.sampleSD.toFixed(3)}</span></div>
+        </div>
+      `;
+    }
+    document.getElementById('btn-guest-calc').addEventListener('click', runGuestCalc);
+    runGuestCalc();
+
+    const db = await ensureDB();
+    document.getElementById('guest-chapters').innerHTML = (db.chapters || []).slice(0, 6).map((ch) => `
+      <div class="flex justify-between items-center" style="padding:0.45rem 0.65rem;border:1px solid var(--border);border-radius:8px;font-size:0.86rem;">
+        <span><strong>${ch.code}:</strong> ${ch.title}</span>
+        <span class="badge badge-muted">Xem trước</span>
+      </div>
+    `).join('') + `<div style="font-size:0.82rem;color:var(--muted);margin-top:0.25rem;">...và 2 chương nâng cao sau khi đăng nhập Sinh viên.</div>`;
+  </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xem biểu đồ mẫu (Khách) — StatLens</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <header id="public-header"></header>
+  <main class="app-content" style="max-width:1040px;">
+    <div class="card">
+      <div class="flex justify-between items-center wrap gap-2 mb-3">
+        <div>
+          <h1>Xem trước Biểu đồ Phân phối (Chế độ Khách)</h1>
+          <p class="card-subtitle">Thử điều chỉnh tham số phân phối Chuẩn và Nhị thức.</p>
+        </div>
+        <a href="../../login.html" class="btn btn-primary btn-sm">Đăng nhập để mở đủ 5 phân phối</a>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-dist="normal">Phân phối Chuẩn N(μ, σ²)</button>
+        <button class="tab-btn" data-dist="binomial">Phân phối Nhị thức B(n, p)</button>
+      </div>
+
+      <div class="grid grid-3">
+        <div class="card" style="background:var(--surface-subtle);">
+          <div id="controls-normal">
+            <div class="form-group">
+              <label class="form-label">Trung bình μ: <span id="v-mu" class="font-mono">0</span></label>
+              <input type="range" id="in-mu" min="-3" max="3" step="0.2" value="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Độ lệch chuẩn σ: <span id="v-sigma" class="font-mono">1</span></label>
+              <input type="range" id="in-sigma" min="0.4" max="2.5" step="0.1" value="1" />
+            </div>
+          </div>
+          <div id="controls-binomial" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">Số phép thử n: <span id="v-n" class="font-mono">12</span></label>
+              <input type="range" id="in-n" min="2" max="25" step="1" value="12" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Xác suất thành công p: <span id="v-p" class="font-mono">0.5</span></label>
+              <input type="range" id="in-p" min="0.1" max="0.9" step="0.05" value="0.5" />
+            </div>
+          </div>
+          <div class="notebook-callout" id="preview-explain" style="font-size:0.85rem;"></div>
+        </div>
+        <div class="chart-box" style="grid-column:span 2;" id="preview-chart"></div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderPublicHeader } from '../../js/main.js';
+    import { renderDistributionSVG } from '../../js/modules/distribution.js';
+
+    renderPublicHeader('preview');
+    let currentDist = 'normal';
+
+    function draw() {
+      const chart = document.getElementById('preview-chart');
+      const explain = document.getElementById('preview-explain');
+      if (currentDist === 'normal') {
+        const mu = parseFloat(document.getElementById('in-mu').value);
+        const sigma = parseFloat(document.getElementById('in-sigma').value);
+        document.getElementById('v-mu').textContent = mu.toFixed(1);
+        document.getElementById('v-sigma').textContent = sigma.toFixed(1);
+        renderDistributionSVG(chart, { type: 'normal', params: { mu, sigma }, shadeRange: [mu - sigma, mu + sigma] });
+        explain.innerHTML = `<strong>Ý nghĩa:</strong> Vùng tô xanh là khoảng μ ± σ = [${(mu - sigma).toFixed(2)}, ${(mu + sigma).toFixed(2)}], chiếm ~68.27% diện tích.`;
+      } else {
+        const n = parseInt(document.getElementById('in-n').value, 10);
+        const p = parseFloat(document.getElementById('in-p').value);
+        document.getElementById('v-n').textContent = n;
+        document.getElementById('v-p').textContent = p.toFixed(2);
+        renderDistributionSVG(chart, { type: 'binomial', params: { n, p } });
+        explain.innerHTML = `<strong>Ý nghĩa:</strong> Kỳ vọng E(X) = np = ${(n * p).toFixed(2)}, độ lệch chuẩn σ = ${Math.sqrt(n * p * (1 - p)).toFixed(2)}.`;
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        currentDist = b.dataset.dist;
+        document.getElementById('controls-normal').style.display = currentDist === 'normal' ? 'block' : 'none';
+        document.getElementById('controls-binomial').style.display = currentDist === 'binomial' ? 'block' : 'none';
+        draw();
+      });
+    });
+
+    ['in-mu', 'in-sigma', 'in-n', 'in-p'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', draw);
+    });
+    draw();
+  </script>
+</body>
+</html>

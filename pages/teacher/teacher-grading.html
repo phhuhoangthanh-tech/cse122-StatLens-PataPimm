@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chấm bài & Phản hồi — StatLens</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="card">
+        <h2 class="card-title mb-3">Danh sách bài nộp của Sinh viên</h2>
+        <div id="sub-list" class="flex-col gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireRole, ensureDB, saveDBSync, addAuditLog } from '../../js/api.js';
+    import { renderAppShell, showToast } from '../../js/main.js';
+
+    const user = requireRole(['lecturer', 'admin']);
+    if (user) {
+      renderAppShell({ role: user.role, activeId: 'grading', title: 'Chấm bài & Phản hồi', subtitle: 'Xem bài nộp, chấm điểm và nhận xét lập luận của sinh viên' });
+      const db = await ensureDB();
+
+      function renderSubs() {
+        const list = document.getElementById('sub-list');
+        list.innerHTML = (db.submissions || []).map((s) => `
+          <div class="card" style="background:var(--surface-subtle);">
+            <div class="flex justify-between items-center wrap gap-2 mb-2">
+              <div>
+                <strong>${s.studentName} (${s.className})</strong> — ${s.title}
+                <div style="font-size:0.78rem;color:var(--muted);">Nộp lúc: ${s.submittedAt}</div>
+              </div>
+              <span class="badge ${s.status === 'graded' ? 'badge-success' : 'badge-warning'}">${s.status === 'graded' ? 'Đã chấm: ' + s.score + 'đ' : 'Chờ chấm'}</span>
+            </div>
+            <div class="notebook-callout font-mono" style="font-size:0.86rem;">${s.answer}</div>
+            <div class="grid grid-3 mt-2" style="gap:0.5rem;">
+              <input type="number" step="0.5" min="0" max="10" class="form-control font-mono gr-score" data-id="${s.id}" value="${s.score ?? ''}" placeholder="Điểm (0-10)" />
+              <input type="text" class="form-control gr-fb" data-id="${s.id}" value="${s.feedback || ''}" placeholder="Nhận xét cách suy luận..." style="grid-column:span 2;" />
+            </div>
+            <button class="btn btn-primary btn-sm mt-2 gr-save" data-id="${s.id}">Lưu điểm &amp; Phản hồi</button>
+          </div>
+        `).join('');
+
+        document.querySelectorAll('.gr-save').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            const sub = db.submissions.find((x) => x.id === id);
+            const scoreVal = parseFloat(document.querySelector(`.gr-score[data-id="${id}"]`).value);
+            const fbVal = document.querySelector(`.gr-fb[data-id="${id}"]`).value.trim();
+            if (Number.isNaN(scoreVal) || scoreVal < 0 || scoreVal > 10) {
+              return showToast('Điểm phải nằm trong khoảng 0 đến 10.', 'danger');
+            }
+            sub.score = scoreVal;
+            sub.feedback = fbVal;
+            sub.status = 'graded';
+            saveDBSync(db);
+            addAuditLog(`${user.code || user.name}`, `Chấm bài ${sub.studentName}: ${scoreVal}đ`);
+            showToast('Đã lưu điểm & phản hồi!', 'success');
+            renderSubs();
+          });
+        });
+      }
+      renderSubs();
+    }
+  </script>
+</body>
+</html>
