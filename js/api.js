@@ -34,9 +34,9 @@ async function fetchSeedJson() {
     return {
       meta: { appName: 'StatLens', slogan: 'Học thống kê bằng cách nhìn, thực hành và khám phá.' },
       users: [
-        { id: 'sv-01', role: 'student', name: 'Nguyễn Minh Anh', code: '23110123', className: '23CT1', email: 'minhanh.23110123@sv.edu.vn', status: 'active', attendanceScore: 9.5, assignmentScore: 8.6, quizScore: 8.8 },
-        { id: 'gv-01', role: 'lecturer', name: 'TS. Phạm Hoàng Nam', code: 'GV001', phone: '0912345678', department: 'Khoa Toán - Thống kê', email: 'nam.pham@gv.edu.vn', status: 'active' },
-        { id: 'ad-01', role: 'admin', name: 'Quản trị viên Hệ thống', githubHandle: 'statlens-admin-demo', email: 'admin@statlens.edu.vn', status: 'active' }
+        { id: 'sv-01', role: 'student', name: 'Hoàng Thanh Phú', code: '23110123', className: '23CT1', email: 'thanhphu.23110123@sv.edu.vn', status: 'active', attendanceScore: 9.5, assignmentScore: 8.6, quizScore: 8.8 },
+        { id: 'gv-01', role: 'lecturer', name: 'Nguyễn Quang Huy', code: 'GV001', phone: '0912345678', department: 'Khoa Toán - Thống kê', email: 'huy.nguyen@gv.edu.vn', status: 'active' },
+        { id: 'ad-01', role: 'admin', name: 'Nguyễn Việt Hoàn', githubHandle: 'statlens-admin-demo', email: 'admin@statlens.edu.vn', status: 'active' }
       ],
       classes: [{ id: '23CT1', name: 'Lớp 23CT1 - Xác suất Thống kê', lecturerId: 'gv-01', studentCount: 42, schedule: 'Thứ 2 (Tiết 1-3)' }],
       chapters: [],
@@ -236,7 +236,7 @@ export async function loginAdminGithubDemo(githubHandle = 'statlens-admin-demo')
   const db = await ensureDB();
   const found = db.users.find((u) => u.role === 'admin');
   const user = {
-    ...(found || { id: 'ad-01', role: 'admin', name: 'Quản trị viên Hệ thống', email: 'admin@statlens.edu.vn' }),
+    ...(found || { id: 'ad-01', role: 'admin', name: 'Nguyễn Việt Hoàn', email: 'admin@statlens.edu.vn' }),
     githubHandle
   };
   setCurrentUser(user);

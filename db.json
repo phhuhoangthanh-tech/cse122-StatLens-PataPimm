@@ -8,7 +8,7 @@
     {
       "id": "sv-01",
       "role": "student",
-      "name": "Nguyễn Minh Anh",
+      "name": "Hoàng Thanh Phú",
       "code": "23110123",
       "className": "23CT1",
       "email": "minhanh.23110123@sv.edu.vn",
@@ -44,7 +44,7 @@
     {
       "id": "gv-01",
       "role": "lecturer",
-      "name": "TS. Phạm Hoàng Nam",
+      "name": "Nguyễn Quang Huy",
       "code": "GV001",
       "phone": "0912345678",
       "department": "Khoa Toán - Thống kê",
@@ -54,7 +54,7 @@
     {
       "id": "ad-01",
       "role": "admin",
-      "name": "Quản trị viên Hệ thống",
+      "name": "Nguyễn Việt Hoàn",
       "githubHandle": "statlens-admin-demo",
       "email": "admin@statlens.edu.vn",
       "status": "active"
@@ -517,7 +517,7 @@
     {
       "id": "sub-1",
       "studentId": "sv-01",
-      "studentName": "Nguyễn Minh Anh",
+      "studentName": "Hoàng Thanh Phú",
       "className": "23CT1",
       "title": "Bài tập Chương 4: Chuẩn hóa Z-score",
       "answer": "Z = (8.5 - 7.0)/1.0 = 1.5, xác suất đạt từ 8.5 trở lên khoảng 6.68%.",
@@ -543,7 +543,7 @@
     {
       "id": "att-1",
       "studentId": "sv-01",
-      "studentName": "Nguyễn Minh Anh",
+      "studentName": "Hoàng Thanh Phú",
       "studentCode": "23110123",
       "className": "23CT1",
       "session": "Buổi 8 - Khoảng tin cậy",
@@ -584,13 +584,13 @@
     }
   ],
   "examActivities": [
-    { "id": "exa-1", "studentId": "sv-01", "studentName": "Nguyễn Minh Anh", "exam": "Kiểm tra giữa kỳ", "tabSwitches": 0, "durationMin": 24, "score": 8.8, "signal": "normal" },
+    { "id": "exa-1", "studentId": "sv-01", "studentName": "Hoàng Thanh Phú", "exam": "Kiểm tra giữa kỳ", "tabSwitches": 0, "durationMin": 24, "score": 8.8, "signal": "normal" },
     { "id": "exa-2", "studentId": "sv-02", "studentName": "Trần Quốc Bảo", "exam": "Kiểm tra giữa kỳ", "tabSwitches": 4, "durationMin": 6, "score": 7.8, "signal": "review_fast_submit" }
   ],
   "auditLogs": [
-    { "id": "log-1", "time": "2026-12-01 09:10", "actor": "GV001 (TS. Phạm Hoàng Nam)", "action": "Cập nhật bài giảng Chương 6: Khoảng tin cậy" },
+    { "id": "log-1", "time": "2026-12-01 09:10", "actor": "GV001 (Nguyễn Quang Huy)", "action": "Cập nhật bài giảng Chương 6: Khoảng tin cậy" },
     { "id": "log-2", "time": "2026-12-01 10:25", "actor": "statlens-admin-demo", "action": "Xem báo cáo tín hiệu điểm danh buổi 8 (cần xem xét thủ công)" },
-    { "id": "log-3", "time": "2026-12-01 14:05", "actor": "23110123 (Nguyễn Minh Anh)", "action": "Hoàn thành nhiệm vụ Statistical Detective #1" }
+    { "id": "log-3", "time": "2026-12-01 14:05", "actor": "23110123 (Hoàng Thanh Phú)", "action": "Hoàn thành nhiệm vụ Statistical Detective #1" }
   ],
   "guestFeedback": [
     { "id": "fb-1", "author": "Bạn đọc ẩn danh", "topic": "Phân phối Poisson", "message": "Mong có thêm ví dụ thực tế về hàng đợi ở siêu thị.", "createdAt": "2026-11-29" }
