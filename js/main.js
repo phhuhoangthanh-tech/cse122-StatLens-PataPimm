@@ -189,6 +189,27 @@ export function renderPublicHeader(activeId = 'home') {
   `;
 }
 
+export function renderPublicFooter() {
+  const footer = document.getElementById('public-footer');
+  if (!footer) return;
+  footer.className = 'site-footer';
+  footer.innerHTML = `
+    <div class="site-footer-inner">
+      <a class="foot-brand" href="${resolvePath('index.html')}">
+        <img src="${resolvePath('assets/images/icons/logo-bell-curve.svg')}" alt="" width="26" height="26" />
+        <span>StatLens</span>
+      </a>
+      <nav aria-label="Liên kết chân trang">
+        <a href="${resolvePath('index.html')}">Trang chủ</a>
+        <a href="${resolvePath('pages/visitor/visitor-distribution-preview.html')}">Biểu đồ mẫu</a>
+        <a href="${resolvePath('pages/visitor/visitor-topic-feedback.html')}">Góp ý chủ đề</a>
+        <a href="${resolvePath('login.html')}">Đăng nhập</a>
+      </nav>
+      <small>Đồ án CSE122 · Nhóm PataPimm</small>
+    </div>
+  `;
+}
+
 export function renderKatexIn(container = document) {
   if (typeof window.katex === 'undefined') return;
   container.querySelectorAll('[data-katex]').forEach((el) => {

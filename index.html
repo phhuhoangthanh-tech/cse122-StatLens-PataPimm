@@ -4,194 +4,236 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StatLens — Học Xác suất Thống kê bằng hình ảnh trực quan</title>
+  <meta name="description" content="StatLens giới thiệu khóa Xác suất Thống kê với phòng thí nghiệm phân phối, máy tính giải từng bước và kiểm định giả thuyết." />
   <link rel="icon" type="image/svg+xml" href="./assets/images/icons/logo-bell-curve.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/guest.css" />
 </head>
-<body>
+<body class="guest-body">
   <header id="public-header"></header>
 
-  <main class="app-content" style="max-width:1240px;">
-    <!-- Hero -->
-    <section class="card" style="padding:2rem;background:linear-gradient(135deg,#FFFFFF 0%,#F0F4FF 100%);">
-      <div class="grid grid-2 items-center">
-        <div>
-          <span class="badge badge-primary mb-2">Nền tảng EdTech Xác suất &amp; Thống kê</span>
-          <h1 style="font-size:2.1rem;line-height:1.2;margin-bottom:0.75rem;">
-            Học Xác suất Thống kê bằng hình ảnh trực quan.
-          </h1>
-          <p style="color:var(--muted);font-size:1.02rem;margin-bottom:1.25rem;">
-            “Học thống kê bằng cách nhìn, thực hành và khám phá.” — Kết hợp giáo trình 8 chương có cảnh báo lỗi sai, phòng thí nghiệm phân phối động và máy tính giải thích từng bước.
-          </p>
-          <div class="flex wrap gap-2">
-            <a href="./login.html" class="btn btn-primary">Trải nghiệm ngay (4 vai trò)</a>
-            <a href="./pages/visitor/visitor-distribution-preview.html" class="btn btn-secondary">Thử biểu đồ phân phối</a>
-          </div>
+  <main class="guest-main">
+    <section class="guest-hero" aria-labelledby="hero-title">
+      <div>
+        <span class="guest-eyebrow">Khóa học Xác suất &amp; Thống kê</span>
+        <h1 id="hero-title">
+          Nhìn thấy Xác suất.<br />
+          <span class="accent">Hiểu được Thống kê.</span>
+        </h1>
+        <p class="guest-lead">
+          StatLens biến công thức trừu tượng thành đồ thị tương tác, lời giải từng bước và cảnh báo
+          lỗi sai thường gặp — để sinh viên năm 2 thật sự hiểu bài thay vì học thuộc.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="./pages/visitor/visitor-distribution-preview.html">
+            Xem biểu đồ mẫu
+          </a>
+          <a class="btn btn-secondary btn-lg" href="./pages/visitor/visitor-topic-feedback.html">
+            Góp ý chủ đề
+          </a>
         </div>
-        <div>
-          <div class="card" style="padding:1rem;">
-            <div class="flex justify-between items-center mb-2">
-              <strong style="font-size:0.9rem;">Đường cong chuông tương tác N(μ, σ²)</strong>
-              <span class="badge badge-violet font-mono" id="hero-dist-label">μ = 0.0, σ = 1.0</span>
-            </div>
-            <div id="hero-bell-chart"></div>
-            <div class="grid grid-2 mt-2" style="gap:0.75rem;">
-              <div>
-                <label class="form-label" style="font-size:0.78rem;">Trung bình μ: <span id="lbl-mu" class="font-mono">0</span></label>
-                <input type="range" id="hero-mu" min="-2" max="2" step="0.2" value="0" style="width:100%;" />
-              </div>
-              <div>
-                <label class="form-label" style="font-size:0.78rem;">Độ lệch chuẩn σ: <span id="lbl-sigma" class="font-mono">1</span></label>
-                <input type="range" id="hero-sigma" min="0.5" max="2" step="0.1" value="1" style="width:100%;" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Features -->
-    <section class="mt-6">
-      <h2 class="mb-3">Điểm nổi bật của StatLens</h2>
-      <div class="grid grid-4">
-        <div class="card">
-          <img src="./assets/images/icons/icon-lab.svg" alt="Visual Lab" width="36" height="36" class="mb-2" />
-          <div class="badge badge-primary mb-2">01 • Visual Lab</div>
-          <h3 style="font-size:1rem;">Phòng thí nghiệm phân phối</h3>
-          <p style="font-size:0.88rem;color:var(--muted);">Kéo thanh trượt tham số để quan sát ngay đường cong Chuẩn, Nhị thức, Poisson, Student's t và Chi-square.</p>
-        </div>
-        <div class="card">
-          <img src="./assets/images/icons/icon-calculator.svg" alt="Smart Calculator" width="36" height="36" class="mb-2" />
-          <div class="badge badge-success mb-2">02 • Smart Calculator</div>
-          <h3 style="font-size:1rem;">Máy tính giải từng bước</h3>
-          <p style="font-size:0.88rem;color:var(--muted);">Tính thống kê mô tả, khoảng tin cậy 90%/95%/99% và kiểm định giả thuyết với 7 bước giải thích tiếng Việt.</p>
-        </div>
-        <div class="card">
-          <img src="./assets/images/icons/icon-dna.svg" alt="Error DNA" width="36" height="36" class="mb-2" />
-          <div class="badge badge-danger mb-2">03 • Error DNA</div>
-          <h3 style="font-size:1rem;">Nhận diện lỗi sai thường gặp</h3>
-          <p style="font-size:0.88rem;color:var(--muted);">Phân loại lỗi sai công thức, điều kiện áp dụng, phép tính, suy luận và gợi ý ôn tập đúng trọng tâm.</p>
-        </div>
-        <div class="card">
-          <img src="./assets/images/icons/icon-detective.svg" alt="Statistical Detective" width="36" height="36" class="mb-2" />
-          <div class="badge badge-violet mb-2">04 • Detective</div>
-          <h3 style="font-size:1rem;">Thám tử Thống kê</h3>
-          <p style="font-size:0.88rem;color:var(--muted);">Giải quyết các tình huống dữ liệu thực tế như chi tiêu sinh viên, điểm thi hai lớp và kiểm định chất lượng.</p>
-        </div>
+        <span class="mode-chip">Bạn đang xem với vai trò <strong>Khách</strong> · chỉ đọc, không cần tài khoản</span>
+        <p class="hero-meta">
+          <span>8 chương lý thuyết</span>
+          <span>2 phân phối xem trước</span>
+          <span>Lưu tiến độ khi đăng nhập</span>
+        </p>
       </div>
 
-      <div class="grid grid-2 mt-4">
-        <div class="card flex items-center gap-3">
-          <img src="./assets/images/statlens-hero-notebook.jpg" alt="Modern Statistics Notebook" style="width:140px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--border);" />
+      <aside class="hero-panel" aria-label="Minh họa phân phối chuẩn tương tác">
+        <div class="hero-panel-head">
           <div>
-            <h3 style="font-size:0.98rem;">Trải nghiệm Sổ tay Thống kê Hiện đại</h3>
-            <p style="font-size:0.85rem;color:var(--muted);margin:0;">Kết hợp công thức KaTeX sắc nét, ví dụ thực tế và cảnh báo lỗi sai lặp lại theo từng chương.</p>
+            <h2>Phòng thí nghiệm phân phối</h2>
+            <p>Kéo tham số để thấy đường cong thay đổi ngay lập tức</p>
           </div>
+          <span class="badge badge-violet font-mono" id="hero-dist-label" aria-live="polite">N(0.0, 1.0²)</span>
         </div>
-        <div class="card flex items-center gap-3">
-          <img src="./assets/images/statlens-detective.jpg" alt="Statistical Detective" style="width:140px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--border);" />
+
+        <div class="hero-chart">
+          <div id="hero-bell-chart"></div>
+        </div>
+
+        <div class="hero-controls">
           <div>
-            <h3 style="font-size:0.98rem;">Điều tra dữ liệu thực tế</h3>
-            <p style="font-size:0.85rem;color:var(--muted);margin:0;">Thực hành trên bộ dữ liệu mẫu chi tiêu, điểm thi và kiểm định chất lượng sản phẩm.</p>
+            <div class="control-label">
+              <label for="hero-mu">Trung bình μ</label>
+              <output id="hero-mu-val" for="hero-mu">0.0</output>
+            </div>
+            <input class="slider" type="range" id="hero-mu" min="-2" max="2" step="0.2" value="0" />
+          </div>
+          <div>
+            <div class="control-label">
+              <label for="hero-sigma">Độ lệch chuẩn σ</label>
+              <output id="hero-sigma-val" for="hero-sigma">1.0</output>
+            </div>
+            <input class="slider" type="range" id="hero-sigma" min="0.5" max="2" step="0.1" value="1" />
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- Quick Sample Calculator + Curriculum Preview -->
-    <section class="grid grid-2 mt-6">
-      <div class="card">
-        <h2 class="card-title">Máy tính mẫu nhanh (Khách)</h2>
-        <p class="card-subtitle mb-3">Nhập dãy số cách nhau bởi dấu phẩy để xem thống kê mô tả tức thì.</p>
-        <div class="form-group">
-          <input id="guest-calc-input" class="form-control font-mono" value="7.5, 8.0, 6.5, 9.0, 7.0, 8.5, 7.5" />
+        <div class="hero-stats">
+          <div class="hero-stat"><span>Khoảng μ ± σ</span><strong id="hero-range">[−1.0, 1.0]</strong></div>
+          <div class="hero-stat"><span>Xác suất</span><strong>68.27%</strong></div>
+          <div class="hero-stat"><span>Chế độ</span><strong>Khách</strong></div>
         </div>
-        <button id="btn-guest-calc" class="btn btn-primary btn-sm">Tính toán ngay</button>
-        <div id="guest-calc-out" class="mt-3"></div>
-      </div>
 
-      <div class="card">
-        <h2 class="card-title">Xem trước giáo trình 8 chương</h2>
-        <p class="card-subtitle mb-3">Lộ trình từ xác suất cơ bản đến kiểm định và tương quan.</p>
-        <div id="guest-chapters" class="flex-col gap-2"></div>
-      </div>
+        <a class="hero-panel-link" href="./pages/visitor/visitor-distribution-preview.html">
+          Mở phòng thí nghiệm đầy đủ →
+        </a>
+      </aside>
     </section>
 
-    <!-- Learning Roadmap -->
-    <section class="card mt-6">
-      <div class="flex justify-between items-center wrap gap-2 mb-3">
+    <section class="section" aria-labelledby="modules-title">
+      <div class="section-head">
         <div>
-          <h2 class="card-title">Lộ trình học đề xuất trên StatLens</h2>
-          <p class="card-subtitle">4 bước tiếp cận trực quan dành cho sinh viên năm 2.</p>
+          <p class="section-kicker">Ba module cốt lõi</p>
+          <h2 id="modules-title">Học bằng cách nhìn, tính và kiểm chứng</h2>
+          <p>Đúng với lộ trình môn học: quan sát phân phối, tính toán có lời giải, rồi kiểm định giả thuyết trên dữ liệu thật.</p>
         </div>
-        <a href="./pages/visitor/visitor-topic-feedback.html" class="btn btn-soft btn-sm">Góp ý chủ đề cần bổ sung</a>
       </div>
-      <div class="grid grid-4">
-        <div class="notebook-callout"><strong>Bước 1:</strong> Đọc lý thuyết &amp; cảnh báo lỗi sai từng chương.</div>
-        <div class="notebook-callout success"><strong>Bước 2:</strong> Thử nghiệm tham số trên Visual Lab.</div>
-        <div class="notebook-callout violet"><strong>Bước 3:</strong> Thực hành tính từng bước trên bộ dữ liệu mẫu.</div>
-        <div class="notebook-callout warning"><strong>Bước 4:</strong> Làm bài tập mở khóa chương &amp; xem Error DNA.</div>
+
+      <div class="module-grid">
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-icon"><img src="./assets/images/icons/icon-lab.svg" alt="" width="26" height="26" /></span>
+            <span class="badge badge-primary">Xem trước</span>
+          </div>
+          <h3>Phòng thí nghiệm phân phối</h3>
+          <p>Điều chỉnh tham số và đọc trực tiếp xác suất trên biểu đồ Chuẩn hoặc Nhị thức.</p>
+          <ul class="module-list">
+            <li>Đường cong chuẩn N(μ, σ²)</li>
+            <li>Phân phối nhị thức B(n, p)</li>
+            <li>Tô vùng xác suất theo μ ± σ</li>
+          </ul>
+          <a class="module-link" href="./pages/visitor/visitor-distribution-preview.html">Mở biểu đồ mẫu →</a>
+        </article>
+
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-icon teal"><img src="./assets/images/icons/icon-calculator.svg" alt="" width="26" height="26" /></span>
+            <span class="badge badge-muted">Cần tài khoản</span>
+          </div>
+          <h3>Máy tính thống kê từng bước</h3>
+          <p>Tính thống kê mô tả, khoảng tin cậy 90/95/99% và kiểm định z hoặc t với lời giải tiếng Việt.</p>
+          <ul class="module-list">
+            <li>Trung bình, phương sai, độ lệch chuẩn</li>
+            <li>Khoảng tin cậy cho trung bình</li>
+            <li>Kiểm định z / t theo từng bước</li>
+          </ul>
+          <a class="module-link" href="./login.html">Đăng nhập để sử dụng →</a>
+        </article>
+
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-icon violet"><img src="./assets/images/icons/icon-dna.svg" alt="" width="26" height="26" /></span>
+            <span class="badge badge-muted">Cần tài khoản</span>
+          </div>
+          <h3>Kiểm định giả thuyết</h3>
+          <p>Đặt H₀/H₁, chọn mức ý nghĩa α và đọc p-value cùng miền bác bỏ trên đồ thị.</p>
+          <ul class="module-list">
+            <li>Kiểm định một phía và hai phía</li>
+            <li>So sánh z với t khi n nhỏ</li>
+            <li>Cảnh báo lỗi diễn giải p-value</li>
+          </ul>
+          <a class="module-link" href="./login.html">Đăng nhập để thử kiểm định →</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="roadmap-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Lộ trình 8 chương</p>
+          <h2 id="roadmap-title">Từ xác suất cơ bản đến kiểm định &amp; tương quan</h2>
+          <p>Khách xem trước toàn bộ chương. Đăng nhập để mở lý thuyết, bài tập và mở khóa chương kế tiếp.</p>
+        </div>
+        <a class="btn btn-soft btn-sm" href="./pages/visitor/visitor-topic-feedback.html">Đề xuất chủ đề mới</a>
+      </div>
+      <div class="chapter-grid" id="guest-chapters"></div>
+    </section>
+
+    <section class="cta-band" aria-labelledby="cta-title">
+      <div>
+        <h2 id="cta-title">Chưa biết nên bắt đầu từ đâu?</h2>
+        <p>Xem thử một biểu đồ phân phối, sau đó gửi góp ý chủ đề bạn muốn StatLens bổ sung. Không cần tài khoản.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-secondary" href="./pages/visitor/visitor-distribution-preview.html">Xem biểu đồ mẫu</a>
+        <a class="btn btn-soft" href="./pages/visitor/visitor-topic-feedback.html">Góp ý chủ đề</a>
       </div>
     </section>
   </main>
 
+  <footer id="public-footer"></footer>
+
   <script type="module">
-    import { renderPublicHeader } from './js/main.js';
+    import { renderPublicHeader, renderPublicFooter } from './js/main.js';
     import { ensureDB } from './js/api.js';
     import { renderDistributionSVG } from './js/modules/distribution.js';
-    import { parseDatasetInput, computeDescriptiveStats } from './js/modules/calculator.js';
 
     renderPublicHeader('home');
+    renderPublicFooter();
 
-    const muSlider = document.getElementById('hero-mu');
-    const sigmaSlider = document.getElementById('hero-sigma');
+    const muInput = document.getElementById('hero-mu');
+    const sigmaInput = document.getElementById('hero-sigma');
     const chartEl = document.getElementById('hero-bell-chart');
 
-    function updateHeroChart() {
-      const mu = parseFloat(muSlider.value);
-      const sigma = parseFloat(sigmaSlider.value);
-      document.getElementById('lbl-mu').textContent = mu.toFixed(1);
-      document.getElementById('lbl-sigma').textContent = sigma.toFixed(1);
-      document.getElementById('hero-dist-label').textContent = `μ = ${mu.toFixed(1)}, σ = ${sigma.toFixed(1)}`;
+    function drawHero() {
+      const mu = parseFloat(muInput.value);
+      const sigma = parseFloat(sigmaInput.value);
+
+      document.getElementById('hero-mu-val').textContent = mu.toFixed(1);
+      document.getElementById('hero-sigma-val').textContent = sigma.toFixed(1);
+      document.getElementById('hero-dist-label').textContent = `N(${mu.toFixed(1)}, ${sigma.toFixed(1)}²)`;
+      document.getElementById('hero-range').textContent =
+        `[${(mu - sigma).toFixed(1)}, ${(mu + sigma).toFixed(1)}]`;
+
       renderDistributionSVG(chartEl, {
         type: 'normal',
         params: { mu, sigma },
         shadeRange: [mu - sigma, mu + sigma]
       });
     }
-    muSlider.addEventListener('input', updateHeroChart);
-    sigmaSlider.addEventListener('input', updateHeroChart);
-    updateHeroChart();
 
-    function runGuestCalc() {
-      const parsed = parseDatasetInput(document.getElementById('guest-calc-input').value);
-      const out = document.getElementById('guest-calc-out');
-      if (parsed.error) {
-        out.innerHTML = `<div class="form-error">${parsed.error}</div>`;
-        return;
-      }
-      const s = computeDescriptiveStats(parsed.values);
-      out.innerHTML = `
-        <div class="grid grid-3" style="gap:0.5rem;">
-          <div class="kpi-card"><span class="kpi-label">Cỡ mẫu (n)</span><span class="kpi-value" style="font-size:1.15rem;">${s.n}</span></div>
-          <div class="kpi-card"><span class="kpi-label">Trung bình (x̄)</span><span class="kpi-value" style="font-size:1.15rem;">${s.mean.toFixed(3)}</span></div>
-          <div class="kpi-card"><span class="kpi-label">Độ lệch chuẩn (s)</span><span class="kpi-value" style="font-size:1.15rem;">${s.sampleSD.toFixed(3)}</span></div>
-        </div>
-      `;
+    muInput.addEventListener('input', drawHero);
+    sigmaInput.addEventListener('input', drawHero);
+    drawHero();
+
+    const FALLBACK_CHAPTERS = [
+      { code: 'CH01', title: 'Xác suất cơ bản & Không gian mẫu', summary: 'Biến cố, quy tắc cộng nhân và xác suất có điều kiện.' },
+      { code: 'CH02', title: 'Xác suất có điều kiện & Công thức Bayes', summary: 'Cập nhật niềm tin xác suất khi có bằng chứng mới.' },
+      { code: 'CH03', title: 'Biến ngẫu nhiên & Phân phối rời rạc', summary: 'Kỳ vọng, phương sai, phân phối Nhị thức và Poisson.' },
+      { code: 'CH04', title: 'Biến ngẫu nhiên liên tục & Phân phối Chuẩn', summary: 'Chuẩn hóa Z-score và quy tắc 68–95–99,7.' },
+      { code: 'CH05', title: 'Mẫu ngẫu nhiên & Định lý Giới hạn Trung tâm', summary: 'Cầu nối từ xác suất sang thống kê suy diễn.' },
+      { code: 'CH06', title: 'Ước lượng điểm & Khoảng tin cậy', summary: 'Cân bằng độ chính xác và độ tin cậy 90–95–99%.' },
+      { code: 'CH07', title: 'Kiểm định giả thuyết thống kê', summary: 'H₀/H₁, mức ý nghĩa α, p-value và miền bác bỏ.' },
+      { code: 'CH08', title: 'Kiểm định Chi-bình phương & Tương quan', summary: 'Dữ liệu định tính, χ² và hệ số tương quan.' }
+    ];
+
+    function renderChapters(chapters) {
+      document.getElementById('guest-chapters').innerHTML = chapters.map((ch) => `
+        <article class="chapter-card">
+          <div class="chapter-top">
+            <span class="chapter-code">${ch.code}</span>
+            <span class="badge badge-muted">Khóa</span>
+          </div>
+          <h3>${ch.title}</h3>
+          <p>${ch.summary || 'Nội dung đang được cập nhật.'}</p>
+          <span class="chapter-lock">Đăng nhập để mở chương</span>
+        </article>
+      `).join('');
     }
-    document.getElementById('btn-guest-calc').addEventListener('click', runGuestCalc);
-    runGuestCalc();
 
-    const db = await ensureDB();
-    document.getElementById('guest-chapters').innerHTML = (db.chapters || []).slice(0, 6).map((ch) => `
-      <div class="flex justify-between items-center" style="padding:0.45rem 0.65rem;border:1px solid var(--border);border-radius:8px;font-size:0.86rem;">
-        <span><strong>${ch.code}:</strong> ${ch.title}</span>
-        <span class="badge badge-muted">Xem trước</span>
-      </div>
-    `).join('') + `<div style="font-size:0.82rem;color:var(--muted);margin-top:0.25rem;">...và 2 chương nâng cao sau khi đăng nhập Sinh viên.</div>`;
+    try {
+      const db = await ensureDB();
+      const chapters = (db.chapters || []).slice(0, 8);
+      renderChapters(chapters.length ? chapters : FALLBACK_CHAPTERS);
+    } catch {
+      renderChapters(FALLBACK_CHAPTERS);
+    }
   </script>
 </body>
 </html>

@@ -4,89 +4,233 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Xem biểu đồ mẫu (Khách) — StatLens</title>
+  <meta name="description" content="Xem minh họa phân phối Chuẩn và Nhị thức khi thay đổi tham số — chế độ khách của StatLens." />
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/guest.css" />
 </head>
-<body>
+<body class="guest-body">
   <header id="public-header"></header>
-  <main class="app-content" style="max-width:1040px;">
-    <div class="card">
-      <div class="flex justify-between items-center wrap gap-2 mb-3">
-        <div>
-          <h1>Xem trước Biểu đồ Phân phối (Chế độ Khách)</h1>
-          <p class="card-subtitle">Thử điều chỉnh tham số phân phối Chuẩn và Nhị thức.</p>
-        </div>
-        <a href="../../login.html" class="btn btn-primary btn-sm">Đăng nhập để mở đủ 5 phân phối</a>
-      </div>
 
-      <div class="tabs">
-        <button class="tab-btn active" data-dist="normal">Phân phối Chuẩn N(μ, σ²)</button>
-        <button class="tab-btn" data-dist="binomial">Phân phối Nhị thức B(n, p)</button>
-      </div>
+  <main class="guest-main">
+    <a class="back-link" href="../../index.html">← Về trang chủ</a>
 
-      <div class="grid grid-3">
-        <div class="card" style="background:var(--surface-subtle);">
-          <div id="controls-normal">
-            <div class="form-group">
-              <label class="form-label">Trung bình μ: <span id="v-mu" class="font-mono">0</span></label>
-              <input type="range" id="in-mu" min="-3" max="3" step="0.2" value="0" />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Độ lệch chuẩn σ: <span id="v-sigma" class="font-mono">1</span></label>
-              <input type="range" id="in-sigma" min="0.4" max="2.5" step="0.1" value="1" />
-            </div>
-          </div>
-          <div id="controls-binomial" style="display:none;">
-            <div class="form-group">
-              <label class="form-label">Số phép thử n: <span id="v-n" class="font-mono">12</span></label>
-              <input type="range" id="in-n" min="2" max="25" step="1" value="12" />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Xác suất thành công p: <span id="v-p" class="font-mono">0.5</span></label>
-              <input type="range" id="in-p" min="0.1" max="0.9" step="0.05" value="0.5" />
-            </div>
-          </div>
-          <div class="notebook-callout" id="preview-explain" style="font-size:0.85rem;"></div>
-        </div>
-        <div class="chart-box" style="grid-column:span 2;" id="preview-chart"></div>
+    <div class="page-head">
+      <div>
+        <span class="guest-eyebrow">Màn hình 2 · Xem biểu đồ mẫu</span>
+        <h1>Phân phối thay đổi khi tham số thay đổi</h1>
+        <p>
+          Kéo thanh trượt để quan sát đường cong và vùng xác suất cập nhật ngay lập tức.
+          Chế độ khách xem trước hai phân phối Chuẩn và Nhị thức.
+        </p>
       </div>
+      <span class="mode-chip">Vai trò <strong>Khách</strong> · Chỉ đọc</span>
+    </div>
+
+    <div class="lab-shell">
+      <aside class="card lab-controls" aria-label="Bảng điều khiển tham số">
+        <div class="segmented" role="tablist" aria-label="Chọn phân phối">
+          <button type="button" class="is-active" role="tab" aria-selected="true" aria-controls="panel-normal" data-dist="normal">
+            Chuẩn
+          </button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="panel-binomial" data-dist="binomial">
+            Nhị thức
+          </button>
+        </div>
+
+        <div id="panel-normal" role="tabpanel" aria-label="Phân phối chuẩn">
+          <div class="control-block">
+            <div class="control-label">
+              <label for="in-mu">Trung bình μ</label>
+              <output id="out-mu" for="in-mu">0.0</output>
+            </div>
+            <input class="slider" type="range" id="in-mu" min="-3" max="3" step="0.1" value="0" />
+            <p class="control-hint">Dịch chuyển tâm đường cong sang trái hoặc phải.</p>
+          </div>
+          <div class="control-block">
+            <div class="control-label">
+              <label for="in-sigma">Độ lệch chuẩn σ</label>
+              <output id="out-sigma" for="in-sigma">1.0</output>
+            </div>
+            <input class="slider" type="range" id="in-sigma" min="0.4" max="2.5" step="0.1" value="1" />
+            <p class="control-hint">σ càng lớn, đường cong càng bè rộng và thấp hơn.</p>
+          </div>
+        </div>
+
+        <div id="panel-binomial" role="tabpanel" aria-label="Phân phối nhị thức" hidden>
+          <div class="control-block">
+            <div class="control-label">
+              <label for="in-n">Số phép thử n</label>
+              <output id="out-n" for="in-n">12</output>
+            </div>
+            <input class="slider" type="range" id="in-n" min="2" max="30" step="1" value="12" />
+            <p class="control-hint">Số lần thử độc lập trong bài toán.</p>
+          </div>
+          <div class="control-block">
+            <div class="control-label">
+              <label for="in-p">Xác suất thành công p</label>
+              <output id="out-p" for="in-p">0.50</output>
+            </div>
+            <input class="slider" type="range" id="in-p" min="0.05" max="0.95" step="0.05" value="0.5" />
+            <p class="control-hint">p lệch khỏi 0,5 làm biểu đồ lệch phải hoặc lệch trái.</p>
+          </div>
+        </div>
+
+        <div class="lab-actions">
+          <button class="btn btn-secondary btn-sm" id="btn-reset" type="button">Đặt lại tham số</button>
+        </div>
+
+        <div class="guest-upsell">
+          <strong>Đăng nhập</strong> để mở thêm phân phối Poisson, Student-t, Chi-square và lưu cấu hình thực hành.
+        </div>
+      </aside>
+
+      <section class="card lab-stage" aria-label="Biểu đồ kết quả">
+        <div class="lab-stage-head">
+          <div>
+            <h2 id="stage-title">Phân phối chuẩn</h2>
+            <p id="stage-sub" aria-live="polite">N(0.0, 1.0²)</p>
+          </div>
+          <span class="badge badge-primary" id="stage-badge">Chuẩn</span>
+        </div>
+
+        <div class="lab-chart" id="preview-chart"></div>
+
+        <div class="metric-row">
+          <div class="metric-tile">
+            <span id="m1-label">Trung bình μ</span>
+            <strong id="m1-value">0.00</strong>
+          </div>
+          <div class="metric-tile">
+            <span id="m2-label">Độ lệch chuẩn σ</span>
+            <strong id="m2-value">1.00</strong>
+          </div>
+          <div class="metric-tile">
+            <span id="m3-label">P(μ − σ ≤ X ≤ μ + σ)</span>
+            <strong id="m3-value">68.27%</strong>
+          </div>
+        </div>
+
+        <div class="notebook-callout lab-explain" id="preview-explain"></div>
+      </section>
     </div>
   </main>
 
+  <footer id="public-footer"></footer>
+
   <script type="module">
-    import { renderPublicHeader } from '../../js/main.js';
-    import { renderDistributionSVG } from '../../js/modules/distribution.js';
+    import { renderPublicHeader, renderPublicFooter } from '../../js/main.js';
+    import { renderDistributionSVG, normalCDF, binomialCDF } from '../../js/modules/distribution.js';
 
     renderPublicHeader('preview');
+    renderPublicFooter();
+
+    const chartEl = document.getElementById('preview-chart');
+    const stageTitle = document.getElementById('stage-title');
+    const stageSub = document.getElementById('stage-sub');
+    const stageBadge = document.getElementById('stage-badge');
+    const explainEl = document.getElementById('preview-explain');
+
+    const m1Label = document.getElementById('m1-label');
+    const m2Label = document.getElementById('m2-label');
+    const m3Label = document.getElementById('m3-label');
+    const m1Value = document.getElementById('m1-value');
+    const m2Value = document.getElementById('m2-value');
+    const m3Value = document.getElementById('m3-value');
+
     let currentDist = 'normal';
 
-    function draw() {
-      const chart = document.getElementById('preview-chart');
-      const explain = document.getElementById('preview-explain');
-      if (currentDist === 'normal') {
-        const mu = parseFloat(document.getElementById('in-mu').value);
-        const sigma = parseFloat(document.getElementById('in-sigma').value);
-        document.getElementById('v-mu').textContent = mu.toFixed(1);
-        document.getElementById('v-sigma').textContent = sigma.toFixed(1);
-        renderDistributionSVG(chart, { type: 'normal', params: { mu, sigma }, shadeRange: [mu - sigma, mu + sigma] });
-        explain.innerHTML = `<strong>Ý nghĩa:</strong> Vùng tô xanh là khoảng μ ± σ = [${(mu - sigma).toFixed(2)}, ${(mu + sigma).toFixed(2)}], chiếm ~68.27% diện tích.`;
-      } else {
-        const n = parseInt(document.getElementById('in-n').value, 10);
-        const p = parseFloat(document.getElementById('in-p').value);
-        document.getElementById('v-n').textContent = n;
-        document.getElementById('v-p').textContent = p.toFixed(2);
-        renderDistributionSVG(chart, { type: 'binomial', params: { n, p } });
-        explain.innerHTML = `<strong>Ý nghĩa:</strong> Kỳ vọng E(X) = np = ${(n * p).toFixed(2)}, độ lệch chuẩn σ = ${Math.sqrt(n * p * (1 - p)).toFixed(2)}.`;
-      }
+    function drawNormal() {
+      const mu = parseFloat(document.getElementById('in-mu').value);
+      const sigma = parseFloat(document.getElementById('in-sigma').value);
+
+      document.getElementById('out-mu').textContent = mu.toFixed(1);
+      document.getElementById('out-sigma').textContent = sigma.toFixed(1);
+
+      const lower = mu - sigma;
+      const upper = mu + sigma;
+      const inside = normalCDF(upper, mu, sigma) - normalCDF(lower, mu, sigma);
+
+      renderDistributionSVG(chartEl, {
+        type: 'normal',
+        params: { mu, sigma },
+        shadeRange: [lower, upper]
+      });
+
+      stageTitle.textContent = 'Phân phối chuẩn';
+      stageSub.textContent = `N(${mu.toFixed(1)}, ${sigma.toFixed(1)}²) · vùng tô μ ± σ`;
+      stageBadge.textContent = 'Chuẩn';
+
+      m1Label.textContent = 'Trung bình μ';
+      m2Label.textContent = 'Độ lệch chuẩn σ';
+      m3Label.textContent = 'P(μ − σ ≤ X ≤ μ + σ)';
+      m1Value.textContent = mu.toFixed(2);
+      m2Value.textContent = sigma.toFixed(2);
+      m3Value.textContent = (inside * 100).toFixed(2) + '%';
+
+      explainEl.innerHTML = `<strong>Cách đọc:</strong> vùng tô từ ${lower.toFixed(2)} đến ${upper.toFixed(2)} chiếm khoảng
+        <strong>${(inside * 100).toFixed(2)}%</strong> diện tích. Quy tắc 68–95–99,7 cho biết khoảng μ ± σ luôn giữ
+        xấp xỉ 68,27% khi phân phối chuẩn.`;
     }
 
-    document.querySelectorAll('.tab-btn').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((x) => x.classList.remove('active'));
-        b.classList.add('active');
-        currentDist = b.dataset.dist;
-        document.getElementById('controls-normal').style.display = currentDist === 'normal' ? 'block' : 'none';
-        document.getElementById('controls-binomial').style.display = currentDist === 'binomial' ? 'block' : 'none';
+    function drawBinomial() {
+      const n = parseInt(document.getElementById('in-n').value, 10);
+      const p = parseFloat(document.getElementById('in-p').value);
+
+      document.getElementById('out-n').textContent = n;
+      document.getElementById('out-p').textContent = p.toFixed(2);
+
+      const mean = n * p;
+      const sd = Math.sqrt(n * p * (1 - p));
+      const from = Math.max(0, Math.floor(mean - sd));
+      const to = Math.min(n, Math.ceil(mean + sd));
+      const inside = to >= from ? binomialCDF(to, n, p) - binomialCDF(from - 1, n, p) : 0;
+
+      renderDistributionSVG(chartEl, {
+        type: 'binomial',
+        params: { n, p },
+        shadeRange: [from, to]
+      });
+
+      stageTitle.textContent = 'Phân phối nhị thức';
+      stageSub.textContent = `B(${n}, ${p.toFixed(2)}) · tô vùng ${from} ≤ X ≤ ${to}`;
+      stageBadge.textContent = 'Nhị thức';
+
+      m1Label.textContent = 'Kỳ vọng E(X) = np';
+      m2Label.textContent = 'Độ lệch chuẩn σ';
+      m3Label.textContent = `P(${from} ≤ X ≤ ${to})`;
+      m1Value.textContent = mean.toFixed(2);
+      m2Value.textContent = sd.toFixed(2);
+      m3Value.textContent = (inside * 100).toFixed(2) + '%';
+
+      let shape = 'gần đối xứng';
+      if (p < 0.4) shape = 'lệch phải (đuôi kéo dài về phía giá trị lớn)';
+      if (p > 0.6) shape = 'lệch trái (đuôi kéo dài về phía giá trị nhỏ)';
+
+      explainEl.innerHTML = `<strong>Cách đọc:</strong> mỗi cột là xác suất đúng ${from <= to ? 'một số lần thành công' : 'một giá trị'}.
+        Trung bình là np = <strong>${mean.toFixed(2)}</strong>, độ lệch chuẩn ≈ <strong>${sd.toFixed(2)}</strong>.
+        Với p = ${p.toFixed(2)}, phân phối ${shape} và vùng tô chiếm <strong>${(inside * 100).toFixed(2)}%</strong>.`;
+    }
+
+    function draw() {
+      if (currentDist === 'normal') drawNormal();
+      else drawBinomial();
+    }
+
+    document.querySelectorAll('.segmented [data-dist]').forEach((button) => {
+      button.addEventListener('click', () => {
+        currentDist = button.dataset.dist;
+        document.querySelectorAll('.segmented [data-dist]').forEach((b) => {
+          const isActive = b === button;
+          b.classList.toggle('is-active', isActive);
+          b.setAttribute('aria-selected', String(isActive));
+        });
+        document.getElementById('panel-normal').hidden = currentDist !== 'normal';
+        document.getElementById('panel-binomial').hidden = currentDist !== 'binomial';
         draw();
       });
     });
@@ -94,6 +238,15 @@
     ['in-mu', 'in-sigma', 'in-n', 'in-p'].forEach((id) => {
       document.getElementById(id).addEventListener('input', draw);
     });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      document.getElementById('in-mu').value = 0;
+      document.getElementById('in-sigma').value = 1;
+      document.getElementById('in-n').value = 12;
+      document.getElementById('in-p').value = 0.5;
+      draw();
+    });
+
     draw();
   </script>
 </body>

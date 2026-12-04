@@ -3,79 +3,218 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Góp ý chủ đề — StatLens</title>
+  <title>Góp ý chủ đề (Khách) — StatLens</title>
+  <meta name="description" content="Đề xuất chủ đề thống kê cần bổ sung cho StatLens và xem các góp ý đã được ghi nhận." />
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/guest.css" />
 </head>
-<body>
+<body class="guest-body">
   <header id="public-header"></header>
-  <main class="app-content" style="max-width:820px;">
-    <div class="grid grid-2">
-      <div class="card">
-        <h1 style="font-size:1.3rem;">Đề xuất chủ đề thống kê mới</h1>
-        <p class="card-subtitle mb-3">Đóng góp của bạn giúp StatLens hoàn thiện hơn.</p>
-        <form id="fb-form">
-          <div class="form-group">
-            <label class="form-label">Tên của bạn (hoặc ẩn danh)</label>
-            <input id="fb-author" class="form-control" type="text" placeholder="VD: Sinh viên K23" required />
+
+  <main class="guest-main">
+    <a class="back-link" href="../../index.html">← Về trang chủ</a>
+
+    <div class="page-head">
+      <div>
+        <span class="guest-eyebrow">Màn hình 3 · Góp ý chủ đề</span>
+        <h1>Chủ đề nào bạn muốn StatLens bổ sung?</h1>
+        <p>
+          Góp ý của bạn giúp nhóm ưu tiên đúng phần còn khó hiểu. Góp ý được ghi nhận ngay và hiển thị
+          trong danh sách bên cạnh.
+        </p>
+      </div>
+      <span class="mode-chip">Vai trò <strong>Khách</strong> · Tạo &amp; đọc</span>
+    </div>
+
+    <div class="feedback-layout">
+      <section class="card" aria-labelledby="fb-form-title">
+        <div class="form-head">
+          <span class="module-icon"><img src="../../assets/images/icons/icon-detective.svg" alt="" width="26" height="26" /></span>
+          <div>
+            <h2 id="fb-form-title">Đề xuất chủ đề mới</h2>
+            <p>Điền chủ đề và nội dung bạn muốn bổ sung. Không cần tài khoản.</p>
           </div>
+        </div>
+
+        <form id="fb-form" novalidate>
           <div class="form-group">
-            <label class="form-label">Chủ đề đề xuất</label>
-            <input id="fb-topic" class="form-control" type="text" placeholder="VD: Hồi quy tuyến tính đơn" required />
+            <label class="form-label" for="fb-author">Tên của bạn (không bắt buộc)</label>
+            <input id="fb-author" class="form-control" type="text" maxlength="40" placeholder="VD: Sinh viên K23 — để trống sẽ gửi ẩn danh" />
           </div>
+
           <div class="form-group">
-            <label class="form-label">Nội dung góp ý</label>
-            <textarea id="fb-msg" class="form-control" rows="4" required placeholder="Mô tả ví dụ hoặc tính năng bạn mong muốn..."></textarea>
+            <label class="form-label" for="fb-topic">Chủ đề đề xuất</label>
+            <input id="fb-topic" class="form-control" type="text" maxlength="80" list="topic-options" placeholder="VD: Phân phối Poisson trong bài toán hàng đợi" required />
+            <datalist id="topic-options">
+              <option value="Khoảng tin cậy"></option>
+              <option value="Kiểm định giả thuyết"></option>
+              <option value="Phân phối Poisson"></option>
+              <option value="Hồi quy &amp; tương quan"></option>
+              <option value="Xác suất có điều kiện"></option>
+              <option value="Bài tập thực tế"></option>
+            </datalist>
+            <span class="form-hint">Càng cụ thể càng dễ đưa vào giáo trình.</span>
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Gửi góp ý</button>
+
+          <div class="form-group">
+            <label class="form-label" for="fb-msg">Nội dung góp ý</label>
+            <textarea id="fb-msg" class="form-control" rows="5" maxlength="600" placeholder="Mô tả ví dụ hoặc tính năng bạn mong muốn..." required></textarea>
+            <div class="char-count"><span id="msg-count">0</span>/600</div>
+          </div>
+
+          <div class="feedback-inline-error" id="fb-error" role="alert"></div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Gửi góp ý</button>
+            <p class="demo-note">Bản demo: góp ý được lưu trong trình duyệt của bạn.</p>
+          </div>
         </form>
-      </div>
-      <div class="card">
-        <h2 class="card-title mb-3">Các góp ý đã ghi nhận</h2>
-        <div id="fb-list" class="flex-col gap-2"></div>
-      </div>
+
+        <ul class="feedback-rules">
+          <li>Tập trung vào chủ đề thống kê cần bổ sung hoặc ví dụ thực tế.</li>
+          <li>Không gửi thông tin cá nhân nhạy cảm.</li>
+          <li>Nội dung được hiển thị ngay trong danh sách góp ý.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="fb-list-title">
+        <div class="list-head">
+          <h2 id="fb-list-title">Góp ý đã ghi nhận</h2>
+          <span class="badge badge-muted" id="fb-count">0 góp ý</span>
+        </div>
+        <div class="feedback-list" id="fb-list"></div>
+      </section>
     </div>
   </main>
 
+  <footer id="public-footer"></footer>
+
   <script type="module">
-    import { renderPublicHeader, showToast } from '../../js/main.js';
+    import { renderPublicHeader, renderPublicFooter, showToast } from '../../js/main.js';
     import { ensureDB, saveDBSync } from '../../js/api.js';
 
     renderPublicHeader('feedback');
+    renderPublicFooter();
+
     const db = await ensureDB();
+    const form = document.getElementById('fb-form');
+    const authorInput = document.getElementById('fb-author');
+    const topicInput = document.getElementById('fb-topic');
+    const messageInput = document.getElementById('fb-msg');
+    const errorBox = document.getElementById('fb-error');
+    const listEl = document.getElementById('fb-list');
+    const countEl = document.getElementById('fb-count');
+    const counterEl = document.getElementById('msg-count');
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char]));
+    }
+
+    function formatDate(value) {
+      const date = new Date(String(value) + 'T00:00:00');
+      if (Number.isNaN(date.getTime())) return String(value);
+      return date.toLocaleDateString('vi-VN');
+    }
 
     function renderList() {
-      const list = document.getElementById('fb-list');
       const items = db.guestFeedback || [];
+      countEl.textContent = `${items.length} góp ý`;
+
       if (!items.length) {
-        list.innerHTML = `<div class="state-box">Chưa có góp ý nào.</div>`;
+        listEl.innerHTML = `
+          <div class="state-box">
+            Chưa có góp ý nào. Hãy là người đầu tiên đề xuất chủ đề cho StatLens.
+          </div>`;
         return;
       }
-      list.innerHTML = items.map((f) => `
-        <div class="notebook-callout">
-          <div style="font-weight:700;font-size:0.9rem;">${f.topic}</div>
-          <div style="font-size:0.86rem;margin:0.25rem 0;">${f.message}</div>
-          <div style="font-size:0.75rem;color:var(--muted);">${f.author} • ${f.createdAt}</div>
-        </div>
-      `).join('');
-    }
-    renderList();
 
-    document.getElementById('fb-form').addEventListener('submit', (e) => {
-      e.preventDefault();
+      const today = new Date().toISOString().slice(0, 10);
+      listEl.innerHTML = items.map((item) => {
+        const author = String(item.author || 'Khách ẩn danh').trim() || 'Khách ẩn danh';
+        const initial = author.charAt(0).toUpperCase();
+        const isNew = item.createdAt === today;
+        return `
+          <article class="feedback-item">
+            <div class="fb-meta">
+              <span class="fb-author">
+                <span class="avatar" aria-hidden="true">${escapeHtml(initial)}</span>
+                ${escapeHtml(author)}
+              </span>
+              <span class="fb-date">${escapeHtml(formatDate(item.createdAt))}${isNew ? ' · Mới' : ''}</span>
+            </div>
+            <span class="fb-topic">${escapeHtml(item.topic || 'Chủ đề khác')}</span>
+            <p class="fb-message">${escapeHtml(item.message || '')}</p>
+          </article>`;
+      }).join('');
+    }
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.add('is-visible');
+    }
+
+    function clearError() {
+      errorBox.textContent = '';
+      errorBox.classList.remove('is-visible');
+    }
+
+    messageInput.addEventListener('input', () => {
+      counterEl.textContent = messageInput.value.length;
+      clearError();
+    });
+
+    [authorInput, topicInput].forEach((input) => {
+      input.addEventListener('input', clearError);
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const author = authorInput.value.trim();
+      const topic = topicInput.value.trim();
+      const message = messageInput.value.trim();
+
+      if (topic.length < 3) {
+        showError('Chủ đề cần ít nhất 3 ký tự.');
+        topicInput.focus();
+        return;
+      }
+      if (message.length < 10) {
+        showError('Nội dung góp ý cần ít nhất 10 ký tự.');
+        messageInput.focus();
+        return;
+      }
+
       db.guestFeedback = db.guestFeedback || [];
       db.guestFeedback.unshift({
         id: 'fb-' + Date.now(),
-        author: document.getElementById('fb-author').value.trim(),
-        topic: document.getElementById('fb-topic').value.trim(),
-        message: document.getElementById('fb-msg').value.trim(),
+        author: author || 'Khách ẩn danh',
+        topic,
+        message,
         createdAt: new Date().toISOString().slice(0, 10)
       });
       saveDBSync(db);
-      e.target.reset();
+
+      form.reset();
+      counterEl.textContent = '0';
+      clearError();
       renderList();
-      showToast('Cảm ơn bạn! Góp ý đã được lưu.', 'success');
+      showToast('Cảm ơn bạn! Góp ý đã được ghi nhận.', 'success');
+      topicInput.focus();
     });
+
+    renderList();
   </script>
 </body>
 </html>
