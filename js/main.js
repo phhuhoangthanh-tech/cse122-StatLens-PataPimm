@@ -12,6 +12,24 @@ export const BELL_CURVE_SVG = `
   <line x1="5" y1="27" x2="31" y2="27" stroke="#94A3B8" stroke-width="1.4" stroke-linecap="round"/>
 </svg>`;
 
+export function escapeHtml(value) {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function sanitizeUrl(url) {
+  const raw = (url || '').trim();
+  if (!raw) return '#';
+  if (/^(javascript|data|vbscript):/i.test(raw)) return '#';
+  if (/^(https?:\/\/|\/|\.\/|\.\.\/|assets\/)/i.test(raw)) return raw;
+  return raw;
+}
+
 const ROLE_MENUS = {
   student: [
     { section: 'Học tập' },
@@ -36,12 +54,15 @@ const ROLE_MENUS = {
   lecturer: [
     { section: 'Giảng dạy' },
     { id: 'dashboard', label: 'Bảng điều khiển GV', href: 'teacher-dashboard.html', icon: '📊' },
+    { id: 'materials', label: 'Quản lý tài liệu', href: 'pages/teacher/teacher-materials.html', icon: '📚' },
+    { id: 'progress', label: 'Theo dõi tiến độ SV', href: 'pages/teacher/teacher-progress.html', icon: '📉' },
     { id: 'attendance', label: 'Điểm danh & IP/GPS', href: 'pages/teacher/teacher-attendance.html', icon: '📍' },
     { id: 'dataset', label: 'Xây bộ dữ liệu mẫu', href: 'pages/teacher/teacher-dataset-builder.html', icon: '🗄️' },
     { id: 'exercise', label: 'Xây bài tập & Quiz', href: 'pages/teacher/teacher-exercise-build.html', icon: '✍️' },
     { id: 'grading', label: 'Chấm bài & Phản hồi', href: 'pages/teacher/teacher-grading.html', icon: '✅' },
     { id: 'analysis', label: 'Phân tích năng lực lớp', href: 'pages/teacher/teacher-class-analysis.html', icon: '📈' },
     { section: 'Cá nhân' },
+    { id: 'notifications', label: 'Thông báo & Nhắc nhở', href: 'notifications.html', icon: '🔔' },
     { id: 'profile', label: 'Hồ sơ giảng viên', href: 'profile.html', icon: '👤' },
     { id: 'settings', label: 'Cài đặt', href: 'settings.html', icon: '⚙️' }
   ],
@@ -50,7 +71,10 @@ const ROLE_MENUS = {
     { id: 'dashboard', label: 'Tổng quan Admin', href: 'admin-dashboard.html', icon: '🛡️' },
     { id: 'users', label: 'Quản lý người dùng', href: 'pages/admin/admin-user-management.html', icon: '👥' },
     { id: 'config', label: 'Cấu hình phân phối', href: 'pages/admin/admin-distribution-config.html', icon: '🎛️' },
+    { id: 'materials', label: 'Quản lý tài liệu', href: 'pages/teacher/teacher-materials.html', icon: '📚' },
+    { id: 'progress', label: 'Theo dõi tiến độ SV', href: 'pages/teacher/teacher-progress.html', icon: '📉' },
     { section: 'Cá nhân' },
+    { id: 'notifications', label: 'Thông báo', href: 'notifications.html', icon: '🔔' },
     { id: 'profile', label: 'Hồ sơ quản trị', href: 'profile.html', icon: '👤' },
     { id: 'settings', label: 'Cài đặt', href: 'settings.html', icon: '⚙️' }
   ]
@@ -72,7 +96,9 @@ export function showToast(message, type = 'info') {
   }
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
-  toast.innerHTML = `<span>${message}</span>`;
+  const span = document.createElement('span');
+  span.textContent = String(message ?? '');
+  toast.appendChild(span);
   container.appendChild(toast);
   setTimeout(() => {
     toast.remove();
@@ -89,12 +115,18 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
   const navHtml = menu
     .map((item) => {
       if (item.section) {
-        return `<div class="nav-section-label">${item.section}</div>`;
+        return `<div class="nav-section-label">${escapeHtml(item.section)}</div>`;
       }
       const isActive = item.id === activeId ? 'active' : '';
-      return `<a class="nav-item ${isActive}" href="${resolvePath(item.href)}"><span>${item.icon}</span><span>${item.label}</span></a>`;
+      return `<a class="nav-item ${isActive}" href="${resolvePath(item.href)}"><span>${escapeHtml(item.icon)}</span><span>${escapeHtml(item.label)}</span></a>`;
     })
     .join('');
+
+  const safeName = escapeHtml(user ? user.name : 'Người dùng Demo');
+  const safeRole = escapeHtml(ROLE_LABELS[role] || role);
+  const safeClass = user?.className ? ' • ' + escapeHtml(user.className) : '';
+  const safeTitle = escapeHtml(title);
+  const safeSubtitle = subtitle ? escapeHtml(subtitle) : '';
 
   const shellHtml = `
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
@@ -109,8 +141,8 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
       <nav class="sidebar-nav">${navHtml}</nav>
       <div class="sidebar-footer">
         <div style="font-size:0.82rem;">
-          <div style="font-weight:700;">${user ? user.name : 'Người dùng Demo'}</div>
-          <div style="color:var(--muted);">${ROLE_LABELS[role] || role}${user?.className ? ' • ' + user.className : ''}</div>
+          <div style="font-weight:700;">${safeName}</div>
+          <div style="color:var(--muted);">${safeRole}${safeClass}</div>
         </div>
         <div class="flex gap-2">
           <button class="btn btn-secondary btn-sm" id="btn-reset-demo" style="flex:1;" title="Khôi phục dữ liệu mẫu mặc định">Reset Demo</button>
@@ -123,12 +155,12 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
         <div class="header-left">
           <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Mở menu">☰ Menu</button>
           <div>
-            <h1 class="header-title">${title}</h1>
-            ${subtitle ? `<div style="font-size:0.78rem;color:var(--muted);">${subtitle}</div>` : ''}
+            <h1 class="header-title">${safeTitle}</h1>
+            ${safeSubtitle ? `<div style="font-size:0.78rem;color:var(--muted);">${safeSubtitle}</div>` : ''}
           </div>
         </div>
         <div class="header-right">
-          <span class="badge badge-primary hide-mobile">${ROLE_LABELS[role] || role} (Demo)</span>
+          <span class="badge badge-primary hide-mobile">${safeRole} (Demo)</span>
           <a href="${resolvePath('index.html')}" class="btn btn-secondary btn-sm hide-mobile">Trang công khai</a>
         </div>
       </header>
@@ -144,7 +176,6 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
     existingContent.style.display = 'block';
   }
 
-  // Mobile sidebar toggle
   const sidebar = document.getElementById('app-sidebar');
   const backdrop = document.getElementById('sidebar-backdrop');
   const menuBtn = document.getElementById('mobile-menu-btn');
@@ -155,7 +186,6 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
   menuBtn?.addEventListener('click', () => toggleMenu(true));
   backdrop?.addEventListener('click', () => toggleMenu(false));
 
-  // Logout & Reset
   document.getElementById('btn-logout')?.addEventListener('click', () => logout());
   document.getElementById('btn-reset-demo')?.addEventListener('click', async () => {
     await resetDemoData();

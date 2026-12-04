@@ -19,7 +19,7 @@
 
   <script type="module">
     import { requireRole, ensureDB, saveDBSync, addAuditLog } from '../../js/api.js';
-    import { renderAppShell, showToast } from '../../js/main.js';
+    import { renderAppShell, showToast, escapeHtml } from '../../js/main.js';
 
     const user = requireRole(['lecturer', 'admin']);
     if (user) {
@@ -32,17 +32,17 @@
           <div class="card" style="background:var(--surface-subtle);">
             <div class="flex justify-between items-center wrap gap-2 mb-2">
               <div>
-                <strong>${s.studentName} (${s.className})</strong> — ${s.title}
-                <div style="font-size:0.78rem;color:var(--muted);">Nộp lúc: ${s.submittedAt}</div>
+                <strong>${escapeHtml(s.studentName)} (${escapeHtml(s.className)})</strong> — ${escapeHtml(s.title)}
+                <div style="font-size:0.78rem;color:var(--muted);">Nộp lúc: ${escapeHtml(s.submittedAt)}</div>
               </div>
-              <span class="badge ${s.status === 'graded' ? 'badge-success' : 'badge-warning'}">${s.status === 'graded' ? 'Đã chấm: ' + s.score + 'đ' : 'Chờ chấm'}</span>
+              <span class="badge ${s.status === 'graded' ? 'badge-success' : 'badge-warning'}">${s.status === 'graded' ? 'Đã chấm: ' + Number(s.score) + 'đ' : 'Chờ chấm'}</span>
             </div>
-            <div class="notebook-callout font-mono" style="font-size:0.86rem;">${s.answer}</div>
+            <div class="notebook-callout font-mono" style="font-size:0.86rem;">${escapeHtml(s.answer)}</div>
             <div class="grid grid-3 mt-2" style="gap:0.5rem;">
-              <input type="number" step="0.5" min="0" max="10" class="form-control font-mono gr-score" data-id="${s.id}" value="${s.score ?? ''}" placeholder="Điểm (0-10)" />
-              <input type="text" class="form-control gr-fb" data-id="${s.id}" value="${s.feedback || ''}" placeholder="Nhận xét cách suy luận..." style="grid-column:span 2;" />
+              <input type="number" step="0.5" min="0" max="10" class="form-control font-mono gr-score" data-id="${escapeHtml(s.id)}" value="${s.score ?? ''}" placeholder="Điểm (0-10)" />
+              <input type="text" class="form-control gr-fb" data-id="${escapeHtml(s.id)}" value="${escapeHtml(s.feedback || '')}" placeholder="Nhận xét cách suy luận..." style="grid-column:span 2;" />
             </div>
-            <button class="btn btn-primary btn-sm mt-2 gr-save" data-id="${s.id}">Lưu điểm &amp; Phản hồi</button>
+            <button class="btn btn-primary btn-sm mt-2 gr-save" data-id="${escapeHtml(s.id)}">Lưu điểm &amp; Phản hồi</button>
           </div>
         `).join('');
 

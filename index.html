@@ -203,14 +203,14 @@
     drawHero();
 
     const FALLBACK_CHAPTERS = [
-      { code: 'CH01', title: 'Xác suất cơ bản & Không gian mẫu', summary: 'Biến cố, quy tắc cộng nhân và xác suất có điều kiện.' },
-      { code: 'CH02', title: 'Xác suất có điều kiện & Công thức Bayes', summary: 'Cập nhật niềm tin xác suất khi có bằng chứng mới.' },
-      { code: 'CH03', title: 'Biến ngẫu nhiên & Phân phối rời rạc', summary: 'Kỳ vọng, phương sai, phân phối Nhị thức và Poisson.' },
-      { code: 'CH04', title: 'Biến ngẫu nhiên liên tục & Phân phối Chuẩn', summary: 'Chuẩn hóa Z-score và quy tắc 68–95–99,7.' },
-      { code: 'CH05', title: 'Mẫu ngẫu nhiên & Định lý Giới hạn Trung tâm', summary: 'Cầu nối từ xác suất sang thống kê suy diễn.' },
-      { code: 'CH06', title: 'Ước lượng điểm & Khoảng tin cậy', summary: 'Cân bằng độ chính xác và độ tin cậy 90–95–99%.' },
-      { code: 'CH07', title: 'Kiểm định giả thuyết thống kê', summary: 'H₀/H₁, mức ý nghĩa α, p-value và miền bác bỏ.' },
-      { code: 'CH08', title: 'Kiểm định Chi-bình phương & Tương quan', summary: 'Dữ liệu định tính, χ² và hệ số tương quan.' }
+      { code: 'CH01', title: 'Xác suất cơ bản và các định lý', summary: 'Không gian mẫu, phép toán biến cố, quy tắc đếm, cộng/nhân và xác suất có điều kiện.' },
+      { code: 'CH02', title: 'Biến ngẫu nhiên một chiều và hai chiều', summary: 'Công thức Bayes, BNN rời rạc/liên tục, hàm phân phối đồng thời và biên duyên.' },
+      { code: 'CH03', title: 'Các số đặc trưng của biến ngẫu nhiên', summary: 'Kỳ vọng E(X), phương sai σ², Covariance σ_XY và hệ số tương quan ρ_XY.' },
+      { code: 'CH04', title: 'Các phân phối xác suất thông dụng', summary: 'Phân phối Nhị thức, Siêu bội và phân phối Chuẩn N(μ, σ²).' },
+      { code: 'CH05', title: 'Mẫu và thống kê mẫu', summary: 'Trung bình, phương sai mẫu, Định lý Giới hạn Trung tâm và phân phối χ² của S².' },
+      { code: 'CH06', title: 'Ước lượng tham số', summary: 'Ước lượng điểm, khoảng tin cậy cho trung bình, hiệu hai trung bình và tỷ lệ.' },
+      { code: 'CH07', title: 'Kiểm định giả thuyết', summary: 'Sai lầm loại I/II, kiểm định trung bình, hiệu hai trung bình và tỷ lệ.' },
+      { code: 'CH08', title: 'Hồi quy tuyến tính đơn', summary: 'Phương pháp bình phương tối thiểu, khoảng tin cậy/kiểm định hệ số và dự đoán.' }
     ];
 
     function renderChapters(chapters) {

@@ -15,10 +15,13 @@
       <div class="grid grid-2 mb-4">
         <!-- Class & Student List -->
         <div class="card">
-          <h2 class="card-title mb-2">Quản lý lớp &amp; Danh sách sinh viên</h2>
+          <div class="flex justify-between items-center wrap gap-2 mb-2">
+            <h2 class="card-title">Quản lý lớp &amp; Danh sách sinh viên</h2>
+            <a href="./pages/teacher/teacher-progress.html" class="btn btn-soft btn-sm">📉 Xem tiến độ &amp; Cảnh báo</a>
+          </div>
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>Điểm CC</th><th>Điểm BT</th></tr></thead>
+              <thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>Điểm CC</th><th>Điểm BT</th><th>Quiz</th></tr></thead>
               <tbody id="gv-students"></tbody>
             </table>
           </div>
@@ -26,19 +29,22 @@
 
         <!-- Lesson Editor -->
         <div class="card">
-          <h2 class="card-title mb-2">Soạn &amp; Xuất bản bài giảng (Giáo trình)</h2>
+          <div class="flex justify-between items-center wrap gap-2 mb-2">
+            <h2 class="card-title">Soạn &amp; Xuất bản bài giảng (Giáo trình)</h2>
+            <a href="./pages/teacher/teacher-materials.html" class="btn btn-soft btn-sm">📚 Đăng PDF / Video</a>
+          </div>
           <form id="lesson-editor-form">
             <div class="form-group">
-              <label class="form-label">Chọn chương cần cập nhật</label>
+              <label class="form-label" for="le-chap">Chọn chương cần cập nhật</label>
               <select id="le-chap" class="form-control"></select>
             </div>
             <div class="form-group">
-              <label class="form-label">Nội dung lý thuyết</label>
-              <textarea id="le-theory" class="form-control" rows="3" required></textarea>
+              <label class="form-label" for="le-theory">Nội dung lý thuyết</label>
+              <textarea id="le-theory" class="form-control" rows="4" required></textarea>
             </div>
             <div class="form-group">
-              <label class="form-label">Ví dụ thực tế minh họa</label>
-              <textarea id="le-example" class="form-control" rows="2" required></textarea>
+              <label class="form-label" for="le-example">Ví dụ thực tế minh họa</label>
+              <textarea id="le-example" class="form-control" rows="3" required></textarea>
             </div>
             <button type="submit" class="btn btn-primary btn-sm">Lưu &amp; Xuất bản lên Giáo trình</button>
           </form>
@@ -48,19 +54,21 @@
       <div class="card">
         <h2 class="card-title mb-2">Công cụ giảng dạy chuyên sâu</h2>
         <div class="flex wrap gap-2">
-          <a href="./pages/teacher/teacher-attendance.html" class="btn btn-soft">📍 Điểm danh &amp; Giám sát IP/GPS</a>
-          <a href="./pages/teacher/teacher-dataset-builder.html" class="btn btn-soft">🗄️ Xây bộ dữ liệu mẫu</a>
-          <a href="./pages/teacher/teacher-exercise-build.html" class="btn btn-soft">✍️ Tạo bài tập &amp; Quiz</a>
-          <a href="./pages/teacher/teacher-grading.html" class="btn btn-soft">✅ Chấm bài &amp; Phản hồi</a>
-          <a href="./pages/teacher/teacher-class-analysis.html" class="btn btn-soft">📈 Phân tích năng lực lớp</a>
+          <a href="./pages/teacher/teacher-materials.html" class="btn btn-primary btn-sm">📚 Quản lý tài liệu (PDF / Video / Ghi chú)</a>
+          <a href="./pages/teacher/teacher-progress.html" class="btn btn-primary btn-sm">📉 Bảng theo dõi tiến độ &amp; Cảnh báo SV</a>
+          <a href="./pages/teacher/teacher-attendance.html" class="btn btn-soft btn-sm">📍 Điểm danh &amp; Giám sát IP/GPS</a>
+          <a href="./pages/teacher/teacher-dataset-builder.html" class="btn btn-soft btn-sm">🗄️ Xây bộ dữ liệu mẫu</a>
+          <a href="./pages/teacher/teacher-exercise-build.html" class="btn btn-soft btn-sm">✍️ Tạo bài tập &amp; Quiz</a>
+          <a href="./pages/teacher/teacher-grading.html" class="btn btn-soft btn-sm">✅ Chấm bài &amp; Phản hồi</a>
+          <a href="./pages/teacher/teacher-class-analysis.html" class="btn btn-soft btn-sm">📈 Phân tích năng lực lớp</a>
         </div>
       </div>
     </div>
   </div>
 
   <script type="module">
-    import { requireRole, ensureDB, saveDBSync, addAuditLog } from './js/api.js';
-    import { renderAppShell, showToast } from './js/main.js';
+    import { requireRole, ensureDB, updateChapterContent } from './js/api.js';
+    import { renderAppShell, showToast, escapeHtml } from './js/main.js';
 
     const user = requireRole(['lecturer', 'admin']);
     if (user) {
@@ -74,21 +82,23 @@
       const db = await ensureDB();
       const students = db.users.filter((u) => u.role === 'student');
       const pendingSubs = (db.submissions || []).filter((s) => s.status === 'pending').length;
+      const totalMats = (db.chapters || []).reduce((acc, ch) => acc + (ch.materials || []).filter((m) => m.status === 'published').length, 0);
 
       document.getElementById('gv-kpis').innerHTML = `
         <div class="kpi-card"><span class="kpi-label">Lớp phụ trách</span><span class="kpi-value">${(db.classes || []).length}</span></div>
-        <div class="kpi-card"><span class="kpi-label">Sinh viên</span><span class="kpi-value">${students.length}</span></div>
-        <div class="kpi-card"><span class="kpi-label">Bộ dữ liệu mẫu</span><span class="kpi-value">${(db.datasets || []).length}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Sinh viên (Demo)</span><span class="kpi-value">${students.length}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Tài liệu đã xuất bản</span><span class="kpi-value">${totalMats}</span></div>
         <div class="kpi-card"><span class="kpi-label">Bài nộp chờ chấm</span><span class="kpi-value" style="color:var(--warning);">${pendingSubs}</span></div>
       `;
 
       document.getElementById('gv-students').innerHTML = students.map((sv) => `
         <tr>
-          <td class="font-mono">${sv.code}</td>
-          <td><strong>${sv.name}</strong></td>
-          <td>${sv.className}</td>
-          <td class="font-mono">${sv.attendanceScore ?? 0}</td>
-          <td class="font-mono">${sv.assignmentScore ?? 0}</td>
+          <td class="font-mono">${escapeHtml(sv.code)}</td>
+          <td><strong>${escapeHtml(sv.name)}</strong></td>
+          <td>${escapeHtml(sv.className)}</td>
+          <td class="font-mono">${Number(sv.attendanceScore ?? 0).toFixed(1)}</td>
+          <td class="font-mono">${Number(sv.assignmentScore ?? 0).toFixed(1)}</td>
+          <td class="font-mono">${Number(sv.quizScore ?? 0).toFixed(1)}</td>
         </tr>
       `).join('');
 
@@ -112,12 +122,12 @@
 
       document.getElementById('lesson-editor-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        const ch = db.chapters.find((c) => c.id === parseInt(chapSel.value, 10));
+        const cid = parseInt(chapSel.value, 10);
+        const ch = updateChapterContent(cid, {
+          theory: document.getElementById('le-theory').value.trim(),
+          example: document.getElementById('le-example').value.trim()
+        }, `${user.code || user.name}`);
         if (ch) {
-          ch.theory = document.getElementById('le-theory').value.trim();
-          ch.example = document.getElementById('le-example').value.trim();
-          saveDBSync(db);
-          addAuditLog(`${user.code || user.name}`, `Xuất bản cập nhật bài giảng ${ch.code}`);
           showToast(`Đã lưu & xuất bản nội dung ${ch.code}!`, 'success');
         }
       });

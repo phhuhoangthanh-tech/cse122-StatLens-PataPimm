@@ -46,7 +46,7 @@
 
   <script type="module">
     import { requireRole, ensureDB, saveDBSync } from '../../js/api.js';
-    import { renderAppShell, showToast } from '../../js/main.js';
+    import { renderAppShell, showToast, escapeHtml } from '../../js/main.js';
 
     const user = requireRole(['lecturer', 'admin']);
     if (user) {
@@ -62,8 +62,8 @@
       function renderBank() {
         document.getElementById('quiz-bank').innerHTML = (db.quizzes || []).map((q, i) => `
           <div class="notebook-callout">
-            <div style="font-weight:700;font-size:0.88rem;">#${i + 1} (Chương ${q.chapterId}): ${q.question}</div>
-            <div style="font-size:0.8rem;color:var(--success);">Đáp án đúng: ${q.options[q.correctIndex]}</div>
+            <div style="font-weight:700;font-size:0.88rem;">#${i + 1} (Chương ${Number(q.chapterId)}): ${escapeHtml(q.question)}</div>
+            <div style="font-size:0.8rem;color:var(--success);">Đáp án đúng: ${escapeHtml(q.options?.[q.correctIndex] || '')}</div>
           </div>
         `).join('');
       }
