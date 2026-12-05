@@ -10,25 +10,93 @@
 <body>
   <div id="app-shell">
     <div id="page-content" style="display:none;">
+      <div class="card mb-4">
+        <div class="flex justify-between items-center wrap gap-2 mb-3">
+          <div>
+            <h2 class="card-title" id="rem-heading">Nhắc nhở từ Giảng viên</h2>
+            <p class="card-subtitle" id="rem-sub">Thông báo cá nhân hóa theo tài khoản sinh viên.</p>
+          </div>
+          <span class="badge badge-primary font-mono" id="rem-count">0 thông báo</span>
+        </div>
+        <div class="flex-col gap-3" id="rem-list"></div>
+      </div>
+
       <div class="card">
-        <h2 class="card-title mb-3">Thông báo học tập &amp; hệ thống</h2>
+        <h2 class="card-title mb-3">Nhật ký hoạt động hệ thống</h2>
         <div class="flex-col gap-3" id="notif-list"></div>
       </div>
     </div>
   </div>
   <script type="module">
-    import { requireRole, ensureDB } from './js/api.js';
-    import { renderAppShell } from './js/main.js';
+    import { requireRole, ensureDB, getDBSync, getNotificationsForUser, markNotificationRead } from './js/api.js';
+    import { renderAppShell, showToast, escapeHtml } from './js/main.js';
+
     const user = requireRole(['student', 'lecturer', 'admin']);
     if (user) {
-      renderAppShell({ role: user.role, activeId: 'notifications', title: 'Thông báo', subtitle: 'Cập nhật mới nhất từ khóa học' });
-      const db = await ensureDB();
-      document.getElementById('notif-list').innerHTML = (db.auditLogs || []).slice(0, 8).map((l) => `
-        <div class="notebook-callout">
-          <div style="font-size:0.78rem;color:var(--muted);">${l.time} • <strong>${l.actor}</strong></div>
-          <div style="font-weight:500;">${l.action}</div>
-        </div>
-      `).join('');
+      renderAppShell({
+        role: user.role,
+        activeId: 'notifications',
+        title: 'Thông báo',
+        subtitle: 'Nhắc nhở học tập & cập nhật mới nhất từ khóa học'
+      });
+      await ensureDB();
+
+      const isStudent = user.role === 'student';
+      document.getElementById('rem-heading').textContent = isStudent
+        ? '📩 Nhắc nhở học tập dành cho bạn'
+        : '📩 Nhắc nhở đã gửi tới sinh viên';
+      document.getElementById('rem-sub').textContent = isStudent
+        ? `Hiển thị riêng cho ${user.name} (${user.code || user.id}).`
+        : 'Danh sách nhắc nhở giảng viên đã gửi cho sinh viên (chỉ đúng sinh viên nhận được thấy ở tài khoản của họ).';
+
+      function renderNotifications() {
+        const db = getDBSync() || {};
+        const items = getNotificationsForUser(user);
+        const unreadCnt = items.filter((n) => !n.read).length;
+        document.getElementById('rem-count').textContent = `${items.length} thông báo (${unreadCnt} chưa đọc)`;
+
+        const remEl = document.getElementById('rem-list');
+        if (!items.length) {
+          remEl.innerHTML = `<div class="state-box">${isStudent ? 'Bạn chưa có lời nhắc nhở nào từ giảng viên.' : 'Chưa có lời nhắc nhở nào được gửi.'}</div>`;
+        } else {
+          remEl.innerHTML = items.map((n) => `
+            <div class="notebook-callout ${n.read ? '' : 'warning'}" style="margin:0;">
+              <div class="flex justify-between items-center wrap gap-2 mb-1">
+                <div>
+                  <strong>${escapeHtml(n.title)}</strong>
+                  ${!n.read ? '<span class="badge badge-warning">Mới</span>' : '<span class="badge badge-muted">Đã đọc</span>'}
+                </div>
+                <span style="font-size:0.78rem;color:var(--muted);" class="font-mono">${escapeHtml(n.createdAt)}</span>
+              </div>
+              <div style="font-size:0.9rem;margin:0.25rem 0;">${escapeHtml(n.message)}</div>
+              <div class="flex justify-between items-center wrap gap-2 mt-2" style="font-size:0.78rem;color:var(--muted);">
+                <span>Từ: <strong>${escapeHtml(n.senderName)}</strong>${!isStudent ? ` → Tới: <strong>${escapeHtml(n.studentName)} (${escapeHtml(n.studentCode)})</strong>` : ''}</span>
+                ${isStudent && !n.read ? `<button type="button" class="btn btn-soft btn-sm btn-mark-read" data-id="${escapeHtml(n.id)}">✓ Đánh dấu đã đọc</button>` : ''}
+              </div>
+            </div>
+          `).join('');
+
+          remEl.querySelectorAll('.btn-mark-read').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              markNotificationRead(btn.dataset.id);
+              showToast('Đã đánh dấu đã đọc.', 'success');
+              renderNotifications();
+            });
+          });
+        }
+
+        const logs = db.auditLogs || [];
+        document.getElementById('notif-list').innerHTML = logs.length
+          ? logs.slice(0, 8).map((l) => `
+            <div class="notebook-callout" style="margin:0;">
+              <div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(l.time)} • <strong>${escapeHtml(l.actor)}</strong></div>
+              <div style="font-weight:500;">${escapeHtml(l.action)}</div>
+            </div>
+          `).join('')
+          : '<div class="state-box">Chưa có nhật ký hoạt động nào.</div>';
+      }
+
+      renderNotifications();
     }
   </script>
 </body>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý tài liệu theo chương — StatLens</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="notebook-callout mb-4" style="font-size:0.86rem;">
+        <strong>Nguyên tắc lưu trữ tài liệu:</strong> Hệ thống chỉ lưu <strong>đường dẫn file</strong> (ví dụ <code>assets/materials/chuong-1.pdf</code>), link video hoặc ghi chú vào <code>LocalStorage</code> — không lưu file PDF nhị phân trực tiếp để tránh vượt giới hạn bộ nhớ trình duyệt. Sinh viên chỉ nhìn thấy tài liệu ở trạng thái <strong>Đã xuất bản</strong>.
+      </div>
+
+      <div class="grid grid-3 mb-4">
+        <!-- Form thêm / sửa tài liệu -->
+        <div class="card">
+          <div class="flex justify-between items-center mb-3">
+            <h2 class="card-title" id="mat-form-title">Thêm tài liệu mới</h2>
+            <button type="button" id="btn-cancel-edit" class="btn btn-secondary btn-sm" style="display:none;">Hủy sửa</button>
+          </div>
+          <form id="mat-form">
+            <input type="hidden" id="mat-edit-id" value="" />
+            <input type="hidden" id="mat-edit-orig-chap" value="" />
+
+            <div class="form-group">
+              <label class="form-label" for="mat-chap">Chương học</label>
+              <select id="mat-chap" class="form-control"></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="mat-title">Tiêu đề tài liệu</label>
+              <input id="mat-title" class="form-control" type="text" maxlength="140" placeholder="VD: Slide Chương 1 - Quy tắc cộng &amp; nhân" required />
+            </div>
+
+            <div class="grid grid-2" style="gap:0.65rem;">
+              <div class="form-group">
+                <label class="form-label" for="mat-type">Loại tài liệu</label>
+                <select id="mat-type" class="form-control">
+                  <option value="pdf">📄 Link / File PDF</option>
+                  <option value="video">🎬 Video bài giảng</option>
+                  <option value="note">📝 Ghi chú / Tóm tắt</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mat-status">Trạng thái</label>
+                <select id="mat-status" class="form-control">
+                  <option value="published">Đã xuất bản</option>
+                  <option value="draft">Bản nháp</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" id="mat-url-label" for="mat-url">Đường dẫn PDF hoặc URL</label>
+              <textarea id="mat-url" class="form-control" rows="2" placeholder="VD: assets/materials/chuong-1.pdf hoặc https://..." required></textarea>
+              <span class="form-hint" id="mat-url-hint">Đặt file PDF trong thư mục <code>assets/materials/</code> rồi nhập đường dẫn tương đối.</span>
+            </div>
+
+            <div class="form-group" id="mat-pages-group">
+              <label class="form-label" for="mat-pages">Số trang PDF (dùng tính % đọc)</label>
+              <input id="mat-pages" class="form-control font-mono" type="number" min="0" max="500" value="7" />
+            </div>
+
+            <button type="submit" id="mat-submit-btn" class="btn btn-primary" style="width:100%;">+ Thêm tài liệu vào chương</button>
+          </form>
+
+          <!-- Hẹn giờ mở chương & Hạn nộp (Giai đoạn 5 bổ trợ) -->
+          <div class="mt-4 pt-3" style="border-top:1px solid var(--border);">
+            <h3 style="font-size:0.92rem;margin-bottom:0.5rem;">⏰ Lịch mở &amp; Hạn nộp chương đang chọn</h3>
+            <div class="grid grid-2" style="gap:0.5rem;">
+              <div class="form-group" style="margin-bottom:0.5rem;">
+                <label class="form-label" for="sched-open" style="font-size:0.78rem;">Ngày mở (tùy chọn)</label>
+                <input id="sched-open" type="date" class="form-control" style="font-size:0.82rem;padding:0.4rem;" />
+              </div>
+              <div class="form-group" style="margin-bottom:0.5rem;">
+                <label class="form-label" for="sched-due" style="font-size:0.78rem;">Hạn hoàn thành</label>
+                <input id="sched-due" type="date" class="form-control" style="font-size:0.82rem;padding:0.4rem;" />
+              </div>
+            </div>
+            <button type="button" id="btn-save-sched" class="btn btn-soft btn-sm" style="width:100%;">Lưu lịch mở &amp; hạn nộp</button>
+          </div>
+        </div>
+
+        <!-- Danh sách tài liệu -->
+        <div class="card" style="grid-column:span 2;">
+          <div class="flex justify-between items-center wrap gap-2 mb-3">
+            <div>
+              <h2 class="card-title">Danh sách tài liệu giảng dạy</h2>
+              <p class="card-subtitle">Sắp xếp thứ tự hiển thị, chuyển đổi Nháp / Xuất bản hoặc chỉnh sửa nội dung.</p>
+            </div>
+            <div class="flex wrap gap-2">
+              <select id="filter-chap" class="form-control" style="width:auto;min-width:170px;">
+                <option value="all">Tất cả 8 chương</option>
+              </select>
+              <select id="filter-status" class="form-control" style="width:auto;">
+                <option value="all">Mọi trạng thái</option>
+                <option value="published">Đã xuất bản</option>
+                <option value="draft">Bản nháp</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="materials-container" class="flex-col gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      requireRole, ensureDB, resolvePath,
+      addChapterMaterial, updateChapterMaterial, deleteChapterMaterial,
+      moveChapterMaterial, updateChapterContent
+    } from '../../js/api.js';
+    import { renderAppShell, showToast, escapeHtml, sanitizeUrl } from '../../js/main.js';
+
+    const user = requireRole(['lecturer', 'admin']);
+    if (user) {
+      renderAppShell({
+        role: user.role,
+        activeId: 'materials',
+        title: 'Quản lý tài liệu theo chương',
+        subtitle: 'Đăng giáo trình PDF, video bài giảng, ghi chú và điều chỉnh trạng thái xuất bản'
+      });
+
+      const db = await ensureDB();
+      const actor = `${user.code || user.githubHandle || user.name}`;
+
+      const chapSel = document.getElementById('mat-chap');
+      const filterChap = document.getElementById('filter-chap');
+      const filterStatus = document.getElementById('filter-status');
+      const typeSel = document.getElementById('mat-type');
+      const urlInput = document.getElementById('mat-url');
+      const urlLabel = document.getElementById('mat-url-label');
+      const urlHint = document.getElementById('mat-url-hint');
+      const pagesGroup = document.getElementById('mat-pages-group');
+
+      (db.chapters || []).forEach((c) => {
+        const opt1 = document.createElement('option');
+        opt1.value = c.id;
+        opt1.textContent = `${c.code}: ${c.title}`;
+        chapSel.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = c.id;
+        opt2.textContent = `${c.code}: ${c.shortTitle}`;
+        filterChap.appendChild(opt2);
+      });
+
+      function syncTypeHints() {
+        const t = typeSel.value;
+        if (t === 'pdf') {
+          urlLabel.textContent = 'Đường dẫn PDF hoặc URL';
+          urlInput.placeholder = 'VD: assets/materials/chuong-1.pdf hoặc https://...';
+          urlHint.textContent = 'Chỉ lưu đường dẫn file hoặc URL (không dán chuỗi base64).';
+          pagesGroup.style.display = 'flex';
+        } else if (t === 'video') {
+          urlLabel.textContent = 'Link Video bài giảng';
+          urlInput.placeholder = 'VD: https://www.youtube.com/watch?v=...';
+          urlHint.textContent = 'Dán đường dẫn YouTube, Google Drive hoặc video bài giảng.';
+          pagesGroup.style.display = 'none';
+        } else {
+          urlLabel.textContent = 'Nội dung ghi chú / hướng dẫn';
+          urlInput.placeholder = 'Nhập ghi chú ngắn hoặc lưu ý quan trọng cho sinh viên...';
+          urlHint.textContent = 'Nội dung sẽ được hiển thị an toàn dưới dạng thẻ ghi chú trong chương.';
+          pagesGroup.style.display = 'none';
+        }
+      }
+      typeSel.addEventListener('change', syncTypeHints);
+
+      function loadScheduleFields() {
+        const cid = Number(chapSel.value);
+        const ch = (db.chapters || []).find((c) => c.id === cid);
+        document.getElementById('sched-open').value = ch?.openAt || '';
+        document.getElementById('sched-due').value = ch?.dueAt || '';
+      }
+      chapSel.addEventListener('change', () => {
+        loadScheduleFields();
+        const ch = (db.chapters || []).find((c) => c.id === Number(chapSel.value));
+        const pdfMat = ch?.materials?.find((m) => m.type === 'pdf' && m.pages > 0);
+        if (!document.getElementById('mat-edit-id').value && pdfMat) {
+          document.getElementById('mat-pages').value = pdfMat.pages;
+        }
+      });
+
+      document.getElementById('btn-save-sched').addEventListener('click', () => {
+        const cid = Number(chapSel.value);
+        const openAt = document.getElementById('sched-open').value;
+        const dueAt = document.getElementById('sched-due').value;
+        updateChapterContent(cid, { openAt, dueAt }, actor);
+        showToast(`Đã lưu lịch mở / hạn nộp cho Chương ${cid}!`, 'success');
+        renderMaterials();
+      });
+
+      function resetForm() {
+        document.getElementById('mat-edit-id').value = '';
+        document.getElementById('mat-edit-orig-chap').value = '';
+        document.getElementById('mat-form-title').textContent = 'Thêm tài liệu mới';
+        document.getElementById('mat-submit-btn').textContent = '+ Thêm tài liệu vào chương';
+        document.getElementById('btn-cancel-edit').style.display = 'none';
+        document.getElementById('mat-title').value = '';
+        document.getElementById('mat-url').value = '';
+        document.getElementById('mat-type').value = 'pdf';
+        document.getElementById('mat-status').value = 'published';
+        document.getElementById('mat-pages').value = '7';
+        syncTypeHints();
+      }
+      document.getElementById('btn-cancel-edit').addEventListener('click', resetForm);
+
+      const TYPE_BADGES = {
+        pdf: '<span class="badge badge-primary">📄 PDF</span>',
+        video: '<span class="badge badge-violet">🎬 Video</span>',
+        note: '<span class="badge badge-muted">📝 Ghi chú</span>'
+      };
+
+      function renderMaterials() {
+        const selectedChap = filterChap.value;
+        const selectedStatus = filterStatus.value;
+        const container = document.getElementById('materials-container');
+
+        const chapters = (db.chapters || []).filter(
+          (c) => selectedChap === 'all' || c.id === Number(selectedChap)
+        );
+
+        let totalShown = 0;
+        const html = chapters.map((ch) => {
+          const allMats = ch.materials || [];
+          const filtered = allMats.filter(
+            (m) => selectedStatus === 'all' || m.status === selectedStatus
+          );
+          if (filtered.length === 0 && selectedChap === 'all' && selectedStatus !== 'all') {
+            return '';
+          }
+          totalShown += filtered.length;
+
+          const schedText = [
+            ch.openAt ? `Mở từ: ${escapeHtml(ch.openAt)}` : '',
+            ch.dueAt ? `Hạn nộp: ${escapeHtml(ch.dueAt)}` : ''
+          ].filter(Boolean).join(' • ');
+
+          const rows = filtered.length
+            ? filtered.map((m) => {
+                const idxInFull = allMats.findIndex((x) => x.id === m.id);
+                const isFirst = idxInFull === 0;
+                const isLast = idxInFull === allMats.length - 1;
+                const isPub = m.status === 'published';
+                const safeTitle = escapeHtml(m.title);
+                const safeUrl = escapeHtml(m.url);
+                const hrefUrl = m.type !== 'note' ? resolvePath(sanitizeUrl(m.url)) : '';
+
+                return `
+                  <div style="padding:0.85rem;border:1px solid var(--border);border-radius:10px;background:var(--surface-subtle);display:flex;flex-direction:column;gap:0.5rem;">
+                    <div class="flex justify-between items-center wrap gap-2">
+                      <div class="flex items-center wrap gap-2">
+                        ${TYPE_BADGES[m.type] || TYPE_BADGES.note}
+                        <strong style="font-size:0.93rem;">${safeTitle}</strong>
+                        <span class="badge ${isPub ? 'badge-success' : 'badge-warning'}">${isPub ? 'Đã xuất bản' : 'Bản nháp'}</span>
+                        ${m.type === 'pdf' && m.pages ? `<span class="badge badge-muted font-mono">${Number(m.pages)} trang</span>` : ''}
+                      </div>
+                      <div class="flex items-center gap-1 wrap">
+                        <button class="btn btn-secondary btn-sm mat-move" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}" data-dir="up" ${isFirst ? 'disabled' : ''} title="Đưa lên">↑</button>
+                        <button class="btn btn-secondary btn-sm mat-move" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}" data-dir="down" ${isLast ? 'disabled' : ''} title="Đưa xuống">↓</button>
+                        <button class="btn btn-soft btn-sm mat-toggle" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}">${isPub ? 'Ẩn về nháp' : 'Xuất bản'}</button>
+                        <button class="btn btn-secondary btn-sm mat-edit" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}">Sửa</button>
+                        <button class="btn btn-danger btn-sm mat-del" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}">Xóa</button>
+                      </div>
+                    </div>
+                    <div style="font-size:0.82rem;color:var(--muted);word-break:break-word;">
+                      ${m.type === 'note'
+                        ? `<span>${safeUrl}</span>`
+                        : `<a href="${escapeHtml(hrefUrl)}" target="_blank" rel="noopener noreferrer" class="font-mono">${safeUrl}</a>`
+                      }
+                    </div>
+                  </div>
+                `;
+              }).join('')
+            : '<div class="state-box" style="padding:1.25rem;">Chưa có tài liệu nào trong chương này phù hợp bộ lọc.</div>';
+
+          return `
+            <div style="border:1px solid var(--border);border-radius:12px;padding:1rem;background:var(--surface);">
+              <div class="flex justify-between items-center wrap gap-2 mb-2">
+                <div>
+                  <span class="badge badge-primary font-mono">${escapeHtml(ch.code)}</span>
+                  <strong style="margin-left:0.4rem;">${escapeHtml(ch.title)}</strong>
+                </div>
+                <div style="font-size:0.78rem;color:var(--muted);">
+                  ${schedText || 'Mở theo lộ trình chuẩn'} • ${allMats.length} tài liệu
+                </div>
+              </div>
+              <div class="flex-col gap-2">${rows}</div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = html || '<div class="state-box">Không tìm thấy tài liệu nào phù hợp bộ lọc hiện tại.</div>';
+
+        container.querySelectorAll('.mat-move').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            moveChapterMaterial(Number(btn.dataset.chap), btn.dataset.id, btn.dataset.dir);
+            renderMaterials();
+          });
+        });
+
+        container.querySelectorAll('.mat-toggle').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cid = Number(btn.dataset.chap);
+            const ch = db.chapters.find((c) => c.id === cid);
+            const m = ch?.materials?.find((x) => x.id === btn.dataset.id);
+            if (!m) return;
+            const nextStatus = m.status === 'published' ? 'draft' : 'published';
+            updateChapterMaterial(cid, m.id, { status: nextStatus }, actor);
+            showToast(nextStatus === 'published' ? 'Đã xuất bản tài liệu cho sinh viên!' : 'Đã chuyển tài liệu về bản nháp.', 'success');
+            renderMaterials();
+          });
+        });
+
+        container.querySelectorAll('.mat-edit').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cid = Number(btn.dataset.chap);
+            const ch = db.chapters.find((c) => c.id === cid);
+            const m = ch?.materials?.find((x) => x.id === btn.dataset.id);
+            if (!m) return;
+            document.getElementById('mat-edit-id').value = m.id;
+            document.getElementById('mat-edit-orig-chap').value = String(cid);
+            document.getElementById('mat-chap').value = String(cid);
+            document.getElementById('mat-title').value = m.title;
+            document.getElementById('mat-type').value = m.type;
+            document.getElementById('mat-status').value = m.status;
+            document.getElementById('mat-url').value = m.url;
+            document.getElementById('mat-pages').value = m.pages || 0;
+            document.getElementById('mat-form-title').textContent = 'Chỉnh sửa tài liệu';
+            document.getElementById('mat-submit-btn').textContent = 'Lưu thay đổi';
+            document.getElementById('btn-cancel-edit').style.display = 'inline-flex';
+            syncTypeHints();
+            loadScheduleFields();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        container.querySelectorAll('.mat-del').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!confirm('Xác nhận xóa tài liệu này khỏi chương?')) return;
+            deleteChapterMaterial(Number(btn.dataset.chap), btn.dataset.id, actor);
+            showToast('Đã xóa tài liệu.', 'info');
+            renderMaterials();
+          });
+        });
+      }
+
+      document.getElementById('mat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('mat-edit-id').value;
+        const origChap = Number(document.getElementById('mat-edit-orig-chap').value);
+        const cid = Number(chapSel.value);
+        const payload = {
+          title: document.getElementById('mat-title').value.trim(),
+          type: typeSel.value,
+          url: urlInput.value.trim(),
+          pages: typeSel.value === 'pdf' ? (Number(document.getElementById('mat-pages').value) || 0) : 0,
+          status: document.getElementById('mat-status').value
+        };
+
+        if (!payload.title || !payload.url) {
+          return showToast('Vui lòng nhập đầy đủ tiêu đề và đường dẫn/nội dung.', 'danger');
+        }
+
+        try {
+          if (editId) {
+            if (origChap && origChap !== cid) {
+              deleteChapterMaterial(origChap, editId, actor);
+              addChapterMaterial(cid, payload, actor);
+            } else {
+              updateChapterMaterial(cid, editId, payload, actor);
+            }
+            showToast('Đã cập nhật tài liệu thành công!', 'success');
+          } else {
+            addChapterMaterial(cid, payload, actor);
+            showToast('Đã thêm tài liệu mới vào chương!', 'success');
+          }
+          resetForm();
+          renderMaterials();
+        } catch (err) {
+          showToast(err.message || 'Không thể lưu tài liệu.', 'danger');
+        }
+      });
+
+      filterChap.addEventListener('change', renderMaterials);
+      filterStatus.addEventListener('change', renderMaterials);
+      syncTypeHints();
+      loadScheduleFields();
+      renderMaterials();
+    }
+  </script>
+</body>
+</html>
