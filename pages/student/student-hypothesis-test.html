@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiểm định giả thuyết — StatLens</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="grid grid-3">
+        <div class="card">
+          <h2 class="card-title mb-3">Thiết lập kiểm định</h2>
+          <div class="form-group">
+            <label class="form-label">Chọn bộ dữ liệu mẫu</label>
+            <select id="ht-sample" class="form-control"><option value="">-- Nhập thủ công --</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dữ liệu mẫu</label>
+            <textarea id="ht-data" class="form-control font-mono" rows="3">248.5, 249.2, 247.8, 250.1, 248.9, 249.5, 246.9, 248.4, 249.0, 247.5</textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Giá trị giả thuyết H₀ (μ₀)</label>
+            <input id="ht-mu0" type="number" step="0.1" class="form-control font-mono" value="250" />
+          </div>
+          <div class="grid grid-2" style="gap:0.5rem;">
+            <div class="form-group">
+              <label class="form-label">Đối thuyết H₁</label>
+              <select id="ht-tail" class="form-control">
+                <option value="two">Hai phía (μ ≠ μ₀)</option>
+                <option value="left" selected>Đuôi trái (μ &lt; μ₀)</option>
+                <option value="right">Đuôi phải (μ &gt; μ₀)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mức ý nghĩa α</label>
+              <select id="ht-alpha" class="form-control">
+                <option value="0.01">0.01 (1%)</option>
+                <option value="0.05" selected>0.05 (5%)</option>
+                <option value="0.10">0.10 (10%)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">σ tổng thể (để trống nếu chưa biết)</label>
+            <input id="ht-sigma" type="number" step="0.01" class="form-control font-mono" placeholder="Dùng Student's t nếu trống" />
+          </div>
+          <button id="btn-ht-run" class="btn btn-primary" style="width:100%;">Chạy kiểm định 7 bước</button>
+        </div>
+
+        <div class="card" style="grid-column:span 2;">
+          <div class="flex justify-between items-center wrap gap-2 mb-3">
+            <h2 class="card-title">Kết quả &amp; Giải thích từng bước</h2>
+            <span id="ht-verdict-badge" class="badge badge-muted">Đang chờ tính</span>
+          </div>
+          <div id="ht-kpis" class="grid grid-3 mb-3" style="gap:0.65rem;"></div>
+          <div id="ht-steps" class="flex-col gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireRole, ensureDB } from '../../js/api.js';
+    import { renderAppShell, showToast } from '../../js/main.js';
+    import { parseDatasetInput, computeHypothesisTest } from '../../js/modules/calculator.js';
+
+    const user = requireRole(['student', 'lecturer', 'admin']);
+    if (user) {
+      renderAppShell({ role: user.role, activeId: 'hypothesis', title: 'Kiểm định giả thuyết thống kê', subtitle: 'Tính p-value, thống kê kiểm định & kết luận từng bước' });
+      const db = await ensureDB();
+      const sel = document.getElementById('ht-sample');
+      (db.datasets || []).forEach((d) => {
+        const o = document.createElement('option');
+        o.value = d.id; o.textContent = d.name;
+        sel.appendChild(o);
+      });
+      sel.addEventListener('change', () => {
+        const d = db.datasets.find((x) => x.id === sel.value);
+        if (d) { document.getElementById('ht-data').value = d.values.join(', '); run(); }
+      });
+
+      function run() {
+        const parsed = parseDatasetInput(document.getElementById('ht-data').value);
+        if (parsed.error) return showToast(parsed.error, 'danger');
+        const mu0 = parseFloat(document.getElementById('ht-mu0').value);
+        const alpha = parseFloat(document.getElementById('ht-alpha').value);
+        const tail = document.getElementById('ht-tail').value;
+        const sigRaw = document.getElementById('ht-sigma').value.trim();
+        const knownSigma = sigRaw ? parseFloat(sigRaw) : null;
+
+        try {
+          const r = computeHypothesisTest({ values: parsed.values, mu0, alpha, tail, knownSigma });
+          const badge = document.getElementById('ht-verdict-badge');
+          badge.className = `badge ${r.reject ? 'badge-danger' : 'badge-success'}`;
+          badge.textContent = r.reject ? 'Bác bỏ H₀' : 'Chưa bác bỏ H₀';
+
+          document.getElementById('ht-kpis').innerHTML = `
+            <div class="kpi-card"><span class="kpi-label">Thống kê ${r.statSymbol}</span><span class="kpi-value" style="font-size:1.2rem;">${r.statVal.toFixed(4)}</span></div>
+            <div class="kpi-card"><span class="kpi-label">p-value</span><span class="kpi-value" style="font-size:1.2rem;">${r.pValue.toFixed(5)}</span></div>
+            <div class="kpi-card"><span class="kpi-label">Mức ý nghĩa α</span><span class="kpi-value" style="font-size:1.2rem;">${r.alpha}</span></div>
+          `;
+          document.getElementById('ht-steps').innerHTML = r.steps.map((st) => `
+            <div class="notebook-callout">
+              <div style="font-weight:700;font-size:0.86rem;color:var(--primary);">Bước ${st.step}: ${st.title}</div>
+              <div style="font-size:0.9rem;">${st.content}</div>
+            </div>
+          `).join('');
+        } catch (err) {
+          showToast(err.message, 'danger');
+        }
+      }
+      document.getElementById('btn-ht-run').addEventListener('click', run);
+      run();
+    }
+  </script>
+</body>
+</html>

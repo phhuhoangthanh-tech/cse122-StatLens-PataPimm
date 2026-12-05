@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cấu hình phân phối & Chương trình học — StatLens</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2 class="card-title mb-3">Danh mục phân phối xác suất đang kích hoạt</h2>
+          <div class="flex-col gap-2" id="dist-config-list"></div>
+        </div>
+        <div class="card">
+          <h2 class="card-title mb-3">Quản lý 8 chương giáo trình</h2>
+          <div class="flex-col gap-2" id="chap-config-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { requireRole, ensureDB } from '../../js/api.js';
+    import { renderAppShell, showToast } from '../../js/main.js';
+
+    const user = requireRole(['admin']);
+    if (user) {
+      renderAppShell({ role: 'admin', activeId: 'config', title: 'Cấu hình phân phối & Giáo trình', subtitle: 'Quản lý danh mục phân phối và 8 chương học' });
+      const db = await ensureDB();
+      const dists = [
+        { name: 'Phân phối Chuẩn N(μ, σ²)', key: 'normal', enabled: true },
+        { name: 'Phân phối Nhị thức B(n, p)', key: 'binomial', enabled: true },
+        { name: 'Phân phối Poisson P(λ)', key: 'poisson', enabled: true },
+        { name: "Phân phối Student's t(df)", key: 't', enabled: true },
+        { name: 'Phân phối Chi-square χ²(df)', key: 'chisquare', enabled: true }
+      ];
+      document.getElementById('dist-config-list').innerHTML = dists.map((d) => `
+        <div class="flex justify-between items-center" style="padding:0.65rem;border:1px solid var(--border);border-radius:8px;">
+          <span><strong>${d.name}</strong></span>
+          <label class="flex items-center gap-1" style="font-size:0.84rem;">
+            <input type="checkbox" ${d.enabled ? 'checked' : ''} onchange="window.dispatchEvent(new CustomEvent('cfg-toggle'))" /> Bật
+          </label>
+        </div>
+      `).join('');
+      window.addEventListener('cfg-toggle', () => showToast('Đã lưu cấu hình danh mục phân phối (Demo).', 'success'));
+
+      document.getElementById('chap-config-list').innerHTML = (db.chapters || []).map((c) => `
+        <div class="flex justify-between items-center" style="padding:0.55rem 0.75rem;border:1px solid var(--border);border-radius:8px;font-size:0.88rem;">
+          <span><strong>${c.code}:</strong> ${c.title}</span>
+          <span class="badge badge-success">Đang xuất bản</span>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

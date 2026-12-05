@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý người dùng — StatLens</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="card mb-4">
+        <h2 class="card-title mb-3">Danh sách tài khoản &amp; Phân quyền</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Họ tên</th><th>Mã / Định danh</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+            <tbody id="user-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { requireRole, ensureDB, saveDBSync, addAuditLog } from '../../js/api.js';
+    import { renderAppShell, showToast } from '../../js/main.js';
+
+    const user = requireRole(['admin']);
+    if (user) {
+      renderAppShell({ role: 'admin', activeId: 'users', title: 'Quản lý người dùng & Vai trò', subtitle: 'Quản trị tài khoản Sinh viên, Giảng viên và Admin' });
+      const db = await ensureDB();
+
+      function renderTable() {
+        document.getElementById('user-rows').innerHTML = (db.users || []).map((u) => `
+          <tr>
+            <td><strong>${u.name}</strong><div style="font-size:0.78rem;color:var(--muted);">${u.email || ''}</div></td>
+            <td class="font-mono">${u.code || u.githubHandle || u.id}</td>
+            <td>
+              <select class="form-control role-sel" data-id="${u.id}" style="padding:0.3rem 0.5rem;font-size:0.82rem;">
+                <option value="student" ${u.role === 'student' ? 'selected' : ''}>student</option>
+                <option value="lecturer" ${u.role === 'lecturer' ? 'selected' : ''}>lecturer</option>
+                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option>
+              </select>
+            </td>
+            <td><span class="badge ${u.status === 'locked' ? 'badge-danger' : 'badge-success'}">${u.status === 'locked' ? 'Tạm khóa' : 'Hoạt động'}</span></td>
+            <td>
+              <button class="btn btn-secondary btn-sm toggle-lock" data-id="${u.id}">
+                ${u.status === 'locked' ? 'Mở khóa' : 'Khóa'}
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+        document.querySelectorAll('.role-sel').forEach((sel) => {
+          sel.addEventListener('change', () => {
+            const target = db.users.find((x) => x.id === sel.dataset.id);
+            if (target) {
+              target.role = sel.value;
+              saveDBSync(db);
+              addAuditLog(user.githubHandle || 'admin', `Đổi vai trò của ${target.name} thành ${sel.value}`);
+              showToast('Đã cập nhật vai trò!', 'success');
+            }
+          });
+        });
+
+        document.querySelectorAll('.toggle-lock').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = db.users.find((x) => x.id === btn.dataset.id);
+            if (target) {
+              target.status = target.status === 'locked' ? 'active' : 'locked';
+              saveDBSync(db);
+              addAuditLog(user.githubHandle || 'admin', `${target.status === 'locked' ? 'Khóa' : 'Mở khóa'} tài khoản ${target.name}`);
+              showToast('Đã cập nhật trạng thái tài khoản!', 'success');
+              renderTable();
+            }
+          });
+        });
+      }
+      renderTable();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xây bộ dữ liệu mẫu — StatLens</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2 class="card-title mb-3">Tạo bộ dữ liệu mẫu mới</h2>
+          <form id="ds-form">
+            <div class="form-group">
+              <label class="form-label">Tên bộ dữ liệu</label>
+              <input id="ds-name" class="form-control" required placeholder="VD: Thời gian tự học của SV lớp 23CT1" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mô tả ngữ cảnh</label>
+              <input id="ds-desc" class="form-control" required placeholder="VD: Khảo sát 12 sinh viên về số giờ tự học/tuần" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Dãy số liệu (cách nhau bởi dấu phẩy)</label>
+              <textarea id="ds-vals" class="form-control font-mono" rows="3" required>10, 12, 8, 15, 11, 9, 14, 13, 10, 12</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Lưu bộ dữ liệu</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title mb-3">Danh sách bộ dữ liệu hiện có</h2>
+          <div id="ds-list" class="flex-col gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireRole, ensureDB, saveDBSync } from '../../js/api.js';
+    import { renderAppShell, showToast } from '../../js/main.js';
+    import { parseDatasetInput } from '../../js/modules/calculator.js';
+
+    const user = requireRole(['lecturer', 'admin']);
+    if (user) {
+      renderAppShell({ role: user.role, activeId: 'dataset', title: 'Quản lý bộ dữ liệu mẫu', subtitle: 'Dữ liệu này sẽ xuất hiện trong Máy tính thống kê của Sinh viên' });
+      const db = await ensureDB();
+
+      function renderList() {
+        document.getElementById('ds-list').innerHTML = (db.datasets || []).map((d) => `
+          <div class="notebook-callout">
+            <div style="font-weight:700;">${d.name} <span class="badge badge-muted">n=${d.values.length}</span></div>
+            <div style="font-size:0.84rem;color:var(--muted);">${d.description}</div>
+            <div class="font-mono" style="font-size:0.78rem;margin-top:0.25rem;">[${d.values.slice(0, 8).join(', ')}${d.values.length > 8 ? ', ...' : ''}]</div>
+          </div>
+        `).join('');
+      }
+      renderList();
+
+      document.getElementById('ds-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const parsed = parseDatasetInput(document.getElementById('ds-vals').value);
+        if (parsed.error) return showToast(parsed.error, 'danger');
+        db.datasets.unshift({
+          id: 'ds-' + Date.now(),
+          name: document.getElementById('ds-name').value.trim(),
+          description: document.getElementById('ds-desc').value.trim(),
+          unit: 'đơn vị',
+          values: parsed.values
+        });
+        saveDBSync(db);
+        e.target.reset();
+        renderList();
+        showToast('Đã thêm bộ dữ liệu mới vào hệ thống!', 'success');
+      });
+    }
+  </script>
+</body>
+</html>

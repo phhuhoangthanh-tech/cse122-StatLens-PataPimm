@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Máy tính thống kê thông minh — StatLens</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="grid grid-3">
+        <!-- Input Panel -->
+        <div class="card">
+          <h2 class="card-title mb-2">Dữ liệu &amp; Tùy chọn</h2>
+          <div class="form-group">
+            <label class="form-label">Chọn bộ dữ liệu mẫu</label>
+            <select id="sample-select" class="form-control">
+              <option value="">-- Nhập thủ công / Dán dữ liệu --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dãy số liệu (cách nhau bởi dấu phẩy hoặc khoảng trắng)</label>
+            <textarea id="data-input" class="form-control font-mono" rows="4">7.5, 8.0, 6.5, 9.0, 7.0, 8.5, 7.5, 6.0, 8.0, 7.5</textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Mức tin cậy (Confidence Level)</label>
+            <select id="conf-level" class="form-control">
+              <option value="0.90">90% (α = 0.10)</option>
+              <option value="0.95" selected>95% (α = 0.05)</option>
+              <option value="0.99">99% (α = 0.01)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Độ lệch chuẩn tổng thể σ (nếu đã biết)</label>
+            <input id="known-sigma" type="number" step="0.01" min="0" class="form-control font-mono" placeholder="Để trống nếu chưa biết σ (dùng Student's t)" />
+            <span class="form-hint">Nếu để trống, hệ thống dùng phân phối Student's t(df = n-1) thay vì tự ý xấp xỉ Z.</span>
+          </div>
+
+          <button id="btn-compute" class="btn btn-primary" style="width:100%;">Tính toán &amp; Giải từng bước</button>
+        </div>
+
+        <!-- Results Panel -->
+        <div style="grid-column:span 2;" class="flex-col gap-4">
+          <div class="card">
+            <h2 class="card-title mb-3">1. Thống kê mô tả</h2>
+            <div id="desc-grid" class="grid grid-3" style="gap:0.65rem;"></div>
+          </div>
+
+          <div class="card">
+            <div class="flex justify-between items-center wrap gap-2 mb-2">
+              <h2 class="card-title">2. Khoảng tin cậy &amp; Biên sai số (7 bước chi tiết)</h2>
+              <span class="badge badge-violet font-mono" id="ci-method-badge">Student's t</span>
+            </div>
+            <div id="ci-margin-visual" class="mb-3"></div>
+            <div id="ci-steps" class="flex-col gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireRole, ensureDB } from './js/api.js';
+    import { renderAppShell, showToast } from './js/main.js';
+    import { parseDatasetInput, computeConfidenceInterval } from './js/modules/calculator.js';
+
+    const user = requireRole(['student', 'lecturer', 'admin']);
+    if (user) {
+      renderAppShell({
+        role: user.role,
+        activeId: 'calculator',
+        title: 'Máy tính thống kê thông minh',
+        subtitle: 'Thống kê mô tả, khoảng tin cậy 90%/95%/99% và giải thích 7 bước'
+      });
+
+      const db = await ensureDB();
+      const selectEl = document.getElementById('sample-select');
+      (db.datasets || []).forEach((ds) => {
+        const opt = document.createElement('option');
+        opt.value = ds.id;
+        opt.textContent = `${ds.name} (n=${ds.values.length})`;
+        selectEl.appendChild(opt);
+      });
+
+      selectEl.addEventListener('change', () => {
+        const ds = db.datasets.find((d) => d.id === selectEl.value);
+        if (ds) {
+          document.getElementById('data-input').value = ds.values.join(', ');
+          runCalculation();
+        }
+      });
+
+      function runCalculation() {
+        const parsed = parseDatasetInput(document.getElementById('data-input').value);
+        if (parsed.error) {
+          showToast(parsed.error, 'danger');
+          return;
+        }
+        const confidence = parseFloat(document.getElementById('conf-level').value);
+        const sigmaRaw = document.getElementById('known-sigma').value.trim();
+        const knownSigma = sigmaRaw ? parseFloat(sigmaRaw) : null;
+
+        try {
+          const res = computeConfidenceInterval({ values: parsed.values, confidence, knownSigma });
+          const s = res.stats;
+          document.getElementById('desc-grid').innerHTML = [
+            ['Cỡ mẫu (n)', s.n],
+            ['Trung bình (x̄)', s.mean.toFixed(4)],
+            ['Trung vị (Median)', s.median.toFixed(4)],
+            ['Mode', s.modes.length ? s.modes.join(', ') : 'Không có'],
+            ['Min / Max', `${s.min} / ${s.max}`],
+            ['Khoảng biến thiên', s.range.toFixed(4)],
+            ['Phương sai mẫu (s²)', s.sampleVariance.toFixed(4)],
+            ['Độ lệch chuẩn (s)', s.sampleSD.toFixed(4)],
+            ['Sai số chuẩn (SE)', res.se.toFixed(4)]
+          ].map(([k, v]) => `
+            <div class="kpi-card">
+              <span class="kpi-label">${k}</span>
+              <span class="kpi-value" style="font-size:1.1rem;">${v}</span>
+            </div>
+          `).join('');
+
+          document.getElementById('ci-method-badge').textContent = res.useZ
+            ? `Phân phối Z (z* = ${res.critical.toFixed(3)})`
+            : `Student's t (df=${res.df}, t* = ${res.critical.toFixed(3)})`;
+
+          // Error bar SVG visual
+          document.getElementById('ci-margin-visual').innerHTML = `
+            <div class="notebook-callout success">
+              <div style="font-weight:700;margin-bottom:0.35rem;">Biểu đồ biên sai số (Margin of Error = ±${res.margin.toFixed(4)})</div>
+              <svg viewBox="0 0 600 72" style="width:100%;height:72px;">
+                <line x1="60" y1="36" x2="540" y2="36" stroke="#CBD5E1" stroke-width="2"/>
+                <line x1="150" y1="36" x2="450" y2="36" stroke="#1D4ED8" stroke-width="6" stroke-linecap="round"/>
+                <line x1="150" y1="22" x2="150" y2="50" stroke="#1D4ED8" stroke-width="3"/>
+                <line x1="450" y1="22" x2="450" y2="50" stroke="#1D4ED8" stroke-width="3"/>
+                <circle cx="300" cy="36" r="6" fill="#0E9384"/>
+                <text x="150" y="66" text-anchor="middle" font-size="11" font-family="JetBrains Mono" fill="#0B1220">${res.lower.toFixed(3)}</text>
+                <text x="300" y="18" text-anchor="middle" font-size="11" font-weight="700" font-family="JetBrains Mono" fill="#0E9384">x̄ = ${s.mean.toFixed(3)}</text>
+                <text x="450" y="66" text-anchor="middle" font-size="11" font-family="JetBrains Mono" fill="#0B1220">${res.upper.toFixed(3)}</text>
+              </svg>
+            </div>
+          `;
+
+          document.getElementById('ci-steps').innerHTML = res.steps.map((st) => `
+            <div class="notebook-callout">
+              <div style="font-weight:700;font-size:0.86rem;color:var(--primary);">Bước ${st.step}: ${st.title}</div>
+              <div style="font-size:0.9rem;margin-top:0.15rem;">${st.content}</div>
+            </div>
+          `).join('');
+        } catch (err) {
+          showToast(err.message, 'danger');
+        }
+      }
+
+      document.getElementById('btn-compute').addEventListener('click', runCalculation);
+      runCalculation();
+    }
+  </script>
+</body>
+</html>
