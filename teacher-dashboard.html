@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng điều khiển Giảng viên — StatLens</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="grid grid-4 mb-4" id="gv-kpis"></div>
+
+      <div class="grid grid-2 mb-4">
+        <!-- Class & Student List -->
+        <div class="card">
+          <div class="flex justify-between items-center wrap gap-2 mb-2">
+            <h2 class="card-title">Quản lý lớp &amp; Danh sách sinh viên</h2>
+            <a href="./pages/teacher/teacher-progress.html" class="btn btn-soft btn-sm">📉 Xem tiến độ &amp; Cảnh báo</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>Điểm CC</th><th>Điểm BT</th><th>Quiz</th></tr></thead>
+              <tbody id="gv-students"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Lesson Editor -->
+        <div class="card">
+          <div class="flex justify-between items-center wrap gap-2 mb-2">
+            <h2 class="card-title">Soạn &amp; Xuất bản bài giảng (Giáo trình)</h2>
+            <a href="./pages/teacher/teacher-materials.html" class="btn btn-soft btn-sm">📚 Đăng PDF / Video</a>
+          </div>
+          <form id="lesson-editor-form">
+            <div class="form-group">
+              <label class="form-label" for="le-chap">Chọn chương cần cập nhật</label>
+              <select id="le-chap" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="le-theory">Nội dung lý thuyết</label>
+              <textarea id="le-theory" class="form-control" rows="4" required></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="le-example">Ví dụ thực tế minh họa</label>
+              <textarea id="le-example" class="form-control" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Lưu &amp; Xuất bản lên Giáo trình</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title mb-2">Công cụ giảng dạy chuyên sâu</h2>
+        <div class="flex wrap gap-2">
+          <a href="./pages/teacher/teacher-materials.html" class="btn btn-primary btn-sm">📚 Quản lý tài liệu (PDF / Video / Ghi chú)</a>
+          <a href="./pages/teacher/teacher-progress.html" class="btn btn-primary btn-sm">📉 Bảng theo dõi tiến độ &amp; Cảnh báo SV</a>
+          <a href="./pages/teacher/teacher-attendance.html" class="btn btn-soft btn-sm">📍 Điểm danh &amp; Giám sát IP/GPS</a>
+          <a href="./pages/teacher/teacher-dataset-builder.html" class="btn btn-soft btn-sm">🗄️ Xây bộ dữ liệu mẫu</a>
+          <a href="./pages/teacher/teacher-exercise-build.html" class="btn btn-soft btn-sm">✍️ Tạo bài tập &amp; Quiz</a>
+          <a href="./pages/teacher/teacher-grading.html" class="btn btn-soft btn-sm">✅ Chấm bài &amp; Phản hồi</a>
+          <a href="./pages/teacher/teacher-class-analysis.html" class="btn btn-soft btn-sm">📈 Phân tích năng lực lớp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireRole, ensureDB, updateChapterContent } from './js/api.js';
+    import { renderAppShell, showToast, escapeHtml } from './js/main.js';
+
+    const user = requireRole(['lecturer', 'admin']);
+    if (user) {
+      renderAppShell({
+        role: user.role,
+        activeId: 'dashboard',
+        title: 'Bảng điều khiển Giảng viên',
+        subtitle: `${user.name} • ${user.department || 'Khoa Toán - Thống kê'}`
+      });
+
+      const db = await ensureDB();
+      const students = db.users.filter((u) => u.role === 'student');
+      const pendingSubs = (db.submissions || []).filter((s) => s.status === 'pending').length;
+      const totalMats = (db.chapters || []).reduce((acc, ch) => acc + (ch.materials || []).filter((m) => m.status === 'published').length, 0);
+
+      document.getElementById('gv-kpis').innerHTML = `
+        <div class="kpi-card"><span class="kpi-label">Lớp phụ trách</span><span class="kpi-value">${(db.classes || []).length}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Sinh viên (Demo)</span><span class="kpi-value">${students.length}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Tài liệu đã xuất bản</span><span class="kpi-value">${totalMats}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Bài nộp chờ chấm</span><span class="kpi-value" style="color:var(--warning);">${pendingSubs}</span></div>
+      `;
+
+      document.getElementById('gv-students').innerHTML = students.map((sv) => `
+        <tr>
+          <td class="font-mono">${escapeHtml(sv.code)}</td>
+          <td><strong>${escapeHtml(sv.name)}</strong></td>
+          <td>${escapeHtml(sv.className)}</td>
+          <td class="font-mono">${Number(sv.attendanceScore ?? 0).toFixed(1)}</td>
+          <td class="font-mono">${Number(sv.assignmentScore ?? 0).toFixed(1)}</td>
+          <td class="font-mono">${Number(sv.quizScore ?? 0).toFixed(1)}</td>
+        </tr>
+      `).join('');
+
+      const chapSel = document.getElementById('le-chap');
+      (db.chapters || []).forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = `${c.code}: ${c.title}`;
+        chapSel.appendChild(opt);
+      });
+
+      function loadChapterIntoEditor() {
+        const ch = db.chapters.find((c) => c.id === parseInt(chapSel.value, 10));
+        if (ch) {
+          document.getElementById('le-theory').value = ch.theory;
+          document.getElementById('le-example').value = ch.example;
+        }
+      }
+      chapSel.addEventListener('change', loadChapterIntoEditor);
+      loadChapterIntoEditor();
+
+      document.getElementById('lesson-editor-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cid = parseInt(chapSel.value, 10);
+        const ch = updateChapterContent(cid, {
+          theory: document.getElementById('le-theory').value.trim(),
+          example: document.getElementById('le-example').value.trim()
+        }, `${user.code || user.name}`);
+        if (ch) {
+          showToast(`Đã lưu & xuất bản nội dung ${ch.code}!`, 'success');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

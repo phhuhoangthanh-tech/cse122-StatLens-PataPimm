@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng ký Demo — StatLens</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+</head>
+<body>
+  <header id="public-header"></header>
+  <main class="app-content" style="max-width:520px;margin:2rem auto;">
+    <div class="card">
+      <h1>Đăng ký tài khoản Sinh viên (Demo)</h1>
+      <p class="card-subtitle mb-3">Tạo nhanh hồ sơ sinh viên lưu trên trình duyệt (LocalStorage).</p>
+      <form id="reg-form">
+        <div class="form-group">
+          <label class="form-label">Họ và tên</label>
+          <input id="reg-name" class="form-control" type="text" required placeholder="VD: Lê Hoàng Minh" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mã sinh viên</label>
+          <input id="reg-code" class="form-control" type="text" required placeholder="VD: 23110999" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Lớp</label>
+          <input id="reg-class" class="form-control" type="text" required value="23CT1" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Tạo tài khoản &amp; Đăng nhập</button>
+      </form>
+      <p class="mt-3" style="font-size:0.85rem;"><a href="./login.html">← Quay lại trang đăng nhập</a></p>
+    </div>
+  </main>
+  <script type="module">
+    import { renderPublicHeader, showToast } from './js/main.js';
+    import { ensureDB, saveDBSync, setCurrentUser } from './js/api.js';
+    renderPublicHeader('');
+    document.getElementById('reg-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const code = document.getElementById('reg-code').value.trim();
+      const className = document.getElementById('reg-class').value.trim();
+      const db = await ensureDB();
+      const newUser = {
+        id: 'sv-' + Date.now(), role: 'student', name, code, className,
+        email: `${code.toLowerCase()}@sv.edu.vn`, status: 'active',
+        attendanceScore: 10, assignmentScore: 0, quizScore: 0
+      };
+      db.users.push(newUser);
+      saveDBSync(db);
+      setCurrentUser(newUser);
+      showToast('Đăng ký tài khoản demo thành công!', 'success');
+      setTimeout(() => { window.location.href = './student-dashboard.html'; }, 500);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theo dõi tiến độ &amp; Cảnh báo Sinh viên — StatLens</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+  <style>
+    .heatmap-cell {
+      text-align: center;
+      border-radius: 6px;
+      padding: 0.35rem 0.25rem;
+      font-size: 0.76rem;
+      line-height: 1.25;
+      min-width: 68px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .heatmap-col-active {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="notebook-callout warning mb-4" style="font-size:0.86rem;">
+        <strong>Dữ liệu Demo (12 sinh viên mẫu lớp 23CT1 &amp; 23CT2):</strong> Bảng theo dõi tổng hợp dữ liệu mẫu kèm các thao tác đọc PDF, tính thời gian học và làm bài tập mới nhất của sinh viên trên trình duyệt (<code>LocalStorage</code>). Bảng xếp hạng chỉ hiển thị ở giao diện Giảng viên / Quản trị viên.
+      </div>
+
+      <!-- Bộ lọc & Xuất CSV -->
+      <div class="card mb-4">
+        <div class="flex justify-between items-center wrap gap-3">
+          <div class="flex wrap gap-2 items-center">
+            <div>
+              <label class="form-label" for="prog-class-filter" style="font-size:0.78rem;">Lọc theo lớp</label>
+              <select id="prog-class-filter" class="form-control" style="width:auto;min-width:160px;">
+                <option value="all">Tất cả lớp</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="prog-chap-filter" style="font-size:0.78rem;">Lọc theo chương</label>
+              <select id="prog-chap-filter" class="form-control" style="width:auto;min-width:220px;">
+                <option value="all">Tất cả 8 chương (Tổng hợp)</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex wrap gap-2">
+            <button type="button" id="btn-bulk-remind" class="btn btn-soft btn-sm">📩 Nhắc nhở nhóm cần hỗ trợ</button>
+            <button type="button" id="btn-export-csv" class="btn btn-primary btn-sm">⬇️ Xuất CSV (UTF-8 BOM)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-4 mb-4" id="prog-kpis"></div>
+
+      <!-- Top 5 đọc nhiều & Top 5 đọc ít -->
+      <div class="grid grid-2 mb-4">
+        <div class="card">
+          <div class="flex justify-between items-center mb-2">
+            <h2 class="card-title">🏆 Top 5 sinh viên đọc nhiều nhất</h2>
+            <span class="badge badge-success">Chỉ GV thấy</span>
+          </div>
+          <div id="top-high-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="flex justify-between items-center mb-2">
+            <h2 class="card-title">⚠️ Top 5 sinh viên đọc ít nhất (gồm chưa đọc)</h2>
+            <span class="badge badge-warning">Chỉ GV thấy</span>
+          </div>
+          <div id="top-low-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Cảnh báo sinh viên cần hỗ trợ -->
+      <div class="card mb-4">
+        <div class="flex justify-between items-center wrap gap-2 mb-3">
+          <div>
+            <h2 class="card-title">🚨 Sinh viên cần hỗ trợ</h2>
+            <p class="card-subtitle">Điều kiện cảnh báo: ≥ 7 ngày không học (hoặc chưa học), đọc &lt; 30% số trang, hoặc điểm quiz &lt; 5.</p>
+          </div>
+          <span class="badge badge-danger font-mono" id="at-risk-badge">0 sinh viên</span>
+        </div>
+        <div id="at-risk-wrap"></div>
+      </div>
+
+      <!-- Bản đồ nhiệt Sinh viên x 8 Chương -->
+      <div class="card mb-4">
+        <div class="flex justify-between items-center wrap gap-2 mb-3">
+          <div>
+            <h2 class="card-title">🗺️ Bản đồ nhiệt tiến độ (Sinh viên × 8 Chương)</h2>
+            <p class="card-subtitle">Hiển thị tỷ lệ % trang PDF đã xem, thời gian đọc (phút) và trạng thái hoàn thành (✓).</p>
+          </div>
+          <div class="flex wrap gap-1" style="font-size:0.75rem;">
+            <span class="badge" style="background:#F1F5F9;color:#475569;">Chưa đọc (0%)</span>
+            <span class="badge" style="background:#FEF3C7;color:#92400E;">Đọc ít (&lt;30%)</span>
+            <span class="badge" style="background:#DBEAFE;color:#1E40AF;">Đang học (30–79%)</span>
+            <span class="badge" style="background:#D1FAE5;color:#065F46;">Tốt / Hoàn thành</span>
+          </div>
+        </div>
+        <div class="table-wrap" id="heatmap-wrap"></div>
+      </div>
+
+      <!-- So sánh 2 lớp + Error DNA + Thắc mắc dưới chương -->
+      <div class="grid grid-2 mb-4">
+        <div class="card">
+          <h2 class="card-title mb-3">⚖️ So sánh tiến độ lớp 23CT1 &amp; 23CT2</h2>
+          <div id="class-compare-wrap"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title mb-3">🧬 Lỗi phổ biến &amp; Thắc mắc theo chương</h2>
+          <div id="error-dna-summary" class="mb-3"></div>
+          <h3 style="font-size:0.92rem;margin-bottom:0.5rem;">💬 Câu hỏi / Báo chưa hiểu từ sinh viên</h3>
+          <div id="qa-teacher-list" class="flex-col gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal gửi nhắc nhở -->
+  <div class="modal-overlay" id="remind-modal" style="display:none;">
+    <div class="modal-box">
+      <div class="flex justify-between items-center mb-3">
+        <h3 style="margin:0;" id="remind-modal-title">Gửi nhắc nhở học tập</h3>
+        <button type="button" id="remind-close" class="btn btn-secondary btn-sm">✕</button>
+      </div>
+      <form id="remind-form">
+        <input type="hidden" id="remind-mode" value="single" />
+        <input type="hidden" id="remind-student-id" value="" />
+        <div class="form-group">
+          <label class="form-label" for="remind-title">Tiêu đề thông báo</label>
+          <input id="remind-title" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="remind-msg">Nội dung nhắc nhở (hiện ở trang Thông báo của sinh viên)</label>
+          <textarea id="remind-msg" class="form-control" rows="4" required></textarea>
+        </div>
+        <div class="flex justify-between gap-2">
+          <button type="button" id="remind-cancel" class="btn btn-secondary">Hủy</button>
+          <button type="submit" class="btn btn-primary">📩 Gửi nhắc nhở ngay</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      requireRole, ensureDB, getAllStudentProgress,
+      sendStudentNotification, getChapterQuestions, replyChapterQuestion
+    } from '../../js/api.js';
+    import { renderAppShell, showToast, escapeHtml } from '../../js/main.js';
+
+    const user = requireRole(['lecturer', 'admin']);
+    if (user) {
+      renderAppShell({
+        role: user.role,
+        activeId: 'progress',
+        title: 'Theo dõi tiến độ & Cảnh báo Sinh viên',
+        subtitle: 'Xếp hạng đọc, bản đồ nhiệt 8 chương, phát hiện sinh viên cần hỗ trợ & xuất CSV'
+      });
+
+      const db = await ensureDB();
+      const classFilter = document.getElementById('prog-class-filter');
+      const chapFilter = document.getElementById('prog-chap-filter');
+
+      (db.classes || []).forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.name;
+        classFilter.appendChild(opt);
+      });
+
+      (db.chapters || []).forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = String(c.id);
+        opt.textContent = `${c.code}: ${c.shortTitle}`;
+        chapFilter.appendChild(opt);
+      });
+
+      function formatMinutes(sec) {
+        const s = Math.max(0, Math.round(sec || 0));
+        if (s === 0) return '0 phút';
+        if (s < 60) return `${s} giây`;
+        return `${Math.round(s / 60)} phút`;
+      }
+
+      function daysSince(isoStr) {
+        if (!isoStr) return null;
+        const ts = Date.parse(isoStr);
+        if (Number.isNaN(ts)) return null;
+        return Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+      }
+
+      function formatLastStudied(isoStr) {
+        if (!isoStr) return 'Chưa học lần nào';
+        const d = daysSince(isoStr);
+        const dateLabel = new Date(isoStr).toLocaleDateString('vi-VN');
+        if (d === 0) return `Hôm nay (${dateLabel})`;
+        return `${d} ngày trước (${dateLabel})`;
+      }
+
+      function getChapterTotalPages(ch) {
+        const pdf = (ch.materials || []).find((m) => m.type === 'pdf' && m.pages > 0);
+        return pdf ? pdf.pages : 0;
+      }
+
+      function computeStudentMetrics(sv, progress, selectedChap) {
+        const chapters = db.chapters || [];
+        const cpMap = progress?.chapterProgress || {};
+
+        if (selectedChap === 'all') {
+          let totalViewed = 0;
+          let totalPages = 0;
+          let totalSec = 0;
+          let quizSum = 0;
+          let quizCnt = 0;
+
+          chapters.forEach((ch) => {
+            const cp = cpMap[String(ch.id)] || {};
+            const chTotal = cp.totalPages || getChapterTotalPages(ch);
+            totalPages += chTotal;
+            totalViewed += Math.min((cp.viewedPages || []).length, chTotal || (cp.viewedPages || []).length);
+            totalSec += Number(cp.readingSeconds) || 0;
+            if (cp.quizScore !== null && cp.quizScore !== undefined) {
+              quizSum += Number(cp.quizScore);
+              quizCnt += 1;
+            }
+          });
+
+          const readPct = totalPages ? Math.round((totalViewed / totalPages) * 100) : 0;
+          const avgQuiz = quizCnt > 0 ? Number((quizSum / quizCnt).toFixed(1)) : Number(sv.quizScore ?? 0);
+          const lastIso = progress?.lastStudiedAt || null;
+          const inactiveDays = daysSince(lastIso);
+
+          const reasons = [];
+          if (inactiveDays === null) {
+            reasons.push('Chưa học lần nào (≥ 7 ngày)');
+          } else if (inactiveDays >= 7) {
+            reasons.push(`${inactiveDays} ngày không học`);
+          }
+          if (readPct < 30) {
+            reasons.push(`Đọc ${readPct}% (< 30%)`);
+          }
+          if (avgQuiz < 5) {
+            reasons.push(`Điểm quiz ${avgQuiz.toFixed(1)} (< 5)`);
+          }
+
+          return {
+            student: sv,
+            progress,
+            readingSeconds: totalSec,
+            readPct,
+            viewedPages: totalViewed,
+            totalPages,
+            lastStudiedAt: lastIso,
+            inactiveDays,
+            quizScore: avgQuiz,
+            completedCount: (progress?.completedChapters || []).length,
+            reasons
+          };
+        }
+
+        const ch = chapters.find((c) => String(c.id) === String(selectedChap));
+        const cp = cpMap[String(selectedChap)] || {};
+        const chTotal = cp.totalPages || (ch ? getChapterTotalPages(ch) : 0);
+        const chViewed = Math.min((cp.viewedPages || []).length, chTotal || (cp.viewedPages || []).length);
+        const readPct = chTotal ? Math.round((chViewed / chTotal) * 100) : 0;
+        const sec = Number(cp.readingSeconds) || 0;
+        const lastIso = cp.lastStudiedAt || null;
+        const inactiveDays = daysSince(lastIso);
+        const qScore = (cp.quizScore !== null && cp.quizScore !== undefined) ? Number(cp.quizScore) : null;
+
+        const reasons = [];
+        if (inactiveDays === null) {
+          reasons.push(`Chưa học ${ch?.code || 'chương này'}`);
+        } else if (inactiveDays >= 7) {
+          reasons.push(`${inactiveDays} ngày không học chương`);
+        }
+        if (readPct < 30) {
+          reasons.push(`Đọc ${readPct}% (< 30%)`);
+        }
+        if (qScore !== null && qScore < 5) {
+          reasons.push(`Quiz chương ${qScore.toFixed(1)} (< 5)`);
+        }
+
+        return {
+          student: sv,
+          progress,
+          readingSeconds: sec,
+          readPct,
+          viewedPages: chViewed,
+          totalPages: chTotal,
+          lastStudiedAt: lastIso,
+          inactiveDays,
+          quizScore: qScore,
+          completedCount: cp.completed ? 1 : 0,
+          reasons
+        };
+      }
+
+      let currentRows = [];
+      let currentAtRisk = [];
+
+      function renderRankingTable(rows, emptyMsg) {
+        if (!rows.length) return `<div class="state-box">${escapeHtml(emptyMsg)}</div>`;
+        return `
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>#</th><th>Sinh viên</th><th>Lớp</th><th>Thời gian đọc</th><th>% Trang</th></tr></thead>
+              <tbody>
+                ${rows.map((r, i) => `
+                  <tr>
+                    <td class="font-mono"><strong>${i + 1}</strong></td>
+                    <td>
+                      <strong>${escapeHtml(r.student.name)}</strong>
+                      <div class="font-mono" style="font-size:0.75rem;color:var(--muted);">${escapeHtml(r.student.code)}</div>
+                    </td>
+                    <td>${escapeHtml(r.student.className)}</td>
+                    <td class="font-mono">${formatMinutes(r.readingSeconds)}</td>
+                    <td>
+                      <span class="badge ${r.readPct === 0 ? 'badge-danger' : (r.readPct < 30 ? 'badge-warning' : 'badge-success')} font-mono">
+                        ${r.readPct === 0 ? 'Chưa đọc (0%)' : r.readPct + '%'}
+                      </span>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function openReminderModal({ mode, studentId, studentName, defaultTitle, defaultMsg }) {
+        document.getElementById('remind-mode').value = mode;
+        document.getElementById('remind-student-id').value = studentId || '';
+        document.getElementById('remind-modal-title').textContent =
+          mode === 'bulk' ? `Gửi nhắc nhở nhóm cần hỗ trợ (${currentAtRisk.length} SV)` : `Gửi nhắc nhở tới ${studentName}`;
+        document.getElementById('remind-title').value = defaultTitle;
+        document.getElementById('remind-msg').value = defaultMsg;
+        document.getElementById('remind-modal').style.display = 'flex';
+      }
+
+      function closeReminderModal() {
+        document.getElementById('remind-modal').style.display = 'none';
+      }
+      document.getElementById('remind-close').addEventListener('click', closeReminderModal);
+      document.getElementById('remind-cancel').addEventListener('click', closeReminderModal);
+
+      document.getElementById('remind-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const mode = document.getElementById('remind-mode').value;
+        const title = document.getElementById('remind-title').value.trim();
+        const message = document.getElementById('remind-msg').value.trim();
+        const senderName = `${user.name} (${user.code || user.githubHandle || 'GV'})`;
+
+        if (!title || !message) return showToast('Vui lòng nhập tiêu đề và nội dung.', 'danger');
+
+        if (mode === 'bulk') {
+          currentAtRisk.forEach((r) => {
+            sendStudentNotification({
+              studentId: r.student.id,
+              studentCode: r.student.code,
+              studentName: r.student.name,
+              title,
+              message: `${message} (Lý do: ${r.reasons.join(', ')})`,
+              senderName
+            });
+          });
+          showToast(`Đã gửi nhắc nhở tới ${currentAtRisk.length} sinh viên cần hỗ trợ!`, 'success');
+        } else {
+          const sid = document.getElementById('remind-student-id').value;
+          const target = currentRows.find((r) => r.student.id === sid)?.student;
+          if (target) {
+            sendStudentNotification({
+              studentId: target.id,
+              studentCode: target.code,
+              studentName: target.name,
+              title,
+              message,
+              senderName
+            });
+            showToast(`Đã gửi nhắc nhở tới ${target.name} (${target.code})!`, 'success');
+          }
+        }
+        closeReminderModal();
+      });
+
+      function renderAll() {
+        const cls = classFilter.value;
+        const chap = chapFilter.value;
+        const progressMap = getAllStudentProgress();
+        const students = (db.users || []).filter(
+          (u) => u.role === 'student' && (cls === 'all' || u.className === cls)
+        );
+
+        currentRows = students.map((sv) => computeStudentMetrics(sv, progressMap[sv.id], chap));
+        currentAtRisk = currentRows.filter((r) => r.reasons.length > 0);
+
+        // KPIs
+        const n = currentRows.length;
+        const avgMin = n ? Math.round(currentRows.reduce((s, r) => s + r.readingSeconds, 0) / n / 60) : 0;
+        const avgPct = n ? Math.round(currentRows.reduce((s, r) => s + r.readPct, 0) / n) : 0;
+        document.getElementById('prog-kpis').innerHTML = `
+          <div class="kpi-card"><span class="kpi-label">Sinh viên đang theo dõi</span><span class="kpi-value">${n}</span><span class="kpi-meta">${cls === 'all' ? 'Cả 2 lớp 23CT1 & 23CT2' : 'Lớp ' + escapeHtml(cls)}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Thời gian đọc TB</span><span class="kpi-value">${avgMin} phút</span><span class="kpi-meta">Chỉ đếm khi tab hiển thị &amp; tương tác</span></div>
+          <div class="kpi-card"><span class="kpi-label">% Trang đã xem TB</span><span class="kpi-value" style="color:var(--primary);">${avgPct}%</span><span class="kpi-meta">${chap === 'all' ? 'Trung bình 8 chương' : 'Chương ' + escapeHtml(chap)}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Sinh viên cần hỗ trợ</span><span class="kpi-value" style="color:var(--danger);">${currentAtRisk.length}</span><span class="kpi-meta">≥7 ngày nghỉ / &lt;30% / Quiz &lt;5</span></div>
+        `;
+
+        // Top 5 đọc nhiều & đọc ít
+        const highSorted = [...currentRows].sort((a, b) => (b.readingSeconds - a.readingSeconds) || (b.readPct - a.readPct)).slice(0, 5);
+        const lowSorted = [...currentRows].sort((a, b) => (a.readingSeconds - b.readingSeconds) || (a.readPct - b.readPct)).slice(0, 5);
+        document.getElementById('top-high-wrap').innerHTML = renderRankingTable(highSorted, 'Chưa có dữ liệu sinh viên.');
+        document.getElementById('top-low-wrap').innerHTML = renderRankingTable(lowSorted, 'Chưa có dữ liệu sinh viên.');
+
+        // At-risk table
+        document.getElementById('at-risk-badge').textContent = `${currentAtRisk.length} sinh viên`;
+        document.getElementById('at-risk-wrap').innerHTML = currentAtRisk.length
+          ? `
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Sinh viên</th><th>Lớp</th><th>Lần học cuối</th><th>Đọc / Thời gian</th><th>Quiz</th><th>Lý do cần hỗ trợ</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody>
+                  ${currentAtRisk.map((r) => `
+                    <tr>
+                      <td>
+                        <strong>${escapeHtml(r.student.name)}</strong>
+                        <div class="font-mono" style="font-size:0.76rem;color:var(--muted);">${escapeHtml(r.student.code)}</div>
+                      </td>
+                      <td>${escapeHtml(r.student.className)}</td>
+                      <td style="font-size:0.82rem;">${escapeHtml(formatLastStudied(r.lastStudiedAt))}</td>
+                      <td class="font-mono" style="font-size:0.82rem;">${r.readPct}% • ${formatMinutes(r.readingSeconds)}</td>
+                      <td class="font-mono">${r.quizScore !== null ? r.quizScore.toFixed(1) : '—'}</td>
+                      <td>
+                        <div class="flex wrap gap-1">
+                          ${r.reasons.map((rs) => `<span class="badge badge-danger">${escapeHtml(rs)}</span>`).join('')}
+                        </div>
+                      </td>
+                      <td>
+                        <button type="button" class="btn btn-soft btn-sm btn-remind-one" data-sid="${escapeHtml(r.student.id)}">📩 Gửi nhắc nhở</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `
+          : '<div class="state-box">Không có sinh viên nào rơi vào ngưỡng cảnh báo trong bộ lọc hiện tại.</div>';
+
+        document.querySelectorAll('.btn-remind-one').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const r = currentAtRisk.find((x) => x.student.id === btn.dataset.sid);
+            if (!r) return;
+            openReminderModal({
+              mode: 'single',
+              studentId: r.student.id,
+              studentName: r.student.name,
+              defaultTitle: 'Nhắc nhở tiến độ học tập StatLens',
+              defaultMsg: `Chào ${r.student.name}, hệ thống ghi nhận em đang cần hỗ trợ (${r.reasons.join('; ')}). Em hãy sắp xếp thời gian đọc lại giáo trình và làm bài tập nhé.`
+            });
+          });
+        });
+
+        // Heatmap (Sinh viên x 8 Chương)
+        const chapters = db.chapters || [];
+        document.getElementById('heatmap-wrap').innerHTML = currentRows.length
+          ? `
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="min-width:170px;">Sinh viên</th>
+                  ${chapters.map((c) => `<th style="text-align:center;" class="${String(c.id) === String(chap) ? 'heatmap-col-active' : ''}">${escapeHtml(c.code)}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${currentRows.map((r) => `
+                  <tr>
+                    <td>
+                      <strong>${escapeHtml(r.student.name)}</strong>
+                      <div class="font-mono" style="font-size:0.75rem;color:var(--muted);">${escapeHtml(r.student.code)} • ${escapeHtml(r.student.className)}</div>
+                    </td>
+                    ${chapters.map((c) => {
+                      const cp = r.progress?.chapterProgress?.[String(c.id)] || {};
+                      const totalP = cp.totalPages || getChapterTotalPages(c);
+                      const viewedP = Math.min((cp.viewedPages || []).length, totalP || (cp.viewedPages || []).length);
+                      const pct = totalP ? Math.round((viewedP / totalP) * 100) : 0;
+                      const mins = Math.round((Number(cp.readingSeconds) || 0) / 60);
+                      const done = Boolean(cp.completed);
+                      let bg = '#F1F5F9';
+                      let fg = '#475569';
+                      if (done || pct >= 80) { bg = '#D1FAE5'; fg = '#065F46'; }
+                      else if (pct >= 30) { bg = '#DBEAFE'; fg = '#1E40AF'; }
+                      else if (pct > 0 || mins > 0) { bg = '#FEF3C7'; fg = '#92400E'; }
+                      const tip = `${c.code}: Đã xem ${viewedP}/${totalP} trang (${pct}%), đọc ${formatMinutes(cp.readingSeconds)}, Quiz: ${cp.quizScore !== null && cp.quizScore !== undefined ? cp.quizScore : 'chưa làm'}`;
+                      return `
+                        <td style="padding:0.35rem;" class="${String(c.id) === String(chap) ? 'heatmap-col-active' : ''}">
+                          <div class="heatmap-cell" style="background:${bg};color:${fg};" title="${escapeHtml(tip)}">
+                            <div class="font-mono" style="font-weight:700;">${pct}%${done ? ' ✓' : ''}</div>
+                            <div style="font-size:0.7rem;opacity:0.85;">${mins}p</div>
+                          </div>
+                        </td>
+                      `;
+                    }).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `
+          : '<div class="state-box">Chưa có sinh viên nào trong lớp đã chọn.</div>';
+
+        // So sánh 2 lớp 23CT1 & 23CT2
+        const allStudents = (db.users || []).filter((u) => u.role === 'student');
+        const allMetrics = allStudents.map((sv) => computeStudentMetrics(sv, progressMap[sv.id], 'all'));
+        const classesStats = (db.classes || []).map((c) => {
+          const list = allMetrics.filter((m) => m.student.className === c.id);
+          const cnt = list.length;
+          const avgP = cnt ? Math.round(list.reduce((s, m) => s + m.readPct, 0) / cnt) : 0;
+          const avgM = cnt ? Math.round(list.reduce((s, m) => s + m.readingSeconds, 0) / cnt / 60) : 0;
+          const avgQ = cnt ? (list.reduce((s, m) => s + (m.quizScore || 0), 0) / cnt).toFixed(1) : '0.0';
+          const riskCnt = list.filter((m) => m.reasons.length > 0).length;
+          return { cls: c, cnt, avgP, avgM, avgQ, riskCnt };
+        });
+
+        document.getElementById('class-compare-wrap').innerHTML = `
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Lớp</th><th>Sĩ số</th><th>% Đọc TB</th><th>Đọc TB</th><th>Quiz TB</th><th>Cần hỗ trợ</th></tr></thead>
+              <tbody>
+                ${classesStats.map((cs) => `
+                  <tr>
+                    <td><strong>${escapeHtml(cs.cls.id)}</strong></td>
+                    <td class="font-mono">${cs.cnt}</td>
+                    <td class="font-mono">${cs.avgP}%</td>
+                    <td class="font-mono">${cs.avgM} phút</td>
+                    <td class="font-mono">${cs.avgQ}</td>
+                    <td><span class="badge ${cs.riskCnt > 0 ? 'badge-warning' : 'badge-success'}">${cs.riskCnt} SV</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        // Error DNA tổng hợp & Thắc mắc dưới chương
+        const errCounts = {};
+        allMetrics.forEach((m) => {
+          (m.progress?.errorRecords || []).forEach((er) => {
+            errCounts[er.type] = (errCounts[er.type] || 0) + 1;
+          });
+        });
+        const sortedErr = Object.entries(errCounts).sort((a, b) => b[1] - a[1]);
+        document.getElementById('error-dna-summary').innerHTML = sortedErr.length
+          ? `<div class="flex wrap gap-1">${sortedErr.map(([t, c]) => `<span class="badge badge-danger">${escapeHtml(t)}: ${c}</span>`).join('')}</div>`
+          : '<div style="font-size:0.85rem;color:var(--muted);">Chưa ghi nhận lỗi sai Error DNA nào.</div>';
+
+        const qList = getChapterQuestions();
+        document.getElementById('qa-teacher-list').innerHTML = qList.length
+          ? qList.slice(0, 5).map((q) => `
+            <div class="notebook-callout ${q.type === 'confused' ? 'warning' : ''}" style="margin:0;padding:0.7rem;">
+              <div style="font-size:0.76rem;color:var(--muted);">
+                <strong>Chương ${Number(q.chapterId)}</strong> • ${escapeHtml(q.studentName)} (${escapeHtml(q.className)})
+                ${q.type === 'confused' ? '<span class="badge badge-warning">Chưa hiểu</span>' : ''}
+              </div>
+              <div style="font-size:0.86rem;margin:0.2rem 0;">${escapeHtml(q.content)}</div>
+              ${q.reply
+                ? `<div style="font-size:0.82rem;color:var(--primary);"><strong>Đã trả lời:</strong> ${escapeHtml(q.reply)}</div>`
+                : `<div class="flex gap-1 mt-1">
+                    <input type="text" class="form-control qa-reply-inp" data-qid="${escapeHtml(q.id)}" placeholder="Nhập phản hồi..." style="padding:0.3rem 0.5rem;font-size:0.82rem;" />
+                    <button type="button" class="btn btn-primary btn-sm qa-reply-btn" data-qid="${escapeHtml(q.id)}">Trả lời</button>
+                  </div>`
+              }
+            </div>
+          `).join('')
+          : '<div style="font-size:0.85rem;color:var(--muted);">Chưa có câu hỏi nào từ sinh viên.</div>';
+
+        document.querySelectorAll('.qa-reply-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const qid = btn.dataset.qid;
+            const inp = document.querySelector(`.qa-reply-inp[data-qid="${qid}"]`);
+            const val = inp?.value.trim();
+            if (!val) return showToast('Vui lòng nhập nội dung trả lời.', 'danger');
+            replyChapterQuestion(qid, val, `${user.name}`);
+            showToast('Đã gửi phản hồi cho sinh viên!', 'success');
+            renderAll();
+          });
+        });
+      }
+
+      document.getElementById('btn-bulk-remind').addEventListener('click', () => {
+        if (!currentAtRisk.length) {
+          return showToast('Hiện không có sinh viên nào trong danh sách cần hỗ trợ.', 'info');
+        }
+        openReminderModal({
+          mode: 'bulk',
+          defaultTitle: 'Nhắc nhở ôn tập Xác suất Thống kê',
+          defaultMsg: 'Chào em, giảng viên nhận thấy tiến độ học tập gần đây của em đang chậm hơn kế hoạch. Em hãy vào đọc giáo trình và hoàn thành quiz chương đang mở nhé.'
+        });
+      });
+
+      function csvCell(val) {
+        let str = String(val ?? '');
+        if (/^[=+\-@]/.test(str)) {
+          str = "'" + str;
+        }
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        if (!currentRows.length) {
+          return showToast('Không có dữ liệu sinh viên để xuất CSV.', 'warning');
+        }
+        const cls = classFilter.value;
+        const chap = chapFilter.value;
+        const headers = [
+          'Mã SV', 'Họ và tên', 'Lớp', 'Số chương hoàn thành',
+          '% Trang đã xem', 'Thời gian đọc (phút)', 'Lần học cuối',
+          'Điểm Quiz', 'Điểm Bài tập', 'Điểm Chuyên cần', 'Cần hỗ trợ', 'Lý do'
+        ];
+        const lines = [headers.map(csvCell).join(',')];
+        currentRows.forEach((r) => {
+          lines.push([
+            r.student.code,
+            r.student.name,
+            r.student.className,
+            r.completedCount,
+            `${r.readPct}%`,
+            Math.round((r.readingSeconds || 0) / 60),
+            formatLastStudied(r.lastStudiedAt),
+            r.quizScore !== null ? r.quizScore.toFixed(1) : '',
+            Number(r.student.assignmentScore ?? 0).toFixed(1),
+            Number(r.student.attendanceScore ?? 0).toFixed(1),
+            r.reasons.length ? 'Có' : 'Không',
+            r.reasons.join('; ')
+          ].map(csvCell).join(','));
+        });
+
+        const csvContent = '\uFEFF' + lines.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `statlens-tien-do-${cls}-${chap}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Đã xuất file CSV UTF-8 (có BOM)!', 'success');
+      });
+
+      classFilter.addEventListener('change', renderAll);
+      chapFilter.addEventListener('change', renderAll);
+      renderAll();
+    }
+  </script>
+</body>
+</html>

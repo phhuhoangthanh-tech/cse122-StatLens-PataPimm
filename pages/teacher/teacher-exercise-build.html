@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xây bài tập & Quiz — StatLens</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2 class="card-title mb-3">Tạo câu hỏi bài tập / Quiz mới</h2>
+          <form id="ex-build-form">
+            <div class="form-group">
+              <label class="form-label">Thuộc chương</label>
+              <select id="ex-chap" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nội dung câu hỏi</label>
+              <textarea id="ex-q" class="form-control" rows="2" required placeholder="Nhập đề bài Xác suất Thống kê..."></textarea>
+            </div>
+            <div class="grid grid-2" style="gap:0.5rem;">
+              <div class="form-group"><label class="form-label">Đáp án A (Đúng)</label><input id="opt-0" class="form-control" required /></div>
+              <div class="form-group"><label class="form-label">Đáp án B</label><input id="opt-1" class="form-control" required /></div>
+              <div class="form-group"><label class="form-label">Đáp án C</label><input id="opt-2" class="form-control" required /></div>
+              <div class="form-group"><label class="form-label">Đáp án D</label><input id="opt-3" class="form-control" required /></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Giải thích đáp án</label>
+              <input id="ex-exp" class="form-control" required placeholder="Giải thích ngắn gọn bước tính..." />
+            </div>
+            <button type="submit" class="btn btn-primary">Thêm vào chương &amp; Ngân hàng Quiz</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title mb-3">Ngân hàng câu hỏi hiện có</h2>
+          <div id="quiz-bank" class="flex-col gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireRole, ensureDB, saveDBSync } from '../../js/api.js';
+    import { renderAppShell, showToast, escapeHtml } from '../../js/main.js';
+
+    const user = requireRole(['lecturer', 'admin']);
+    if (user) {
+      renderAppShell({ role: user.role, activeId: 'exercise', title: 'Xây bài tập & Quiz', subtitle: 'Bổ sung câu hỏi trắc nghiệm cho từng chương' });
+      const db = await ensureDB();
+      const sel = document.getElementById('ex-chap');
+      (db.chapters || []).forEach((c) => {
+        const o = document.createElement('option');
+        o.value = c.id; o.textContent = `${c.code}: ${c.title}`;
+        sel.appendChild(o);
+      });
+
+      function renderBank() {
+        document.getElementById('quiz-bank').innerHTML = (db.quizzes || []).map((q, i) => `
+          <div class="notebook-callout">
+            <div style="font-weight:700;font-size:0.88rem;">#${i + 1} (Chương ${Number(q.chapterId)}): ${escapeHtml(q.question)}</div>
+            <div style="font-size:0.8rem;color:var(--success);">Đáp án đúng: ${escapeHtml(q.options?.[q.correctIndex] || '')}</div>
+          </div>
+        `).join('');
+      }
+      renderBank();
+
+      document.getElementById('ex-build-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cid = parseInt(sel.value, 10);
+        const newQ = {
+          id: 'q-' + Date.now(),
+          chapterId: cid,
+          question: document.getElementById('ex-q').value.trim(),
+          options: [0, 1, 2, 3].map((i) => document.getElementById('opt-' + i).value.trim()),
+          correctIndex: 0,
+          errorType: 'Sai suy luận',
+          explanation: document.getElementById('ex-exp').value.trim()
+        };
+        db.quizzes.unshift(newQ);
+        const ch = db.chapters.find((c) => c.id === cid);
+        if (ch) ch.exercises.push(newQ);
+        saveDBSync(db);
+        e.target.reset();
+        renderBank();
+        showToast('Đã lưu câu hỏi mới thành công!', 'success');
+      });
+    }
+  </script>
+</body>
+</html>

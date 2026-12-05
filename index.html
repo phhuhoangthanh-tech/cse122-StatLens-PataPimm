@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StatLens — Học Xác suất Thống kê bằng hình ảnh trực quan</title>
+  <meta name="description" content="StatLens giới thiệu khóa Xác suất Thống kê với phòng thí nghiệm phân phối, máy tính giải từng bước và kiểm định giả thuyết." />
+  <link rel="icon" type="image/svg+xml" href="./assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/guest.css" />
+</head>
+<body class="guest-body">
+  <header id="public-header"></header>
+
+  <main class="guest-main">
+    <section class="guest-hero" aria-labelledby="hero-title">
+      <div>
+        <span class="guest-eyebrow">Khóa học Xác suất &amp; Thống kê</span>
+        <h1 id="hero-title">
+          Nhìn thấy Xác suất.<br />
+          <span class="accent">Hiểu được Thống kê.</span>
+        </h1>
+        <p class="guest-lead">
+          StatLens biến công thức trừu tượng thành đồ thị tương tác, lời giải từng bước và cảnh báo
+          lỗi sai thường gặp — để sinh viên năm 2 thật sự hiểu bài thay vì học thuộc.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="./pages/visitor/visitor-distribution-preview.html">
+            Xem biểu đồ mẫu
+          </a>
+          <a class="btn btn-secondary btn-lg" href="./pages/visitor/visitor-topic-feedback.html">
+            Góp ý chủ đề
+          </a>
+        </div>
+        <span class="mode-chip">Bạn đang xem với vai trò <strong>Khách</strong> · chỉ đọc, không cần tài khoản</span>
+        <p class="hero-meta">
+          <span>8 chương lý thuyết</span>
+          <span>2 phân phối xem trước</span>
+          <span>Lưu tiến độ khi đăng nhập</span>
+        </p>
+      </div>
+
+      <aside class="hero-panel" aria-label="Minh họa phân phối chuẩn tương tác">
+        <div class="hero-panel-head">
+          <div>
+            <h2>Phòng thí nghiệm phân phối</h2>
+            <p>Kéo tham số để thấy đường cong thay đổi ngay lập tức</p>
+          </div>
+          <span class="badge badge-violet font-mono" id="hero-dist-label" aria-live="polite">N(0.0, 1.0²)</span>
+        </div>
+
+        <div class="hero-chart">
+          <div id="hero-bell-chart"></div>
+        </div>
+
+        <div class="hero-controls">
+          <div>
+            <div class="control-label">
+              <label for="hero-mu">Trung bình μ</label>
+              <output id="hero-mu-val" for="hero-mu">0.0</output>
+            </div>
+            <input class="slider" type="range" id="hero-mu" min="-2" max="2" step="0.2" value="0" />
+          </div>
+          <div>
+            <div class="control-label">
+              <label for="hero-sigma">Độ lệch chuẩn σ</label>
+              <output id="hero-sigma-val" for="hero-sigma">1.0</output>
+            </div>
+            <input class="slider" type="range" id="hero-sigma" min="0.5" max="2" step="0.1" value="1" />
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat"><span>Khoảng μ ± σ</span><strong id="hero-range">[−1.0, 1.0]</strong></div>
+          <div class="hero-stat"><span>Xác suất</span><strong>68.27%</strong></div>
+          <div class="hero-stat"><span>Chế độ</span><strong>Khách</strong></div>
+        </div>
+
+        <a class="hero-panel-link" href="./pages/visitor/visitor-distribution-preview.html">
+          Mở phòng thí nghiệm đầy đủ →
+        </a>
+      </aside>
+    </section>
+
+    <section class="section" aria-labelledby="modules-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Ba module cốt lõi</p>
+          <h2 id="modules-title">Học bằng cách nhìn, tính và kiểm chứng</h2>
+          <p>Đúng với lộ trình môn học: quan sát phân phối, tính toán có lời giải, rồi kiểm định giả thuyết trên dữ liệu thật.</p>
+        </div>
+      </div>
+
+      <div class="module-grid">
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-icon"><img src="./assets/images/icons/icon-lab.svg" alt="" width="26" height="26" /></span>
+            <span class="badge badge-primary">Xem trước</span>
+          </div>
+          <h3>Phòng thí nghiệm phân phối</h3>
+          <p>Điều chỉnh tham số và đọc trực tiếp xác suất trên biểu đồ Chuẩn hoặc Nhị thức.</p>
+          <ul class="module-list">
+            <li>Đường cong chuẩn N(μ, σ²)</li>
+            <li>Phân phối nhị thức B(n, p)</li>
+            <li>Tô vùng xác suất theo μ ± σ</li>
+          </ul>
+          <a class="module-link" href="./pages/visitor/visitor-distribution-preview.html">Mở biểu đồ mẫu →</a>
+        </article>
+
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-icon teal"><img src="./assets/images/icons/icon-calculator.svg" alt="" width="26" height="26" /></span>
+            <span class="badge badge-muted">Cần tài khoản</span>
+          </div>
+          <h3>Máy tính thống kê từng bước</h3>
+          <p>Tính thống kê mô tả, khoảng tin cậy 90/95/99% và kiểm định z hoặc t với lời giải tiếng Việt.</p>
+          <ul class="module-list">
+            <li>Trung bình, phương sai, độ lệch chuẩn</li>
+            <li>Khoảng tin cậy cho trung bình</li>
+            <li>Kiểm định z / t theo từng bước</li>
+          </ul>
+          <a class="module-link" href="./login.html">Đăng nhập để sử dụng →</a>
+        </article>
+
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-icon violet"><img src="./assets/images/icons/icon-dna.svg" alt="" width="26" height="26" /></span>
+            <span class="badge badge-muted">Cần tài khoản</span>
+          </div>
+          <h3>Kiểm định giả thuyết</h3>
+          <p>Đặt H₀/H₁, chọn mức ý nghĩa α và đọc p-value cùng miền bác bỏ trên đồ thị.</p>
+          <ul class="module-list">
+            <li>Kiểm định một phía và hai phía</li>
+            <li>So sánh z với t khi n nhỏ</li>
+            <li>Cảnh báo lỗi diễn giải p-value</li>
+          </ul>
+          <a class="module-link" href="./login.html">Đăng nhập để thử kiểm định →</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="roadmap-title">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Lộ trình 8 chương</p>
+          <h2 id="roadmap-title">Từ xác suất cơ bản đến kiểm định &amp; tương quan</h2>
+          <p>Khách xem trước toàn bộ chương. Đăng nhập để mở lý thuyết, bài tập và mở khóa chương kế tiếp.</p>
+        </div>
+        <a class="btn btn-soft btn-sm" href="./pages/visitor/visitor-topic-feedback.html">Đề xuất chủ đề mới</a>
+      </div>
+      <div class="chapter-grid" id="guest-chapters"></div>
+    </section>
+
+    <section class="cta-band" aria-labelledby="cta-title">
+      <div>
+        <h2 id="cta-title">Chưa biết nên bắt đầu từ đâu?</h2>
+        <p>Xem thử một biểu đồ phân phối, sau đó gửi góp ý chủ đề bạn muốn StatLens bổ sung. Không cần tài khoản.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-secondary" href="./pages/visitor/visitor-distribution-preview.html">Xem biểu đồ mẫu</a>
+        <a class="btn btn-soft" href="./pages/visitor/visitor-topic-feedback.html">Góp ý chủ đề</a>
+      </div>
+    </section>
+  </main>
+
+  <footer id="public-footer"></footer>
+
+  <script type="module">
+    import { renderPublicHeader, renderPublicFooter } from './js/main.js';
+    import { ensureDB } from './js/api.js';
+    import { renderDistributionSVG } from './js/modules/distribution.js';
+
+    renderPublicHeader('home');
+    renderPublicFooter();
+
+    const muInput = document.getElementById('hero-mu');
+    const sigmaInput = document.getElementById('hero-sigma');
+    const chartEl = document.getElementById('hero-bell-chart');
+
+    function drawHero() {
+      const mu = parseFloat(muInput.value);
+      const sigma = parseFloat(sigmaInput.value);
+
+      document.getElementById('hero-mu-val').textContent = mu.toFixed(1);
+      document.getElementById('hero-sigma-val').textContent = sigma.toFixed(1);
+      document.getElementById('hero-dist-label').textContent = `N(${mu.toFixed(1)}, ${sigma.toFixed(1)}²)`;
+      document.getElementById('hero-range').textContent =
+        `[${(mu - sigma).toFixed(1)}, ${(mu + sigma).toFixed(1)}]`;
+
+      renderDistributionSVG(chartEl, {
+        type: 'normal',
+        params: { mu, sigma },
+        shadeRange: [mu - sigma, mu + sigma]
+      });
+    }
+
+    muInput.addEventListener('input', drawHero);
+    sigmaInput.addEventListener('input', drawHero);
+    drawHero();
+
+    const FALLBACK_CHAPTERS = [
+      { code: 'CH01', title: 'Xác suất cơ bản và các định lý', summary: 'Không gian mẫu, phép toán biến cố, quy tắc đếm, cộng/nhân và xác suất có điều kiện.' },
+      { code: 'CH02', title: 'Biến ngẫu nhiên một chiều và hai chiều', summary: 'Công thức Bayes, BNN rời rạc/liên tục, hàm phân phối đồng thời và biên duyên.' },
+      { code: 'CH03', title: 'Các số đặc trưng của biến ngẫu nhiên', summary: 'Kỳ vọng E(X), phương sai σ², Covariance σ_XY và hệ số tương quan ρ_XY.' },
+      { code: 'CH04', title: 'Các phân phối xác suất thông dụng', summary: 'Phân phối Nhị thức, Siêu bội và phân phối Chuẩn N(μ, σ²).' },
+      { code: 'CH05', title: 'Mẫu và thống kê mẫu', summary: 'Trung bình, phương sai mẫu, Định lý Giới hạn Trung tâm và phân phối χ² của S².' },
+      { code: 'CH06', title: 'Ước lượng tham số', summary: 'Ước lượng điểm, khoảng tin cậy cho trung bình, hiệu hai trung bình và tỷ lệ.' },
+      { code: 'CH07', title: 'Kiểm định giả thuyết', summary: 'Sai lầm loại I/II, kiểm định trung bình, hiệu hai trung bình và tỷ lệ.' },
+      { code: 'CH08', title: 'Hồi quy tuyến tính đơn', summary: 'Phương pháp bình phương tối thiểu, khoảng tin cậy/kiểm định hệ số và dự đoán.' }
+    ];
+
+    function renderChapters(chapters) {
+      document.getElementById('guest-chapters').innerHTML = chapters.map((ch) => `
+        <article class="chapter-card">
+          <div class="chapter-top">
+            <span class="chapter-code">${ch.code}</span>
+            <span class="badge badge-muted">Khóa</span>
+          </div>
+          <h3>${ch.title}</h3>
+          <p>${ch.summary || 'Nội dung đang được cập nhật.'}</p>
+          <span class="chapter-lock">Đăng nhập để mở chương</span>
+        </article>
+      `).join('');
+    }
+
+    try {
+      const db = await ensureDB();
+      const chapters = (db.chapters || []).slice(0, 8);
+      renderChapters(chapters.length ? chapters : FALLBACK_CHAPTERS);
+    } catch {
+      renderChapters(FALLBACK_CHAPTERS);
+    }
+  </script>
+</body>
+</html>

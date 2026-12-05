@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hồ sơ cá nhân — StatLens</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="card" style="max-width:640px;">
+        <h2 class="card-title mb-3">Thông tin tài khoản (Demo)</h2>
+        <div id="profile-info"></div>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { requireRole } from './js/api.js';
+    import { renderAppShell } from './js/main.js';
+    const user = requireRole(['student', 'lecturer', 'admin']);
+    if (user) {
+      renderAppShell({ role: user.role, activeId: 'profile', title: 'Hồ sơ cá nhân', subtitle: 'Thông tin phiên đăng nhập hiện tại' });
+      document.getElementById('profile-info').innerHTML = `
+        <table class="data-table">
+          <tbody>
+            <tr><th>Họ và tên</th><td><strong>${user.name}</strong></td></tr>
+            <tr><th>Vai trò</th><td><span class="badge badge-primary">${user.role}</span></td></tr>
+            ${user.code ? `<tr><th>Mã định danh</th><td class="font-mono">${user.code}</td></tr>` : ''}
+            ${user.className ? `<tr><th>Lớp</th><td>${user.className}</td></tr>` : ''}
+            ${user.phone ? `<tr><th>Số điện thoại</th><td class="font-mono">${user.phone}</td></tr>` : ''}
+            ${user.githubHandle ? `<tr><th>GitHub Demo</th><td class="font-mono">${user.githubHandle}</td></tr>` : ''}
+            <tr><th>Email</th><td>${user.email || 'Chưa cập nhật'}</td></tr>
+          </tbody>
+        </table>
+      `;
+    }
+  </script>
+</body>
+</html>

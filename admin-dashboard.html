@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản trị hệ thống — StatLens</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="grid grid-4 mb-4" id="ad-kpis"></div>
+
+      <div class="notebook-callout warning mb-4" style="font-size:0.86rem;">
+        <strong>Nguyên tắc giám sát minh bạch:</strong> Mọi tín hiệu bất thường (như trùng IP điểm danh, chuyển tab nhiều lần hoặc nộp bài quá nhanh) chỉ đóng vai trò <strong>tín hiệu gợi ý để xem xét thủ công</strong>, tuyệt đối không phải bằng chứng kết luận gian lận.
+      </div>
+
+      <div class="grid grid-2 mb-4">
+        <div class="card">
+          <h2 class="card-title mb-2">Giám sát điểm danh</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Sinh viên</th><th>Buổi</th><th>Trạng thái</th><th>Tín hiệu</th></tr></thead>
+              <tbody id="ad-att"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title mb-2">Giám sát hoạt động thi</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Sinh viên</th><th>Chuyển tab</th><th>Thời gian</th><th>Tín hiệu</th></tr></thead>
+              <tbody id="ad-exam"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="flex justify-between items-center wrap gap-2 mb-2">
+          <h2 class="card-title">Nhật ký hệ thống (Audit Logs)</h2>
+          <div class="flex gap-2">
+            <a href="./pages/admin/admin-user-management.html" class="btn btn-soft btn-sm">👥 Quản lý người dùng</a>
+            <a href="./pages/admin/admin-distribution-config.html" class="btn btn-soft btn-sm">🎛️ Cấu hình phân phối</a>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Hành động</th></tr></thead>
+            <tbody id="ad-logs"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireRole, ensureDB } from './js/api.js';
+    import { renderAppShell } from './js/main.js';
+
+    const user = requireRole(['admin']);
+    if (user) {
+      renderAppShell({
+        role: 'admin',
+        activeId: 'dashboard',
+        title: 'Bảng điều khiển Quản trị viên',
+        subtitle: `Phiên GitHub Demo: ${user.githubHandle || 'statlens-admin-demo'}`
+      });
+
+      const db = await ensureDB();
+      const attReview = (db.attendanceRecords || []).filter((a) => a.signal !== 'normal').length;
+      const examReview = (db.examActivities || []).filter((e) => e.signal !== 'normal').length;
+
+      document.getElementById('ad-kpis').innerHTML = `
+        <div class="kpi-card"><span class="kpi-label">Tổng tài khoản</span><span class="kpi-value">${(db.users || []).length}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Lớp học đang mở</span><span class="kpi-value">${(db.classes || []).length}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Tín hiệu điểm danh cần xem</span><span class="kpi-value" style="color:var(--warning);">${attReview}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Tín hiệu thi cần xem</span><span class="kpi-value" style="color:var(--warning);">${examReview}</span></div>
+      `;
+
+      document.getElementById('ad-att').innerHTML = (db.attendanceRecords || []).map((a) => `
+        <tr>
+          <td><strong>${a.studentName}</strong> (${a.className})</td>
+          <td>${a.session}</td>
+          <td><span class="badge ${a.status === 'present' ? 'badge-success' : 'badge-warning'}">${a.status === 'present' ? 'Đúng giờ' : 'Muộn'}</span></td>
+          <td>${a.signal === 'normal' ? '<span class="badge badge-muted">Bình thường</span>' : '<span class="badge badge-warning">Cần xem xét thủ công</span>'}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('ad-exam').innerHTML = (db.examActivities || []).map((e) => `
+        <tr>
+          <td><strong>${e.studentName}</strong></td>
+          <td class="font-mono">${e.tabSwitches}</td>
+          <td class="font-mono">${e.durationMin} phút</td>
+          <td>${e.signal === 'normal' ? '<span class="badge badge-muted">Bình thường</span>' : '<span class="badge badge-warning">Nộp nhanh / Xem xét thủ công</span>'}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('ad-logs').innerHTML = (db.auditLogs || []).slice(0, 12).map((l) => `
+        <tr>
+          <td class="font-mono">${l.time}</td>
+          <td><strong>${l.actor}</strong></td>
+          <td>${l.action}</td>
+        </tr>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
