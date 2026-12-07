@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhật ký hệ thống — StatLens</title>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+  <style>
+    .stat-card {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 1rem 1.15rem;
+      border-radius: 12px;
+      background: var(--surface, #fff);
+      border: 1px solid var(--border);
+    }
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); }
+    .stat-value { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .toolbar-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      flex: 1;
+      min-width: 240px;
+    }
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 2.25rem 1rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content" style="display:none;">
+      <div class="grid grid-3 mb-4">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--primary-soft, #E8EDFF);color:var(--primary, #1D4ED8);">📜</div>
+          <div>
+            <div class="stat-label">Tổng số nhật ký</div>
+            <div class="stat-value" id="stat-total-logs">0</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--violet-soft, #EDE9FE);color:var(--violet, #6D28D9);">👤</div>
+          <div>
+            <div class="stat-label">Người thực hiện</div>
+            <div class="stat-value" id="stat-actors">0</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--success-soft, #DCFCE7);color:var(--success, #15803D);">🕒</div>
+          <div>
+            <div class="stat-label">Hoạt động gần nhất</div>
+            <div class="stat-value" id="stat-latest" style="font-size:0.95rem;">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header mb-3">
+          <h2 class="card-title">Lịch sử thao tác hệ thống</h2>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="text" id="log-search" class="form-control" placeholder="Tìm theo người thực hiện hoặc nội dung..." style="max-width:280px;" />
+            <select id="log-actor-filter" class="form-control" style="max-width:200px;">
+              <option value="all">Tất cả người thực hiện</option>
+            </select>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh">↻ Làm mới</button>
+            <button type="button" class="btn btn-soft btn-sm" id="btn-export-logs">⬇ Xuất JSON</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-clear-all">🗑 Xóa nhật ký</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" id="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Thời gian</th>
+                <th>Người thực hiện</th>
+                <th>Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="log-rows"></tbody>
+          </table>
+        </div>
+
+        <div id="table-empty" class="empty-state" style="display:none;">
+          Không có bản ghi nhật ký nào phù hợp.
+        </div>
+
+        <div class="pagination-bar" id="pagination-bar">
+          <span id="pagination-info"></span>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-prev-page">← Trước</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-next-page">Sau →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Xác nhận -->
+  <div class="modal-overlay" id="confirm-modal" style="display:none;">
+    <div class="modal-box" style="max-width:420px;width:95%;">
+      <h3 class="card-title mb-2">Xác nhận xóa nhật ký</h3>
+      <p style="font-size:0.9rem;color:var(--muted);margin-bottom:1.15rem;">
+        Bạn có chắc chắn muốn xóa toàn bộ nhật ký hoạt động hiện tại? Hành động này không thể hoàn tác.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-confirm-cancel">Hủy</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btn-confirm-ok">Xóa tất cả</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireRole, ensureDB, saveDBSync } from '../../js/api.js';
+    import { renderAppShell, showToast } from '../../js/main.js';
+
+    const user = requireRole(['admin']);
+    if (user) {
+      renderAppShell({
+        role: 'admin',
+        activeId: 'logs',
+        title: 'Nhật ký hệ thống',
+        subtitle: 'Theo dõi lịch sử đăng nhập và thay đổi dữ liệu quản trị'
+      });
+
+      const PAGE_SIZE = 12;
+      let db = await ensureDB();
+      let currentPage = 1;
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function populateActorFilter() {
+        const select = document.getElementById('log-actor-filter');
+        const current = select.value;
+        const actors = [...new Set((db.auditLogs || []).map((l) => l.actor).filter(Boolean))];
+        select.innerHTML = `<option value="all">Tất cả người thực hiện</option>` +
+          actors.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+        if (actors.includes(current)) select.value = current;
+      }
+
+      function updateStats() {
+        const logs = db.auditLogs || [];
+        const actors = new Set(logs.map((l) => l.actor).filter(Boolean));
+        document.getElementById('stat-total-logs').textContent = logs.length;
+        document.getElementById('stat-actors').textContent = actors.size;
+        document.getElementById('stat-latest').textContent = logs[0]?.time || '—';
+      }
+
+      function getFilteredLogs() {
+        const q = document.getElementById('log-search').value.trim().toLowerCase();
+        const actorFilter = document.getElementById('log-actor-filter').value;
+        return (db.auditLogs || []).filter((l) => {
+          if (actorFilter !== 'all' && l.actor !== actorFilter) return false;
+          if (q) {
+            const hay = `${l.actor || ''} ${l.action || ''} ${l.time || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderTable() {
+        updateStats();
+        const filtered = getFilteredLogs();
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const startIdx = (currentPage - 1) * PAGE_SIZE;
+        const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+        const tbody = document.getElementById('log-rows');
+        const tableWrap = document.getElementById('table-wrap');
+        const emptyEl = document.getElementById('table-empty');
+        const paginationBar = document.getElementById('pagination-bar');
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '';
+          tableWrap.style.display = 'none';
+          emptyEl.style.display = 'block';
+          paginationBar.style.display = 'none';
+          return;
+        }
+
+        tableWrap.style.display = 'block';
+        emptyEl.style.display = 'none';
+        paginationBar.style.display = 'flex';
+
+        tbody.innerHTML = pageItems.map((l, idx) => `
+          <tr>
+            <td>${startIdx + idx + 1}</td>
+            <td class="font-mono" style="font-size:0.82rem;">${escapeHtml(l.time || '—')}</td>
+            <td><span class="badge badge-primary">${escapeHtml(l.actor || '—')}</span></td>
+            <td>${escapeHtml(l.action || '—')}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('pagination-info').textContent =
+          `Hiển thị ${startIdx + 1}–${Math.min(startIdx + PAGE_SIZE, filtered.length)} trên tổng ${filtered.length} bản ghi (Trang ${currentPage}/${totalPages})`;
+        document.getElementById('btn-prev-page').disabled = currentPage <= 1;
+        document.getElementById('btn-next-page').disabled = currentPage >= totalPages;
+      }
+
+      document.getElementById('log-search').addEventListener('input', () => {
+        currentPage = 1;
+        renderTable();
+      });
+      document.getElementById('log-actor-filter').addEventListener('change', () => {
+        currentPage = 1;
+        renderTable();
+      });
+      document.getElementById('btn-prev-page').addEventListener('click', () => {
+        if (currentPage > 1) {
+          currentPage--;
+          renderTable();
+        }
+      });
+      document.getElementById('btn-next-page').addEventListener('click', () => {
+        currentPage++;
+        renderTable();
+      });
+
+      document.getElementById('btn-refresh').addEventListener('click', async () => {
+        db = await ensureDB();
+        populateActorFilter();
+        renderTable();
+        showToast('Đã làm mới nhật ký hệ thống.', 'info');
+      });
+
+      document.getElementById('btn-export-logs').addEventListener('click', () => {
+        const dataStr = JSON.stringify(db.auditLogs || [], null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `statlens-audit-logs-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Đã xuất file nhật ký JSON!', 'success');
+      });
+
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        document.getElementById('confirm-modal').style.display = 'flex';
+      });
+      document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+        document.getElementById('confirm-modal').style.display = 'none';
+      });
+      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        document.getElementById('confirm-modal').style.display = 'none';
+        db.auditLogs = [];
+        saveDBSync(db);
+        populateActorFilter();
+        currentPage = 1;
+        renderTable();
+        showToast('Đã xóa toàn bộ nhật ký hệ thống.', 'success');
+      });
+
+      populateActorFilter();
+      renderTable();
+    }
+  </script>
+</body>
+</html>
