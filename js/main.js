@@ -48,8 +48,7 @@ const ROLE_MENUS = {
     { id: 'quiz', label: 'Quiz & Thi trắc nghiệm', href: 'student-dashboard.html#quiz', icon: '📝' },
     { section: 'Cá nhân' },
     { id: 'profile', label: 'Hồ sơ cá nhân', href: 'profile.html', icon: '👤' },
-    { id: 'notifications', label: 'Thông báo', href: 'notifications.html', icon: '🔔' },
-    { id: 'settings', label: 'Cài đặt', href: 'settings.html', icon: '⚙️' }
+    { id: 'notifications', label: 'Thông báo', href: 'notifications.html', icon: '🔔' }
   ],
   lecturer: [
     { section: 'Giảng dạy' },
@@ -185,6 +184,9 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
   };
   menuBtn?.addEventListener('click', () => toggleMenu(true));
   backdrop?.addEventListener('click', () => toggleMenu(false));
+  document.querySelectorAll('.sidebar-nav .nav-item').forEach((link) => {
+    link.addEventListener('click', () => toggleMenu(false));
+  });
 
   document.getElementById('btn-logout')?.addEventListener('click', () => logout());
   document.getElementById('btn-reset-demo')?.addEventListener('click', async () => {

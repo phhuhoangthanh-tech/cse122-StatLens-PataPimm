@@ -13,16 +13,6 @@
 <body>
   <div id="app-shell">
     <div id="page-content" style="display:none;">
-      <div class="tabs" id="sv-tabs">
-        <button class="tab-btn active" data-tab="overview">🏠 Trang chủ &amp; Tiến độ</button>
-        <button class="tab-btn" data-tab="attendance">📍 Điểm danh (Mã &amp; QR)</button>
-        <button class="tab-btn" data-tab="curriculum">📘 Giáo trình &amp; Lộ trình</button>
-        <button class="tab-btn" data-tab="aitutor">🤖 AI Tutor (Demo)</button>
-        <button class="tab-btn" data-tab="errordna">🧬 Error DNA</button>
-        <button class="tab-btn" data-tab="detective">🕵️ Statistical Detective</button>
-        <button class="tab-btn" data-tab="quiz">📝 Quiz, Flashcard &amp; Thi</button>
-      </div>
-
       <div id="tab-overview" class="sv-panel"></div>
       <div id="tab-attendance" class="sv-panel" style="display:none;"></div>
       <div id="tab-curriculum" class="sv-panel" style="display:none;"></div>
@@ -104,14 +94,34 @@
         }
       }, 1000);
 
+      const SECTION_META = {
+        overview: { navId: 'dashboard', title: 'Không gian học tập Sinh viên' },
+        attendance: { navId: 'attendance', title: 'Điểm danh (Mã & QR)' },
+        curriculum: { navId: 'curriculum', title: 'Giáo trình 8 chương' },
+        aitutor: { navId: 'aitutor', title: 'AI Tutor (Demo)' },
+        errordna: { navId: 'errordna', title: 'Error DNA' },
+        detective: { navId: 'detective', title: 'Statistical Detective' },
+        quiz: { navId: 'quiz', title: 'Quiz & Thi trắc nghiệm' }
+      };
+
+      function syncShellSection(tabName) {
+        const meta = SECTION_META[tabName] || SECTION_META.overview;
+        document.querySelectorAll('.sidebar-nav .nav-item').forEach((link) => {
+          const href = link.getAttribute('href') || '';
+          const isActive = href.includes('#' + meta.navId) ||
+            (meta.navId === 'dashboard' && href.includes('student-dashboard.html') && !href.includes('#'));
+          link.classList.toggle('active', isActive);
+        });
+        const titleEl = document.querySelector('.header-title');
+        if (titleEl) titleEl.textContent = meta.title;
+      }
+
       function switchTab(tabName) {
         activeTab = tabName;
-        document.querySelectorAll('#sv-tabs .tab-btn').forEach((b) => {
-          b.classList.toggle('active', b.dataset.tab === tabName);
-        });
         document.querySelectorAll('.sv-panel').forEach((p) => {
           p.style.display = p.id === `tab-${tabName}` ? 'block' : 'none';
         });
+        syncShellSection(tabName);
         if (tabName === 'overview') renderOverview();
         if (tabName === 'attendance') renderAttendanceTab();
         if (tabName === 'curriculum') renderCurriculum();
@@ -121,15 +131,9 @@
         if (tabName === 'quiz') renderQuizPanel();
       }
 
-      document.querySelectorAll('#sv-tabs .tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
       function checkHash() {
         const h = window.location.hash.replace('#', '');
-        if (['attendance', 'curriculum', 'aitutor', 'errordna', 'detective', 'quiz'].includes(h)) {
-          switchTab(h);
-        }
+        switchTab(SECTION_META[h] ? h : 'overview');
       }
       window.addEventListener('hashchange', checkHash);
 
@@ -1065,28 +1069,55 @@
 
       function renderQuizPanel() {
         const cards = db.flashcards || [];
-        const card = cards.length ? cards[fcIndex % cards.length] : { front: 'Chưa có thẻ ghi nhớ', back: '' };
-        const quizzes = db.quizzes || [];
+        const quizCount = (db.quizzes || []).length;
+        const idx = cards.length ? fcIndex % cards.length : 0;
+        const card = cards.length ? cards[idx] : null;
+
+        const fcBody = card ? `
+          <div class="fc-topic">${escapeHtml(card.topic || ('Chương ' + (card.chapterId || '-')))}</div>
+          <div class="fc-block fc-question">
+            <span class="fc-tag">Câu hỏi</span>
+            <p>${escapeHtml(card.front)}</p>
+          </div>
+          ${fcFlipped ? `
+            <div class="fc-block fc-answer">
+              <span class="fc-tag">Câu trả lời</span>
+              <p>${escapeHtml(card.back)}</p>
+            </div>
+            ${card.hint ? `
+              <div class="fc-block fc-hint">
+                <span class="fc-tag">Gợi ý</span>
+                <p>${escapeHtml(card.hint)}</p>
+              </div>` : ''}
+          ` : `
+            <div class="fc-block fc-hidden">
+              <span class="fc-tag">Câu trả lời &amp; gợi ý</span>
+              <p>Đang ẩn. Bấm <strong>Hiện đáp án</strong> hoặc bấm vào khối câu hỏi để tự kiểm tra.</p>
+            </div>`}
+        ` : `<div class="state-box">Chưa có thẻ ghi nhớ nào trong dữ liệu mẫu.</div>`;
 
         document.getElementById('tab-quiz').innerHTML = `
           <div class="grid grid-2 mb-4">
             <div class="card">
               <div class="flex justify-between items-center mb-2">
                 <h2 class="card-title">Thẻ ghi nhớ (Flashcard)</h2>
-                <span class="badge badge-primary">${cards.length ? (fcIndex % cards.length) + 1 : 0} / ${cards.length}</span>
+                <span class="badge badge-primary">${cards.length ? idx + 1 : 0} / ${cards.length}</span>
               </div>
-              <div id="fc-box" style="min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;padding:1.25rem;border:2px dashed var(--primary);border-radius:12px;background:#F8FAFF;cursor:pointer;font-weight:600;">
-                ${escapeHtml(fcFlipped ? card.back : card.front)}
-              </div>
+              <div id="fc-box" class="fc-box">${fcBody}</div>
               <div class="flex justify-between mt-3">
-                <button id="fc-flip" class="btn btn-soft btn-sm">Lật thẻ</button>
+                <button id="fc-flip" class="btn btn-soft btn-sm">${fcFlipped ? 'Ẩn đáp án' : 'Hiện đáp án'}</button>
                 <button id="fc-next" class="btn btn-secondary btn-sm">Thẻ tiếp theo →</button>
               </div>
             </div>
 
             <div class="card">
               <h2 class="card-title mb-2">Thi trắc nghiệm (Có đồng hồ &amp; gắn cờ)</h2>
-              <p class="card-subtitle mb-3">Gồm ${quizzes.length} câu hỏi Xác suất Thống kê, tự động lưu đáp án (Autosave).</p>
+              <p class="card-subtitle mb-3">Gồm ${quizCount} câu hỏi Xác suất Thống kê, tự động lưu đáp án (Autosave).</p>
+              <ul class="check-list">
+                <li>Đồng hồ đếm ngược 05:00, hết giờ tự nộp bài.</li>
+                <li>Gắn cờ câu chưa chắc để quay lại sau.</li>
+                <li>Chấm ngay trên thang 10 kèm lời giải từng câu.</li>
+              </ul>
               <button id="btn-start-exam" class="btn btn-primary">${examState.active ? 'Đang làm bài thi bên dưới' : 'Bắt đầu bài thi thử (5 phút)'}</button>
             </div>
           </div>
@@ -1199,7 +1230,6 @@
         showToast(`Đã nộp bài! Điểm của bạn: ${score}/10`, 'success');
       }
 
-      renderOverview();
       checkHash();
     }
   </script>

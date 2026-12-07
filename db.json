@@ -836,14 +836,14 @@
     }
   ],
   "flashcards": [
-    { "id": "fc-1", "chapterId": 1, "topic": "Chương 1: Xác suất & Định lý", "front": "Phân biệt biến cố xung khắc và biến cố độc lập?", "back": "Xung khắc: A ∩ B = ∅ (P(A+B)=P(A)+P(B)). Độc lập: P(AB) = P(A)·P(B)." },
-    { "id": "fc-2", "chapterId": 2, "topic": "Chương 2: BNN 1D & 2D", "front": "Điều kiện để hai biến ngẫu nhiên X, Y độc lập thống kê?", "back": "f(x, y) = g(x)·h(y) với mọi (x, y) trong miền giá trị." },
-    { "id": "fc-3", "chapterId": 3, "topic": "Chương 3: Số đặc trưng BNN", "front": "Công thức phương sai σ²(aX + b) và hệ số tương quan ρ_XY?", "back": "σ²(aX + b) = a²σ²(X); ρ_XY = σ_XY / (σ_X·σ_Y) ∈ [-1, 1]." },
-    { "id": "fc-4", "chapterId": 4, "topic": "Chương 4: Phân phối thông dụng", "front": "Kỳ vọng và phương sai của phân phối Nhị thức B(n, p)?", "back": "μ = n·p và σ² = n·p·q với q = 1 - p." },
-    { "id": "fc-5", "chapterId": 5, "topic": "Chương 5: Mẫu & Thống kê mẫu", "front": "Phân biệt độ lệch chuẩn mẫu s và sai số chuẩn của X̄?", "back": "s đo độ phân tán trong mẫu; sai số chuẩn σ/√n (hoặc s/√n) đo độ biến động của X̄." },
-    { "id": "fc-6", "chapterId": 6, "topic": "Chương 6: Ước lượng tham số", "front": "Khoảng tin cậy cho μ khi chưa biết σ và n < 30?", "back": "x̄ ± t_(α/2, n-1) · (s / √n)" },
-    { "id": "fc-7", "chapterId": 7, "topic": "Chương 7: Kiểm định giả thuyết", "front": "Sai lầm loại I và sai lầm loại II là gì?", "back": "Loại I: Bác bỏ H₀ khi H₀ đúng (α). Loại II: Chấp nhận H₀ khi H₀ sai (β)." },
-    { "id": "fc-8", "chapterId": 8, "topic": "Chương 8: Hồi quy tuyến tính đơn", "front": "Hệ số góc b và bậc tự do trong hồi quy tuyến tính đơn?", "back": "b = S_xy / S_xx, a = ȳ - bx̄; dùng phân phối Student t với n - 2 bậc tự do." }
+    { "id": "fc-1", "chapterId": 1, "topic": "Chương 1: Xác suất & Định lý", "front": "Phân biệt biến cố xung khắc và biến cố độc lập?", "back": "Xung khắc: A ∩ B = ∅ (P(A+B)=P(A)+P(B)). Độc lập: P(AB) = P(A)·P(B).", "hint": "Tự hỏi: hai biến cố có cùng xảy ra được không, và biết A xảy ra có làm P(B) thay đổi không?" },
+    { "id": "fc-2", "chapterId": 2, "topic": "Chương 2: BNN 1D & 2D", "front": "Điều kiện để hai biến ngẫu nhiên X, Y độc lập thống kê?", "back": "f(x, y) = g(x)·h(y) với mọi (x, y) trong miền giá trị.", "hint": "Mật độ chung phải tách được thành tích của hai mật độ riêng rẽ." },
+    { "id": "fc-3", "chapterId": 3, "topic": "Chương 3: Số đặc trưng BNN", "front": "Công thức phương sai σ²(aX + b) và hệ số tương quan ρ_XY?", "back": "σ²(aX + b) = a²σ²(X); ρ_XY = σ_XY / (σ_X·σ_Y) ∈ [-1, 1].", "hint": "Hệ số a kéo ra ngoài dấu phương sai phải bình phương; rho là hiệp phương sai đã chuẩn hóa." },
+    { "id": "fc-4", "chapterId": 4, "topic": "Chương 4: Phân phối thông dụng", "front": "Kỳ vọng và phương sai của phân phối Nhị thức B(n, p)?", "back": "μ = n·p và σ² = n·p·q với q = 1 - p.", "hint": "Xem B(n, p) là tổng của n phép thử Bernoulli độc lập rồi cộng kỳ vọng và phương sai." },
+    { "id": "fc-5", "chapterId": 5, "topic": "Chương 5: Mẫu & Thống kê mẫu", "front": "Phân biệt độ lệch chuẩn mẫu s và sai số chuẩn của X̄?", "back": "s đo độ phân tán trong mẫu; sai số chuẩn σ/√n (hoặc s/√n) đo độ biến động của X̄.", "hint": "Một đại lượng mô tả độ phân tán của dữ liệu trong mẫu, đại lượng kia mô tả độ chính xác của X̄." },
+    { "id": "fc-6", "chapterId": 6, "topic": "Chương 6: Ước lượng tham số", "front": "Khoảng tin cậy cho μ khi chưa biết σ và n < 30?", "back": "x̄ ± t_(α/2, n-1) · (s / √n)", "hint": "Chưa biết sigma và n nhỏ thì phải dùng Student-t với n - 1 bậc tự do." },
+    { "id": "fc-7", "chapterId": 7, "topic": "Chương 7: Kiểm định giả thuyết", "front": "Sai lầm loại I và sai lầm loại II là gì?", "back": "Loại I: Bác bỏ H₀ khi H₀ đúng (α). Loại II: Chấp nhận H₀ khi H₀ sai (β).", "hint": "Nhớ cặp \"bác bỏ nhầm H₀ đang đúng\" và \"không phát hiện H₀ đang sai\"." },
+    { "id": "fc-8", "chapterId": 8, "topic": "Chương 8: Hồi quy tuyến tính đơn", "front": "Hệ số góc b và bậc tự do trong hồi quy tuyến tính đơn?", "back": "b = S_xy / S_xx, a = ȳ - bx̄; dùng phân phối Student t với n - 2 bậc tự do.", "hint": "b là tỉ số S_xy / S_xx; mỗi tham số ước lượng làm mất một bậc tự do." }
   ],
   "quizzes": [
     {
