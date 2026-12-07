@@ -1063,53 +1063,96 @@
       }
 
       /* ---------- 6. QUIZ, FLASHCARD & EXAM MODE ---------- */
-      let fcIndex = 0;
-      let fcFlipped = false;
+      let fcChapter = 1;
+      const fcRevealed = new Set();
+      const fcHinted = new Set();
+      const fcKnown = new Set();
+      let fcKnownLoaded = false;
+      const saveFcKnown = () => {
+        const prog = getStudentProgress(user.id);
+        prog.flashcardKnown = [...fcKnown];
+        saveStudentProgress(user.id, prog);
+      };
       let examState = { active: false, timeLeft: 300, answers: {}, flags: {}, timerId: null };
 
       function renderQuizPanel() {
         const cards = db.flashcards || [];
         const quizCount = (db.quizzes || []).length;
-        const idx = cards.length ? fcIndex % cards.length : 0;
-        const card = cards.length ? cards[idx] : null;
+        if (!fcKnownLoaded) {
+          (getStudentProgress(user.id).flashcardKnown || []).forEach((id) => fcKnown.add(id));
+          fcKnownLoaded = true;
+        }
+        const deck = cards.filter((c) => c.chapterId === fcChapter);
+        const revealedInDeck = deck.filter((c) => fcRevealed.has(c.id)).length;
+        const knownInDeck = deck.filter((c) => fcKnown.has(c.id)).length;
+        const totalKnown = cards.filter((c) => fcKnown.has(c.id)).length;
 
-        const fcBody = card ? `
-          <div class="fc-topic">${escapeHtml(card.topic || ('Chương ' + (card.chapterId || '-')))}</div>
-          <div class="fc-block fc-question">
-            <span class="fc-tag">Câu hỏi</span>
-            <p>${escapeHtml(card.front)}</p>
-          </div>
-          ${fcFlipped ? `
-            <div class="fc-block fc-answer">
-              <span class="fc-tag">Câu trả lời</span>
-              <p>${escapeHtml(card.back)}</p>
-            </div>
-            ${card.hint ? `
-              <div class="fc-block fc-hint">
-                <span class="fc-tag">Gợi ý</span>
-                <p>${escapeHtml(card.hint)}</p>
-              </div>` : ''}
-          ` : `
-            <div class="fc-block fc-hidden">
-              <span class="fc-tag">Câu trả lời &amp; gợi ý</span>
-              <p>Đang ẩn. Bấm <strong>Hiện đáp án</strong> hoặc bấm vào khối câu hỏi để tự kiểm tra.</p>
-            </div>`}
-        ` : `<div class="state-box">Chưa có thẻ ghi nhớ nào trong dữ liệu mẫu.</div>`;
+        const chapterChips = (db.chapters || []).map((ch) => {
+          const total = cards.filter((c) => c.chapterId === ch.id).length;
+          const known = cards.filter((c) => c.chapterId === ch.id && fcKnown.has(c.id)).length;
+          return `<button class="fc-chip ${ch.id === fcChapter ? 'active' : ''}" data-chapter="${ch.id}">
+              <span class="fc-chip-name">Chương ${ch.id}. ${escapeHtml(ch.shortTitle || ch.title)}</span>
+              <span class="fc-chip-count">${known}/${total} đã thuộc</span>
+            </button>`;
+        }).join('');
+
+        const cardHtml = deck.length ? deck.map((card, i) => {
+          const revealed = fcRevealed.has(card.id);
+          const hinted = fcHinted.has(card.id);
+          const known = fcKnown.has(card.id);
+          return `
+            <article class="fc-card ${known ? 'is-known' : ''}" data-card="${card.id}">
+              <div class="fc-card-head">
+                <span class="fc-num">Câu ${i + 1}/${deck.length}</span>
+                <button class="btn btn-sm ${known ? 'btn-success' : 'btn-secondary'}" data-act="known">${known ? '✓ Đã thuộc' : 'Đánh dấu đã thuộc'}</button>
+              </div>
+              <div class="fc-block fc-question">
+                <span class="fc-tag">Câu hỏi</span>
+                <p>${escapeHtml(card.front)}</p>
+              </div>
+              ${hinted ? `
+                <div class="fc-block fc-hint">
+                  <span class="fc-tag">Gợi ý</span>
+                  <p>${escapeHtml(card.hint || 'Chương này chưa có gợi ý cho câu hỏi đó.')}</p>
+                </div>` : ''}
+              ${revealed ? `
+                <div class="fc-block fc-answer">
+                  <span class="fc-tag">Câu trả lời</span>
+                  <p>${escapeHtml(card.back)}</p>
+                </div>` : `
+                <div class="fc-block fc-hidden">
+                  <span class="fc-tag">Chưa mở</span>
+                  <p>Bấm <strong>Hiện gợi ý</strong> để tự nhẩm trước, sau đó bấm <strong>Hiện đáp án</strong> để đối chiếu.</p>
+                </div>`}
+              <div class="fc-actions">
+                <button class="btn btn-sm ${hinted ? 'btn-secondary' : 'btn-soft'}" data-act="hint">${hinted ? 'Ẩn gợi ý' : 'Hiện gợi ý'}</button>
+                <button class="btn btn-sm ${revealed ? 'btn-secondary' : 'btn-primary'}" data-act="answer">${revealed ? 'Ẩn đáp án' : 'Hiện đáp án'}</button>
+              </div>
+            </article>`;
+        }).join('') : `<div class="state-box">Chương này chưa có thẻ ghi nhớ.</div>`;
 
         document.getElementById('tab-quiz').innerHTML = `
-          <div class="grid grid-2 mb-4">
-            <div class="card">
-              <div class="flex justify-between items-center mb-2">
-                <h2 class="card-title">Thẻ ghi nhớ (Flashcard)</h2>
-                <span class="badge badge-primary">${cards.length ? idx + 1 : 0} / ${cards.length}</span>
+          <div class="card mb-4">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Thẻ ghi nhớ theo chương</h2>
+                <p class="card-subtitle">Chọn một chương để luyện. Mỗi chương ${deck.length} câu, gợi ý và đáp án mở riêng từng câu.</p>
               </div>
-              <div id="fc-box" class="fc-box">${fcBody}</div>
-              <div class="flex justify-between mt-3">
-                <button id="fc-flip" class="btn btn-soft btn-sm">${fcFlipped ? 'Ẩn đáp án' : 'Hiện đáp án'}</button>
-                <button id="fc-next" class="btn btn-secondary btn-sm">Thẻ tiếp theo →</button>
+              <div class="flex gap-2 wrap">
+                <span class="badge badge-primary">Đang mở ${revealedInDeck}/${deck.length} đáp án</span>
+                <button class="btn btn-secondary btn-sm" data-act="reveal-all">Hiện hết đáp án</button>
+                <button class="btn btn-secondary btn-sm" data-act="hide-all">Ẩn hết</button>
               </div>
             </div>
+            <div class="fc-chips">${chapterChips}</div>
+            <div class="progress-track mt-2">
+              <div class="progress-fill" style="width:${deck.length ? Math.round((revealedInDeck / deck.length) * 100) : 0}%"></div>
+            </div>
+          </div>
 
+          <div class="fc-grid mb-4" id="fc-deck">${cardHtml}</div>
+
+          <div class="grid grid-2">
             <div class="card">
               <h2 class="card-title mb-2">Thi trắc nghiệm (Có đồng hồ &amp; gắn cờ)</h2>
               <p class="card-subtitle mb-3">Gồm ${quizCount} câu hỏi Xác suất Thống kê, tự động lưu đáp án (Autosave).</p>
@@ -1120,18 +1163,62 @@
               </ul>
               <button id="btn-start-exam" class="btn btn-primary">${examState.active ? 'Đang làm bài thi bên dưới' : 'Bắt đầu bài thi thử (5 phút)'}</button>
             </div>
+
+            <div class="card">
+              <h2 class="card-title mb-2">Kiểm soát việc học thẻ</h2>
+              <ul class="check-list">
+                <li>Toàn bộ 8 chương: ${totalKnown}/${cards.length} thẻ đã đánh dấu thuộc.</li>
+                <li>Chương ${fcChapter}: ${knownInDeck}/${deck.length} thẻ đã thuộc, tiến độ lưu theo ${escapeHtml(user.code || user.id)}.</li>
+                <li>Bấm thẳng vào khối Câu hỏi cũng mở đáp án để tự kiểm tra nhanh.</li>
+              </ul>
+              <div class="flex gap-2 wrap mt-2">
+                <button class="btn btn-soft btn-sm" data-act="mark-chapter-known">Đánh dấu thuộc cả chương ${fcChapter}</button>
+                <button class="btn btn-secondary btn-sm" data-act="reset-chapter">Đặt lại chương ${fcChapter}</button>
+              </div>
+            </div>
           </div>
 
           <div id="exam-workspace"></div>
         `;
 
-        document.getElementById('fc-box').addEventListener('click', () => { fcFlipped = !fcFlipped; renderQuizPanel(); });
-        document.getElementById('fc-flip').addEventListener('click', () => { fcFlipped = !fcFlipped; renderQuizPanel(); });
-        document.getElementById('fc-next').addEventListener('click', () => {
-          if (cards.length) fcIndex = (fcIndex + 1) % cards.length;
-          fcFlipped = false;
+        const quizPanel = document.getElementById('tab-quiz');
+        quizPanel.onclick = (ev) => {
+          const chip = ev.target.closest('[data-chapter]');
+          if (chip) {
+            fcChapter = Number(chip.dataset.chapter);
+            renderQuizPanel();
+            return;
+          }
+          const btn = ev.target.closest('[data-act]');
+          const act = btn ? btn.dataset.act : (ev.target.closest('.fc-question') ? 'answer' : '');
+          if (!act) return;
+          const cardEl = ev.target.closest('[data-card]');
+          const id = cardEl ? cardEl.dataset.card : '';
+          if (act === 'hint') {
+            if (fcHinted.has(id)) fcHinted.delete(id); else fcHinted.add(id);
+          } else if (act === 'answer') {
+            if (fcRevealed.has(id)) fcRevealed.delete(id); else fcRevealed.add(id);
+          } else if (act === 'known') {
+            if (fcKnown.has(id)) fcKnown.delete(id); else fcKnown.add(id);
+            saveFcKnown();
+          } else if (act === 'reveal-all') {
+            deck.forEach((c) => fcRevealed.add(c.id));
+          } else if (act === 'hide-all') {
+            fcRevealed.clear();
+            fcHinted.clear();
+          } else if (act === 'mark-chapter-known') {
+            deck.forEach((c) => fcKnown.add(c.id));
+            saveFcKnown();
+          } else if (act === 'reset-chapter') {
+            deck.forEach((c) => {
+              fcKnown.delete(c.id);
+              fcRevealed.delete(c.id);
+              fcHinted.delete(c.id);
+            });
+            saveFcKnown();
+          }
           renderQuizPanel();
-        });
+        };
 
         document.getElementById('btn-start-exam').addEventListener('click', () => {
           if (examState.timerId) clearInterval(examState.timerId);
