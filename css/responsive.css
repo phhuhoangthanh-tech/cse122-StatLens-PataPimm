@@ -30,14 +30,15 @@
     align-items: center;
     gap: 0.35rem;
   }
-  .s-roadmap {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .fc-grid, .fc-chips {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 768px) {
+  .public-actions .public-login,
+  .public-actions .public-register {
+    display: none;
   }
 }
 
@@ -45,14 +46,41 @@
   .grid-2, .grid-3, .grid-4 {
     grid-template-columns: 1fr;
   }
-  .fc-grid {
-    grid-template-columns: 1fr;
-  }
-  .fc-chips {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .public-menu-btn {
+    display: inline-flex;
   }
   .public-nav {
     display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding: 0.65rem 1rem 1rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+  }
+  .public-nav.open {
+    display: flex;
+  }
+  .public-nav .nav-auth-mobile {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border);
+  }
+  .public-nav .nav-auth-mobile .btn {
+    min-height: 44px;
+    font-size: 0.92rem;
+  }
+  .public-nav > a {
+    padding: 0.75rem 0.85rem;
+    font-size: 0.98rem;
   }
   .app-header {
     padding: 0 1rem;
@@ -66,9 +94,6 @@
 }
 
 @media (max-width: 480px) {
-  .s-roadmap {
-    grid-template-columns: 1fr;
-  }
   .header-right .hide-mobile {
     display: none;
   }
