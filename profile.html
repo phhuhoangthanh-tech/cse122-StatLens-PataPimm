@@ -4,8 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hồ sơ cá nhân — StatLens</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/student.css" />
 </head>
 <body>
   <div id="app-shell">
@@ -18,20 +23,20 @@
   </div>
   <script type="module">
     import { requireRole } from './js/api.js';
-    import { renderAppShell } from './js/main.js';
+    import { renderAppShell, escapeHtml } from './js/main.js';
     const user = requireRole(['student', 'lecturer', 'admin']);
     if (user) {
       renderAppShell({ role: user.role, activeId: 'profile', title: 'Hồ sơ cá nhân', subtitle: 'Thông tin phiên đăng nhập hiện tại' });
       document.getElementById('profile-info').innerHTML = `
         <table class="data-table">
           <tbody>
-            <tr><th>Họ và tên</th><td><strong>${user.name}</strong></td></tr>
-            <tr><th>Vai trò</th><td><span class="badge badge-primary">${user.role}</span></td></tr>
-            ${user.code ? `<tr><th>Mã định danh</th><td class="font-mono">${user.code}</td></tr>` : ''}
-            ${user.className ? `<tr><th>Lớp</th><td>${user.className}</td></tr>` : ''}
-            ${user.phone ? `<tr><th>Số điện thoại</th><td class="font-mono">${user.phone}</td></tr>` : ''}
-            ${user.githubHandle ? `<tr><th>GitHub Demo</th><td class="font-mono">${user.githubHandle}</td></tr>` : ''}
-            <tr><th>Email</th><td>${user.email || 'Chưa cập nhật'}</td></tr>
+            <tr><th>Họ và tên</th><td><strong>${escapeHtml(user.name)}</strong></td></tr>
+            <tr><th>Vai trò</th><td><span class="badge badge-primary">${{ student: 'Sinh viên', lecturer: 'Giảng viên', admin: 'Quản trị viên' }[user.role]}</span></td></tr>
+            ${user.code ? `<tr><th>Mã định danh</th><td class="font-mono">${escapeHtml(user.code)}</td></tr>` : ''}
+            ${user.className ? `<tr><th>Lớp</th><td>${escapeHtml(user.className)}</td></tr>` : ''}
+            ${user.phone ? `<tr><th>Số điện thoại</th><td class="font-mono">${escapeHtml(user.phone)}</td></tr>` : ''}
+            ${user.githubHandle ? `<tr><th>GitHub Demo</th><td class="font-mono">${escapeHtml(user.githubHandle)}</td></tr>` : ''}
+            <tr><th>Email</th><td>${escapeHtml(user.email || 'Chưa cập nhật')}</td></tr>
           </tbody>
         </table>
       `;

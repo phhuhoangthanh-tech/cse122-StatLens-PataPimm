@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Xem biểu đồ mẫu (Khách) — StatLens</title>
+  <title>Khám phá phòng thí nghiệm phân phối — StatLens</title>
   <meta name="description" content="Xem minh họa phân phối Chuẩn và Nhị thức khi thay đổi tham số — chế độ khách của StatLens." />
   <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,14 +21,19 @@
 
     <div class="page-head">
       <div>
-        <span class="guest-eyebrow">Màn hình 2 · Xem biểu đồ mẫu</span>
-        <h1>Phân phối thay đổi khi tham số thay đổi</h1>
+        <h1>Xem biểu đồ mẫu: Đổi tham số, đồ thị biến đổi thế nào?</h1>
         <p>
-          Kéo thanh trượt để quan sát đường cong và vùng xác suất cập nhật ngay lập tức.
-          Chế độ khách xem trước hai phân phối Chuẩn và Nhị thức.
+          Chọn một tình huống thực tế bên dưới rồi kéo thanh trượt. Trục tọa độ được giữ cố định để bạn thấy rõ đường cong trượt ngang, bè rộng hay lệch sang một phía.
         </p>
       </div>
-      <span class="mode-chip">Vai trò <strong>Khách</strong> · Chỉ đọc</span>
+    </div>
+
+    <div class="card guest-sc-card mb-3">
+      <div class="lab-sc-top">
+        <span class="lab-sc-label">Ví dụ thực tế:</span>
+        <div class="lab-sc-chips" id="guest-scenarios" role="group" aria-label="Chọn ví dụ thực tế"></div>
+      </div>
+      <p class="lab-sc-desc" id="guest-sc-desc"></p>
     </div>
 
     <div class="lab-shell">
@@ -49,7 +54,7 @@
               <output id="out-mu" for="in-mu">0.0</output>
             </div>
             <input class="slider" type="range" id="in-mu" min="-3" max="3" step="0.1" value="0" />
-            <p class="control-hint">Dịch chuyển tâm đường cong sang trái hoặc phải.</p>
+            <p class="control-hint">Kéo trái / phải: dời tâm đối xứng của hình chuông.</p>
           </div>
           <div class="control-block">
             <div class="control-label">
@@ -57,7 +62,7 @@
               <output id="out-sigma" for="in-sigma">1.0</output>
             </div>
             <input class="slider" type="range" id="in-sigma" min="0.4" max="2.5" step="0.1" value="1" />
-            <p class="control-hint">σ càng lớn, đường cong càng bè rộng và thấp hơn.</p>
+            <p class="control-hint">Kéo tăng σ: chuông bè rộng ra và đỉnh hạ thấp xuống.</p>
           </div>
         </div>
 
@@ -68,7 +73,7 @@
               <output id="out-n" for="in-n">12</output>
             </div>
             <input class="slider" type="range" id="in-n" min="2" max="30" step="1" value="12" />
-            <p class="control-hint">Số lần thử độc lập trong bài toán.</p>
+            <p class="control-hint">Số lần lặp độc lập (tạo ra các cột từ 0 đến n).</p>
           </div>
           <div class="control-block">
             <div class="control-label">
@@ -76,16 +81,31 @@
               <output id="out-p" for="in-p">0.50</output>
             </div>
             <input class="slider" type="range" id="in-p" min="0.05" max="0.95" step="0.05" value="0.5" />
-            <p class="control-hint">p lệch khỏi 0,5 làm biểu đồ lệch phải hoặc lệch trái.</p>
+            <p class="control-hint">p &lt; 0.5 cột dồn trái; p = 0.5 đối xứng; p &gt; 0.5 cột dồn phải.</p>
           </div>
         </div>
 
+        <div class="control-block">
+          <label class="control-label" for="in-interval">Vùng xác suất cần tô</label>
+          <select id="in-interval" class="form-control">
+            <option value="preset">Theo ngưỡng thực tế của tình huống</option>
+            <option value="1">Trung bình ± 1 độ lệch chuẩn (μ ± σ)</option>
+            <option value="2">Trung bình ± 2 độ lệch chuẩn (μ ± 2σ)</option>
+            <option value="3">Trung bình ± 3 độ lệch chuẩn (μ ± 3σ)</option>
+          </select>
+        </div>
+
+        <label class="guest-ghost-toggle">
+          <input type="checkbox" id="in-ghost" checked />
+          <span>Hiện bóng đồ thị gốc (nét đứt) khi kéo tham số</span>
+        </label>
+
         <div class="lab-actions">
-          <button class="btn btn-secondary btn-sm" id="btn-reset" type="button">Đặt lại tham số</button>
+          <button class="btn btn-secondary btn-sm" id="btn-reset" type="button">Đặt lại tình huống</button>
         </div>
 
         <div class="guest-upsell">
-          <strong>Đăng nhập</strong> để mở thêm phân phối Poisson, Student-t, Chi-square và lưu cấu hình thực hành.
+          <a href="../../login.html?next=student-distribution-explorer.html">Đăng nhập</a> hoặc <a href="../../register.html">Đăng ký</a> để mở đủ 5 phân phối (Poisson, Student t, Chi-square) và tự nhập khoảng [a, b] bất kỳ.
         </div>
       </aside>
 
@@ -110,12 +130,12 @@
             <strong id="m2-value">1.00</strong>
           </div>
           <div class="metric-tile">
-            <span id="m3-label">P(μ − σ ≤ X ≤ μ + σ)</span>
+            <span id="m3-label">P(−1 ≤ X ≤ 1)</span>
             <strong id="m3-value">68.27%</strong>
           </div>
         </div>
 
-        <div class="notebook-callout lab-explain" id="preview-explain"></div>
+        <div class="notebook-callout lab-explain" id="preview-explain" aria-live="polite"></div>
       </section>
     </div>
   </main>
@@ -123,17 +143,68 @@
   <footer id="public-footer"></footer>
 
   <script type="module">
-    import { renderPublicHeader, renderPublicFooter } from '../../js/main.js';
-    import { renderDistributionSVG, normalCDF, binomialCDF } from '../../js/modules/distribution.js';
+    import { renderPublicHeader, renderPublicFooter, escapeHtml } from '../../js/main.js';
+    import { renderDistributionSVG, intervalProbability } from '../../js/modules/distribution.js';
 
     renderPublicHeader('preview');
     renderPublicFooter();
+
+    const SCENARIOS = {
+      normal: [
+        {
+          title: 'Điểm thi XSTK (thang 10)',
+          unit: 'điểm',
+          desc: 'Điểm cuối kỳ của lớp có trung bình μ = 6.8 điểm, σ = 1.2 điểm. Vùng tô xanh là tỷ lệ sinh viên qua môn (từ 5.0 đến 10 điểm). Kéo μ hoặc σ để xem tỷ lệ qua môn biến đổi trên mặt phẳng 0–10 điểm!',
+          mu: 6.8, sigma: 1.2, a: 5.0, b: 10.0,
+          muRange: [3, 9, 0.1], sigmaRange: [0.4, 2.5, 0.1],
+          domain: [0, 10], yMax: 0.45
+        },
+        {
+          title: 'Gói cà phê 250g (±5g đạt chuẩn)',
+          unit: 'g',
+          desc: 'Máy đóng gói định mức 250g, gói từ 245g đến 255g là đạt chuẩn. Thử kéo μ xuống 247.5g (máy đóng thiếu) hoặc kéo σ lên 4g (máy thiếu ổn định): bóng nét đứt giữ vị trí chuẩn ban đầu để bạn đối chiếu!',
+          mu: 250, sigma: 2.2, a: 245, b: 255,
+          muRange: [243, 257, 0.2], sigmaRange: [0.8, 5.0, 0.1],
+          domain: [235, 265], yMax: 0.26
+        },
+        {
+          title: 'Chuẩn tắc N(0, 1)',
+          unit: '',
+          desc: 'Phân phối chuẩn hóa Z với tâm tại 0, độ lệch chuẩn 1. Khoảng cố định [−1, 1] chứa 68.27% diện tích khi μ = 0, σ = 1.',
+          mu: 0, sigma: 1, a: -1, b: 1,
+          muRange: [-3, 3, 0.1], sigmaRange: [0.4, 2.5, 0.1],
+          domain: [-8, 8], yMax: 0.5
+        }
+      ],
+      binomial: [
+        {
+          title: 'Khoanh bừa 10 câu trắc nghiệm',
+          unit: 'câu đúng',
+          desc: 'Mỗi câu 4 đáp án nên xác suất đoán trúng p = 0.25. Vùng tô xanh (5 ≤ X ≤ 10) là xác suất qua môn nhờ khoanh bừa — chỉ 7.81%! Kéo p lên 0.60 (khi bạn ôn bài và loại trừ được đáp án sai) để thấy các cột dịch hẳn sang phải.',
+          n: 10, p: 0.25, a: 5, b: 10
+        },
+        {
+          title: 'Kiểm định lô 20 linh kiện',
+          unit: 'linh kiện lỗi',
+          desc: 'Tỷ lệ lỗi dây chuyền p = 0.10. Lô 20 chiếc được nhận nếu có không quá 2 chiếc lỗi (0 ≤ X ≤ 2). Kéo p tăng lên để thấy rủi ro lô hàng bị từ chối.',
+          n: 20, p: 0.10, a: 0, b: 2
+        },
+        {
+          title: 'Tung đồng xu cân đối 12 lần',
+          unit: 'lần ngửa',
+          desc: 'Đồng xu cân đối (p = 0.50) tạo biểu đồ đối xứng hoàn hảo quanh E(X) = 6.',
+          n: 12, p: 0.50, a: 4, b: 8
+        }
+      ]
+    };
 
     const chartEl = document.getElementById('preview-chart');
     const stageTitle = document.getElementById('stage-title');
     const stageSub = document.getElementById('stage-sub');
     const stageBadge = document.getElementById('stage-badge');
     const explainEl = document.getElementById('preview-explain');
+    const scWrap = document.getElementById('guest-scenarios');
+    const scDesc = document.getElementById('guest-sc-desc');
 
     const m1Label = document.getElementById('m1-label');
     const m2Label = document.getElementById('m2-label');
@@ -142,42 +213,86 @@
     const m2Value = document.getElementById('m2-value');
     const m3Value = document.getElementById('m3-value');
 
+    const intervalEl = document.getElementById('in-interval');
+    const ghostEl = document.getElementById('in-ghost');
     let currentDist = 'normal';
+    let scIndex = { normal: 0, binomial: 0 };
+    let lastTouched = '';
+
+    function applyScenarioControls() {
+      const sc = SCENARIOS[currentDist][scIndex[currentDist]];
+      scWrap.innerHTML = SCENARIOS[currentDist].map((item, idx) => `
+        <button type="button" class="sc-chip ${idx === scIndex[currentDist] ? 'is-active' : ''}" data-sc="${idx}" aria-pressed="${idx === scIndex[currentDist]}">${escapeHtml(item.title)}</button>`).join('');
+      scDesc.textContent = sc.desc;
+      intervalEl.value = 'preset';
+      lastTouched = '';
+
+      if (currentDist === 'normal') {
+        const muIn = document.getElementById('in-mu');
+        const sigIn = document.getElementById('in-sigma');
+        [muIn.min, muIn.max, muIn.step] = sc.muRange;
+        [sigIn.min, sigIn.max, sigIn.step] = sc.sigmaRange;
+        muIn.value = sc.mu;
+        sigIn.value = sc.sigma;
+      } else {
+        document.getElementById('in-n').value = sc.n;
+        document.getElementById('in-p').value = sc.p;
+      }
+    }
 
     function drawNormal() {
+      const sc = SCENARIOS.normal[scIndex.normal];
       const mu = parseFloat(document.getElementById('in-mu').value);
       const sigma = parseFloat(document.getElementById('in-sigma').value);
 
       document.getElementById('out-mu').textContent = mu.toFixed(1);
       document.getElementById('out-sigma').textContent = sigma.toFixed(1);
 
-      const lower = mu - sigma;
-      const upper = mu + sigma;
-      const inside = normalCDF(upper, mu, sigma) - normalCDF(lower, mu, sigma);
+      const mode = intervalEl.value;
+      const k = mode === 'preset' ? 0 : Number(mode);
+      const lower = mode === 'preset' ? sc.a : mu - k * sigma;
+      const upper = mode === 'preset' ? sc.b : mu + k * sigma;
+      const inside = intervalProbability('normal', { mu, sigma }, lower, upper);
+      const moved = Math.abs(mu - sc.mu) > 1e-6 || Math.abs(sigma - sc.sigma) > 1e-6;
 
       renderDistributionSVG(chartEl, {
         type: 'normal',
         params: { mu, sigma },
-        shadeRange: [lower, upper]
+        compare: ghostEl.checked && moved ? { type: 'normal', params: { mu: sc.mu, sigma: sc.sigma } } : null,
+        domain: sc.domain,
+        yMax: sc.yMax,
+        shadeRange: [lower, upper],
+        shadeLabel: (inside * 100).toFixed(1) + '%',
+        unit: sc.unit,
+        showMeanLabel: true,
+        showSigmaMarks: true
       });
 
-      stageTitle.textContent = 'Phân phối chuẩn';
-      stageSub.textContent = `N(${mu.toFixed(1)}, ${sigma.toFixed(1)}²) · vùng tô μ ± σ`;
+      stageTitle.textContent = `Phân phối chuẩn — ${sc.title}`;
+      stageSub.textContent = `N(${mu.toFixed(1)}, ${sigma.toFixed(1)}²)${moved && ghostEl.checked ? ` · Nét đứt là mốc gốc N(${sc.mu}, ${sc.sigma}²)` : ''}`;
       stageBadge.textContent = 'Chuẩn';
 
+      const u = sc.unit ? ` ${sc.unit}` : '';
       m1Label.textContent = 'Trung bình μ';
       m2Label.textContent = 'Độ lệch chuẩn σ';
-      m3Label.textContent = 'P(μ − σ ≤ X ≤ μ + σ)';
-      m1Value.textContent = mu.toFixed(2);
-      m2Value.textContent = sigma.toFixed(2);
+      m3Label.textContent = `P(${lower.toFixed(1)} ≤ X ≤ ${upper.toFixed(1)})`;
+      m1Value.textContent = mu.toFixed(2) + u;
+      m2Value.textContent = sigma.toFixed(2) + u;
       m3Value.textContent = (inside * 100).toFixed(2) + '%';
 
-      explainEl.innerHTML = `<strong>Cách đọc:</strong> vùng tô từ ${lower.toFixed(2)} đến ${upper.toFixed(2)} chiếm khoảng
-        <strong>${(inside * 100).toFixed(2)}%</strong> diện tích. Quy tắc 68–95–99,7 cho biết khoảng μ ± σ luôn giữ
-        xấp xỉ 68,27% khi phân phối chuẩn.`;
+      if (mode !== 'preset') {
+        explainEl.innerHTML = `<strong>Quy tắc 68–95–99,7:</strong> khoảng <code>μ ± ${k === 1 ? '' : k}σ</code> luôn tự co giãn theo đường cong nên diện tích luôn giữ cố định ở <strong>${(inside * 100).toFixed(2)}%</strong> dù bạn kéo μ hay σ đi đâu.`;
+      } else if (lastTouched === 'in-mu') {
+        explainEl.innerHTML = `<strong>Đổi μ (${sc.mu} → ${mu.toFixed(1)}${u}):</strong> cả hình chuông trượt ngang sang tâm mới nhưng giữ nguyên bề rộng. Phần diện tích nằm trong ngưỡng cố định [${lower}; ${upper}]${u} đổi thành <strong>${(inside * 100).toFixed(2)}%</strong>.`;
+      } else if (lastTouched === 'in-sigma') {
+        explainEl.innerHTML = `<strong>Đổi σ (${sc.sigma} → ${sigma.toFixed(1)}${u}):</strong> ${sigma > sc.sigma ? 'σ lớn hơn làm dữ liệu phân tán rộng (khoảng ← 2σ → giãn ra, đỉnh hạ thấp)' : 'σ nhỏ hơn làm dữ liệu tụ sát tâm μ (đỉnh nhô cao)'}. Xác suất trong vùng [${lower}; ${upper}]${u} hiện là <strong>${(inside * 100).toFixed(2)}%</strong>.`;
+      } else {
+        explainEl.innerHTML = `<strong>Cách đọc:</strong> vùng tô từ <strong>${lower.toFixed(1)}</strong> đến <strong>${upper.toFixed(1)}${u}</strong> chiếm <strong>${(inside * 100).toFixed(2)}%</strong> tổng diện tích. Kéo thanh trượt μ hoặc σ bên trái để xem đồ thị biến đổi so với bóng gốc!`;
+      }
     }
 
     function drawBinomial() {
+      const sc = SCENARIOS.binomial[scIndex.binomial];
       const n = parseInt(document.getElementById('in-n').value, 10);
       const p = parseFloat(document.getElementById('in-p').value);
 
@@ -186,40 +301,52 @@
 
       const mean = n * p;
       const sd = Math.sqrt(n * p * (1 - p));
-      const from = Math.max(0, Math.floor(mean - sd));
-      const to = Math.min(n, Math.ceil(mean + sd));
-      const inside = to >= from ? binomialCDF(to, n, p) - binomialCDF(from - 1, n, p) : 0;
+      const mode = intervalEl.value;
+      const k = mode === 'preset' ? 0 : Number(mode);
+      const from = mode === 'preset' ? Math.min(n, sc.a) : Math.max(0, Math.ceil(mean - k * sd));
+      const to = mode === 'preset' ? Math.min(n, sc.b) : Math.min(n, Math.floor(mean + k * sd));
+      const inside = intervalProbability('binomial', { n, p }, from, to);
+      const moved = n !== sc.n || Math.abs(p - sc.p) > 1e-6;
 
       renderDistributionSVG(chartEl, {
         type: 'binomial',
         params: { n, p },
-        shadeRange: [from, to]
+        compare: ghostEl.checked && moved ? { type: 'binomial', params: { n: sc.n, p: sc.p } } : null,
+        shadeRange: [from, to],
+        shadeLabel: (inside * 100).toFixed(1) + '%',
+        unit: sc.unit
       });
 
-      stageTitle.textContent = 'Phân phối nhị thức';
-      stageSub.textContent = `B(${n}, ${p.toFixed(2)}) · tô vùng ${from} ≤ X ≤ ${to}`;
+      stageTitle.textContent = `Phân phối nhị thức — ${sc.title}`;
+      stageSub.textContent = `B(${n}, ${p.toFixed(2)}) · Tô các cột ${from} ≤ X ≤ ${to}${moved && ghostEl.checked ? ` · Nét đứt là B(${sc.n}, ${sc.p.toFixed(2)})` : ''}`;
       stageBadge.textContent = 'Nhị thức';
 
       m1Label.textContent = 'Kỳ vọng E(X) = np';
       m2Label.textContent = 'Độ lệch chuẩn σ';
       m3Label.textContent = `P(${from} ≤ X ≤ ${to})`;
-      m1Value.textContent = mean.toFixed(2);
+      m1Value.textContent = `${mean.toFixed(2)} ${sc.unit}`;
       m2Value.textContent = sd.toFixed(2);
       m3Value.textContent = (inside * 100).toFixed(2) + '%';
 
-      let shape = 'gần đối xứng';
-      if (p < 0.4) shape = 'lệch phải (đuôi kéo dài về phía giá trị lớn)';
-      if (p > 0.6) shape = 'lệch trái (đuôi kéo dài về phía giá trị nhỏ)';
+      let shape = 'cân đối quanh trung bình';
+      if (p < 0.42) shape = 'dồn về bên trái (lệch phải — thành công hiếm hơn thất bại)';
+      if (p > 0.58) shape = 'dồn về bên phải (lệch trái — thành công dễ xảy ra)';
 
-      explainEl.innerHTML = `<strong>Cách đọc:</strong> mỗi cột là xác suất đúng ${from <= to ? 'một số lần thành công' : 'một giá trị'}.
-        Trung bình là np = <strong>${mean.toFixed(2)}</strong>, độ lệch chuẩn ≈ <strong>${sd.toFixed(2)}</strong>.
-        Với p = ${p.toFixed(2)}, phân phối ${shape} và vùng tô chiếm <strong>${(inside * 100).toFixed(2)}%</strong>.`;
+      explainEl.innerHTML = `<strong>Cách đọc:</strong> mỗi cột là xác suất có đúng <code>k</code> ${escapeHtml(sc.unit)} trong <strong>${n}</strong> phép thử. Với p = <strong>${p.toFixed(2)}</strong>, các cột ${shape}, kỳ vọng <code>np = ${mean.toFixed(2)}</code> và tổng các cột tô đậm đạt <strong>${(inside * 100).toFixed(2)}%</strong>.`;
     }
 
     function draw() {
       if (currentDist === 'normal') drawNormal();
       else drawBinomial();
     }
+
+    scWrap.addEventListener('click', (e) => {
+      const idx = e.target.closest('[data-sc]')?.dataset.sc;
+      if (idx === undefined) return;
+      scIndex[currentDist] = Number(idx);
+      applyScenarioControls();
+      draw();
+    });
 
     document.querySelectorAll('.segmented [data-dist]').forEach((button) => {
       button.addEventListener('click', () => {
@@ -231,22 +358,28 @@
         });
         document.getElementById('panel-normal').hidden = currentDist !== 'normal';
         document.getElementById('panel-binomial').hidden = currentDist !== 'binomial';
+        applyScenarioControls();
         draw();
       });
     });
 
     ['in-mu', 'in-sigma', 'in-n', 'in-p'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', draw);
+      document.getElementById(id).addEventListener('input', () => {
+        lastTouched = id;
+        draw();
+      });
     });
 
+    intervalEl.addEventListener('change', draw);
+    ghostEl.addEventListener('change', draw);
+    window.addEventListener('resize', draw);
+
     document.getElementById('btn-reset').addEventListener('click', () => {
-      document.getElementById('in-mu').value = 0;
-      document.getElementById('in-sigma').value = 1;
-      document.getElementById('in-n').value = 12;
-      document.getElementById('in-p').value = 0.5;
+      applyScenarioControls();
       draw();
     });
 
+    applyScenarioControls();
     draw();
   </script>
 </body>

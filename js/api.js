@@ -328,13 +328,43 @@ export function recordReadingTime(chapterId, deltaSeconds, studentId) {
   return p;
 }
 
+/** Số câu đúng tối thiểu để mở chương kế tiếp (quy tắc 2/3, ít nhất 2 câu). */
+export function requiredExercises(total) {
+  return Math.min(total, Math.max(2, Math.ceil((total * 2) / 3)));
+}
+
+/** Lưu một lượt thi thử và đưa các câu làm sai vào Error DNA. */
+export function recordExamResult({ correct, total, mistakes }, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  const p = getStudentProgress(sid);
+  const now = Date.now();
+  p.quizHistory = p.quizHistory || [];
+  p.quizHistory.unshift({
+    id: 'exam-' + now,
+    takenAt: new Date(now).toISOString(),
+    correct,
+    total,
+    score: Math.round((correct / Math.max(1, total)) * 100) / 10
+  });
+  mistakes.forEach((m, i) => p.errorRecords.unshift({
+    id: `err-${now}-${i}`,
+    chapterId: m.chapterId,
+    topic: m.topic,
+    type: m.type || 'Sai suy luận',
+    detail: m.detail,
+    timestamp: new Date(now).toLocaleString('vi-VN')
+  }));
+  saveStudentProgress(sid, p);
+  return p;
+}
+
 export function recordExerciseResult({ chapterId, topic, exerciseId, isCorrect, errorType, detail, totalExercises }, studentId) {
   const sid = resolveTargetStudentId(studentId);
   const p = getStudentProgress(sid);
   const db = getDBSync();
   const ch = db?.chapters?.find((c) => c.id === chapterId);
   const totalInChap = totalExercises || ch?.exercises?.length || 3;
-  const requiredCount = Math.min(totalInChap, Math.max(2, Math.ceil((totalInChap * 2) / 3)));
+  const requiredCount = requiredExercises(totalInChap);
   const ck = String(chapterId);
   const nowIso = new Date().toISOString();
 
@@ -618,9 +648,10 @@ export async function loginStudent(code, className) {
     className: className.trim() || '23CT1',
     email: `${code.trim().toLowerCase()}@sv.edu.vn`,
     status: 'active',
-    attendanceScore: 9.0,
-    assignmentScore: 8.0,
-    quizScore: 0
+    // Tài khoản tự nhập chưa có điểm, không gán điểm giả
+    attendanceScore: null,
+    assignmentScore: null,
+    quizScore: null
   };
   if (className.trim()) user.className = className.trim();
   if (!found) {

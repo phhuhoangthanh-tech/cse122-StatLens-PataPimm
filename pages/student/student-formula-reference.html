@@ -6,66 +6,54 @@
   <title>Công thức tham khảo — StatLens</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/student.css" />
 </head>
 <body>
   <div id="app-shell">
     <div id="page-content" style="display:none;">
-      <div class="grid grid-2 mb-4" id="formula-cards"></div>
-      <div class="card">
-        <h2 class="card-title mb-2">Bảng tra nhanh giá trị tới hạn (Z, Student's t, Chi-square)</h2>
+      <div class="formula-grid" id="formula-cards"></div>
+      <section class="sv-sheet mt-4" aria-labelledby="crit-title">
+        <h2 id="crit-title">Giá trị tới hạn</h2>
+        <p class="sv-hint">Cột t dùng cho khoảng tin cậy và kiểm định hai phía. Cột χ² là điểm có 5% diện tích bên phải.</p>
         <div class="table-wrap">
           <table class="data-table font-mono">
-            <thead>
-              <tr><th>Bậc tự do (df)</th><th>t (90%, 2 phía)</th><th>t (95%, 2 phía)</th><th>t (99%, 2 phía)</th><th>χ² (α = 0.05)</th></tr>
-            </thead>
+            <thead><tr><th>ν</th><th>t, 90%</th><th>t, 95%</th><th>t, 99%</th><th>χ², α = 0.05</th></tr></thead>
             <tbody id="critical-table"></tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 
   <script type="module">
     import { requireRole, ensureDB } from '../../js/api.js';
-    import { renderAppShell, renderKatexIn } from '../../js/main.js';
-    import { studentTQuantile, chiSquareCDF } from '../../js/modules/distribution.js';
+    import { renderAppShell, renderKatexIn, escapeHtml } from '../../js/main.js';
+    import { normalQuantile, studentTQuantile, chiSquareQuantile } from '../../js/modules/distribution.js';
 
     const user = requireRole(['student', 'lecturer', 'admin']);
     if (user) {
-      renderAppShell({ role: user.role, activeId: 'formula', title: 'Công thức & Bảng phân phối', subtitle: 'Tra cứu công thức chuẩn KaTeX và bảng giá trị tới hạn' });
+      renderAppShell({ role: user.role, activeId: 'formula', title: 'Công thức tham khảo' });
       const db = await ensureDB();
-      document.getElementById('formula-cards').innerHTML = (db.chapters || []).map((ch) => `
-        <div class="card">
-          <span class="badge badge-primary mb-2">${ch.code}</span>
-          <h3 style="font-size:1rem;">${ch.title}</h3>
-          ${(ch.formulas || []).map((f) => `<div class="formula-box" data-katex="${f}" data-display="true">${f}</div>`).join('')}
-        </div>
-      `).join('');
+      const cards = document.getElementById('formula-cards');
+      cards.innerHTML = (db.chapters || []).map((ch) => `
+        <section class="sv-sheet">
+          <h2>Chương ${Number(ch.id)}: ${escapeHtml(ch.title)}</h2>
+          ${(ch.formulas || []).map((f) => `<div class="side-formula" data-katex="${escapeHtml(f)}" data-display="true">${escapeHtml(f)}</div>`).join('')}
+        </section>`).join('');
+      renderKatexIn(cards);
 
-      const dfs = [1, 2, 5, 10, 15, 20, 25, 30, 60];
-      function chiQuantile(p, df) {
-        let lo = 0, hi = df + 10 * Math.sqrt(2 * df);
-        for (let i = 0; i < 40; i++) {
-          const mid = (lo + hi) / 2;
-          if (chiSquareCDF(mid, df) < p) lo = mid; else hi = mid;
-        }
-        return (lo + hi) / 2;
-      }
-
-      document.getElementById('critical-table').innerHTML = dfs.map((df) => `
-        <tr>
-          <td>${df}</td>
-          <td>${studentTQuantile(0.95, df).toFixed(3)}</td>
-          <td>${studentTQuantile(0.975, df).toFixed(3)}</td>
-          <td>${studentTQuantile(0.995, df).toFixed(3)}</td>
-          <td>${chiQuantile(0.95, df).toFixed(3)}</td>
-        </tr>
-      `).join('') + `<tr><td>∞ (Z)</td><td>1.645</td><td>1.960</td><td>2.576</td><td>—</td></tr>`;
-
-      window.addEventListener('load', () => renderKatexIn());
-      setTimeout(() => renderKatexIn(), 300);
+      const LEVELS = [0.95, 0.975, 0.995];
+      const row = (cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
+      document.getElementById('critical-table').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 60]
+        .map((df) => row([df, ...LEVELS.map((q) => studentTQuantile(q, df).toFixed(3)), chiSquareQuantile(0.95, df).toFixed(3)]))
+        .concat(row(['∞ (Z)', ...LEVELS.map((q) => normalQuantile(q).toFixed(3)), '']))
+        .join('');
     }
   </script>
 </body>

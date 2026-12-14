@@ -4,224 +4,516 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Phòng thí nghiệm trực quan (Visual Lab) — StatLens</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="icon" type="image/svg+xml" href="./assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/student.css" />
 </head>
 <body>
   <div id="app-shell">
     <div id="page-content" style="display:none;">
-      <div class="card mb-4">
-        <div class="flex justify-between items-center wrap gap-2 mb-3">
-          <div class="tabs" style="margin-bottom:0;border-bottom:none;">
-            <button class="tab-btn active" data-dist="normal">Chuẩn N(μ, σ²)</button>
-            <button class="tab-btn" data-dist="binomial">Nhị thức B(n, p)</button>
-            <button class="tab-btn" data-dist="poisson">Poisson P(λ)</button>
-            <button class="tab-btn" data-dist="t">Student's t(df)</button>
-            <button class="tab-btn" data-dist="chisquare">Chi-square χ²(df)</button>
-          </div>
-          <label class="flex items-center gap-2" style="font-size:0.86rem;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="chk-compare" /> Chế độ so sánh (Comparison Mode)
-          </label>
+      <div class="tool-tabs" id="lab-tabs" role="group" aria-label="Chọn phân phối">
+        <button type="button" data-dist="normal" aria-pressed="true">Chuẩn</button>
+        <button type="button" data-dist="binomial" aria-pressed="false">Nhị thức</button>
+        <button type="button" data-dist="poisson" aria-pressed="false">Poisson</button>
+        <button type="button" data-dist="t" aria-pressed="false">Student t</button>
+        <button type="button" data-dist="chisquare" aria-pressed="false">Chi bình phương</button>
+      </div>
+
+      <div class="sv-sheet lab-scenario-bar" aria-labelledby="lab-sc-heading">
+        <div class="lab-sc-top">
+          <span class="lab-sc-label" id="lab-sc-heading">Tình huống thực tế:</span>
+          <div class="lab-sc-chips" id="lab-scenarios" role="group" aria-labelledby="lab-sc-heading"></div>
         </div>
+        <p class="lab-sc-desc" id="lab-sc-desc"></p>
+      </div>
 
-        <div class="grid grid-3">
-          <div class="card" style="background:var(--surface-subtle);">
-            <h3 style="font-size:0.95rem;" class="mb-2">Tham số phân phối</h3>
-            <div id="param-controls"></div>
-
-            <div id="compare-controls" style="display:none;margin-top:1rem;padding-top:0.85rem;border-top:1px dashed var(--border);">
-              <h4 style="font-size:0.86rem;color:var(--success);">Đường so sánh (Nét đứt xanh ngọc)</h4>
-              <div id="compare-inputs"></div>
-            </div>
-
-            <div class="mt-3 pt-2" style="border-top:1px solid var(--border);">
-              <h4 style="font-size:0.86rem;">Vùng xác suất P(a ≤ X ≤ b)</h4>
-              <div class="grid grid-2" style="gap:0.5rem;">
-                <input id="shade-a" type="number" step="0.1" class="form-control font-mono" value="-1" />
-                <input id="shade-b" type="number" step="0.1" class="form-control font-mono" value="1" />
-              </div>
-            </div>
+      <div class="tool">
+        <section class="sv-sheet" aria-labelledby="lab-params-title">
+          <div class="sv-sheet-head">
+            <h2 id="lab-params-title">Tham số</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="lab-reset">Đặt lại</button>
           </div>
-
-          <div style="grid-column:span 2;">
-            <div class="chart-box" id="lab-chart"></div>
-            <div class="grid grid-3 mt-3" style="gap:0.75rem;">
-              <div class="kpi-card">
-                <span class="kpi-label">Kỳ vọng (Mean)</span>
-                <span class="kpi-value" id="stat-mean" style="font-size:1.2rem;">0.000</span>
-              </div>
-              <div class="kpi-card">
-                <span class="kpi-label">Độ lệch chuẩn (SD)</span>
-                <span class="kpi-value" id="stat-sd" style="font-size:1.2rem;">1.000</span>
-              </div>
-              <div class="kpi-card">
-                <span class="kpi-label">Xác suất vùng chọn P(a ≤ X ≤ b)</span>
-                <span class="kpi-value" id="stat-prob" style="font-size:1.2rem;color:var(--primary);">0.6827</span>
-              </div>
-            </div>
-            <div class="notebook-callout mt-3" id="lab-explain" style="font-size:0.88rem;"></div>
+          <div id="lab-params"></div>
+          <div class="lab-ghost-bar">
+            <label class="switch"><input type="checkbox" id="lab-compare" /> So sánh với phân phối thứ hai</label>
+            <button type="button" class="btn btn-soft btn-sm" id="lab-pin-ghost" title="Lưu đường cong hiện tại làm bóng đối chiếu khi bạn kéo thanh trượt">Ghim bóng gốc để đối chiếu</button>
           </div>
-        </div>
+          <div id="lab-params-2" hidden></div>
+
+          <h3 class="compare-title">Khoảng cần tính</h3>
+          <div class="range-pair">
+            <div><label class="form-label" for="lab-a">Từ a</label><input id="lab-a" type="number" step="any" class="form-control font-mono" placeholder="−∞" /></div>
+            <div><label class="form-label" for="lab-b">Đến b</label><input id="lab-b" type="number" step="any" class="form-control font-mono" placeholder="+∞" /></div>
+          </div>
+          <p class="sv-hint">Để trống một đầu nếu không giới hạn.</p>
+          <div class="quick" id="lab-quick" role="group" aria-label="Khoảng hay dùng"></div>
+          <p class="form-error" id="lab-error" role="alert"></p>
+        </section>
+
+        <section class="sv-sheet" aria-labelledby="lab-title">
+          <h2 id="lab-title"></h2>
+          <div class="legend" id="lab-legend"></div>
+          <div id="lab-chart"></div>
+          <div class="notebook-callout lab-delta-box" id="lab-live-delta" aria-live="polite"></div>
+          <div class="readout" aria-live="polite"><span id="lab-prob-label"></span><strong id="lab-prob"></strong></div>
+          <p id="lab-reading" class="mt-3"></p>
+          <dl class="facts" id="lab-facts"></dl>
+          <div class="side-formula" id="lab-formula"></div>
+          <h3 class="mt-4">Vì sao hình dạng thay đổi?</h3>
+          <p id="lab-why"></p>
+          <h3>Khi nào dùng trong thực tế?</h3>
+          <p id="lab-when"></p>
+        </section>
       </div>
     </div>
   </div>
 
   <script type="module">
     import { requireRole } from './js/api.js';
-    import { renderAppShell } from './js/main.js';
-    import {
-      renderDistributionSVG, normalCDF, binomialCDF, poissonCDF, studentTCDF, chiSquareCDF
-    } from './js/modules/distribution.js';
+    import { renderAppShell, renderKatexIn, escapeHtml } from './js/main.js';
+    import { renderDistributionSVG, intervalProbability, studentTQuantile, chiSquareQuantile } from './js/modules/distribution.js';
+
+    const P = {
+      mu: { label: 'Trung bình μ (tâm phân phối)', min: -4, max: 4, step: 0.1, hardMin: -1e6, hardMax: 1e6 },
+      sigma: { label: 'Độ lệch chuẩn σ (độ phân tán)', min: 0.3, max: 3, step: 0.1, hardMin: 0.01, hardMax: 1e6 },
+      n: { label: 'Số phép thử độc lập n', min: 1, max: 50, step: 1 },
+      p: { label: 'Xác suất thành công mỗi lần p', min: 0.01, max: 0.99, step: 0.01 },
+      lambda: { label: 'Tốc độ trung bình λ', min: 0.5, max: 20, step: 0.5, hardMax: 50 },
+      df: { label: 'Bậc tự do ν', min: 1, max: 40, step: 1, hardMax: 200 }
+    };
+    const round = (v, d = 2) => Number(v.toFixed(d));
+
+    const DISTS = {
+      normal: {
+        name: 'Phân phối chuẩn', short: (x) => `N(${round(x.mu, 2)}; ${round(x.sigma, 2)}²)`,
+        start: { params: { mu: 0, sigma: 1 }, second: { mu: 1, sigma: 1.5 }, a: -1, b: 1, scenarioIdx: 0 },
+        scenarios: [
+          {
+            title: 'Chuẩn tắc N(0, 1)',
+            unit: '',
+            desc: 'Thang đo chuẩn hóa Z: tâm ở 0, mỗi đơn vị là 1 độ lệch chuẩn. Kéo μ để trượt tâm, kéo σ để thấy chuông bè ra hoặc nhọn lên.',
+            params: { mu: 0, sigma: 1 }, a: -1, b: 1,
+            ranges: { mu: { min: -4, max: 4, step: 0.1 }, sigma: { min: 0.3, max: 3, step: 0.1 } },
+            fixedAxis: { domain: [-6, 6], yMax: 0.45 }
+          },
+          {
+            title: 'Điểm thi XSTK (thang 10)',
+            unit: 'điểm',
+            desc: 'Điểm thi cuối kỳ của khóa học có trung bình μ = 6.8 điểm, độ phân tán σ = 1.2 điểm. Vùng tô màu xanh là tỷ lệ sinh viên qua môn (từ 5.0 đến 10 điểm). Thử giảm μ hoặc tăng σ xem tỷ lệ rớt môn tăng thế nào!',
+            params: { mu: 6.8, sigma: 1.2 }, a: 5, b: 10,
+            ranges: { mu: { min: 3, max: 9, step: 0.1 }, sigma: { min: 0.4, max: 2.5, step: 0.1 } },
+            fixedAxis: { domain: [0, 10], yMax: 0.45 }
+          },
+          {
+            title: 'Đóng gói cà phê 250g',
+            unit: 'g',
+            desc: 'Dây chuyền đóng gói định mức 250g, cho phép sai số ±5g (đạt chuẩn từ 245g đến 255g). Kéo μ lệch về 247.5g (máy đóng thiếu) hoặc tăng σ (máy rung, thiếu ổn định) để thấy tỷ lệ gói đạt chuẩn sụt giảm ngay trên đồ thị!',
+            params: { mu: 250, sigma: 2.2 }, a: 245, b: 255,
+            ranges: { mu: { min: 243, max: 257, step: 0.2 }, sigma: { min: 0.8, max: 5, step: 0.1 } },
+            fixedAxis: { domain: [235, 265], yMax: 0.26 }
+          },
+          {
+            title: 'Chiều cao sinh viên (cm)',
+            unit: 'cm',
+            desc: 'Chiều cao một nhóm sinh viên có trung bình μ = 168 cm, σ = 6 cm. Khoảng 162–174 cm (μ ± 1σ) luôn bao phủ ~68.27% sinh viên.',
+            params: { mu: 168, sigma: 6 }, a: 162, b: 174,
+            ranges: { mu: { min: 156, max: 180, step: 0.5 }, sigma: { min: 3, max: 11, step: 0.5 } },
+            fixedAxis: { domain: [142, 194], yMax: 0.09 }
+          }
+        ],
+        mean: (x) => x.mu, variance: (x) => x.sigma ** 2,
+        quick: (x) => [1, 2, 3].map((k) => ({ label: `μ ± ${k}σ`, a: round(x.mu - k * x.sigma, 3), b: round(x.mu + k * x.sigma, 3) }))
+          .concat({ label: 'X ≤ μ (50%)', a: -Infinity, b: x.mu }),
+        tex: 'f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}}\\, e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}',
+        why: 'μ chỉ dời vị trí tâm đối xứng sang trái hoặc phải mà không làm đổi hình dáng chuông. Ngược lại, σ quyết định độ rộng: σ lớn làm dữ liệu trải rộng nên đỉnh chuông phải hạ thấp xuống để tổng diện tích dưới đường cong luôn bằng 1.',
+        when: 'Dùng cho các đại lượng đo lường liên tục bị tác động bởi nhiều yếu tố nhỏ độc lập: điểm số, chiều cao, khối lượng đóng gói, sai số thiết bị đo, hoặc trung bình mẫu X̄ khi cỡ mẫu đủ lớn.'
+      },
+      binomial: {
+        name: 'Phân phối nhị thức', short: (x) => `B(${x.n}; ${x.p})`, discrete: true,
+        start: { params: { n: 15, p: 0.5 }, second: { n: 15, p: 0.25 }, a: 5, b: 10, scenarioIdx: 0 },
+        scenarios: [
+          {
+            title: 'Tung đồng xu cân đối 15 lần',
+            unit: 'lần ngửa',
+            desc: 'Mỗi lần tung độc lập có p = 0.5 ra mặt ngửa. Các cột phân bố đối xứng hoàn hảo quanh kỳ vọng np = 7.5.',
+            params: { n: 15, p: 0.5 }, a: 6, b: 9
+          },
+          {
+            title: 'Khoanh bừa 10 câu trắc nghiệm',
+            unit: 'câu đúng',
+            desc: 'Đề 10 câu (4 đáp án A/B/C/D → p = 0.25 đoán trúng mỗi câu). Vùng tô xanh là cơ hội qua môn (đúng từ 5 đến 10 câu) — chỉ khoảng 7.8%! Thử kéo n lên 20 câu và a = 10 xem khoanh bừa càng nhiều câu càng khó đỗ thế nào.',
+            params: { n: 10, p: 0.25 }, a: 5, b: 10
+          },
+          {
+            title: 'Kiểm định lô 20 chip điện tử',
+            unit: 'chip lỗi',
+            desc: 'Dây chuyền có tỷ lệ lỗi p = 0.10. Lô 20 chip được nghiệm thu nếu có tối đa 2 chip lỗi (0 ≤ X ≤ 2). Kéo p từ 0.10 lên 0.25 để thấy các cột dồn sang phải và khả năng lô hàng bị trả về tăng vọt!',
+            params: { n: 20, p: 0.10 }, a: 0, b: 2
+          }
+        ],
+        mean: (x) => x.n * x.p, variance: (x) => x.n * x.p * (1 - x.p),
+        quick: (x) => [
+          { label: 'Không lần nào (X = 0)', a: 0, b: 0 },
+          { label: 'Ít nhất 1 (X ≥ 1)', a: 1, b: Infinity },
+          { label: 'Từ một nửa trở lên', a: Math.ceil(x.n / 2), b: Infinity }
+        ],
+        tex: 'P(X=k) = \\binom{n}{k}\\, p^k (1-p)^{n-k}',
+        why: 'Đỉnh của các cột luôn bám quanh kỳ vọng E(X) = np. Khi p = 0.5 đồ thị cân đối hai bên; p < 0.5 các cột dồn về bên trái (lệch phải); p > 0.5 các cột dồn về bên phải (lệch trái). Khi tăng n, các cột mịn dần thành hình chuông chuẩn.',
+        when: 'Khi đếm số lần "thành công" trong n phép thử độc lập có cùng xác suất p (lấy mẫu có hoàn lại hoặc từ lô rất lớn): số câu làm đúng, số sản phẩm lỗi, số khách mua hàng.'
+      },
+      poisson: {
+        name: 'Phân phối Poisson', short: (x) => `P(${x.lambda})`, discrete: true,
+        start: { params: { lambda: 4 }, second: { lambda: 8 }, a: 2, b: 6, scenarioIdx: 0 },
+        scenarios: [
+          {
+            title: 'Mặc định P(λ = 4)',
+            unit: 'sự kiện',
+            desc: 'Đếm số sự kiện xảy ra ngẫu nhiên với tốc độ trung bình λ = 4 lần trong một khoảng cố định.',
+            params: { lambda: 4 }, a: 2, b: 6
+          },
+          {
+            title: 'Khách vào quán cà phê / 10 phút',
+            unit: 'khách',
+            desc: 'Trung bình mỗi 10 phút có λ = 6 sinh viên vào gọi món. Một nhân viên pha chế xử lý tối đa 7 khách/10 phút — vùng tô xanh (X ≥ 8) là xác suất quầy bị ùn tắc! Thử kéo λ lên giờ ra chơi (λ = 11) xem nguy cơ quá tải.',
+            params: { lambda: 6 }, a: 8, b: Infinity
+          },
+          {
+            title: 'Lỗi in trên 1 trang tài liệu',
+            unit: 'lỗi',
+            desc: 'Trung bình mỗi trang bản thảo có λ = 1.5 lỗi chính tả. Cột X = 0 cho biết xác suất một trang hoàn toàn sạch lỗi.',
+            params: { lambda: 1.5 }, a: 0, b: 0
+          }
+        ],
+        mean: (x) => x.lambda, variance: (x) => x.lambda,
+        quick: () => [
+          { label: 'Không xảy ra (X = 0)', a: 0, b: 0 },
+          { label: 'Ít nhất 1 (X ≥ 1)', a: 1, b: Infinity },
+          { label: 'Không quá 3 (X ≤ 3)', a: -Infinity, b: 3 }
+        ],
+        tex: 'P(X=k) = \\frac{e^{-\\lambda}\\lambda^k}{k!}',
+        why: 'Trong Poisson, λ vừa là kỳ vọng vừa là phương sai! Vì vậy khi kéo λ tăng lên, đám cột vừa dịch sang phải vừa trải rộng ra và bớt lệch dần.',
+        when: 'Khi đếm số sự kiện độc lập xảy ra trong một đơn vị thời gian hoặc không gian cố định: số cuộc gọi tổng đài mỗi giờ, số xe qua trạm thu phí mỗi phút, số lỗi trên một mét vải.'
+      },
+      t: {
+        name: 'Phân phối Student t', short: (x) => `t(ν = ${x.df})`,
+        start: { params: { df: 3 }, second: { df: 30 }, a: -2, b: 2, scenarioIdx: 0 },
+        scenarios: [
+          {
+            title: 'Mẫu rất nhỏ (ν = 3) so với Chuẩn (ν = 30)',
+            unit: '',
+            desc: 'Khi chỉ đo n = 4 mẫu (ν = 3), độ lệch chuẩn mẫu s còn rất bấp bênh nên hai đuôi đường cong dày hẳn lên (so với đường nét đứt ν = 30). Hãy kéo ν từ 2 lên 30 để thấy đường màu xanh khép dần vào đường chuẩn!',
+            params: { df: 3 }, a: -2, b: 2, compareWith: { df: 30 }
+          },
+          {
+            title: 'Khảo sát n = 12 SV (ν = 11), KTC 95%',
+            unit: '',
+            desc: 'Cỡ mẫu n = 12 chưa biết σ (Chương 6). Để gom đủ 95% diện tích ở giữa, phải mở rộng ra tới ±2.201 thay vì ±1.96 của phân phối chuẩn Z.',
+            params: { df: 11 }, a: -2.201, b: 2.201
+          }
+        ],
+        mean: (x) => (x.df > 1 ? 0 : null), variance: (x) => (x.df > 2 ? x.df / (x.df - 2) : (x.df > 1 ? Infinity : null)),
+        quick: (x) => [0.9, 0.95, 0.99].map((c) => {
+          const t = studentTQuantile(1 - (1 - c) / 2, x.df);
+          return { label: `Giữa ${c * 100}%`, a: round(-t, 4), b: round(t, 4) };
+        }),
+        tex: 'f(x) = \\frac{\\Gamma\\left(\\frac{\\nu+1}{2}\\right)}{\\sqrt{\\nu\\pi}\\,\\Gamma\\left(\\frac{\\nu}{2}\\right)}\\left(1+\\frac{x^2}{\\nu}\\right)^{-\\frac{\\nu+1}{2}}',
+        why: 'Bậc tự do ν = n − 1 càng nhỏ nghĩa là cỡ mẫu càng ít, ước lượng s cho σ càng dễ sai lệch; vì vậy đỉnh thấp hơn và hai đuôi phình dày hơn để "chừa chỗ" cho rủi ro. Khi ν ≥ 30, đường t gần như trùng khít N(0; 1).',
+        when: 'Khi ước lượng khoảng tin cậy hoặc kiểm định trung bình tổng thể μ mà CHƯA BIẾT σ tổng thể, phải thay bằng độ lệch chuẩn mẫu s (đặc biệt quan trọng khi n < 30).'
+      },
+      chisquare: {
+        name: 'Phân phối chi bình phương', short: (x) => `χ²(ν = ${x.df})`,
+        start: { params: { df: 4 }, second: { df: 10 }, a: 1, b: 8, scenarioIdx: 0 },
+        scenarios: [
+          {
+            title: 'Mặc định χ²(ν = 4)',
+            unit: '',
+            desc: 'Tổng bình phương của 4 biến chuẩn tắc độc lập: luôn dương và lệch phải rõ rệt.',
+            params: { df: 4 }, a: 1, b: 8
+          },
+          {
+            title: 'Kiểm định xúc xắc 6 mặt cân đối (ν = 5)',
+            unit: '',
+            desc: 'Gieo xúc xắc nhiều lần và tính độ lệch giữa tần số quan sát với kỳ vọng (6 mặt → ν = 6 − 1 = 5). Nếu χ² vượt quá 11.07 (vùng đuôi phải 5%), ta nghi ngờ xúc xắc bị gian lận!',
+            params: { df: 5 }, a: 11.07, b: Infinity
+          },
+          {
+            title: 'Thống kê phương sai mẫu n = 15 (ν = 14)',
+            unit: '',
+            desc: 'Theo Chương 5, thống kê (n − 1)S²/σ² với n = 15 tuân theo χ²(14). Kéo ν lớn dần để thấy đồ thị dịch sang phải và cân đối hơn.',
+            params: { df: 14 }, a: 5.629, b: 26.119
+          }
+        ],
+        mean: (x) => x.df, variance: (x) => 2 * x.df,
+        quick: (x) => [
+          { label: 'Dưới 95%', a: 0, b: round(chiSquareQuantile(0.95, x.df), 3) },
+          { label: 'Miền bác bỏ đuôi phải 5%', a: round(chiSquareQuantile(0.95, x.df), 3), b: Infinity }
+        ],
+        tex: 'f(x) = \\frac{x^{\\nu/2-1}e^{-x/2}}{2^{\\nu/2}\\,\\Gamma(\\nu/2)},\\quad x>0',
+        why: 'Vì là tổng của ν đại lượng bình phương nên χ² không bao giờ âm (x > 0) và có đuôi dài bên phải. Tăng ν nghĩa là cộng thêm nhiều số hạng dương, làm tâm E(X) = ν dời sang phải và đường cong dần bớt lệch.',
+        when: 'Khi ước lượng/kiểm định phương sai σ² (độ đồng đều của sản phẩm), hoặc kiểm định độ phù hợp / tính độc lập của bảng tần số chéo.'
+      }
+    };
+
+    function describeDelta(distId, key, val, prev, params) {
+      if (!key || prev === undefined || val === prev) {
+        return '<strong>Thử kéo thanh trượt tham số</strong> (hoặc bấm <em>“Ghim bóng gốc để đối chiếu”</em> trước khi kéo) để quan sát trực tiếp đồ thị dịch chuyển, co giãn và đổi diện tích xác suất như thế nào.';
+      }
+      const up = val > prev;
+      const dir = up ? 'tăng' : 'giảm';
+      const map = {
+        mu: up
+          ? `Bạn vừa <strong>tăng μ lên ${round(val, 2)}</strong>: cả hình chuông <strong>trượt sang phải</strong> theo tâm mới, độ cao và độ rộng giữ nguyên.`
+          : `Bạn vừa <strong>giảm μ xuống ${round(val, 2)}</strong>: cả hình chuông <strong>trượt sang trái</strong>, hình dạng không đổi nhưng phần diện tích lọt vào khoảng cố định đã thay đổi.`,
+        sigma: up
+          ? `Bạn vừa <strong>tăng σ lên ${round(val, 2)}</strong>: dữ liệu phân tán rộng hơn → khoảng <code>← 2σ →</code> giãn ra, hai đuôi phình rộng và <strong>đỉnh chuông hạ thấp xuống</strong> (vì tổng diện tích luôn bằng 1).`
+          : `Bạn vừa <strong>giảm σ xuống ${round(val, 2)}</strong>: dữ liệu tập trung sát tâm μ → khoảng <code>← 2σ →</code> thu hẹp và <strong>đỉnh chuông nhô cao lên</strong>.`,
+        n: `Bạn vừa <strong>${dir} số phép thử n = ${val}</strong>: số cột kết quả khả dĩ đổi thành 0..${val}, kỳ vọng E(X) = np dịch tới <strong>${round(val * params.p, 2)}</strong>${val >= 20 ? ' và hình dáng các cột tiến gần đường cong hình chuông.' : '.'}`,
+        p: val < 0.45
+          ? `Bạn vừa đổi <strong>p = ${val.toFixed(2)} (&lt; 0.5)</strong>: thành công ít xảy ra hơn thất bại nên đám cột <strong>dồn về bên trái (phân phối lệch phải)</strong> quanh np = ${round(params.n * val, 2)}.`
+          : (val > 0.55
+            ? `Bạn vừa đổi <strong>p = ${val.toFixed(2)} (&gt; 0.5)</strong>: thành công dễ xảy ra nên đám cột <strong>dồn về bên phải (phân phối lệch trái)</strong> quanh np = ${round(params.n * val, 2)}.`
+            : `Bạn vừa đưa <strong>p = ${val.toFixed(2)} gần 0.5</strong>: hai phía thành công – thất bại cân bằng nên biểu đồ <strong>cân đối hai bên</strong>.`),
+        lambda: up
+          ? `Bạn vừa <strong>tăng tốc độ λ lên ${val}</strong>: cả kỳ vọng lẫn phương sai đều bằng ${val}, nên đám cột vừa <strong>dời sang phải</strong> vừa <strong>trải rộng và thấp xuống</strong>.`
+          : `Bạn vừa <strong>giảm tốc độ λ xuống ${val}</strong>: sự kiện hiếm hơn nên xác suất dồn mạnh về các giá trị nhỏ gần 0.`,
+        df: distId === 't'
+          ? (up
+            ? `Bạn vừa <strong>tăng bậc tự do ν = ${val}</strong> (cỡ mẫu lớn hơn): ước lượng s đáng tin hơn nên <strong>hai đuôi mỏng lại, đỉnh cao lên</strong>, tiến sát phân phối chuẩn tắc Z.`
+            : `Bạn vừa <strong>giảm bậc tự do ν = ${val}</strong> (cỡ mẫu nhỏ): bất định lớn hơn nên <strong>hai đuôi phình dày ra</strong>, cần khoảng rộng hơn mới gom đủ 95% xác suất.`)
+          : (up
+            ? `Bạn vừa <strong>tăng bậc tự do ν = ${val}</strong>: cộng thêm nhiều biến bình phương nên tâm E(X) = ${val} <strong>dời sang phải và đường cong đỡ lệch hơn</strong>.`
+            : `Bạn vừa <strong>giảm bậc tự do ν = ${val}</strong>: đồ thị dồn sát về gốc 0 và <strong>lệch phải mạnh hơn</strong>.`)
+      };
+      return map[key] || '';
+    }
+
+    /** Trục cố định theo bậc hoặc theo kịch bản thực tế, để kéo thanh trượt thấy đường cong dịch chuyển thật sự. */
+    function axis(distId, list, fixedAxis) {
+      if (fixedAxis) return fixedAxis;
+      const pick = (steps, need) => steps.find((s) => s >= need);
+      if (distId === 'normal') {
+        const half = pick([6, 10, 16], Math.max(...list.map((x) => Math.abs(x.mu) + 3 * x.sigma)));
+        if (half && Math.min(...list.map((x) => x.sigma)) >= 0.3) return { domain: [-half, half], yMax: 0.45 };
+        return { domain: [Math.min(...list.map((x) => x.mu - 4 * x.sigma)), Math.max(...list.map((x) => x.mu + 4 * x.sigma))], yMax: 0 };
+      }
+      if (distId === 't') return { domain: [-6, 6], yMax: 0.42 };
+      if (distId === 'chisquare') {
+        const need = Math.max(...list.map((x) => x.df + 3 * Math.sqrt(2 * x.df)));
+        return { domain: [0.05, pick([20, 40, 80, 160], need) || need], yMax: 0.2 };
+      }
+      return { yMax: 0.3 };
+    }
 
     const user = requireRole(['student', 'lecturer', 'admin']);
     if (user) {
-      renderAppShell({
-        role: user.role,
-        activeId: 'lab',
-        title: 'Phòng thí nghiệm trực quan (Visual Lab)',
-        subtitle: 'Khám phá 5 phân phối xác suất kinh điển & chế độ so sánh'
-      });
-
+      renderAppShell({ role: user.role, activeId: 'lab', title: 'Phòng thí nghiệm phân phối' });
+      const $ = (id) => document.getElementById(id);
+      const fresh = (id) => structuredClone(DISTS[id].start);
+      const states = Object.fromEntries(Object.keys(DISTS).map((id) => [id, fresh(id)]));
       let dist = 'normal';
-      const state = {
-        normal: { mu: 0, sigma: 1, cmpMu: 1, cmpSigma: 1.5, a: -1, b: 1 },
-        binomial: { n: 15, p: 0.5, cmpN: 15, cmpP: 0.3, a: 5, b: 10 },
-        poisson: { lambda: 4, cmpLambda: 7, a: 2, b: 6 },
-        t: { df: 5, cmpDf: 30, a: -2, b: 2 },
-        chisquare: { df: 4, cmpDf: 10, a: 1, b: 8 }
+      let lastDelta = { key: '', val: 0, prev: 0 };
+
+      const activeScenario = () => {
+        const d = DISTS[dist];
+        return d.scenarios?.[states[dist].scenarioIdx ?? 0] || null;
       };
 
-      const EXPLANATIONS = {
-        normal: 'Phân phối Chuẩn N(μ, σ²): μ dịch chuyển tâm đối xứng sang trái/phải; σ càng lớn đường cong càng thấp và trải rộng.',
-        binomial: 'Phân phối Nhị thức B(n, p): Đếm số lần thành công trong n phép thử Bernoulli độc lập với xác suất thành công p.',
-        poisson: 'Phân phối Poisson P(λ): Mô tả số sự kiện xảy ra trong khoảng thời gian/không gian cố định với tốc độ trung bình λ.',
-        t: "Phân phối Student's t(df): Có đuôi dày hơn chuẩn tắc N(0,1) khi df nhỏ; khi df → ∞ sẽ hội tụ về N(0,1).",
-        chisquare: 'Phân phối Chi-square χ²(df): Phân phối lệch phải trên miền dương, thường dùng trong kiểm định bảng chéo và phương sai.'
+      const paramSpec = (key) => {
+        const sc = activeScenario();
+        return { ...P[key], ...(sc?.ranges?.[key] || {}) };
       };
 
-      function buildControls() {
-        const p = state[dist];
-        const pc = document.getElementById('param-controls');
-        const cc = document.getElementById('compare-inputs');
-        document.getElementById('shade-a').value = p.a;
-        document.getElementById('shade-b').value = p.b;
+      const clamp = (key, v) => {
+        const c = paramSpec(key);
+        const x = Math.max(c.hardMin ?? c.min, Math.min(c.hardMax ?? c.max, v));
+        return c.step === 1 ? Math.round(x) : x;
+      };
 
-        if (dist === 'normal') {
-          pc.innerHTML = `
-            <div class="form-group"><label class="form-label">Trung bình μ</label>
-              <input type="range" id="r-mu" min="-4" max="4" step="0.1" value="${p.mu}" />
-              <input type="number" id="n-mu" class="form-control font-mono mt-1" step="0.1" value="${p.mu}" /></div>
-            <div class="form-group"><label class="form-label">Độ lệch chuẩn σ</label>
-              <input type="range" id="r-sigma" min="0.3" max="3" step="0.1" value="${p.sigma}" />
-              <input type="number" id="n-sigma" class="form-control font-mono mt-1" min="0.2" step="0.1" value="${p.sigma}" /></div>`;
-          cc.innerHTML = `
-            <div class="grid grid-2" style="gap:0.5rem;">
-              <div><label class="form-label">μ₂</label><input type="number" id="c-mu" class="form-control font-mono" step="0.2" value="${p.cmpMu}" /></div>
-              <div><label class="form-label">σ₂</label><input type="number" id="c-sigma" class="form-control font-mono" min="0.3" step="0.1" value="${p.cmpSigma}" /></div>
+      function buildParams(box, values, prefix) {
+        box.innerHTML = (prefix ? '<h3 class="compare-title">Phân phối đối chiếu (nét đứt)</h3>' : '') + Object.keys(values).map((key) => {
+          const c = paramSpec(key);
+          return `
+            <div class="param">
+              <label for="${prefix}${key}">${c.label}</label>
+              <div class="param-row">
+                <input type="range" class="slider" data-key="${key}" min="${c.min}" max="${c.max}" step="${c.step}" value="${values[key]}" aria-label="${c.label}, thanh trượt" />
+                <input type="number" class="form-control font-mono" id="${prefix}${key}" data-key="${key}" min="${c.hardMin ?? c.min}" max="${c.hardMax ?? c.max}" step="${c.step === 1 ? 1 : 'any'}" value="${values[key]}" />
+              </div>
             </div>`;
-          bindPair('r-mu', 'n-mu', (v) => { p.mu = v; update(); });
-          bindPair('r-sigma', 'n-sigma', (v) => { p.sigma = Math.max(0.2, v); update(); });
-          document.getElementById('c-mu').addEventListener('input', (e) => { p.cmpMu = parseFloat(e.target.value) || 0; update(); });
-          document.getElementById('c-sigma').addEventListener('input', (e) => { p.cmpSigma = Math.max(0.2, parseFloat(e.target.value) || 1); update(); });
-        } else if (dist === 'binomial') {
-          pc.innerHTML = `
-            <div class="form-group"><label class="form-label">Số phép thử n</label>
-              <input type="range" id="r-n" min="2" max="30" step="1" value="${p.n}" />
-              <input type="number" id="n-n" class="form-control font-mono mt-1" min="1" max="50" value="${p.n}" /></div>
-            <div class="form-group"><label class="form-label">Xác suất p</label>
-              <input type="range" id="r-p" min="0.05" max="0.95" step="0.05" value="${p.p}" />
-              <input type="number" id="n-p" class="form-control font-mono mt-1" min="0.01" max="0.99" step="0.01" value="${p.p}" /></div>`;
-          cc.innerHTML = `<div style="font-size:0.8rem;color:var(--muted);">Chế độ so sánh hỗ trợ rõ nhất cho các đường cong liên tục (Chuẩn, t, χ²).</div>`;
-          bindPair('r-n', 'n-n', (v) => { p.n = Math.max(1, Math.round(v)); update(); });
-          bindPair('r-p', 'n-p', (v) => { p.p = Math.min(0.99, Math.max(0.01, v)); update(); });
-        } else if (dist === 'poisson') {
-          pc.innerHTML = `
-            <div class="form-group"><label class="form-label">Tham số λ</label>
-              <input type="range" id="r-lam" min="0.5" max="15" step="0.5" value="${p.lambda}" />
-              <input type="number" id="n-lam" class="form-control font-mono mt-1" min="0.5" step="0.5" value="${p.lambda}" /></div>`;
-          cc.innerHTML = `<div style="font-size:0.8rem;color:var(--muted);">So sánh trực tiếp hỗ trợ cho các đường cong liên tục.</div>`;
-          bindPair('r-lam', 'n-lam', (v) => { p.lambda = Math.max(0.2, v); update(); });
-        } else {
-          pc.innerHTML = `
-            <div class="form-group"><label class="form-label">Bậc tự do df</label>
-              <input type="range" id="r-df" min="1" max="40" step="1" value="${p.df}" />
-              <input type="number" id="n-df" class="form-control font-mono mt-1" min="1" max="100" value="${p.df}" /></div>`;
-          cc.innerHTML = `<label class="form-label">df₂ (so sánh)</label><input type="number" id="c-df" class="form-control font-mono" min="1" max="100" value="${p.cmpDf}" />`;
-          bindPair('r-df', 'n-df', (v) => { p.df = Math.max(1, Math.round(v)); update(); });
-          document.getElementById('c-df').addEventListener('input', (e) => { p.cmpDf = Math.max(1, parseInt(e.target.value, 10) || 1); update(); });
-        }
+        }).join('');
+        box.oninput = (e) => {
+          const { key } = e.target.dataset;
+          const v = parseFloat(e.target.value);
+          if (!Number.isFinite(v)) return;
+          const prev = values[key];
+          values[key] = clamp(key, v);
+          if (!prefix && values[key] !== prev) {
+            lastDelta = { key, val: values[key], prev };
+          }
+          box.querySelectorAll(`[data-key="${key}"]`).forEach((el) => { if (el !== e.target) el.value = values[key]; });
+          update();
+        };
+        box.onchange = (e) => { e.target.value = values[e.target.dataset.key]; };
       }
 
-      function bindPair(rId, nId, cb) {
-        const r = document.getElementById(rId);
-        const n = document.getElementById(nId);
-        r.addEventListener('input', () => { n.value = r.value; cb(parseFloat(r.value)); });
-        n.addEventListener('input', () => { r.value = n.value; cb(parseFloat(n.value) || 0); });
+      function renderScenarios() {
+        const d = DISTS[dist];
+        const idx = states[dist].scenarioIdx ?? 0;
+        $('lab-scenarios').innerHTML = (d.scenarios || []).map((sc, i) => `
+          <button type="button" class="sc-chip ${i === idx ? 'is-active' : ''}" data-sc="${i}" aria-pressed="${i === idx}">${escapeHtml(sc.title)}</button>`).join('');
+        const sc = activeScenario();
+        $('lab-sc-desc').textContent = sc ? sc.desc : '';
+      }
+
+      const showInterval = () => {
+        const s = states[dist];
+        $('lab-a').value = Number.isFinite(s.a) ? round(s.a, 4) : '';
+        $('lab-b').value = Number.isFinite(s.b) ? round(s.b, 4) : '';
+      };
+
+      function build() {
+        const s = states[dist];
+        lastDelta = { key: '', val: 0, prev: 0 };
+        document.querySelectorAll('#lab-tabs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dist === dist)));
+        renderScenarios();
+        buildParams($('lab-params'), s.params, '');
+        buildParams($('lab-params-2'), s.second, 'second-');
+        showInterval();
+        const d = DISTS[dist];
+        $('lab-why').textContent = d.why;
+        $('lab-when').textContent = d.when;
+        const formula = $('lab-formula');
+        formula.textContent = d.tex;
+        formula.dataset.katex = d.tex;
+        formula.dataset.display = 'true';
+        renderKatexIn(formula.parentElement);
+        update();
       }
 
       function update() {
-        const p = state[dist];
-        p.a = parseFloat(document.getElementById('shade-a').value) || 0;
-        p.b = parseFloat(document.getElementById('shade-b').value) || 0;
-        const a = Math.min(p.a, p.b);
-        const b = Math.max(p.a, p.b);
-        const cmpOn = document.getElementById('chk-compare').checked;
+        const s = states[dist];
+        const d = DISTS[dist];
+        const sc = activeScenario();
+        const unit = sc?.unit || '';
+        const compare = $('lab-compare').checked;
+        const bad = s.a > s.b;
+        $('lab-error').textContent = bad ? 'Đầu a phải nhỏ hơn hoặc bằng đầu b.' : '';
+        $('lab-params-2').hidden = !compare;
+        $('lab-title').textContent = `${d.name} ${d.short(s.params)}${unit ? ` · Đơn vị: ${unit}` : ''}`;
+        $('lab-legend').innerHTML = `
+          <span><i></i>${d.short(s.params)} (đang chỉnh)</span>
+          ${compare ? `<span><i class="cmp"></i>${d.short(s.second)} (bóng đối chiếu)</span>` : ''}
+          <span><i class="mean"></i>${dist === 't' && s.params.df === 1 ? 'Tâm đối xứng' : 'Trung bình E(X)'}</span>`;
+        $('lab-quick').innerHTML = d.quick(s.params).map((q, i) => `<button type="button" class="btn btn-secondary btn-sm" data-quick="${i}">${q.label}</button>`).join('');
 
-        let mean = 0, sd = 1, prob = 0, compare = null;
-        if (dist === 'normal') {
-          mean = p.mu; sd = p.sigma;
-          prob = normalCDF(b, p.mu, p.sigma) - normalCDF(a, p.mu, p.sigma);
-          if (cmpOn) compare = { type: 'normal', params: { mu: p.cmpMu, sigma: p.cmpSigma } };
-        } else if (dist === 'binomial') {
-          mean = p.n * p.p; sd = Math.sqrt(p.n * p.p * (1 - p.p));
-          const ka = Math.ceil(a), kb = Math.floor(b);
-          prob = kb >= ka ? binomialCDF(kb, p.n, p.p) - (ka > 0 ? binomialCDF(ka - 1, p.n, p.p) : 0) : 0;
-        } else if (dist === 'poisson') {
-          mean = p.lambda; sd = Math.sqrt(p.lambda);
-          const ka = Math.ceil(a), kb = Math.floor(b);
-          prob = kb >= ka ? poissonCDF(kb, p.lambda) - (ka > 0 ? poissonCDF(ka - 1, p.lambda) : 0) : 0;
-        } else if (dist === 't') {
-          mean = 0; sd = p.df > 2 ? Math.sqrt(p.df / (p.df - 2)) : Infinity;
-          prob = studentTCDF(b, p.df) - studentTCDF(a, p.df);
-          if (cmpOn) compare = { type: 't', params: { df: p.cmpDf } };
-        } else if (dist === 'chisquare') {
-          mean = p.df; sd = Math.sqrt(2 * p.df);
-          prob = chiSquareCDF(b, p.df) - chiSquareCDF(Math.max(0, a), p.df);
-          if (cmpOn) compare = { type: 'chisquare', params: { df: p.cmpDf } };
-        }
+        $('lab-live-delta').innerHTML = describeDelta(dist, lastDelta.key, lastDelta.val, lastDelta.prev, s.params);
 
-        document.getElementById('stat-mean').textContent = mean.toFixed(3);
-        document.getElementById('stat-sd').textContent = Number.isFinite(sd) ? sd.toFixed(3) : '∞';
-        document.getElementById('stat-prob').textContent = Math.max(0, prob).toFixed(4);
-        document.getElementById('lab-explain').innerHTML = `<strong>Giải thích tham số:</strong> ${EXPLANATIONS[dist]}`;
+        const lo = Number.isFinite(s.a);
+        const hi = Number.isFinite(s.b);
+        const fmt = (v) => String(round(v, 3)).replace('-', '−');
+        let event = 'mọi giá trị X';
+        if (lo && hi) event = s.a === s.b ? `X = ${fmt(s.a)}` : `${fmt(s.a)} ≤ X ≤ ${fmt(s.b)}`;
+        else if (lo) event = `X ≥ ${fmt(s.a)}`;
+        else if (hi) event = `X ≤ ${fmt(s.b)}`;
 
-        renderDistributionSVG(document.getElementById('lab-chart'), {
+        const prob = intervalProbability(dist, s.params, s.a, s.b);
+        const probText = (v) => (v > 0 && v < 0.0001 ? '< 0.0001' : `${v.toFixed(4)} (${(v * 100).toFixed(2)}%)`);
+        $('lab-prob-label').textContent = `P(${event})${unit ? ` [${unit}]` : ''}`;
+        $('lab-prob').textContent = bad ? 'Chưa tính' : probText(prob);
+        $('lab-reading').textContent = bad ? 'Sửa lại khoảng để tính xác suất.'
+          : `Ý nghĩa thực tế: nếu lặp lại quan sát rất nhiều lần, khoảng ${(prob * 100).toFixed(2)}% số trường hợp sẽ rơi vào vùng ${event}${unit ? ` ${unit}` : ''}.${compare ? ` Ở đường đối chiếu ${d.short(s.second)}, tỷ lệ này là ${(intervalProbability(dist, s.second, s.a, s.b) * 100).toFixed(2)}%.` : ''}`
+            + (!d.discrete && lo && s.a === s.b ? ' Lưu ý: với biến ngẫu nhiên liên tục, diện tích tại đúng 1 điểm đơn lẻ luôn bằng 0.' : '');
+
+        const value = (v) => (v === null ? 'Không xác định' : (v === Infinity ? '∞' : fmt(v) + (unit ? ` ${unit}` : '')));
+        const variance = d.variance(s.params);
+        $('lab-facts').innerHTML = [
+          ['Trung bình E(X)', value(d.mean(s.params))],
+          ['Phương sai Var(X)', variance === null ? 'Không xác định' : (variance === Infinity ? '∞' : fmt(variance))],
+          ['Độ lệch chuẩn σ', value(variance === null ? null : Math.sqrt(variance))]
+        ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+
+        renderDistributionSVG($('lab-chart'), {
           type: dist,
-          params: p,
-          compare,
-          shadeRange: [a, b]
+          params: s.params,
+          compare: compare ? { type: dist, params: s.second } : null,
+          shadeRanges: [bad ? [Infinity, -Infinity] : [s.a, s.b]],
+          shadeLabel: bad ? '' : `${(prob * 100).toFixed(1)}%`,
+          unit,
+          showMeanLabel: true,
+          showSigmaMarks: dist === 'normal',
+          ...axis(dist, compare ? [s.params, s.second] : [s.params], sc?.fixedAxis)
         });
       }
 
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.tab-btn').forEach((x) => x.classList.remove('active'));
-          btn.classList.add('active');
-          dist = btn.dataset.dist;
-          buildControls();
+      $('lab-scenarios').addEventListener('click', (e) => {
+        const idx = e.target.closest('[data-sc]')?.dataset.sc;
+        if (idx === undefined) return;
+        const sc = DISTS[dist].scenarios[Number(idx)];
+        if (!sc) return;
+        const s = states[dist];
+        s.scenarioIdx = Number(idx);
+        s.params = structuredClone(sc.params);
+        s.a = sc.a;
+        s.b = sc.b;
+        if (sc.compareWith) {
+          s.second = structuredClone(sc.compareWith);
+          $('lab-compare').checked = true;
+        } else {
+          $('lab-compare').checked = false;
+        }
+        build();
+      });
+
+      $('lab-pin-ghost').addEventListener('click', () => {
+        const s = states[dist];
+        s.second = structuredClone(s.params);
+        $('lab-compare').checked = true;
+        buildParams($('lab-params-2'), s.second, 'second-');
+        lastDelta = { key: '', val: 0, prev: 0 };
+        update();
+        $('lab-live-delta').innerHTML = '<strong>Đã ghim bóng đường cong gốc (nét đứt màu xanh lá).</strong> Bây giờ hãy kéo thanh trượt tham số bên trái để thấy sự khác biệt trực tiếp giữa trước và sau khi đổi tham số!';
+      });
+
+      $('lab-tabs').addEventListener('click', (e) => {
+        const id = e.target.closest('[data-dist]')?.dataset.dist;
+        if (!id) return;
+        dist = id;
+        build();
+      });
+      $('lab-compare').addEventListener('change', update);
+      $('lab-reset').addEventListener('click', () => {
+        states[dist] = fresh(dist);
+        $('lab-compare').checked = false;
+        build();
+      });
+      $('lab-quick').addEventListener('click', (e) => {
+        const i = e.target.closest('[data-quick]')?.dataset.quick;
+        if (i === undefined) return;
+        const { a, b } = DISTS[dist].quick(states[dist].params)[i];
+        Object.assign(states[dist], { a, b });
+        showInterval();
+        update();
+        $('lab-quick').children[i].focus();
+      });
+      [['lab-a', 'a', -Infinity], ['lab-b', 'b', Infinity]].forEach(([id, key, open]) => {
+        $(id).addEventListener('input', (e) => {
+          const v = parseFloat(e.target.value);
+          states[dist][key] = Number.isFinite(v) ? v : open;
           update();
         });
       });
-
-      document.getElementById('chk-compare').addEventListener('change', (e) => {
-        document.getElementById('compare-controls').style.display = e.target.checked ? 'block' : 'none';
-        update();
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(update, 150);
       });
-      document.getElementById('shade-a').addEventListener('input', update);
-      document.getElementById('shade-b').addEventListener('input', update);
-
-      buildControls();
-      update();
+      build();
     }
   </script>
 </body>

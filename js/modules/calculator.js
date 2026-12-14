@@ -6,12 +6,14 @@
 import { normalCDF, normalQuantile, studentTCDF, studentTQuantile } from './distribution.js';
 
 export function parseDatasetInput(text) {
-  const tokens = text
+  // "7,5 8,0 6,5": khi số được ngăn bằng khoảng trắng hoặc dấu chấm phẩy thì dấu phẩy là dấu thập phân.
+  const decimalComma = /^\s*-?\d+(,\d+)?(\s*[\s;]\s*-?\d+(,\d+)?)+\s*;?\s*$/.test(text);
+  const tokens = (decimalComma ? text.replace(/,/g, '.') : text)
     .split(/[\s,;]+/)
     .map((t) => t.trim())
     .filter(Boolean);
   const numbers = tokens.map(Number);
-  if (numbers.length === 0 || numbers.some((v) => Number.isNaN(v))) {
+  if (numbers.length === 0 || numbers.some((v) => !Number.isFinite(v))) {
     return { error: 'Dữ liệu chứa ký tự không phải số hoặc đang trống. Vui lòng nhập các số cách nhau bằng dấu phẩy hoặc khoảng trắng.' };
   }
   return { values: numbers };
@@ -63,6 +65,12 @@ export function computeDescriptiveStats(values) {
   };
 }
 
+function assertKnownSigma(knownSigma) {
+  if (knownSigma !== null && !(knownSigma > 0)) {
+    throw new Error('Độ lệch chuẩn tổng thể σ phải là số dương. Hãy để trống nếu chưa biết σ.');
+  }
+}
+
 /**
  * Khoảng tin cậy cho trung bình tổng thể μ với 7 bước chi tiết.
  * Phân biệt rõ trường hợp biết σ (dùng Z) và chưa biết σ (dùng Student's t).
@@ -70,12 +78,13 @@ export function computeDescriptiveStats(values) {
 export function computeConfidenceInterval({ values, confidence = 0.95, knownSigma = null }) {
   const stats = computeDescriptiveStats(values);
   const { n, mean, sampleSD } = stats;
+  assertKnownSigma(knownSigma);
   if (n < 2 && knownSigma === null) {
     throw new Error('Cần ít nhất 2 quan sát khi chưa biết độ lệch chuẩn tổng thể σ.');
   }
 
   const alpha = 1 - confidence;
-  const useZ = knownSigma !== null && knownSigma > 0;
+  const useZ = knownSigma !== null;
   const sigmaUsed = useZ ? knownSigma : sampleSD;
   const se = sigmaUsed / Math.sqrt(n);
   const df = n - 1;
@@ -139,13 +148,17 @@ export function computeConfidenceInterval({ values, confidence = 0.95, knownSigm
 export function computeHypothesisTest({ values, mu0, alpha = 0.05, tail = 'two', knownSigma = null }) {
   const stats = computeDescriptiveStats(values);
   const { n, mean, sampleSD } = stats;
+  assertKnownSigma(knownSigma);
   if (n < 2 && knownSigma === null) {
     throw new Error('Cần ít nhất 2 quan sát để tính độ lệch chuẩn mẫu s.');
   }
 
-  const useZ = knownSigma !== null && knownSigma > 0;
+  const useZ = knownSigma !== null;
   const sigmaUsed = useZ ? knownSigma : sampleSD;
   const se = sigmaUsed / Math.sqrt(n);
+  if (se === 0) {
+    throw new Error('Mọi quan sát đều bằng nhau (s = 0) nên không tính được thống kê t. Hãy kiểm tra lại dữ liệu.');
+  }
   const statVal = (mean - mu0) / se;
   const df = n - 1;
 
@@ -211,4 +224,19 @@ export function computeHypothesisTest({ values, mu0, alpha = 0.05, tail = 'two',
   ];
 
   return { stats, useZ, statSymbol, statVal, se, df, pValue, reject, alpha, tail, mu0, steps };
+}
+
+/**
+ * Kiểm định t hai mẫu độc lập, phương sai gộp (công thức Chương 7, ν = n₁ + n₂ − 2).
+ */
+export function computeTwoSampleTest({ valuesA, valuesB, alpha = 0.05 }) {
+  const a = computeDescriptiveStats(valuesA);
+  const b = computeDescriptiveStats(valuesB);
+  const df = a.n + b.n - 2;
+  const pooledSD = Math.sqrt((a.sumSqDiff + b.sumSqDiff) / df);
+  const se = pooledSD * Math.sqrt(1 / a.n + 1 / b.n);
+  if (!(se > 0)) throw new Error('Cần ít nhất 3 quan sát và dữ liệu không được bằng nhau hoàn toàn.');
+  const statVal = (a.mean - b.mean) / se;
+  const pValue = 2 * (1 - studentTCDF(Math.abs(statVal), df));
+  return { statsA: a, statsB: b, df, pooledSD, se, statVal, pValue, alpha, reject: pValue <= alpha };
 }

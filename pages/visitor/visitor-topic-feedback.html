@@ -21,23 +21,20 @@
 
     <div class="page-head">
       <div>
-        <span class="guest-eyebrow">Màn hình 3 · Góp ý chủ đề</span>
         <h1>Chủ đề nào bạn muốn StatLens bổ sung?</h1>
         <p>
-          Góp ý của bạn giúp nhóm ưu tiên đúng phần còn khó hiểu. Góp ý được ghi nhận ngay và hiển thị
-          trong danh sách bên cạnh.
+          Kể một khái niệm bạn vẫn thấy khó hiểu hoặc một ví dụ bạn muốn thấy.
+          Đây là bản demo: góp ý lưu trên trình duyệt này, chưa gửi tới máy chủ nào.
         </p>
       </div>
-      <span class="mode-chip">Vai trò <strong>Khách</strong> · Tạo &amp; đọc</span>
     </div>
 
     <div class="feedback-layout">
       <section class="card" aria-labelledby="fb-form-title">
         <div class="form-head">
-          <span class="module-icon"><img src="../../assets/images/icons/icon-detective.svg" alt="" width="26" height="26" /></span>
           <div>
             <h2 id="fb-form-title">Đề xuất chủ đề mới</h2>
-            <p>Điền chủ đề và nội dung bạn muốn bổ sung. Không cần tài khoản.</p>
+            <p>Không cần tài khoản.</p>
           </div>
         </div>
 
@@ -49,7 +46,7 @@
 
           <div class="form-group">
             <label class="form-label" for="fb-topic">Chủ đề đề xuất</label>
-            <input id="fb-topic" class="form-control" type="text" maxlength="80" list="topic-options" placeholder="VD: Phân phối Poisson trong bài toán hàng đợi" required />
+            <input id="fb-topic" class="form-control" type="text" maxlength="80" list="topic-options" placeholder="VD: Phân phối Poisson trong bài toán hàng đợi" required aria-describedby="fb-topic-error" />
             <datalist id="topic-options">
               <option value="Khoảng tin cậy"></option>
               <option value="Kiểm định giả thuyết"></option>
@@ -58,28 +55,28 @@
               <option value="Xác suất có điều kiện"></option>
               <option value="Bài tập thực tế"></option>
             </datalist>
-            <span class="form-hint">Càng cụ thể càng dễ đưa vào giáo trình.</span>
+            <span class="form-error" id="fb-topic-error" role="alert"></span>
           </div>
 
           <div class="form-group">
             <label class="form-label" for="fb-msg">Nội dung góp ý</label>
-            <textarea id="fb-msg" class="form-control" rows="5" maxlength="600" placeholder="Mô tả ví dụ hoặc tính năng bạn mong muốn..." required></textarea>
-            <div class="char-count"><span id="msg-count">0</span>/600</div>
+            <textarea id="fb-msg" class="form-control" rows="5" maxlength="600" placeholder="Mô tả ví dụ hoặc phần bạn chưa hiểu" required aria-describedby="fb-msg-error"></textarea>
+            <div class="field-foot">
+              <span class="form-error" id="fb-msg-error" role="alert"></span>
+              <span class="char-count"><span id="msg-count">0</span>/600</span>
+            </div>
           </div>
-
-          <div class="feedback-inline-error" id="fb-error" role="alert"></div>
 
           <div class="form-actions">
             <button class="btn btn-primary" type="submit">Gửi góp ý</button>
-            <p class="demo-note">Bản demo: góp ý được lưu trong trình duyệt của bạn.</p>
+            <p class="demo-note">Không gửi thông tin cá nhân nhạy cảm.</p>
           </div>
         </form>
 
-        <ul class="feedback-rules">
-          <li>Tập trung vào chủ đề thống kê cần bổ sung hoặc ví dụ thực tế.</li>
-          <li>Không gửi thông tin cá nhân nhạy cảm.</li>
-          <li>Nội dung được hiển thị ngay trong danh sách góp ý.</li>
-        </ul>
+        <div class="notebook-callout success" id="fb-done" tabindex="-1" hidden>
+          <strong>Đã lưu góp ý.</strong> Bạn có thể xem lại trong danh sách góp ý trên trang này.
+        </div>
+
       </section>
 
       <section aria-labelledby="fb-list-title">
@@ -95,31 +92,23 @@
   <footer id="public-footer"></footer>
 
   <script type="module">
-    import { renderPublicHeader, renderPublicFooter, showToast } from '../../js/main.js';
-    import { ensureDB, saveDBSync } from '../../js/api.js';
+    import { renderPublicHeader, renderPublicFooter, showToast, escapeHtml } from '../../js/main.js';
+    import { ensureDB, getDBSync, saveDBSync } from '../../js/api.js';
 
     renderPublicHeader('feedback');
     renderPublicFooter();
 
-    const db = await ensureDB();
+    let db = await ensureDB();
     const form = document.getElementById('fb-form');
     const authorInput = document.getElementById('fb-author');
     const topicInput = document.getElementById('fb-topic');
     const messageInput = document.getElementById('fb-msg');
-    const errorBox = document.getElementById('fb-error');
     const listEl = document.getElementById('fb-list');
     const countEl = document.getElementById('fb-count');
     const counterEl = document.getElementById('msg-count');
 
-    function escapeHtml(value) {
-      return String(value).replace(/[&<>"']/g, (char) => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      }[char]));
-    }
+    // 'sv-SE' cho dạng YYYY-MM-DD theo giờ địa phương (toISOString dùng giờ UTC nên lệch ngày)
+    const localDate = () => new Date().toLocaleDateString('sv-SE');
 
     function formatDate(value) {
       const date = new Date(String(value) + 'T00:00:00');
@@ -139,7 +128,7 @@
         return;
       }
 
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localDate();
       listEl.innerHTML = items.map((item) => {
         const author = String(item.author || 'Khách ẩn danh').trim() || 'Khách ẩn danh';
         const initial = author.charAt(0).toUpperCase();
@@ -159,59 +148,59 @@
       }).join('');
     }
 
-    function showError(message) {
-      errorBox.textContent = message;
-      errorBox.classList.add('is-visible');
+    function setFieldError(input, message) {
+      const box = document.getElementById(input.id + '-error');
+      box.textContent = message;
+      input.setAttribute('aria-invalid', String(Boolean(message)));
+      return Boolean(message);
     }
 
-    function clearError() {
-      errorBox.textContent = '';
-      errorBox.classList.remove('is-visible');
-    }
+    const checkTopic = () => setFieldError(topicInput, topicInput.value.trim().length < 3 ? 'Chủ đề cần ít nhất 3 ký tự.' : '');
+    const checkMessage = () => {
+      const missing = 10 - messageInput.value.trim().length;
+      return setFieldError(messageInput, missing > 0 ? `Nội dung cần ít nhất 10 ký tự, còn thiếu ${missing}.` : '');
+    };
 
     messageInput.addEventListener('input', () => {
       counterEl.textContent = messageInput.value.length;
-      clearError();
+      if (messageInput.getAttribute('aria-invalid') === 'true') checkMessage();
     });
-
-    [authorInput, topicInput].forEach((input) => {
-      input.addEventListener('input', clearError);
+    topicInput.addEventListener('input', () => {
+      if (topicInput.getAttribute('aria-invalid') === 'true') checkTopic();
     });
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-
-      const author = authorInput.value.trim();
-      const topic = topicInput.value.trim();
-      const message = messageInput.value.trim();
-
-      if (topic.length < 3) {
-        showError('Chủ đề cần ít nhất 3 ký tự.');
-        topicInput.focus();
-        return;
-      }
-      if (message.length < 10) {
-        showError('Nội dung góp ý cần ít nhất 10 ký tự.');
-        messageInput.focus();
+      const badTopic = checkTopic();
+      const badMessage = checkMessage();
+      if (badTopic || badMessage) {
+        (badTopic ? topicInput : messageInput).focus();
         return;
       }
 
+      // Đọc lại bản mới nhất để không ghi đè thay đổi từ tab khác
+      db = getDBSync() || db;
       db.guestFeedback = db.guestFeedback || [];
       db.guestFeedback.unshift({
         id: 'fb-' + Date.now(),
-        author: author || 'Khách ẩn danh',
-        topic,
-        message,
-        createdAt: new Date().toISOString().slice(0, 10)
+        author: authorInput.value.trim() || 'Khách ẩn danh',
+        topic: topicInput.value.trim(),
+        message: messageInput.value.trim(),
+        createdAt: localDate()
       });
-      saveDBSync(db);
+      try {
+        saveDBSync(db);
+      } catch {
+        showToast('Trình duyệt không cho lưu dữ liệu nên góp ý chưa được ghi nhận.', 'danger');
+        return;
+      }
 
       form.reset();
       counterEl.textContent = '0';
-      clearError();
       renderList();
-      showToast('Cảm ơn bạn! Góp ý đã được ghi nhận.', 'success');
-      topicInput.focus();
+      const done = document.getElementById('fb-done');
+      done.hidden = false;
+      done.focus();
     });
 
     renderList();

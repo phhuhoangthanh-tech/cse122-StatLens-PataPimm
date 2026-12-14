@@ -18,8 +18,7 @@
 
   <main class="guest-main">
     <section class="guest-hero" aria-labelledby="hero-title">
-      <div>
-        <span class="guest-eyebrow">Khóa học Xác suất &amp; Thống kê</span>
+      <div class="hero-copy">
         <h1 id="hero-title">
           Nhìn thấy Xác suất.<br />
           <span class="accent">Hiểu được Thống kê.</span>
@@ -29,32 +28,35 @@
           lỗi sai thường gặp — để sinh viên năm 2 thật sự hiểu bài thay vì học thuộc.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="./pages/visitor/visitor-distribution-preview.html">
-            Xem biểu đồ mẫu
-          </a>
-          <a class="btn btn-secondary btn-lg" href="./pages/visitor/visitor-topic-feedback.html">
-            Góp ý chủ đề
-          </a>
+          <a class="btn btn-primary btn-lg" href="./pages/visitor/visitor-distribution-preview.html">Xem biểu đồ mẫu</a>
+          <a class="btn btn-auth-register btn-lg" href="./register.html">Đăng ký học ngay</a>
         </div>
-        <span class="mode-chip">Bạn đang xem với vai trò <strong>Khách</strong> · chỉ đọc, không cần tài khoản</span>
-        <p class="hero-meta">
-          <span>8 chương lý thuyết</span>
-          <span>2 phân phối xem trước</span>
-          <span>Lưu tiến độ khi đăng nhập</span>
-        </p>
+        <p class="hero-note">Dùng thử biểu đồ không cần tài khoản. Chọn một tình huống thực tế rồi kéo μ hoặc σ để thấy xác suất biến đổi tức thì.</p>
       </div>
 
-      <aside class="hero-panel" aria-label="Minh họa phân phối chuẩn tương tác">
+      <div class="hero-panel" role="group" aria-label="Phân phối chuẩn tương tác">
         <div class="hero-panel-head">
-          <div>
-            <h2>Phòng thí nghiệm phân phối</h2>
-            <p>Kéo tham số để thấy đường cong thay đổi ngay lập tức</p>
-          </div>
-          <span class="badge badge-violet font-mono" id="hero-dist-label" aria-live="polite">N(0.0, 1.0²)</span>
+          <h2 id="hero-panel-title">Phân phối chuẩn</h2>
+          <span class="font-mono hero-dist" id="hero-dist-label">N(0.0, 1.0²)</span>
         </div>
 
-        <div class="hero-chart">
-          <div id="hero-bell-chart"></div>
+        <div class="hero-scenarios" id="hero-scenarios" role="group" aria-label="Chọn ví dụ thực tế cho biểu đồ">
+          <button type="button" class="sc-chip is-active" data-hsc="exam" aria-pressed="true">Điểm thi (thang 10)</button>
+          <button type="button" class="sc-chip" data-hsc="coffee" aria-pressed="false">Gói cà phê 250g</button>
+          <button type="button" class="sc-chip" data-hsc="std" aria-pressed="false">Chuẩn tắc N(0, 1)</button>
+        </div>
+
+        <div class="segmented three" role="group" aria-label="Chọn khoảng cần tính xác suất">
+          <button type="button" data-interval="fixed" id="hero-fixed-btn" aria-pressed="true">Qua môn (5–10đ)</button>
+          <button type="button" data-interval="1" aria-pressed="false">μ ± σ</button>
+          <button type="button" data-interval="2" aria-pressed="false">μ ± 2σ</button>
+        </div>
+
+        <div id="hero-bell-chart" class="hero-chart"></div>
+
+        <div class="hero-readout">
+          <span class="font-mono" id="hero-range"></span>
+          <strong class="font-mono" id="hero-prob"></strong>
         </div>
 
         <div class="hero-controls">
@@ -63,7 +65,7 @@
               <label for="hero-mu">Trung bình μ</label>
               <output id="hero-mu-val" for="hero-mu">0.0</output>
             </div>
-            <input class="slider" type="range" id="hero-mu" min="-2" max="2" step="0.2" value="0" />
+            <input class="slider" type="range" id="hero-mu" min="-2" max="2" step="0.1" value="0" />
           </div>
           <div>
             <div class="control-label">
@@ -73,96 +75,75 @@
             <input class="slider" type="range" id="hero-sigma" min="0.5" max="2" step="0.1" value="1" />
           </div>
         </div>
-
-        <div class="hero-stats">
-          <div class="hero-stat"><span>Khoảng μ ± σ</span><strong id="hero-range">[−1.0, 1.0]</strong></div>
-          <div class="hero-stat"><span>Xác suất</span><strong>68.27%</strong></div>
-          <div class="hero-stat"><span>Chế độ</span><strong>Khách</strong></div>
-        </div>
-
-        <a class="hero-panel-link" href="./pages/visitor/visitor-distribution-preview.html">
-          Mở phòng thí nghiệm đầy đủ →
-        </a>
-      </aside>
+        <p class="hero-explain" id="hero-explain" aria-live="polite"></p>
+      </div>
     </section>
 
-    <section class="section" aria-labelledby="modules-title">
+    <section class="section" id="tinh-nang" aria-labelledby="modules-title">
       <div class="section-head">
         <div>
-          <p class="section-kicker">Ba module cốt lõi</p>
-          <h2 id="modules-title">Học bằng cách nhìn, tính và kiểm chứng</h2>
-          <p>Đúng với lộ trình môn học: quan sát phân phối, tính toán có lời giải, rồi kiểm định giả thuyết trên dữ liệu thật.</p>
+          <h2 id="modules-title">Một bộ dữ liệu, ba cách để hiểu</h2>
+          <p id="story-intro">Máy đóng gói cà phê cam kết 250 g mỗi gói. Cân thử vài gói thì thấy nhẹ hơn. Do ngẫu nhiên, hay máy đóng thiếu?</p>
         </div>
       </div>
 
-      <div class="module-grid">
-        <article class="module-card">
-          <div class="module-top">
-            <span class="module-icon"><img src="./assets/images/icons/icon-lab.svg" alt="" width="26" height="26" /></span>
-            <span class="badge badge-primary">Xem trước</span>
-          </div>
-          <h3>Phòng thí nghiệm phân phối</h3>
-          <p>Điều chỉnh tham số và đọc trực tiếp xác suất trên biểu đồ Chuẩn hoặc Nhị thức.</p>
-          <ul class="module-list">
-            <li>Đường cong chuẩn N(μ, σ²)</li>
-            <li>Phân phối nhị thức B(n, p)</li>
-            <li>Tô vùng xác suất theo μ ± σ</li>
-          </ul>
-          <a class="module-link" href="./pages/visitor/visitor-distribution-preview.html">Mở biểu đồ mẫu →</a>
+      <div class="story-sheet">
+        <article class="story-step">
+          <div class="story-visual" id="story-see"></div>
+          <h3><span>Nhìn</span> Phòng thí nghiệm phân phối</h3>
+          <p id="story-see-text"></p>
+          <a href="./pages/visitor/visitor-distribution-preview.html">Thử không cần tài khoản</a>
         </article>
-
-        <article class="module-card">
-          <div class="module-top">
-            <span class="module-icon teal"><img src="./assets/images/icons/icon-calculator.svg" alt="" width="26" height="26" /></span>
-            <span class="badge badge-muted">Cần tài khoản</span>
-          </div>
-          <h3>Máy tính thống kê từng bước</h3>
-          <p>Tính thống kê mô tả, khoảng tin cậy 90/95/99% và kiểm định z hoặc t với lời giải tiếng Việt.</p>
-          <ul class="module-list">
-            <li>Trung bình, phương sai, độ lệch chuẩn</li>
-            <li>Khoảng tin cậy cho trung bình</li>
-            <li>Kiểm định z / t theo từng bước</li>
-          </ul>
-          <a class="module-link" href="./login.html">Đăng nhập để sử dụng →</a>
+        <article class="story-step">
+          <div class="story-visual" id="story-compute"></div>
+          <h3><span>Tính</span> Máy tính thống kê từng bước</h3>
+          <p>Mỗi kết quả đi kèm công thức, phép thay số và lý do chọn Student t thay vì Z.</p>
+          <a href="./login.html?next=student-stats-calculator.html">Đăng nhập để tính với dữ liệu của bạn</a>
         </article>
-
-        <article class="module-card">
-          <div class="module-top">
-            <span class="module-icon violet"><img src="./assets/images/icons/icon-dna.svg" alt="" width="26" height="26" /></span>
-            <span class="badge badge-muted">Cần tài khoản</span>
-          </div>
-          <h3>Kiểm định giả thuyết</h3>
-          <p>Đặt H₀/H₁, chọn mức ý nghĩa α và đọc p-value cùng miền bác bỏ trên đồ thị.</p>
-          <ul class="module-list">
-            <li>Kiểm định một phía và hai phía</li>
-            <li>So sánh z với t khi n nhỏ</li>
-            <li>Cảnh báo lỗi diễn giải p-value</li>
-          </ul>
-          <a class="module-link" href="./login.html">Đăng nhập để thử kiểm định →</a>
+        <article class="story-step">
+          <div class="story-visual" id="story-test"></div>
+          <h3><span>Kiểm chứng</span> Kiểm định giả thuyết</h3>
+          <p id="story-test-text"></p>
+          <a href="./login.html?next=pages/student/student-hypothesis-test.html">Đăng nhập để tự kiểm định</a>
         </article>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="roadmap-title">
+    <section class="section try-section" aria-labelledby="try-title">
+      <div>
+        <h2 id="try-title">Sai ở đâu, biết ngay ở đó</h2>
+        <p>
+          Mỗi câu hỏi được gắn với một kiểu lỗi: sai công thức, sai điều kiện áp dụng, sai phép tính, sai suy luận
+          hoặc sai đọc biểu đồ. Khi có tài khoản, các lỗi này tích lũy thành hồ sơ Error DNA và chỉ ra chương cần ôn.
+        </p>
+        <p class="hero-note">Câu hỏi thật từ giáo trình. Kết quả ở đây không được lưu.</p>
+      </div>
+      <div class="try-card" id="try-card"></div>
+    </section>
+
+    <section class="section" id="giao-trinh" aria-labelledby="roadmap-title">
       <div class="section-head">
         <div>
-          <p class="section-kicker">Lộ trình 8 chương</p>
-          <h2 id="roadmap-title">Từ xác suất cơ bản đến kiểm định &amp; tương quan</h2>
-          <p>Khách xem trước toàn bộ chương. Đăng nhập để mở lý thuyết, bài tập và mở khóa chương kế tiếp.</p>
+          <h2 id="roadmap-title">Giáo trình 8 chương</h2>
+          <p>Khách xem được mục tiêu và lỗi hay gặp của từng chương. Giáo trình PDF, bài tập và tiến độ cần tài khoản; chương sau mở khi bạn làm đúng ít nhất 2/3 bài tập chương trước.</p>
         </div>
-        <a class="btn btn-soft btn-sm" href="./pages/visitor/visitor-topic-feedback.html">Đề xuất chủ đề mới</a>
       </div>
-      <div class="chapter-grid" id="guest-chapters"></div>
+      <div class="toc" id="guest-chapters"></div>
     </section>
 
     <section class="cta-band" aria-labelledby="cta-title">
       <div>
-        <h2 id="cta-title">Chưa biết nên bắt đầu từ đâu?</h2>
-        <p>Xem thử một biểu đồ phân phối, sau đó gửi góp ý chủ đề bạn muốn StatLens bổ sung. Không cần tài khoản.</p>
+        <h2 id="cta-title">Mở sổ tay của riêng bạn</h2>
+        <p>Tài khoản demo tạo trong vài giây, lưu ngay trên trình duyệt này.</p>
+        <ul>
+          <li>Đọc giáo trình PDF và lưu trang đã xem</li>
+          <li>Làm bài tập, mở khóa từng chương</li>
+          <li>Phá 3 vụ án dữ liệu, ôn 64 thẻ ghi nhớ và thi thử</li>
+        </ul>
       </div>
       <div class="cta-actions">
-        <a class="btn btn-secondary" href="./pages/visitor/visitor-distribution-preview.html">Xem biểu đồ mẫu</a>
-        <a class="btn btn-soft" href="./pages/visitor/visitor-topic-feedback.html">Góp ý chủ đề</a>
+        <a class="btn btn-auth-register btn-lg" href="./register.html">Đăng ký tài khoản</a>
+        <a class="btn btn-ghost btn-lg" href="./login.html">Đăng nhập tài khoản mẫu</a>
       </div>
     </section>
   </main>
@@ -170,70 +151,252 @@
   <footer id="public-footer"></footer>
 
   <script type="module">
-    import { renderPublicHeader, renderPublicFooter } from './js/main.js';
+    import { renderPublicHeader, renderPublicFooter, escapeHtml, optionOrder } from './js/main.js';
     import { ensureDB } from './js/api.js';
-    import { renderDistributionSVG } from './js/modules/distribution.js';
+    import { renderDistributionSVG, intervalProbability, studentTQuantile } from './js/modules/distribution.js';
+    import { computeConfidenceInterval, computeHypothesisTest } from './js/modules/calculator.js';
+    import { getChapterRealExamples } from './js/modules/chapter-examples.js';
 
     renderPublicHeader('home');
     renderPublicFooter();
 
-    const muInput = document.getElementById('hero-mu');
-    const sigmaInput = document.getElementById('hero-sigma');
-    const chartEl = document.getElementById('hero-bell-chart');
+    const byId = (id) => document.getElementById(id);
+    const minus = (v, digits = 1) => v.toFixed(digits).replace('-', '−');
+    const percent = (p) => (p * 100).toFixed(2) + '%';
 
-    function drawHero() {
-      const mu = parseFloat(muInput.value);
-      const sigma = parseFloat(sigmaInput.value);
+    /* ---------- Biểu đồ chính kèm tình huống thực tế ---------- */
+    const HERO_SCENARIOS = {
+      exam: {
+        title: 'Điểm thi XSTK', unit: 'điểm', fixedLabel: 'Qua môn (5–10đ)',
+        mu: 6.8, sigma: 1.2, fixed: [5.0, 10.0],
+        muRange: [3.5, 9.0, 0.1], sigmaRange: [0.5, 2.4, 0.1],
+        domain: [0, 10], yMax: 0.45
+      },
+      coffee: {
+        title: 'Đóng gói cà phê', unit: 'g', fixedLabel: 'Đạt chuẩn 245–255g',
+        mu: 250.0, sigma: 2.2, fixed: [245.0, 255.0],
+        muRange: [244.0, 256.0, 0.2], sigmaRange: [0.8, 4.5, 0.1],
+        domain: [236, 264], yMax: 0.26
+      },
+      std: {
+        title: 'Chuẩn tắc Z', unit: '', fixedLabel: '−1 đến 1',
+        mu: 0.0, sigma: 1.0, fixed: [-1.0, 1.0],
+        muRange: [-2.0, 2.0, 0.1], sigmaRange: [0.5, 2.0, 0.1],
+        domain: [-6, 6], yMax: 0.5
+      }
+    };
+    let heroKey = 'exam';
+    let interval = 'fixed';
+    let lastChanged = '';
 
-      document.getElementById('hero-mu-val').textContent = mu.toFixed(1);
-      document.getElementById('hero-sigma-val').textContent = sigma.toFixed(1);
-      document.getElementById('hero-dist-label').textContent = `N(${mu.toFixed(1)}, ${sigma.toFixed(1)}²)`;
-      document.getElementById('hero-range').textContent =
-        `[${(mu - sigma).toFixed(1)}, ${(mu + sigma).toFixed(1)}]`;
-
-      renderDistributionSVG(chartEl, {
-        type: 'normal',
-        params: { mu, sigma },
-        shadeRange: [mu - sigma, mu + sigma]
+    function loadHeroScenario(key) {
+      heroKey = key;
+      const sc = HERO_SCENARIOS[key];
+      const muEl = byId('hero-mu');
+      const sigEl = byId('hero-sigma');
+      [muEl.min, muEl.max, muEl.step] = sc.muRange;
+      [sigEl.min, sigEl.max, sigEl.step] = sc.sigmaRange;
+      muEl.value = sc.mu;
+      sigEl.value = sc.sigma;
+      byId('hero-fixed-btn').textContent = sc.fixedLabel;
+      interval = 'fixed';
+      lastChanged = '';
+      document.querySelectorAll('[data-interval]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.interval === 'fixed')));
+      document.querySelectorAll('[data-hsc]').forEach((b) => {
+        const active = b.dataset.hsc === key;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
       });
     }
 
-    muInput.addEventListener('input', drawHero);
-    sigmaInput.addEventListener('input', drawHero);
-    drawHero();
+    function explain(mu, sigma) {
+      const sc = HERO_SCENARIOS[heroKey];
+      if (lastChanged === 'mu') {
+        return interval === 'fixed'
+          ? `Đổi μ sang ${minus(mu)}${sc.unit ? ' ' + sc.unit : ''}: cả hình chuông trượt ngang trên trục cố định, làm tỷ lệ rơi vào vùng [${sc.fixed[0]}; ${sc.fixed[1]}] thay đổi ngay.`
+          : 'Đổi μ làm cả đường cong trượt ngang. Khoảng μ ± kσ cũng trượt theo tâm nên xác suất giữ nguyên không đổi.';
+      }
+      if (lastChanged === 'sigma') {
+        return interval === 'fixed'
+          ? `Đổi σ sang ${sigma.toFixed(1)}: ${sigma > sc.sigma ? 'dữ liệu phân tán rộng hơn (vạch ← 2σ → giãn ra, đỉnh hạ thấp)' : 'dữ liệu tụ sát trung bình hơn (đỉnh nhô cao)'}, kéo theo diện tích vùng tô biến đổi.`
+          : 'Đường cong bè ra hoặc hẹp lại, nhưng khoảng μ ± kσ cũng co giãn tương ứng theo σ nên xác suất luôn cố định.';
+      }
+      return interval === 'fixed'
+        ? `Tình huống ${sc.title}: vùng tô màu xanh là xác suất rơi vào khoảng [${sc.fixed[0]}; ${sc.fixed[1]}]${sc.unit ? ' ' + sc.unit : ''}. Hãy kéo thử thanh trượt μ hoặc σ!`
+        : 'Khoảng này đo theo bội số của σ quanh tâm μ (quy tắc 68–95–99,7). Thử kéo μ và σ xem xác suất có đổi không!';
+    }
 
-    const FALLBACK_CHAPTERS = [
-      { code: 'CH01', title: 'Xác suất cơ bản và các định lý', summary: 'Không gian mẫu, phép toán biến cố, quy tắc đếm, cộng/nhân và xác suất có điều kiện.' },
-      { code: 'CH02', title: 'Biến ngẫu nhiên một chiều và hai chiều', summary: 'Công thức Bayes, BNN rời rạc/liên tục, hàm phân phối đồng thời và biên duyên.' },
-      { code: 'CH03', title: 'Các số đặc trưng của biến ngẫu nhiên', summary: 'Kỳ vọng E(X), phương sai σ², Covariance σ_XY và hệ số tương quan ρ_XY.' },
-      { code: 'CH04', title: 'Các phân phối xác suất thông dụng', summary: 'Phân phối Nhị thức, Siêu bội và phân phối Chuẩn N(μ, σ²).' },
-      { code: 'CH05', title: 'Mẫu và thống kê mẫu', summary: 'Trung bình, phương sai mẫu, Định lý Giới hạn Trung tâm và phân phối χ² của S².' },
-      { code: 'CH06', title: 'Ước lượng tham số', summary: 'Ước lượng điểm, khoảng tin cậy cho trung bình, hiệu hai trung bình và tỷ lệ.' },
-      { code: 'CH07', title: 'Kiểm định giả thuyết', summary: 'Sai lầm loại I/II, kiểm định trung bình, hiệu hai trung bình và tỷ lệ.' },
-      { code: 'CH08', title: 'Hồi quy tuyến tính đơn', summary: 'Phương pháp bình phương tối thiểu, khoảng tin cậy/kiểm định hệ số và dự đoán.' }
-    ];
+    function drawHero() {
+      const sc = HERO_SCENARIOS[heroKey];
+      const mu = parseFloat(byId('hero-mu').value);
+      const sigma = parseFloat(byId('hero-sigma').value);
+      const [a, b] = interval === 'fixed' ? sc.fixed : [mu - interval * sigma, mu + interval * sigma];
+      const pVal = intervalProbability('normal', { mu, sigma }, a, b);
+      const prob = percent(pVal);
+      const moved = Math.abs(mu - sc.mu) > 1e-6 || Math.abs(sigma - sc.sigma) > 1e-6;
 
+      byId('hero-panel-title').textContent = sc.title;
+      byId('hero-mu-val').textContent = minus(mu) + (sc.unit ? ` ${sc.unit}` : '');
+      byId('hero-sigma-val').textContent = sigma.toFixed(1) + (sc.unit ? ` ${sc.unit}` : '');
+      byId('hero-dist-label').textContent = `N(${minus(mu)}, ${sigma.toFixed(1)}²)`;
+      byId('hero-range').textContent = `P(${minus(a)} ≤ X ≤ ${minus(b)})`;
+      byId('hero-prob').textContent = prob;
+      byId('hero-explain').textContent = explain(mu, sigma);
+
+      renderDistributionSVG(byId('hero-bell-chart'), {
+        type: 'normal',
+        params: { mu, sigma },
+        compare: moved ? { type: 'normal', params: { mu: sc.mu, sigma: sc.sigma } } : null,
+        domain: sc.domain,
+        yMax: sc.yMax,
+        shadeRange: [a, b],
+        shadeLabel: `${(pVal * 100).toFixed(1)}%`,
+        unit: sc.unit,
+        showMeanLabel: true,
+        showSigmaMarks: true
+      });
+    }
+
+    byId('hero-scenarios').addEventListener('click', (e) => {
+      const key = e.target.closest('[data-hsc]')?.dataset.hsc;
+      if (!key || !HERO_SCENARIOS[key]) return;
+      loadHeroScenario(key);
+      drawHero();
+    });
+
+    ['mu', 'sigma'].forEach((name) => {
+      byId('hero-' + name).addEventListener('input', () => {
+        lastChanged = name;
+        drawHero();
+      });
+    });
+    const intervalButtons = document.querySelectorAll('[data-interval]');
+    intervalButtons.forEach((btn) => btn.addEventListener('click', () => {
+      interval = btn.dataset.interval === 'fixed' ? 'fixed' : Number(btn.dataset.interval);
+      lastChanged = '';
+      intervalButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      drawHero();
+    }));
+
+    /* ---------- Câu chuyện gói cà phê: mọi con số tính từ db.json ---------- */
+    function drawStory(dataset) {
+      const mu0 = 250;
+      const test = computeHypothesisTest({ values: dataset.values, mu0, tail: 'left' });
+      const ci = computeConfidenceInterval({ values: dataset.values });
+      const { n, mean, sampleSD } = test.stats;
+      const below = intervalProbability('normal', { mu: mean, sigma: sampleSD }, -Infinity, mu0);
+
+      byId('story-intro').textContent = `Máy đóng gói cà phê cam kết ${mu0} g mỗi gói. Cân thử ${n} gói, trung bình chỉ ${mean.toFixed(2)} g. Do ngẫu nhiên, hay máy đóng thiếu?`;
+
+      renderDistributionSVG(byId('story-see'), {
+        type: 'normal',
+        params: { mu: mean, sigma: sampleSD },
+        domain: [mean - 4 * sampleSD, mean + 4 * sampleSD],
+        shadeRange: [-Infinity, mu0]
+      });
+      byId('story-see-text').textContent = `Nếu khối lượng theo phân phối chuẩn với số liệu mẫu, khoảng ${(below * 100).toFixed(0)}% số gói nhẹ hơn ${mu0} g.`;
+
+      byId('story-compute').innerHTML = `
+        <dl class="story-calc">
+          <div><dt>Trung bình mẫu x̄</dt><dd>${mean.toFixed(3)}</dd></div>
+          <div><dt>Độ lệch chuẩn s</dt><dd>${sampleSD.toFixed(3)}</dd></div>
+          <div><dt>Sai số chuẩn s / √n</dt><dd>${ci.se.toFixed(3)}</dd></div>
+          <div><dt>t* với ${ci.df} bậc tự do</dt><dd>${ci.critical.toFixed(3)}</dd></div>
+          <div class="total"><dt>Khoảng tin cậy 95%</dt><dd>${ci.lower.toFixed(2)} – ${ci.upper.toFixed(2)}</dd></div>
+        </dl>`;
+
+      renderDistributionSVG(byId('story-test'), {
+        type: 't',
+        params: { df: test.df },
+        domain: [-5, 4],
+        shadeRange: [-Infinity, -studentTQuantile(1 - test.alpha, test.df)],
+        markers: [{ x: test.statVal, label: `t = ${minus(test.statVal, 2)}` }]
+      });
+      byId('story-test-text').textContent = `Giá trị t nằm sâu trong miền bác bỏ, p-value ${test.pValue < 0.0001 ? '< 0.0001' : '= ' + test.pValue.toFixed(4)}. ${test.reject ? 'Đủ bằng chứng cho thấy máy đóng thiếu.' : 'Chưa đủ bằng chứng.'}`;
+    }
+
+    /* ---------- Thử một câu hỏi thật ---------- */
+    function renderTry(ex, chapter) {
+      const card = byId('try-card');
+      card.innerHTML = `
+        <p class="try-source">${escapeHtml(chapter.code)} · ${escapeHtml(chapter.shortTitle)}</p>
+        <p class="try-question">${escapeHtml(ex.question)}</p>
+        <div class="try-options">
+          ${optionOrder(ex.id, ex.options.length).map((oi) => `<button type="button" data-oi="${oi}">${escapeHtml(ex.options[oi])}</button>`).join('')}
+        </div>
+        <div class="try-feedback" aria-live="polite"></div>`;
+      card.querySelectorAll('[data-oi]').forEach((btn) => btn.addEventListener('click', () => {
+        const ok = Number(btn.dataset.oi) === ex.correctIndex;
+        card.querySelectorAll('[data-oi]').forEach((b) => b.classList.remove('is-right', 'is-wrong'));
+        btn.classList.add(ok ? 'is-right' : 'is-wrong');
+        card.querySelector('.try-feedback').innerHTML = ok
+          ? `<strong class="ok">Đúng.</strong> ${escapeHtml(ex.explanation)}`
+          : `<strong class="bad">Chưa đúng. Kiểu lỗi: ${escapeHtml(ex.errorType)}.</strong> Xem lại điều kiện của bài toán rồi thử đáp án khác.`;
+      }));
+    }
+
+    /* ---------- Mục lục giáo trình kèm ví dụ thực tế ---------- */
     function renderChapters(chapters) {
-      document.getElementById('guest-chapters').innerHTML = chapters.map((ch) => `
-        <article class="chapter-card">
-          <div class="chapter-top">
-            <span class="chapter-code">${ch.code}</span>
-            <span class="badge badge-muted">Khóa</span>
+      byId('guest-chapters').innerHTML = chapters.map((ch) => {
+        const topics = (ch.summary || '').replace(/^Chương.*?(trình bày|tổng hợp|bao gồm)\s+/, '');
+        const pages = (ch.materials || []).filter((m) => m.type === 'pdf' && m.status === 'published').reduce((sum, m) => sum + m.pages, 0);
+        const realEx = getChapterRealExamples(ch);
+        return `
+        <details class="toc-item">
+          <summary>
+            <span class="toc-num">${ch.id}</span>
+            <span class="toc-main">
+              <strong>${escapeHtml(ch.title)}</strong>
+              <span>${escapeHtml(topics.charAt(0).toUpperCase() + topics.slice(1))}</span>
+            </span>
+          </summary>
+          <div class="toc-body">
+            <div>
+              <h4>Bạn sẽ làm được</h4>
+              <ul>${(ch.objectives || []).map((o) => `<li>${escapeHtml(o)}</li>`).join('')}</ul>
+            </div>
+            <div class="toc-examples">
+              <h4>Ví dụ thực tế trong chương</h4>
+              <ul>
+                ${realEx.map((ex) => `<li><strong>[${escapeHtml(ex.tag)}] ${escapeHtml(ex.title)}:</strong> ${escapeHtml(ex.problem)}</li>`).join('')}
+              </ul>
+            </div>
+            <div>
+              <h4>Lỗi hay gặp</h4>
+              <ul>${(ch.commonMistakes || []).map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>
+            </div>
+            <p>${pages} trang PDF, ${(ch.exercises || []).length} bài tập. ${ch.id === 1 ? 'Mở ngay khi đăng ký tài khoản.' : `Mở sau khi qua Chương ${ch.id - 1}.`}</p>
           </div>
-          <h3>${ch.title}</h3>
-          <p>${ch.summary || 'Nội dung đang được cập nhật.'}</p>
-          <span class="chapter-lock">Đăng nhập để mở chương</span>
-        </article>
-      `).join('');
+        </details>`;
+      }).join('');
     }
 
-    try {
-      const db = await ensureDB();
-      const chapters = (db.chapters || []).slice(0, 8);
-      renderChapters(chapters.length ? chapters : FALLBACK_CHAPTERS);
-    } catch {
-      renderChapters(FALLBACK_CHAPTERS);
+    let coffee = null;
+    loadHeroScenario('exam');
+    drawHero();
+    const db = await ensureDB();
+    if (db.chapters?.length) {
+      renderChapters(db.chapters);
+      const chapter = db.chapters.find((c) => c.id === 6) || db.chapters[0];
+      renderTry(chapter.exercises[0], chapter);
+    } else {
+      byId('guest-chapters').innerHTML = '<div class="state-box">Không tải được dữ liệu giáo trình. Hãy kiểm tra kết nối rồi tải lại trang.</div>';
+      document.querySelector('.try-section').hidden = true;
     }
+    coffee = (db.datasets || []).find((d) => d.id === 'ds-quality');
+    if (coffee) drawStory(coffee);
+    else document.querySelector('.story-sheet').hidden = true;
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        drawHero();
+        if (coffee) drawStory(coffee);
+      }, 120);
+    });
+    // Mục lục được dựng sau khi tải dữ liệu nên trình duyệt chưa cuộn đúng tới #giao-trinh
+    if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
   </script>
 </body>
 </html>
