@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="./assets/images/icons/logo-bell-curve.svg" />
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/responsive.css" />
 </head>
@@ -23,15 +24,19 @@
         </div>
       </div>
 
-      <div class="notebook-callout warning" style="font-size:0.83rem;">
-        <strong>Lưu ý bảo mật (Demo Frontend):</strong> Cơ chế phân quyền &amp; bảo vệ route ở đây chạy hoàn toàn trên trình duyệt (LocalStorage) nhằm mục đích minh họa đồ án, không thay thế xác thực production trên backend.
+      <div class="auth-switcher" role="navigation" aria-label="Chọn Đăng nhập hoặc Đăng ký">
+        <a href="./login.html" class="auth-switch-link is-login active" aria-current="page">Đăng nhập</a>
+        <a href="./register.html" class="auth-switch-link is-register">Đăng ký</a>
       </div>
 
-      <div class="tabs" role="tablist">
-        <button class="tab-btn active" data-role="student">Sinh viên</button>
-        <button class="tab-btn" data-role="lecturer">Giảng viên</button>
-        <button class="tab-btn" data-role="admin">Quản trị viên</button>
-        <button class="tab-btn" data-role="guest">Khách</button>
+      <div class="notebook-callout warning" style="font-size:0.83rem;">
+        <strong>Đăng nhập demo:</strong> không có mật khẩu và không có máy chủ xác thực. Phân quyền chạy trên trình duyệt (LocalStorage) để minh họa đồ án, nên đừng nhập thông tin thật.
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Chọn vai trò đăng nhập">
+        <button class="tab-btn active" type="button" data-role="student">Sinh viên</button>
+        <button class="tab-btn" type="button" data-role="lecturer">Giảng viên</button>
+        <button class="tab-btn" type="button" data-role="admin">Quản trị viên</button>
       </div>
 
       <!-- Tab 1: Sinh viên -->
@@ -39,13 +44,13 @@
         <div class="form-group">
           <label class="form-label" for="sv-code">Mã sinh viên</label>
           <input id="sv-code" class="form-control" type="text" value="23110123" placeholder="VD: 23110123" required />
-          <span class="form-hint">Tài khoản mẫu: <code>23110123</code> (Hoàng Thanh Phú) hoặc <code>23110145</code></span>
+          <span class="form-hint"><code>23110123</code> đã học đến Chương 8. <code>23110145</code> đang ở Chương 5, phù hợp để xem cách mở khóa chương.</span>
         </div>
         <div class="form-group">
           <label class="form-label" for="sv-class">Lớp</label>
           <input id="sv-class" class="form-control" type="text" value="23CT1" placeholder="VD: 23CT1" required />
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Đăng nhập Sinh viên</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;min-height:44px;">Đăng nhập Sinh viên</button>
       </form>
 
       <!-- Tab 2: Giảng viên -->
@@ -59,7 +64,7 @@
           <label class="form-label" for="gv-phone">Số điện thoại</label>
           <input id="gv-phone" class="form-control" type="tel" value="0912345678" placeholder="VD: 0912345678" required />
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Đăng nhập Giảng viên</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;min-height:44px;">Đăng nhập Giảng viên</button>
       </form>
 
       <!-- Tab 3: Quản trị viên -->
@@ -71,39 +76,35 @@
           <label class="form-label" for="admin-handle">Tài khoản GitHub Demo</label>
           <input id="admin-handle" class="form-control" type="text" value="statlens-admin-demo" />
         </div>
-        <button id="btn-admin-github" class="btn btn-primary" style="width:100%;background:#111827;">
-          🐙 Đăng nhập bằng GitHub (Demo)
+        <button id="btn-admin-github" type="button" class="btn btn-primary" style="width:100%;min-height:44px;background:#111827;">
+          Đăng nhập bằng GitHub (Demo)
         </button>
-      </div>
-
-      <!-- Tab 4: Khách -->
-      <div id="form-guest" class="role-form" style="display:none;">
-        <p style="font-size:0.9rem;color:var(--muted);">
-          Khách tham quan có thể trải nghiệm trang giới thiệu, xem trước giáo trình, thử biểu đồ phân phối và máy tính thống kê mà không cần tài khoản. Khách không truy cập được dữ liệu riêng tư của sinh viên.
-        </p>
-        <button id="btn-guest-enter" class="btn btn-soft" style="width:100%;">Vào chế độ Khách ngay</button>
-      </div>
-
-      <div class="flex justify-between mt-4" style="font-size:0.84rem;">
-        <a href="./register.html">Đăng ký tài khoản Demo</a>
-        <a href="./forgot-password.html">Quên thông tin đăng nhập?</a>
       </div>
     </div>
   </main>
 
   <script type="module">
     import { BELL_CURVE_SVG, renderPublicHeader, showToast } from './js/main.js';
-    import { loginStudent, loginLecturer, loginAdminGithubDemo, loginGuest } from './js/api.js';
+    import { loginStudent, loginLecturer, loginAdminGithubDemo } from './js/api.js';
 
     renderPublicHeader('login');
+
+    // ?next= chỉ nhận đúng các trang sinh viên dưới đây, không chuyển hướng tới địa chỉ tùy ý
+    const STUDENT_PAGES = [
+      'student-dashboard.html',
+      'student-distribution-explorer.html',
+      'student-stats-calculator.html',
+      'pages/student/student-hypothesis-test.html'
+    ];
+    const next = new URLSearchParams(location.search).get('next');
+    const studentTarget = './' + (STUDENT_PAGES.includes(next) ? next : STUDENT_PAGES[0]);
     document.getElementById('login-logo').innerHTML = BELL_CURVE_SVG;
 
     const tabs = document.querySelectorAll('.tab-btn');
     const forms = {
       student: document.getElementById('form-student'),
       lecturer: document.getElementById('form-lecturer'),
-      admin: document.getElementById('form-admin'),
-      guest: document.getElementById('form-guest')
+      admin: document.getElementById('form-admin')
     };
 
     tabs.forEach((btn) => {
@@ -112,7 +113,7 @@
         btn.classList.add('active');
         const role = btn.dataset.role;
         Object.entries(forms).forEach(([k, el]) => {
-          el.style.display = k === role ? 'block' : 'none';
+          if (el) el.style.display = k === role ? 'block' : 'none';
         });
       });
     });
@@ -123,7 +124,7 @@
       const cls = document.getElementById('sv-class').value.trim();
       if (!code || !cls) return showToast('Vui lòng nhập đủ Mã sinh viên và Lớp.', 'danger');
       await loginStudent(code, cls);
-      window.location.href = './student-dashboard.html';
+      window.location.href = studentTarget;
     });
 
     forms.lecturer.addEventListener('submit', async (e) => {
@@ -139,11 +140,6 @@
       const handle = document.getElementById('admin-handle').value.trim() || 'statlens-admin-demo';
       await loginAdminGithubDemo(handle);
       window.location.href = './admin-dashboard.html';
-    });
-
-    document.getElementById('btn-guest-enter').addEventListener('click', () => {
-      loginGuest();
-      window.location.href = './index.html';
     });
   </script>
 </body>
