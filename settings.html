@@ -9,15 +9,15 @@
 </head>
 <body>
   <div id="app-shell">
-    <div id="page-content" style="display:none;">
-      <div class="card" style="max-width:640px;">
-        <h2 class="card-title">Cài đặt dữ liệu Demo (LocalStorage)</h2>
+    <div id="page-content">
+      <section class="card card-narrow" aria-labelledby="settings-title">
+        <h2 class="card-title" id="settings-title">Cài đặt dữ liệu Demo (LocalStorage)</h2>
         <p class="card-subtitle mb-3">Quản lý trạng thái lưu trữ cục bộ trên trình duyệt của bạn.</p>
         <div class="notebook-callout">
           Tất cả thay đổi (tiến độ học, bài nộp, bộ dữ liệu mới, phản hồi) được lưu trong <code>localStorage</code>. Bạn có thể khôi phục dữ liệu ban đầu bất kỳ lúc nào.
         </div>
         <button id="btn-reset-all" class="btn btn-danger mt-3">Khôi phục toàn bộ dữ liệu mẫu</button>
-      </div>
+      </section>
     </div>
   </div>
   <script type="module">

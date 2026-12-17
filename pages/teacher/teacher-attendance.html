@@ -10,39 +10,39 @@
 </head>
 <body>
   <div id="app-shell">
-    <div id="page-content" style="display:none;">
-      <div class="notebook-callout warning mb-4" style="font-size:0.86rem;">
+    <div id="page-content">
+      <div class="notebook-callout warning mb-4 callout-sm">
         <strong>Lưu ý minh bạch &amp; Chống gian lận (Demo Frontend):</strong> Các tín hiệu như <em>Trùng IP</em> hoặc <em>Ngoài bán kính GPS phòng học</em> chỉ là <strong>tín hiệu cảnh báo để giảng viên xem xét thủ công</strong> (có thể do sinh viên dùng chung Wi-Fi giảng đường hoặc sai số GPS trong nhà), không tự động kết luận gian lận. Dữ liệu IP/GPS lớp học hiện tại là dữ liệu mô phỏng trên trình duyệt.
       </div>
 
       <div class="grid grid-3 mb-4">
         <!-- Cấu hình phiên điểm danh -->
-        <div class="card">
-          <h2 class="card-title mb-3">Mở phiên điểm danh buổi học</h2>
+        <section class="card" aria-labelledby="att-session-title">
+          <h2 class="card-title mb-3" id="att-session-title">Mở phiên điểm danh buổi học</h2>
           <form id="att-session-form">
             <div class="form-group">
-              <label class="form-label">Lớp học</label>
+              <label class="form-label" for="att-class">Lớp học</label>
               <select id="att-class" class="form-control">
                 <option value="23CT1">23CT1 - Xác suất Thống kê</option>
                 <option value="23CT2">23CT2 - Xác suất Thống kê</option>
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">Tên buổi học</label>
+              <label class="form-label" for="att-session-name">Tên buổi học</label>
               <input id="att-session-name" class="form-control" value="Buổi 9 - Kiểm định giả thuyết" required />
             </div>
-            <div class="grid grid-2" style="gap:0.5rem;">
+            <div class="grid grid-2 gap-sm">
               <div class="form-group">
-                <label class="form-label">Vĩ độ phòng (Lat)</label>
+                <label class="form-label" for="att-lat">Vĩ độ phòng (Lat)</label>
                 <input id="att-lat" type="number" step="0.0001" class="form-control font-mono" value="10.7721" required />
               </div>
               <div class="form-group">
-                <label class="form-label">Kinh độ phòng (Lng)</label>
+                <label class="form-label" for="att-lng">Kinh độ phòng (Lng)</label>
                 <input id="att-lng" type="number" step="0.0001" class="form-control font-mono" value="106.6983" required />
               </div>
             </div>
             <div class="form-group">
-              <label class="form-label">Bán kính GPS hợp lệ (mét)</label>
+              <label class="form-label" for="att-radius">Bán kính GPS hợp lệ (mét)</label>
               <input id="att-radius" type="number" min="20" max="2000" class="form-control font-mono" value="100" required />
             </div>
             <div class="flex gap-2 wrap">
@@ -50,33 +50,38 @@
               <button type="button" id="btn-test-geo" class="btn btn-secondary btn-sm">Thử GPS trình duyệt</button>
             </div>
           </form>
-          <div id="att-code-box" class="notebook-callout success mt-3" style="display:none;">
-            <div style="font-size:0.8rem;color:var(--muted);">Mã điểm danh &amp; QR Code đang mở:</div>
-            <div id="att-code-val" class="font-mono" style="font-size:1.5rem;font-weight:800;letter-spacing:0.15em;color:var(--primary);margin:0.25rem 0;"></div>
-            <div style="display:flex;justify-content:center;padding:0.5rem;background:#FFF;border-radius:8px;border:1px solid var(--border);margin-top:0.4rem;">
+          <div id="att-code-box" class="notebook-callout success mt-3" hidden>
+            <div class="text-xs text-muted">Mã điểm danh &amp; QR Code đang mở:</div>
+            <div id="att-code-val" class="font-mono att-code-display"></div>
+            <div class="qr-box">
               <canvas id="att-qr-canvas" width="160" height="160"></canvas>
             </div>
-            <div id="att-qr-payload" class="font-mono" style="font-size:0.72rem;color:var(--muted);margin-top:0.35rem;word-break:break-all;"></div>
+            <div id="att-qr-payload" class="font-mono text-xs text-muted mt-1 break-all"></div>
           </div>
-          <div id="geo-test-out" class="mt-2" style="font-size:0.82rem;color:var(--muted);"></div>
-        </div>
+          <div id="geo-test-out" class="mt-2 text-sm text-muted" aria-live="polite"></div>
+        </section>
 
         <!-- KPI & Bộ lọc -->
-        <div class="card" style="grid-column:span 2;">
+        <section class="card col-span-2" aria-labelledby="att-list-title">
           <div class="flex justify-between items-center wrap gap-2 mb-3">
             <div>
-              <h2 class="card-title">Danh sách điểm danh &amp; Tín hiệu IP / GPS</h2>
+              <h2 class="card-title" id="att-list-title">Danh sách điểm danh &amp; Tín hiệu IP / GPS</h2>
               <p class="card-subtitle">Tự động phát hiện trùng IP trong cùng buổi học và khoảng cách GPS vượt bán kính.</p>
             </div>
-            <select id="att-filter" class="form-control" style="width:auto;">
+            <select id="att-filter" class="form-control w-auto" aria-label="Lọc lượt điểm danh">
               <option value="all">Tất cả lượt điểm danh</option>
               <option value="flagged">Chỉ hiện tín hiệu cần xem xét</option>
             </select>
           </div>
 
-          <div class="grid grid-3 mb-3" style="gap:0.65rem;" id="att-kpis"></div>
+          <div class="grid grid-3 mb-3 gap-md" id="att-kpis"></div>
 
-          <div class="table-wrap">
+          <div id="att-state" class="state-box is-loading" role="status" aria-live="polite">
+            <span class="state-spinner" aria-hidden="true"></span>
+            <span>Đang tải dữ liệu điểm danh...</span>
+          </div>
+
+          <div class="table-wrap is-hidden" id="att-table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
@@ -91,14 +96,14 @@
               <tbody id="att-rows"></tbody>
             </table>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   </div>
 
   <script type="module">
     import { requireRole, ensureDB, saveDBSync, addAuditLog } from '../../js/api.js';
-    import { renderAppShell, showToast } from '../../js/main.js';
+    import { renderAppShell, showToast, escapeHtml } from '../../js/main.js';
 
     const user = requireRole(['lecturer', 'admin']);
     if (user) {
@@ -109,7 +114,17 @@
         subtitle: 'Theo dõi chuyên cần và xem xét thủ công các tín hiệu bất thường'
       });
 
-      const db = await ensureDB();
+      const attState = document.getElementById('att-state');
+      const attTableWrap = document.getElementById('att-table-wrap');
+      let db = null;
+      try {
+        db = await ensureDB();
+      } catch {
+        attState.className = 'state-box is-error';
+        attState.setAttribute('role', 'alert');
+        attState.textContent = 'Không tải được dữ liệu điểm danh. Vui lòng thử lại.';
+        showToast('Lỗi tải dữ liệu điểm danh.', 'danger');
+      }
 
       function haversineMeters(lat1, lon1, lat2, lon2) {
         const R = 6371000;
@@ -121,12 +136,11 @@
       }
 
       function computeSignals() {
-        const records = db.attendanceRecords || [];
+        const records = db?.attendanceRecords || [];
         const radius = parseFloat(document.getElementById('att-radius').value) || 100;
         const roomLat = parseFloat(document.getElementById('att-lat').value) || 10.7721;
         const roomLng = parseFloat(document.getElementById('att-lng').value) || 106.6983;
 
-        // Count IP occurrences per session
         const ipCount = new Map();
         records.forEach((r) => {
           if (!r.ip) return;
@@ -145,15 +159,16 @@
       }
 
       function renderAttendance() {
+        if (!db) return;
         const filter = document.getElementById('att-filter').value;
         const enriched = computeSignals();
         const flaggedCount = enriched.filter((r) => r.signal !== 'normal' || r.ipOverlap || r.outOfRange).length;
         const presentCount = enriched.filter((r) => r.status === 'present').length;
 
         document.getElementById('att-kpis').innerHTML = `
-          <div class="kpi-card"><span class="kpi-label">Tổng lượt điểm danh</span><span class="kpi-value" style="font-size:1.25rem;">${enriched.length}</span></div>
-          <div class="kpi-card"><span class="kpi-label">Có mặt hợp lệ</span><span class="kpi-value" style="font-size:1.25rem;color:var(--success);">${presentCount}</span></div>
-          <div class="kpi-card"><span class="kpi-label">Tín hiệu cần xem xét</span><span class="kpi-value" style="font-size:1.25rem;color:var(--warning);">${flaggedCount}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Tổng lượt điểm danh</span><span class="kpi-value kpi-value-sm">${enriched.length}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Có mặt hợp lệ</span><span class="kpi-value kpi-value-sm text-success">${presentCount}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Tín hiệu cần xem xét</span><span class="kpi-value kpi-value-sm text-warning">${flaggedCount}</span></div>
         `;
 
         const visible = filter === 'flagged'
@@ -161,14 +176,20 @@
           : enriched;
 
         if (!visible.length) {
-          document.getElementById('att-rows').innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Không có bản ghi phù hợp bộ lọc.</td></tr>`;
+          attTableWrap.classList.add('is-hidden');
+          attState.className = 'state-box is-empty';
+          attState.removeAttribute('role');
+          attState.textContent = 'Không có bản ghi phù hợp bộ lọc.';
           return;
         }
+
+        attState.className = 'is-hidden';
+        attTableWrap.classList.remove('is-hidden');
 
         document.getElementById('att-rows').innerHTML = visible.map((r) => {
           const badges = [];
           if (r.ipOverlap) badges.push('<span class="badge badge-warning">Trùng IP</span>');
-          if (r.outOfRange) badges.push(`<span class="badge badge-danger">Cách ${r.computedDist}m</span>`);
+          if (r.outOfRange) badges.push(`<span class="badge badge-danger">Cách ${Number(r.computedDist)}m</span>`);
           if (r.signal === 'normal' && !r.ipOverlap && !r.outOfRange) badges.push('<span class="badge badge-success">Hợp lệ</span>');
 
           const statusTag = r.status === 'present'
@@ -178,24 +199,24 @@
           return `
             <tr>
               <td>
-                <strong>${r.studentName}</strong>
-                <div style="font-size:0.78rem;color:var(--muted);">${r.studentCode || r.studentId} • ${r.className}</div>
+                <strong>${escapeHtml(r.studentName)}</strong>
+                <div class="text-xs text-muted">${escapeHtml(r.studentCode || r.studentId)} • ${escapeHtml(r.className)}</div>
               </td>
               <td>
-                <div style="font-size:0.84rem;">${r.session}</div>
-                <div style="font-size:0.75rem;color:var(--muted);">${r.time}</div>
+                <div class="text-sm">${escapeHtml(r.session)}</div>
+                <div class="text-xs text-muted">${escapeHtml(r.time)}</div>
               </td>
-              <td class="font-mono" style="font-size:0.82rem;">${r.ip || 'N/A'}</td>
-              <td class="font-mono" style="font-size:0.8rem;">
-                ${r.gps ? `${r.gps.lat.toFixed(4)}, ${r.gps.lng.toFixed(4)}<br/>(${r.computedDist}m)` : 'Không có GPS'}
+              <td class="font-mono text-sm">${escapeHtml(r.ip || 'N/A')}</td>
+              <td class="font-mono text-xs">
+                ${r.gps ? `${r.gps.lat.toFixed(4)}, ${r.gps.lng.toFixed(4)}<br/>(${Number(r.computedDist)}m)` : 'Không có GPS'}
               </td>
               <td>
                 <div class="flex flex-col gap-1">${statusTag}<div>${badges.join(' ')}</div></div>
               </td>
               <td>
                 <div class="flex gap-1 wrap">
-                  <button class="btn btn-soft btn-sm att-approve" data-id="${r.id}">Duyệt</button>
-                  <button class="btn btn-secondary btn-sm att-absent" data-id="${r.id}">Đánh vắng</button>
+                  <button type="button" class="btn btn-soft btn-sm att-approve" data-id="${escapeHtml(r.id)}">Duyệt</button>
+                  <button type="button" class="btn btn-secondary btn-sm att-absent" data-id="${escapeHtml(r.id)}">Đánh vắng</button>
                 </div>
               </td>
             </tr>
@@ -234,7 +255,7 @@
       function showSessionQR(sessionObj) {
         if (!sessionObj) return;
         document.getElementById('att-code-val').textContent = sessionObj.code;
-        document.getElementById('att-code-box').style.display = 'block';
+        document.getElementById('att-code-box').hidden = false;
         const payload = JSON.stringify({
           app: 'StatLens',
           code: sessionObj.code,
@@ -248,12 +269,13 @@
         }
       }
 
-      if (db.activeAttendanceSession) {
+      if (db?.activeAttendanceSession) {
         showSessionQR(db.activeAttendanceSession);
       }
 
       document.getElementById('att-session-form').addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!db) return;
         const code = Math.random().toString(36).substring(2, 8).toUpperCase();
         const sessionObj = {
           code,
@@ -294,7 +316,7 @@
 
       document.getElementById('att-filter').addEventListener('change', renderAttendance);
       document.getElementById('att-radius').addEventListener('input', renderAttendance);
-      renderAttendance();
+      if (db) renderAttendance();
     }
   </script>
 </body>

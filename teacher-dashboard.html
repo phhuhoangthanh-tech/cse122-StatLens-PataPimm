@@ -9,14 +9,19 @@
 </head>
 <body>
   <div id="app-shell">
-    <div id="page-content" style="display:none;">
-      <div class="grid grid-4 mb-4" id="gv-kpis"></div>
+    <div id="page-content">
+      <section class="grid grid-4 mb-4" id="gv-kpis" aria-label="Chỉ số giảng dạy">
+        <div class="state-box is-loading is-compact col-span-2" role="status" aria-live="polite">
+          <span class="state-spinner" aria-hidden="true"></span>
+          <span>Đang tải dữ liệu giảng viên...</span>
+        </div>
+      </section>
 
       <div class="grid grid-2 mb-4">
         <!-- Class & Student List -->
-        <div class="card">
+        <section class="card" aria-labelledby="gv-students-title">
           <div class="flex justify-between items-center wrap gap-2 mb-2">
-            <h2 class="card-title">Quản lý lớp &amp; Danh sách sinh viên</h2>
+            <h2 class="card-title" id="gv-students-title">Quản lý lớp &amp; Danh sách sinh viên</h2>
             <a href="./pages/teacher/teacher-progress.html" class="btn btn-soft btn-sm">📉 Xem tiến độ &amp; Cảnh báo</a>
           </div>
           <div class="table-wrap">
@@ -25,12 +30,12 @@
               <tbody id="gv-students"></tbody>
             </table>
           </div>
-        </div>
+        </section>
 
         <!-- Lesson Editor -->
-        <div class="card">
+        <section class="card" aria-labelledby="gv-editor-title">
           <div class="flex justify-between items-center wrap gap-2 mb-2">
-            <h2 class="card-title">Soạn &amp; Xuất bản bài giảng (Giáo trình)</h2>
+            <h2 class="card-title" id="gv-editor-title">Soạn &amp; Xuất bản bài giảng (Giáo trình)</h2>
             <a href="./pages/teacher/teacher-materials.html" class="btn btn-soft btn-sm">📚 Đăng PDF / Video</a>
           </div>
           <form id="lesson-editor-form">
@@ -48,11 +53,11 @@
             </div>
             <button type="submit" class="btn btn-primary btn-sm">Lưu &amp; Xuất bản lên Giáo trình</button>
           </form>
-        </div>
+        </section>
       </div>
 
-      <div class="card">
-        <h2 class="card-title mb-2">Công cụ giảng dạy chuyên sâu</h2>
+      <section class="card" aria-labelledby="gv-tools-title">
+        <h2 class="card-title mb-2" id="gv-tools-title">Công cụ giảng dạy chuyên sâu</h2>
         <div class="flex wrap gap-2">
           <a href="./pages/teacher/teacher-materials.html" class="btn btn-primary btn-sm">📚 Quản lý tài liệu (PDF / Video / Ghi chú)</a>
           <a href="./pages/teacher/teacher-progress.html" class="btn btn-primary btn-sm">📉 Bảng theo dõi tiến độ &amp; Cảnh báo SV</a>
@@ -62,13 +67,13 @@
           <a href="./pages/teacher/teacher-grading.html" class="btn btn-soft btn-sm">✅ Chấm bài &amp; Phản hồi</a>
           <a href="./pages/teacher/teacher-class-analysis.html" class="btn btn-soft btn-sm">📈 Phân tích năng lực lớp</a>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 
   <script type="module">
     import { requireRole, ensureDB, updateChapterContent } from './js/api.js';
-    import { renderAppShell, showToast, escapeHtml } from './js/main.js';
+    import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from './js/main.js';
 
     const user = requireRole(['lecturer', 'admin']);
     if (user) {
@@ -79,31 +84,39 @@
         subtitle: `${user.name} • ${user.department || 'Khoa Toán - Thống kê'}`
       });
 
-      const db = await ensureDB();
-      const students = db.users.filter((u) => u.role === 'student');
-      const pendingSubs = (db.submissions || []).filter((s) => s.status === 'pending').length;
-      const totalMats = (db.chapters || []).reduce((acc, ch) => acc + (ch.materials || []).filter((m) => m.status === 'published').length, 0);
+      let db = null;
+      try {
+        db = await ensureDB();
+        const students = db.users.filter((u) => u.role === 'student');
+        const pendingSubs = (db.submissions || []).filter((s) => s.status === 'pending').length;
+        const totalMats = (db.chapters || []).reduce((acc, ch) => acc + (ch.materials || []).filter((m) => m.status === 'published').length, 0);
 
-      document.getElementById('gv-kpis').innerHTML = `
-        <div class="kpi-card"><span class="kpi-label">Lớp phụ trách</span><span class="kpi-value">${(db.classes || []).length}</span></div>
-        <div class="kpi-card"><span class="kpi-label">Sinh viên (Demo)</span><span class="kpi-value">${students.length}</span></div>
-        <div class="kpi-card"><span class="kpi-label">Tài liệu đã xuất bản</span><span class="kpi-value">${totalMats}</span></div>
-        <div class="kpi-card"><span class="kpi-label">Bài nộp chờ chấm</span><span class="kpi-value" style="color:var(--warning);">${pendingSubs}</span></div>
-      `;
+        document.getElementById('gv-kpis').innerHTML = `
+          <div class="kpi-card"><span class="kpi-label">Lớp phụ trách</span><span class="kpi-value">${(db.classes || []).length}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Sinh viên (Demo)</span><span class="kpi-value">${students.length}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Tài liệu đã xuất bản</span><span class="kpi-value">${totalMats}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Bài nộp chờ chấm</span><span class="kpi-value text-warning">${pendingSubs}</span></div>
+        `;
 
-      document.getElementById('gv-students').innerHTML = students.map((sv) => `
-        <tr>
-          <td class="font-mono">${escapeHtml(sv.code)}</td>
-          <td><strong>${escapeHtml(sv.name)}</strong></td>
-          <td>${escapeHtml(sv.className)}</td>
-          <td class="font-mono">${Number(sv.attendanceScore ?? 0).toFixed(1)}</td>
-          <td class="font-mono">${Number(sv.assignmentScore ?? 0).toFixed(1)}</td>
-          <td class="font-mono">${Number(sv.quizScore ?? 0).toFixed(1)}</td>
-        </tr>
-      `).join('');
+        document.getElementById('gv-students').innerHTML = students.length
+          ? students.map((sv) => `
+            <tr>
+              <td class="font-mono">${escapeHtml(sv.code)}</td>
+              <td><strong>${escapeHtml(sv.name)}</strong></td>
+              <td>${escapeHtml(sv.className)}</td>
+              <td class="font-mono">${Number(sv.attendanceScore ?? 0).toFixed(1)}</td>
+              <td class="font-mono">${Number(sv.assignmentScore ?? 0).toFixed(1)}</td>
+              <td class="font-mono">${Number(sv.quizScore ?? 0).toFixed(1)}</td>
+            </tr>
+          `).join('')
+          : '<tr><td colspan="6" class="text-center text-muted">Chưa có sinh viên nào trong danh sách.</td></tr>';
+      } catch {
+        document.getElementById('gv-kpis').innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu giảng dạy.');
+        showToast('Lỗi tải dữ liệu giảng viên.', 'danger');
+      }
 
       const chapSel = document.getElementById('le-chap');
-      (db.chapters || []).forEach((c) => {
+      (db?.chapters || []).forEach((c) => {
         const opt = document.createElement('option');
         opt.value = c.id;
         opt.textContent = `${c.code}: ${c.title}`;
@@ -111,7 +124,7 @@
       });
 
       function loadChapterIntoEditor() {
-        const ch = db.chapters.find((c) => c.id === parseInt(chapSel.value, 10));
+        const ch = (db?.chapters || []).find((c) => c.id === parseInt(chapSel.value, 10));
         if (ch) {
           document.getElementById('le-theory').value = ch.theory;
           document.getElementById('le-example').value = ch.example;

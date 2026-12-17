@@ -6,42 +6,27 @@
   <title>Theo dõi tiến độ &amp; Cảnh báo Sinh viên — StatLens</title>
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
-  <style>
-    .heatmap-cell {
-      text-align: center;
-      border-radius: 6px;
-      padding: 0.35rem 0.25rem;
-      font-size: 0.76rem;
-      line-height: 1.25;
-      min-width: 68px;
-      border: 1px solid rgba(15, 23, 42, 0.06);
-    }
-    .heatmap-col-active {
-      outline: 2px solid var(--primary);
-      outline-offset: -2px;
-    }
-  </style>
 </head>
 <body>
   <div id="app-shell">
-    <div id="page-content" style="display:none;">
-      <div class="notebook-callout warning mb-4" style="font-size:0.86rem;">
+    <div id="page-content">
+      <div class="notebook-callout warning mb-4 callout-sm">
         <strong>Dữ liệu Demo (12 sinh viên mẫu lớp 23CT1 &amp; 23CT2):</strong> Bảng theo dõi tổng hợp dữ liệu mẫu kèm các thao tác đọc PDF, tính thời gian học và làm bài tập mới nhất của sinh viên trên trình duyệt (<code>LocalStorage</code>). Bảng xếp hạng chỉ hiển thị ở giao diện Giảng viên / Quản trị viên.
       </div>
 
       <!-- Bộ lọc & Xuất CSV -->
-      <div class="card mb-4">
+      <section class="card mb-4" aria-label="Bộ lọc và thao tác">
         <div class="flex justify-between items-center wrap gap-3">
           <div class="flex wrap gap-2 items-center">
             <div>
-              <label class="form-label" for="prog-class-filter" style="font-size:0.78rem;">Lọc theo lớp</label>
-              <select id="prog-class-filter" class="form-control" style="width:auto;min-width:160px;">
+              <label class="form-label form-label-sm" for="prog-class-filter">Lọc theo lớp</label>
+              <select id="prog-class-filter" class="form-control filter-select-auto">
                 <option value="all">Tất cả lớp</option>
               </select>
             </div>
             <div>
-              <label class="form-label" for="prog-chap-filter" style="font-size:0.78rem;">Lọc theo chương</label>
-              <select id="prog-chap-filter" class="form-control" style="width:auto;min-width:220px;">
+              <label class="form-label form-label-sm" for="prog-chap-filter">Lọc theo chương</label>
+              <select id="prog-chap-filter" class="form-control filter-select-wide">
                 <option value="all">Tất cả 8 chương (Tổng hợp)</option>
               </select>
             </div>
@@ -51,82 +36,107 @@
             <button type="button" id="btn-export-csv" class="btn btn-primary btn-sm">⬇️ Xuất CSV (UTF-8 BOM)</button>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- KPIs -->
-      <div class="grid grid-4 mb-4" id="prog-kpis"></div>
+      <section class="grid grid-4 mb-4" id="prog-kpis" aria-label="Chỉ số tổng quan">
+        <div class="state-box is-loading is-compact col-span-2" role="status" aria-live="polite">
+          <span class="state-spinner" aria-hidden="true"></span>
+          <span>Đang tải chỉ số tiến độ...</span>
+        </div>
+      </section>
 
       <!-- Top 5 đọc nhiều & Top 5 đọc ít -->
       <div class="grid grid-2 mb-4">
-        <div class="card">
+        <section class="card" aria-labelledby="top-high-title">
           <div class="flex justify-between items-center mb-2">
-            <h2 class="card-title">🏆 Top 5 sinh viên đọc nhiều nhất</h2>
+            <h2 class="card-title" id="top-high-title">🏆 Top 5 sinh viên đọc nhiều nhất</h2>
             <span class="badge badge-success">Chỉ GV thấy</span>
           </div>
-          <div id="top-high-wrap"></div>
-        </div>
+          <div id="top-high-wrap">
+            <div class="state-box is-loading is-compact" role="status">
+              <span class="state-spinner" aria-hidden="true"></span>
+              <span>Đang tải xếp hạng...</span>
+            </div>
+          </div>
+        </section>
 
-        <div class="card">
+        <section class="card" aria-labelledby="top-low-title">
           <div class="flex justify-between items-center mb-2">
-            <h2 class="card-title">⚠️ Top 5 sinh viên đọc ít nhất (gồm chưa đọc)</h2>
+            <h2 class="card-title" id="top-low-title">⚠️ Top 5 sinh viên đọc ít nhất (gồm chưa đọc)</h2>
             <span class="badge badge-warning">Chỉ GV thấy</span>
           </div>
-          <div id="top-low-wrap"></div>
-        </div>
+          <div id="top-low-wrap">
+            <div class="state-box is-loading is-compact" role="status">
+              <span class="state-spinner" aria-hidden="true"></span>
+              <span>Đang tải xếp hạng...</span>
+            </div>
+          </div>
+        </section>
       </div>
 
       <!-- Cảnh báo sinh viên cần hỗ trợ -->
-      <div class="card mb-4">
+      <section class="card mb-4" aria-labelledby="at-risk-title">
         <div class="flex justify-between items-center wrap gap-2 mb-3">
           <div>
-            <h2 class="card-title">🚨 Sinh viên cần hỗ trợ</h2>
+            <h2 class="card-title" id="at-risk-title">🚨 Sinh viên cần hỗ trợ</h2>
             <p class="card-subtitle">Điều kiện cảnh báo: ≥ 7 ngày không học (hoặc chưa học), đọc &lt; 30% số trang, hoặc điểm quiz &lt; 5.</p>
           </div>
           <span class="badge badge-danger font-mono" id="at-risk-badge">0 sinh viên</span>
         </div>
-        <div id="at-risk-wrap"></div>
-      </div>
-
-      <!-- Bản đồ nhiệt Sinh viên x 8 Chương -->
-      <div class="card mb-4">
-        <div class="flex justify-between items-center wrap gap-2 mb-3">
-          <div>
-            <h2 class="card-title">🗺️ Bản đồ nhiệt tiến độ (Sinh viên × 8 Chương)</h2>
-            <p class="card-subtitle">Hiển thị tỷ lệ % trang PDF đã xem, thời gian đọc (phút) và trạng thái hoàn thành (✓).</p>
-          </div>
-          <div class="flex wrap gap-1" style="font-size:0.75rem;">
-            <span class="badge" style="background:#F1F5F9;color:#475569;">Chưa đọc (0%)</span>
-            <span class="badge" style="background:#FEF3C7;color:#92400E;">Đọc ít (&lt;30%)</span>
-            <span class="badge" style="background:#DBEAFE;color:#1E40AF;">Đang học (30–79%)</span>
-            <span class="badge" style="background:#D1FAE5;color:#065F46;">Tốt / Hoàn thành</span>
+        <div id="at-risk-wrap">
+          <div class="state-box is-loading is-compact" role="status">
+            <span class="state-spinner" aria-hidden="true"></span>
+            <span>Đang phân tích cảnh báo...</span>
           </div>
         </div>
-        <div class="table-wrap" id="heatmap-wrap"></div>
-      </div>
+      </section>
+
+      <!-- Bản đồ nhiệt Sinh viên x 8 Chương -->
+      <section class="card mb-4" aria-labelledby="heatmap-title">
+        <div class="flex justify-between items-center wrap gap-2 mb-3">
+          <div>
+            <h2 class="card-title" id="heatmap-title">🗺️ Bản đồ nhiệt tiến độ (Sinh viên × 8 Chương)</h2>
+            <p class="card-subtitle">Hiển thị tỷ lệ % trang PDF đã xem, thời gian đọc (phút) và trạng thái hoàn thành (✓).</p>
+          </div>
+          <div class="flex wrap gap-1 text-xs">
+            <span class="badge badge-heat-none">Chưa đọc (0%)</span>
+            <span class="badge badge-heat-low">Đọc ít (&lt;30%)</span>
+            <span class="badge badge-heat-mid">Đang học (30–79%)</span>
+            <span class="badge badge-heat-high">Tốt / Hoàn thành</span>
+          </div>
+        </div>
+        <div class="table-wrap" id="heatmap-wrap">
+          <div class="state-box is-loading is-compact" role="status">
+            <span class="state-spinner" aria-hidden="true"></span>
+            <span>Đang dựng bản đồ nhiệt...</span>
+          </div>
+        </div>
+      </section>
 
       <!-- So sánh 2 lớp + Error DNA + Thắc mắc dưới chương -->
       <div class="grid grid-2 mb-4">
-        <div class="card">
-          <h2 class="card-title mb-3">⚖️ So sánh tiến độ lớp 23CT1 &amp; 23CT2</h2>
+        <section class="card" aria-labelledby="class-compare-title">
+          <h2 class="card-title mb-3" id="class-compare-title">⚖️ So sánh tiến độ lớp 23CT1 &amp; 23CT2</h2>
           <div id="class-compare-wrap"></div>
-        </div>
+        </section>
 
-        <div class="card">
-          <h2 class="card-title mb-3">🧬 Lỗi phổ biến &amp; Thắc mắc theo chương</h2>
+        <section class="card" aria-labelledby="error-dna-title">
+          <h2 class="card-title mb-3" id="error-dna-title">🧬 Lỗi phổ biến &amp; Thắc mắc theo chương</h2>
           <div id="error-dna-summary" class="mb-3"></div>
-          <h3 style="font-size:0.92rem;margin-bottom:0.5rem;">💬 Câu hỏi / Báo chưa hiểu từ sinh viên</h3>
+          <h3 class="section-subhead">💬 Câu hỏi / Báo chưa hiểu từ sinh viên</h3>
           <div id="qa-teacher-list" class="flex-col gap-2"></div>
-        </div>
+        </section>
       </div>
     </div>
   </div>
 
   <!-- Modal gửi nhắc nhở -->
-  <div class="modal-overlay" id="remind-modal" style="display:none;">
-    <div class="modal-box">
+  <div class="modal-overlay" id="remind-modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="remind-modal-title">
       <div class="flex justify-between items-center mb-3">
-        <h3 style="margin:0;" id="remind-modal-title">Gửi nhắc nhở học tập</h3>
-        <button type="button" id="remind-close" class="btn btn-secondary btn-sm">✕</button>
+        <h3 class="m-0" id="remind-modal-title">Gửi nhắc nhở học tập</h3>
+        <button type="button" id="remind-close" class="btn btn-secondary btn-sm" aria-label="Đóng hộp thoại">✕</button>
       </div>
       <form id="remind-form">
         <input type="hidden" id="remind-mode" value="single" />
@@ -152,7 +162,7 @@
       requireRole, ensureDB, getAllStudentProgress,
       sendStudentNotification, getChapterQuestions, replyChapterQuestion
     } from '../../js/api.js';
-    import { renderAppShell, showToast, escapeHtml } from '../../js/main.js';
+    import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from '../../js/main.js';
 
     const user = requireRole(['lecturer', 'admin']);
     if (user) {
@@ -163,23 +173,34 @@
         subtitle: 'Xếp hạng đọc, bản đồ nhiệt 8 chương, phát hiện sinh viên cần hỗ trợ & xuất CSV'
       });
 
-      const db = await ensureDB();
       const classFilter = document.getElementById('prog-class-filter');
       const chapFilter = document.getElementById('prog-chap-filter');
+      let db = null;
 
-      (db.classes || []).forEach((c) => {
-        const opt = document.createElement('option');
-        opt.value = c.id;
-        opt.textContent = c.name;
-        classFilter.appendChild(opt);
-      });
+      try {
+        db = await ensureDB();
+        (db.classes || []).forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = c.name;
+          classFilter.appendChild(opt);
+        });
 
-      (db.chapters || []).forEach((c) => {
-        const opt = document.createElement('option');
-        opt.value = String(c.id);
-        opt.textContent = `${c.code}: ${c.shortTitle}`;
-        chapFilter.appendChild(opt);
-      });
+        (db.chapters || []).forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = String(c.id);
+          opt.textContent = `${c.code}: ${c.shortTitle}`;
+          chapFilter.appendChild(opt);
+        });
+      } catch {
+        const errHtml = stateBoxHtml('error', 'Không tải được dữ liệu tiến độ sinh viên. Vui lòng thử lại.');
+        document.getElementById('prog-kpis').innerHTML = errHtml;
+        document.getElementById('top-high-wrap').innerHTML = errHtml;
+        document.getElementById('top-low-wrap').innerHTML = errHtml;
+        document.getElementById('at-risk-wrap').innerHTML = errHtml;
+        document.getElementById('heatmap-wrap').innerHTML = errHtml;
+        showToast('Lỗi tải dữ liệu tiến độ.', 'danger');
+      }
 
       function formatMinutes(sec) {
         const s = Math.max(0, Math.round(sec || 0));
@@ -317,7 +338,7 @@
                     <td class="font-mono"><strong>${i + 1}</strong></td>
                     <td>
                       <strong>${escapeHtml(r.student.name)}</strong>
-                      <div class="font-mono" style="font-size:0.75rem;color:var(--muted);">${escapeHtml(r.student.code)}</div>
+                      <div class="font-mono text-xs text-muted">${escapeHtml(r.student.code)}</div>
                     </td>
                     <td>${escapeHtml(r.student.className)}</td>
                     <td class="font-mono">${formatMinutes(r.readingSeconds)}</td>
@@ -341,11 +362,11 @@
           mode === 'bulk' ? `Gửi nhắc nhở nhóm cần hỗ trợ (${currentAtRisk.length} SV)` : `Gửi nhắc nhở tới ${studentName}`;
         document.getElementById('remind-title').value = defaultTitle;
         document.getElementById('remind-msg').value = defaultMsg;
-        document.getElementById('remind-modal').style.display = 'flex';
+        document.getElementById('remind-modal').hidden = false;
       }
 
       function closeReminderModal() {
-        document.getElementById('remind-modal').style.display = 'none';
+        document.getElementById('remind-modal').hidden = true;
       }
       document.getElementById('remind-close').addEventListener('click', closeReminderModal);
       document.getElementById('remind-cancel').addEventListener('click', closeReminderModal);
@@ -390,6 +411,7 @@
       });
 
       function renderAll() {
+        if (!db) return;
         const cls = classFilter.value;
         const chap = chapFilter.value;
         const progressMap = getAllStudentProgress();
@@ -407,8 +429,8 @@
         document.getElementById('prog-kpis').innerHTML = `
           <div class="kpi-card"><span class="kpi-label">Sinh viên đang theo dõi</span><span class="kpi-value">${n}</span><span class="kpi-meta">${cls === 'all' ? 'Cả 2 lớp 23CT1 & 23CT2' : 'Lớp ' + escapeHtml(cls)}</span></div>
           <div class="kpi-card"><span class="kpi-label">Thời gian đọc TB</span><span class="kpi-value">${avgMin} phút</span><span class="kpi-meta">Chỉ đếm khi tab hiển thị &amp; tương tác</span></div>
-          <div class="kpi-card"><span class="kpi-label">% Trang đã xem TB</span><span class="kpi-value" style="color:var(--primary);">${avgPct}%</span><span class="kpi-meta">${chap === 'all' ? 'Trung bình 8 chương' : 'Chương ' + escapeHtml(chap)}</span></div>
-          <div class="kpi-card"><span class="kpi-label">Sinh viên cần hỗ trợ</span><span class="kpi-value" style="color:var(--danger);">${currentAtRisk.length}</span><span class="kpi-meta">≥7 ngày nghỉ / &lt;30% / Quiz &lt;5</span></div>
+          <div class="kpi-card"><span class="kpi-label">% Trang đã xem TB</span><span class="kpi-value text-primary">${avgPct}%</span><span class="kpi-meta">${chap === 'all' ? 'Trung bình 8 chương' : 'Chương ' + escapeHtml(chap)}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Sinh viên cần hỗ trợ</span><span class="kpi-value text-danger">${currentAtRisk.length}</span><span class="kpi-meta">≥7 ngày nghỉ / &lt;30% / Quiz &lt;5</span></div>
         `;
 
         // Top 5 đọc nhiều & đọc ít
@@ -431,11 +453,11 @@
                     <tr>
                       <td>
                         <strong>${escapeHtml(r.student.name)}</strong>
-                        <div class="font-mono" style="font-size:0.76rem;color:var(--muted);">${escapeHtml(r.student.code)}</div>
+                        <div class="font-mono text-xs text-muted">${escapeHtml(r.student.code)}</div>
                       </td>
                       <td>${escapeHtml(r.student.className)}</td>
-                      <td style="font-size:0.82rem;">${escapeHtml(formatLastStudied(r.lastStudiedAt))}</td>
-                      <td class="font-mono" style="font-size:0.82rem;">${r.readPct}% • ${formatMinutes(r.readingSeconds)}</td>
+                      <td class="text-sm">${escapeHtml(formatLastStudied(r.lastStudiedAt))}</td>
+                      <td class="font-mono text-sm">${r.readPct}% • ${formatMinutes(r.readingSeconds)}</td>
                       <td class="font-mono">${r.quizScore !== null ? r.quizScore.toFixed(1) : '—'}</td>
                       <td>
                         <div class="flex wrap gap-1">
@@ -451,7 +473,7 @@
               </table>
             </div>
           `
-          : '<div class="state-box">Không có sinh viên nào rơi vào ngưỡng cảnh báo trong bộ lọc hiện tại.</div>';
+          : stateBoxHtml('empty', 'Không có sinh viên nào rơi vào ngưỡng cảnh báo trong bộ lọc hiện tại.');
 
         document.querySelectorAll('.btn-remind-one').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -474,8 +496,8 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th style="min-width:170px;">Sinh viên</th>
-                  ${chapters.map((c) => `<th style="text-align:center;" class="${String(c.id) === String(chap) ? 'heatmap-col-active' : ''}">${escapeHtml(c.code)}</th>`).join('')}
+                  <th class="heatmap-th-student">Sinh viên</th>
+                  ${chapters.map((c) => `<th class="heatmap-th-chap ${String(c.id) === String(chap) ? 'heatmap-col-active' : ''}">${escapeHtml(c.code)}</th>`).join('')}
                 </tr>
               </thead>
               <tbody>
@@ -483,7 +505,7 @@
                   <tr>
                     <td>
                       <strong>${escapeHtml(r.student.name)}</strong>
-                      <div class="font-mono" style="font-size:0.75rem;color:var(--muted);">${escapeHtml(r.student.code)} • ${escapeHtml(r.student.className)}</div>
+                      <div class="font-mono text-xs text-muted">${escapeHtml(r.student.code)} • ${escapeHtml(r.student.className)}</div>
                     </td>
                     ${chapters.map((c) => {
                       const cp = r.progress?.chapterProgress?.[String(c.id)] || {};
@@ -492,17 +514,16 @@
                       const pct = totalP ? Math.round((viewedP / totalP) * 100) : 0;
                       const mins = Math.round((Number(cp.readingSeconds) || 0) / 60);
                       const done = Boolean(cp.completed);
-                      let bg = '#F1F5F9';
-                      let fg = '#475569';
-                      if (done || pct >= 80) { bg = '#D1FAE5'; fg = '#065F46'; }
-                      else if (pct >= 30) { bg = '#DBEAFE'; fg = '#1E40AF'; }
-                      else if (pct > 0 || mins > 0) { bg = '#FEF3C7'; fg = '#92400E'; }
+                      let heatCls = 'is-none';
+                      if (done || pct >= 80) heatCls = 'is-high';
+                      else if (pct >= 30) heatCls = 'is-mid';
+                      else if (pct > 0 || mins > 0) heatCls = 'is-low';
                       const tip = `${c.code}: Đã xem ${viewedP}/${totalP} trang (${pct}%), đọc ${formatMinutes(cp.readingSeconds)}, Quiz: ${cp.quizScore !== null && cp.quizScore !== undefined ? cp.quizScore : 'chưa làm'}`;
                       return `
-                        <td style="padding:0.35rem;" class="${String(c.id) === String(chap) ? 'heatmap-col-active' : ''}">
-                          <div class="heatmap-cell" style="background:${bg};color:${fg};" title="${escapeHtml(tip)}">
-                            <div class="font-mono" style="font-weight:700;">${pct}%${done ? ' ✓' : ''}</div>
-                            <div style="font-size:0.7rem;opacity:0.85;">${mins}p</div>
+                        <td class="heatmap-td ${String(c.id) === String(chap) ? 'heatmap-col-active' : ''}">
+                          <div class="heatmap-cell ${heatCls}" title="${escapeHtml(tip)}">
+                            <div class="font-mono heatmap-pct">${pct}%${done ? ' ✓' : ''}</div>
+                            <div class="heatmap-mins">${mins}p</div>
                           </div>
                         </td>
                       `;
@@ -512,7 +533,7 @@
               </tbody>
             </table>
           `
-          : '<div class="state-box">Chưa có sinh viên nào trong lớp đã chọn.</div>';
+          : stateBoxHtml('empty', 'Chưa có sinh viên nào trong lớp đã chọn.');
 
         // So sánh 2 lớp 23CT1 & 23CT2
         const allStudents = (db.users || []).filter((u) => u.role === 'student');
@@ -527,25 +548,27 @@
           return { cls: c, cnt, avgP, avgM, avgQ, riskCnt };
         });
 
-        document.getElementById('class-compare-wrap').innerHTML = `
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead><tr><th>Lớp</th><th>Sĩ số</th><th>% Đọc TB</th><th>Đọc TB</th><th>Quiz TB</th><th>Cần hỗ trợ</th></tr></thead>
-              <tbody>
-                ${classesStats.map((cs) => `
-                  <tr>
-                    <td><strong>${escapeHtml(cs.cls.id)}</strong></td>
-                    <td class="font-mono">${cs.cnt}</td>
-                    <td class="font-mono">${cs.avgP}%</td>
-                    <td class="font-mono">${cs.avgM} phút</td>
-                    <td class="font-mono">${cs.avgQ}</td>
-                    <td><span class="badge ${cs.riskCnt > 0 ? 'badge-warning' : 'badge-success'}">${cs.riskCnt} SV</span></td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        `;
+        document.getElementById('class-compare-wrap').innerHTML = classesStats.length
+          ? `
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Lớp</th><th>Sĩ số</th><th>% Đọc TB</th><th>Đọc TB</th><th>Quiz TB</th><th>Cần hỗ trợ</th></tr></thead>
+                <tbody>
+                  ${classesStats.map((cs) => `
+                    <tr>
+                      <td><strong>${escapeHtml(cs.cls.id)}</strong></td>
+                      <td class="font-mono">${cs.cnt}</td>
+                      <td class="font-mono">${cs.avgP}%</td>
+                      <td class="font-mono">${cs.avgM} phút</td>
+                      <td class="font-mono">${cs.avgQ}</td>
+                      <td><span class="badge ${cs.riskCnt > 0 ? 'badge-warning' : 'badge-success'}">${cs.riskCnt} SV</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `
+          : stateBoxHtml('empty', 'Chưa có dữ liệu so sánh lớp.');
 
         // Error DNA tổng hợp & Thắc mắc dưới chương
         const errCounts = {};
@@ -557,27 +580,27 @@
         const sortedErr = Object.entries(errCounts).sort((a, b) => b[1] - a[1]);
         document.getElementById('error-dna-summary').innerHTML = sortedErr.length
           ? `<div class="flex wrap gap-1">${sortedErr.map(([t, c]) => `<span class="badge badge-danger">${escapeHtml(t)}: ${c}</span>`).join('')}</div>`
-          : '<div style="font-size:0.85rem;color:var(--muted);">Chưa ghi nhận lỗi sai Error DNA nào.</div>';
+          : '<div class="text-sm text-muted">Chưa ghi nhận lỗi sai Error DNA nào.</div>';
 
         const qList = getChapterQuestions();
         document.getElementById('qa-teacher-list').innerHTML = qList.length
           ? qList.slice(0, 5).map((q) => `
-            <div class="notebook-callout ${q.type === 'confused' ? 'warning' : ''}" style="margin:0;padding:0.7rem;">
-              <div style="font-size:0.76rem;color:var(--muted);">
+            <div class="notebook-callout qa-item ${q.type === 'confused' ? 'warning' : ''}">
+              <div class="text-xs text-muted">
                 <strong>Chương ${Number(q.chapterId)}</strong> • ${escapeHtml(q.studentName)} (${escapeHtml(q.className)})
                 ${q.type === 'confused' ? '<span class="badge badge-warning">Chưa hiểu</span>' : ''}
               </div>
-              <div style="font-size:0.86rem;margin:0.2rem 0;">${escapeHtml(q.content)}</div>
+              <div class="qa-question-text">${escapeHtml(q.content)}</div>
               ${q.reply
-                ? `<div style="font-size:0.82rem;color:var(--primary);"><strong>Đã trả lời:</strong> ${escapeHtml(q.reply)}</div>`
+                ? `<div class="qa-reply-text"><strong>Đã trả lời:</strong> ${escapeHtml(q.reply)}</div>`
                 : `<div class="flex gap-1 mt-1">
-                    <input type="text" class="form-control qa-reply-inp" data-qid="${escapeHtml(q.id)}" placeholder="Nhập phản hồi..." style="padding:0.3rem 0.5rem;font-size:0.82rem;" />
+                    <input type="text" class="form-control form-control-compact qa-reply-inp" data-qid="${escapeHtml(q.id)}" placeholder="Nhập phản hồi..." aria-label="Phản hồi cho ${escapeHtml(q.studentName)}" />
                     <button type="button" class="btn btn-primary btn-sm qa-reply-btn" data-qid="${escapeHtml(q.id)}">Trả lời</button>
                   </div>`
               }
             </div>
           `).join('')
-          : '<div style="font-size:0.85rem;color:var(--muted);">Chưa có câu hỏi nào từ sinh viên.</div>';
+          : '<div class="text-sm text-muted">Chưa có câu hỏi nào từ sinh viên.</div>';
 
         document.querySelectorAll('.qa-reply-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -655,7 +678,7 @@
 
       classFilter.addEventListener('change', renderAll);
       chapFilter.addEventListener('change', renderAll);
-      renderAll();
+      if (db) renderAll();
     }
   </script>
 </body>

@@ -14,12 +14,12 @@
 <body>
   <header id="public-header"></header>
 
-  <main class="app-content" style="max-width:560px;margin:2rem auto;">
-    <div class="card" style="box-shadow:var(--shadow-md);">
+  <main class="app-content narrow-main">
+    <section class="card card-elevated" aria-labelledby="login-title">
       <div class="flex items-center gap-3 mb-3">
         <div id="login-logo"></div>
         <div>
-          <h1 style="font-size:1.35rem;margin:0;">Đăng nhập StatLens</h1>
+          <h1 class="auth-title" id="login-title">Đăng nhập StatLens</h1>
           <p class="card-subtitle">Học thống kê bằng cách nhìn, thực hành và khám phá.</p>
         </div>
       </div>
@@ -29,7 +29,7 @@
         <a href="./register.html" class="auth-switch-link is-register">Đăng ký</a>
       </div>
 
-      <div class="notebook-callout warning" style="font-size:0.83rem;">
+      <div class="notebook-callout warning callout-sm">
         <strong>Đăng nhập demo:</strong> không có mật khẩu và không có máy chủ xác thực. Phân quyền chạy trên trình duyệt (LocalStorage) để minh họa đồ án, nên đừng nhập thông tin thật.
       </div>
 
@@ -50,11 +50,11 @@
           <label class="form-label" for="sv-class">Lớp</label>
           <input id="sv-class" class="form-control" type="text" value="23CT1" placeholder="VD: 23CT1" required />
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;min-height:44px;">Đăng nhập Sinh viên</button>
+        <button type="submit" class="btn btn-primary btn-auth-full">Đăng nhập Sinh viên</button>
       </form>
 
       <!-- Tab 2: Giảng viên -->
-      <form id="form-lecturer" class="role-form" style="display:none;">
+      <form id="form-lecturer" class="role-form" hidden>
         <div class="form-group">
           <label class="form-label" for="gv-code">Mã giảng viên</label>
           <input id="gv-code" class="form-control" type="text" value="GV001" placeholder="VD: GV001" required />
@@ -64,23 +64,23 @@
           <label class="form-label" for="gv-phone">Số điện thoại</label>
           <input id="gv-phone" class="form-control" type="tel" value="0912345678" placeholder="VD: 0912345678" required />
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;min-height:44px;">Đăng nhập Giảng viên</button>
+        <button type="submit" class="btn btn-primary btn-auth-full">Đăng nhập Giảng viên</button>
       </form>
 
       <!-- Tab 3: Quản trị viên -->
-      <div id="form-admin" class="role-form" style="display:none;">
-        <div class="notebook-callout violet" style="font-size:0.85rem;">
+      <div id="form-admin" class="role-form" hidden>
+        <div class="notebook-callout violet callout-sm">
           <strong>GitHub Demo Authentication:</strong> Chưa kết nối OAuth GitHub thật. Nút bên dưới mô phỏng phiên đăng nhập Quản trị viên (<code>statlens-admin-demo</code>).
         </div>
         <div class="form-group">
           <label class="form-label" for="admin-handle">Tài khoản GitHub Demo</label>
           <input id="admin-handle" class="form-control" type="text" value="statlens-admin-demo" />
         </div>
-        <button id="btn-admin-github" type="button" class="btn btn-primary" style="width:100%;min-height:44px;background:#111827;">
+        <button id="btn-admin-github" type="button" class="btn btn-github-demo">
           Đăng nhập bằng GitHub (Demo)
         </button>
       </div>
-    </div>
+    </section>
   </main>
 
   <script type="module">
@@ -113,7 +113,7 @@
         btn.classList.add('active');
         const role = btn.dataset.role;
         Object.entries(forms).forEach(([k, el]) => {
-          if (el) el.style.display = k === role ? 'block' : 'none';
+          if (el) el.hidden = k !== role;
         });
       });
     });

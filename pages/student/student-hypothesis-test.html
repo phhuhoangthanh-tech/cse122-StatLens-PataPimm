@@ -16,7 +16,7 @@
 </head>
 <body>
   <div id="app-shell">
-    <div id="page-content" style="display:none;">
+    <div id="page-content">
       <div class="tool">
         <form class="sv-sheet" id="ht-form" novalidate aria-labelledby="ht-in-title">
           <h2 id="ht-in-title">Bài toán</h2>
@@ -55,21 +55,27 @@
             <span class="form-hint" id="ht-sigma-hint">Để trống nếu đề không cho σ.</span>
           </div>
           <p class="form-error" id="ht-error" role="alert"></p>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Chạy kiểm định</button>
+          <button type="submit" class="btn btn-primary w-full">Chạy kiểm định</button>
         </form>
 
-        <div id="ht-out">
-          <section class="sv-sheet" aria-labelledby="ht-verdict">
-            <h2 id="ht-verdict"></h2>
-            <p class="verdict" id="ht-reading"></p>
-            <div id="ht-curve"></div>
-            <p class="sv-hint" id="ht-caption"></p>
-            <dl class="facts" id="ht-facts"></dl>
-          </section>
-          <section class="sv-sheet" aria-labelledby="ht-steps-title">
-            <h2 id="ht-steps-title">Lời giải từng bước</h2>
-            <ol class="calc-steps" id="ht-steps"></ol>
-          </section>
+        <div>
+          <div id="ht-state" class="state-box is-loading" role="status" aria-live="polite">
+            <span class="state-spinner" aria-hidden="true"></span>
+            <span>Đang chuẩn bị dữ liệu kiểm định...</span>
+          </div>
+          <div id="ht-out" hidden>
+            <section class="sv-sheet" aria-labelledby="ht-verdict">
+              <h2 id="ht-verdict"></h2>
+              <p class="verdict" id="ht-reading"></p>
+              <div id="ht-curve"></div>
+              <p class="sv-hint" id="ht-caption"></p>
+              <dl class="facts" id="ht-facts"></dl>
+            </section>
+            <section class="sv-sheet" aria-labelledby="ht-steps-title">
+              <h2 id="ht-steps-title">Lời giải từng bước</h2>
+              <ol class="calc-steps" id="ht-steps"></ol>
+            </section>
+          </div>
         </div>
       </div>
     </div>
@@ -103,7 +109,17 @@
       const formula = (t) => `<div class="side-formula" data-katex="${escapeHtml(t)}" data-display="true">${escapeHtml(t)}</div>`;
 
       function run() {
-        const parsed = parseDatasetInput($('ht-data').value);
+        const rawData = $('ht-data').value.trim();
+        const stateEl = $('ht-state');
+        if (!rawData) {
+          $('ht-error').textContent = '';
+          $('ht-out').hidden = true;
+          stateEl.className = 'state-box is-empty';
+          stateEl.removeAttribute('role');
+          stateEl.textContent = 'Nhập hoặc chọn một bộ dữ liệu mẫu để bắt đầu kiểm định giả thuyết.';
+          return;
+        }
+        const parsed = parseDatasetInput(rawData);
         const mu0 = parseFloat($('ht-mu0').value);
         const sigmaRaw = $('ht-sigma').value.trim();
         const alpha = parseFloat($('ht-alpha').value);
@@ -119,7 +135,13 @@
         }
         $('ht-error').textContent = error;
         $('ht-out').hidden = Boolean(error);
-        if (error) return;
+        if (error) {
+          stateEl.className = 'state-box is-error';
+          stateEl.setAttribute('role', 'alert');
+          stateEl.textContent = error;
+          return;
+        }
+        stateEl.className = 'is-hidden';
 
         const q = 1 - (tail === 'two' ? alpha / 2 : alpha);
         const crit = r.useZ ? normalQuantile(q) : studentTQuantile(q, r.df);

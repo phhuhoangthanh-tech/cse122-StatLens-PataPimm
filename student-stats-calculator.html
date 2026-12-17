@@ -16,7 +16,7 @@
 </head>
 <body>
   <div id="app-shell">
-    <div id="page-content" style="display:none;">
+    <div id="page-content">
       <div class="tool">
         <form class="sv-sheet" id="calc-form" novalidate aria-labelledby="calc-in-title">
           <h2 id="calc-in-title">Dữ liệu</h2>
@@ -43,10 +43,12 @@
             <span class="form-hint" id="calc-sigma-hint">Để trống nếu đề không cho σ. Khi đó dùng Student t với s tính từ mẫu.</span>
           </div>
           <p class="form-error" id="calc-error" role="alert"></p>
-          <button type="submit" class="btn btn-primary" style="width:100%;">Tính lại</button>
+          <button type="submit" class="btn btn-primary w-full">Tính lại</button>
         </form>
 
-        <div id="calc-out">
+        <div>
+          <div id="calc-state" class="is-hidden"></div>
+          <div id="calc-out">
           <section class="sv-sheet" aria-labelledby="calc-desc-title">
             <h2 id="calc-desc-title">Mô tả mẫu</h2>
             <div id="calc-plot"></div>
@@ -64,6 +66,7 @@
             <h3 class="mt-4">Lời giải từng bước</h3>
             <ol class="calc-steps" id="calc-steps"></ol>
           </section>
+          </div>
         </div>
       </div>
     </div>
@@ -89,7 +92,17 @@
       const formula = (t) => `<div class="side-formula" data-katex="${escapeHtml(t)}" data-display="true">${escapeHtml(t)}</div>`;
 
       function run() {
-        const parsed = parseDatasetInput($('calc-data').value);
+        const raw = $('calc-data').value.trim();
+        const stateEl = $('calc-state');
+        if (!raw) {
+          $('calc-error').textContent = '';
+          $('calc-out').hidden = true;
+          stateEl.className = 'state-box is-empty';
+          stateEl.removeAttribute('role');
+          stateEl.textContent = 'Nhập dãy số liệu hoặc chọn bộ dữ liệu mẫu để xem mô tả và khoảng tin cậy.';
+          return;
+        }
+        const parsed = parseDatasetInput(raw);
         const sigmaRaw = $('calc-sigma').value.trim();
         let res;
         let error = parsed.error || '';
@@ -107,7 +120,13 @@
         $('calc-error').textContent = error;
         // Không để kết quả cũ nằm cạnh dữ liệu lỗi
         $('calc-out').hidden = Boolean(error);
-        if (error) return;
+        if (error) {
+          stateEl.className = 'state-box is-error';
+          stateEl.setAttribute('role', 'alert');
+          stateEl.textContent = error;
+          return;
+        }
+        stateEl.className = 'is-hidden';
 
         const { stats: s, useZ } = res;
         const pct = Math.round(res.confidence * 100);

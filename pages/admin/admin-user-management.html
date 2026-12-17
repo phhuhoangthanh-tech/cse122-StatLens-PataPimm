@@ -9,34 +9,51 @@
 </head>
 <body>
   <div id="app-shell">
-    <div id="page-content" style="display:none;">
-      <div class="card mb-4">
-        <h2 class="card-title mb-3">Danh sách tài khoản &amp; Phân quyền</h2>
-        <div class="table-wrap">
+    <div id="page-content">
+      <section class="card mb-4" aria-labelledby="users-heading">
+        <h2 class="card-title mb-3" id="users-heading">Danh sách tài khoản &amp; Phân quyền</h2>
+        <div id="users-state" class="state-box is-loading" role="status" aria-live="polite">
+          <span class="state-spinner" aria-hidden="true"></span>
+          <span>Đang tải danh sách tài khoản...</span>
+        </div>
+        <div class="table-wrap is-hidden" id="users-table-wrap">
           <table class="data-table">
             <thead><tr><th>Họ tên</th><th>Mã / Định danh</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
             <tbody id="user-rows"></tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   </div>
   <script type="module">
     import { requireRole, ensureDB, saveDBSync, addAuditLog } from '../../js/api.js';
-    import { renderAppShell, showToast } from '../../js/main.js';
+    import { renderAppShell, showToast, escapeHtml } from '../../js/main.js';
 
     const user = requireRole(['admin']);
     if (user) {
       renderAppShell({ role: 'admin', activeId: 'users', title: 'Quản lý người dùng & Vai trò', subtitle: 'Quản trị tài khoản Sinh viên, Giảng viên và Admin' });
-      const db = await ensureDB();
+      const stateEl = document.getElementById('users-state');
+      const tableWrap = document.getElementById('users-table-wrap');
+      let db = null;
 
       function renderTable() {
-        document.getElementById('user-rows').innerHTML = (db.users || []).map((u) => `
+        const users = db?.users || [];
+        if (!users.length) {
+          tableWrap.classList.add('is-hidden');
+          stateEl.className = 'state-box is-empty';
+          stateEl.removeAttribute('role');
+          stateEl.textContent = 'Chưa có tài khoản người dùng nào trong hệ thống.';
+          return;
+        }
+        stateEl.className = 'is-hidden';
+        tableWrap.classList.remove('is-hidden');
+
+        document.getElementById('user-rows').innerHTML = users.map((u) => `
           <tr>
-            <td><strong>${u.name}</strong><div style="font-size:0.78rem;color:var(--muted);">${u.email || ''}</div></td>
-            <td class="font-mono">${u.code || u.githubHandle || u.id}</td>
+            <td><strong>${escapeHtml(u.name)}</strong><div class="text-xs text-muted">${escapeHtml(u.email || '')}</div></td>
+            <td class="font-mono">${escapeHtml(u.code || u.githubHandle || u.id)}</td>
             <td>
-              <select class="form-control role-sel" data-id="${u.id}" style="padding:0.3rem 0.5rem;font-size:0.82rem;">
+              <select class="form-control form-control-compact role-sel" data-id="${escapeHtml(u.id)}" aria-label="Vai trò của ${escapeHtml(u.name)}">
                 <option value="student" ${u.role === 'student' ? 'selected' : ''}>student</option>
                 <option value="lecturer" ${u.role === 'lecturer' ? 'selected' : ''}>lecturer</option>
                 <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option>
@@ -44,7 +61,7 @@
             </td>
             <td><span class="badge ${u.status === 'locked' ? 'badge-danger' : 'badge-success'}">${u.status === 'locked' ? 'Tạm khóa' : 'Hoạt động'}</span></td>
             <td>
-              <button class="btn btn-secondary btn-sm toggle-lock" data-id="${u.id}">
+              <button type="button" class="btn btn-secondary btn-sm toggle-lock" data-id="${escapeHtml(u.id)}">
                 ${u.status === 'locked' ? 'Mở khóa' : 'Khóa'}
               </button>
             </td>
@@ -76,7 +93,17 @@
           });
         });
       }
-      renderTable();
+
+      try {
+        db = await ensureDB();
+        renderTable();
+      } catch {
+        tableWrap.classList.add('is-hidden');
+        stateEl.className = 'state-box is-error';
+        stateEl.setAttribute('role', 'alert');
+        stateEl.textContent = 'Không tải được danh sách người dùng. Vui lòng thử lại.';
+        showToast('Lỗi tải danh sách người dùng.', 'danger');
+      }
     }
   </script>
 </body>

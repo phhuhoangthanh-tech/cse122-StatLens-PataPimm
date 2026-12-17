@@ -8,16 +8,16 @@
   <link rel="stylesheet" href="./css/responsive.css" />
 </head>
 <body>
-  <main class="app-content" style="max-width:520px;margin:4rem auto;text-align:center;">
-    <div class="card">
+  <main class="app-content status-main">
+    <section class="card" aria-labelledby="err-403-title">
       <div class="badge badge-danger mb-2">Lỗi 403</div>
-      <h1>Không có quyền truy cập</h1>
-      <p style="color:var(--muted);">Tài khoản hiện tại của bạn không có quyền mở trang này. Vui lòng đăng nhập bằng đúng vai trò hoặc quay lại trang chủ.</p>
+      <h1 id="err-403-title">Không có quyền truy cập</h1>
+      <p class="text-muted">Tài khoản hiện tại của bạn không có quyền mở trang này. Vui lòng đăng nhập bằng đúng vai trò hoặc quay lại trang chủ.</p>
       <div class="flex justify-between gap-2 mt-4">
-        <a href="./index.html" class="btn btn-secondary" style="flex:1;">Trang chủ</a>
-        <a href="./login.html" class="btn btn-primary" style="flex:1;">Đổi vai trò đăng nhập</a>
+        <a href="./index.html" class="btn btn-secondary flex-1">Trang chủ</a>
+        <a href="./login.html" class="btn btn-primary flex-1">Đổi vai trò đăng nhập</a>
       </div>
-    </div>
+    </section>
   </main>
 </body>
 </html>

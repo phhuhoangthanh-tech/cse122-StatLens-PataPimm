@@ -33,6 +33,9 @@
   .grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .col-span-2 {
+    grid-column: auto;
+  }
 }
 
 @media (max-width: 768px) {
@@ -103,5 +106,22 @@
   .btn {
     padding: 0.5rem 0.85rem;
     font-size: 0.85rem;
+  }
+  .filter-search,
+  .filter-select,
+  .filter-select-auto,
+  .filter-select-wide {
+    max-width: 100%;
+    width: 100%;
+    min-width: 0;
+  }
+  .toolbar-filters,
+  .toolbar-actions {
+    width: 100%;
+    min-width: 0;
+  }
+  .narrow-main,
+  .status-main {
+    margin: 1rem auto;
   }
 }

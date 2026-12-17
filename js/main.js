@@ -149,6 +149,16 @@ export function showToast(message, type = 'info') {
   }, 3400);
 }
 
+export function stateBoxHtml(kind, message) {
+  const safeMsg = escapeHtml(message);
+  if (kind === 'loading') {
+    return `<div class="state-box is-loading" role="status" aria-live="polite"><span class="state-spinner" aria-hidden="true"></span><span>${safeMsg}</span></div>`;
+  }
+  const roleAttr = kind === 'error' ? ' role="alert"' : '';
+  const cls = ['empty', 'error', 'success'].includes(kind) ? ` is-${kind}` : '';
+  return `<div class="state-box${cls}"${roleAttr}>${safeMsg}</div>`;
+}
+
 /** Cập nhật mục đang mở, breadcrumb và tiêu đề khi trang đổi mục mà không tải lại. */
 export function setShellPage(activeId, title) {
   const titleEl = document.querySelector('.header-title');
@@ -263,13 +273,13 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
       </div>
       <nav class="sidebar-nav" aria-label="Điều hướng chính">${navHtml}</nav>
       <div class="sidebar-footer">
-        <div style="font-size:0.82rem;">
-          <div style="font-weight:700;">${safeName}</div>
-          <div style="color:var(--muted);">${safeRole}${safeClass}</div>
+        <div class="sidebar-user-meta">
+          <div class="sidebar-user-name">${safeName}</div>
+          <div class="sidebar-user-role">${safeRole}${safeClass}</div>
         </div>
         <div class="flex gap-2">
-          <button class="btn btn-secondary btn-sm" id="btn-reset-demo" style="flex:1;" title="Khôi phục dữ liệu mẫu mặc định">Reset Demo</button>
-          <button class="btn btn-soft btn-sm" id="btn-logout" style="flex:1;">Đăng xuất</button>
+          <button class="btn btn-secondary btn-sm flex-1" id="btn-reset-demo" title="Khôi phục dữ liệu mẫu mặc định">Reset Demo</button>
+          <button class="btn btn-soft btn-sm flex-1" id="btn-logout">Đăng xuất</button>
         </div>
       </div>
     </aside>
@@ -279,7 +289,7 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
           <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Mở menu" aria-controls="app-sidebar" aria-expanded="false">☰ Menu</button>
           <div class="header-titles">
             <h1 class="header-title">${safeTitle}</h1>
-            ${safeSubtitle ? `<div style="font-size:0.78rem;color:var(--muted);">${safeSubtitle}</div>` : ''}
+            ${safeSubtitle ? `<div class="header-subtitle">${safeSubtitle}</div>` : ''}
           </div>
         </div>
         <div class="header-right">
@@ -296,7 +306,7 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
   const outlet = document.getElementById('main-outlet');
   if (existingContent && outlet) {
     outlet.appendChild(existingContent);
-    existingContent.style.display = 'block';
+    existingContent.hidden = false;
   }
 
   const menuBtn = document.getElementById('mobile-menu-btn');

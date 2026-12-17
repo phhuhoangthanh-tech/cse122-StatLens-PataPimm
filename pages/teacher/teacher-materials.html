@@ -9,17 +9,17 @@
 </head>
 <body>
   <div id="app-shell">
-    <div id="page-content" style="display:none;">
-      <div class="notebook-callout mb-4" style="font-size:0.86rem;">
+    <div id="page-content">
+      <div class="notebook-callout mb-4 callout-sm">
         <strong>Nguyên tắc lưu trữ tài liệu:</strong> Hệ thống chỉ lưu <strong>đường dẫn file</strong> (ví dụ <code>assets/materials/chuong-1.pdf</code>), link video hoặc ghi chú vào <code>LocalStorage</code> — không lưu file PDF nhị phân trực tiếp để tránh vượt giới hạn bộ nhớ trình duyệt. Sinh viên chỉ nhìn thấy tài liệu ở trạng thái <strong>Đã xuất bản</strong>.
       </div>
 
       <div class="grid grid-3 mb-4">
         <!-- Form thêm / sửa tài liệu -->
-        <div class="card">
+        <section class="card" aria-labelledby="mat-form-title">
           <div class="flex justify-between items-center mb-3">
             <h2 class="card-title" id="mat-form-title">Thêm tài liệu mới</h2>
-            <button type="button" id="btn-cancel-edit" class="btn btn-secondary btn-sm" style="display:none;">Hủy sửa</button>
+            <button type="button" id="btn-cancel-edit" class="btn btn-secondary btn-sm is-hidden">Hủy sửa</button>
           </div>
           <form id="mat-form">
             <input type="hidden" id="mat-edit-id" value="" />
@@ -35,7 +35,7 @@
               <input id="mat-title" class="form-control" type="text" maxlength="140" placeholder="VD: Slide Chương 1 - Quy tắc cộng &amp; nhân" required />
             </div>
 
-            <div class="grid grid-2" style="gap:0.65rem;">
+            <div class="grid grid-2 gap-md">
               <div class="form-group">
                 <label class="form-label" for="mat-type">Loại tài liệu</label>
                 <select id="mat-type" class="form-control">
@@ -64,38 +64,38 @@
               <input id="mat-pages" class="form-control font-mono" type="number" min="0" max="500" value="7" />
             </div>
 
-            <button type="submit" id="mat-submit-btn" class="btn btn-primary" style="width:100%;">+ Thêm tài liệu vào chương</button>
+            <button type="submit" id="mat-submit-btn" class="btn btn-primary w-full">+ Thêm tài liệu vào chương</button>
           </form>
 
           <!-- Hẹn giờ mở chương & Hạn nộp (Giai đoạn 5 bổ trợ) -->
-          <div class="mt-4 pt-3" style="border-top:1px solid var(--border);">
-            <h3 style="font-size:0.92rem;margin-bottom:0.5rem;">⏰ Lịch mở &amp; Hạn nộp chương đang chọn</h3>
-            <div class="grid grid-2" style="gap:0.5rem;">
-              <div class="form-group" style="margin-bottom:0.5rem;">
-                <label class="form-label" for="sched-open" style="font-size:0.78rem;">Ngày mở (tùy chọn)</label>
-                <input id="sched-open" type="date" class="form-control" style="font-size:0.82rem;padding:0.4rem;" />
+          <div class="mt-4 pt-3 bt-border">
+            <h3 class="section-subhead">⏰ Lịch mở &amp; Hạn nộp chương đang chọn</h3>
+            <div class="grid grid-2 gap-sm">
+              <div class="form-group mb-2">
+                <label class="form-label form-label-sm" for="sched-open">Ngày mở (tùy chọn)</label>
+                <input id="sched-open" type="date" class="form-control form-control-compact" />
               </div>
-              <div class="form-group" style="margin-bottom:0.5rem;">
-                <label class="form-label" for="sched-due" style="font-size:0.78rem;">Hạn hoàn thành</label>
-                <input id="sched-due" type="date" class="form-control" style="font-size:0.82rem;padding:0.4rem;" />
+              <div class="form-group mb-2">
+                <label class="form-label form-label-sm" for="sched-due">Hạn hoàn thành</label>
+                <input id="sched-due" type="date" class="form-control form-control-compact" />
               </div>
             </div>
-            <button type="button" id="btn-save-sched" class="btn btn-soft btn-sm" style="width:100%;">Lưu lịch mở &amp; hạn nộp</button>
+            <button type="button" id="btn-save-sched" class="btn btn-soft btn-sm w-full">Lưu lịch mở &amp; hạn nộp</button>
           </div>
-        </div>
+        </section>
 
         <!-- Danh sách tài liệu -->
-        <div class="card" style="grid-column:span 2;">
+        <section class="card col-span-2" aria-labelledby="mat-list-title">
           <div class="flex justify-between items-center wrap gap-2 mb-3">
             <div>
-              <h2 class="card-title">Danh sách tài liệu giảng dạy</h2>
+              <h2 class="card-title" id="mat-list-title">Danh sách tài liệu giảng dạy</h2>
               <p class="card-subtitle">Sắp xếp thứ tự hiển thị, chuyển đổi Nháp / Xuất bản hoặc chỉnh sửa nội dung.</p>
             </div>
             <div class="flex wrap gap-2">
-              <select id="filter-chap" class="form-control" style="width:auto;min-width:170px;">
+              <select id="filter-chap" class="form-control filter-select-auto" aria-label="Lọc theo chương">
                 <option value="all">Tất cả 8 chương</option>
               </select>
-              <select id="filter-status" class="form-control" style="width:auto;">
+              <select id="filter-status" class="form-control w-auto" aria-label="Lọc theo trạng thái">
                 <option value="all">Mọi trạng thái</option>
                 <option value="published">Đã xuất bản</option>
                 <option value="draft">Bản nháp</option>
@@ -103,8 +103,13 @@
             </div>
           </div>
 
-          <div id="materials-container" class="flex-col gap-3"></div>
-        </div>
+          <div id="materials-container" class="flex-col gap-3">
+            <div class="state-box is-loading" role="status" aria-live="polite">
+              <span class="state-spinner" aria-hidden="true"></span>
+              <span>Đang tải danh sách tài liệu...</span>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   </div>
@@ -115,7 +120,7 @@
       addChapterMaterial, updateChapterMaterial, deleteChapterMaterial,
       moveChapterMaterial, updateChapterContent
     } from '../../js/api.js';
-    import { renderAppShell, showToast, escapeHtml, sanitizeUrl } from '../../js/main.js';
+    import { renderAppShell, showToast, escapeHtml, sanitizeUrl, stateBoxHtml } from '../../js/main.js';
 
     const user = requireRole(['lecturer', 'admin']);
     if (user) {
@@ -126,7 +131,7 @@
         subtitle: 'Đăng giáo trình PDF, video bài giảng, ghi chú và điều chỉnh trạng thái xuất bản'
       });
 
-      const db = await ensureDB();
+      const container = document.getElementById('materials-container');
       const actor = `${user.code || user.githubHandle || user.name}`;
 
       const chapSel = document.getElementById('mat-chap');
@@ -138,17 +143,24 @@
       const urlHint = document.getElementById('mat-url-hint');
       const pagesGroup = document.getElementById('mat-pages-group');
 
-      (db.chapters || []).forEach((c) => {
-        const opt1 = document.createElement('option');
-        opt1.value = c.id;
-        opt1.textContent = `${c.code}: ${c.title}`;
-        chapSel.appendChild(opt1);
+      let db = null;
+      try {
+        db = await ensureDB();
+        (db.chapters || []).forEach((c) => {
+          const opt1 = document.createElement('option');
+          opt1.value = c.id;
+          opt1.textContent = `${c.code}: ${c.title}`;
+          chapSel.appendChild(opt1);
 
-        const opt2 = document.createElement('option');
-        opt2.value = c.id;
-        opt2.textContent = `${c.code}: ${c.shortTitle}`;
-        filterChap.appendChild(opt2);
-      });
+          const opt2 = document.createElement('option');
+          opt2.value = c.id;
+          opt2.textContent = `${c.code}: ${c.shortTitle}`;
+          filterChap.appendChild(opt2);
+        });
+      } catch {
+        container.innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu tài liệu. Vui lòng thử lại.');
+        showToast('Lỗi tải danh sách tài liệu.', 'danger');
+      }
 
       function syncTypeHints() {
         const t = typeSel.value;
@@ -156,22 +168,23 @@
           urlLabel.textContent = 'Đường dẫn PDF hoặc URL';
           urlInput.placeholder = 'VD: assets/materials/chuong-1.pdf hoặc https://...';
           urlHint.textContent = 'Chỉ lưu đường dẫn file hoặc URL (không dán chuỗi base64).';
-          pagesGroup.style.display = 'flex';
+          pagesGroup.classList.remove('is-hidden');
         } else if (t === 'video') {
           urlLabel.textContent = 'Link Video bài giảng';
           urlInput.placeholder = 'VD: https://www.youtube.com/watch?v=...';
           urlHint.textContent = 'Dán đường dẫn YouTube, Google Drive hoặc video bài giảng.';
-          pagesGroup.style.display = 'none';
+          pagesGroup.classList.add('is-hidden');
         } else {
           urlLabel.textContent = 'Nội dung ghi chú / hướng dẫn';
           urlInput.placeholder = 'Nhập ghi chú ngắn hoặc lưu ý quan trọng cho sinh viên...';
           urlHint.textContent = 'Nội dung sẽ được hiển thị an toàn dưới dạng thẻ ghi chú trong chương.';
-          pagesGroup.style.display = 'none';
+          pagesGroup.classList.add('is-hidden');
         }
       }
       typeSel.addEventListener('change', syncTypeHints);
 
       function loadScheduleFields() {
+        if (!db) return;
         const cid = Number(chapSel.value);
         const ch = (db.chapters || []).find((c) => c.id === cid);
         document.getElementById('sched-open').value = ch?.openAt || '';
@@ -179,7 +192,7 @@
       }
       chapSel.addEventListener('change', () => {
         loadScheduleFields();
-        const ch = (db.chapters || []).find((c) => c.id === Number(chapSel.value));
+        const ch = (db?.chapters || []).find((c) => c.id === Number(chapSel.value));
         const pdfMat = ch?.materials?.find((m) => m.type === 'pdf' && m.pages > 0);
         if (!document.getElementById('mat-edit-id').value && pdfMat) {
           document.getElementById('mat-pages').value = pdfMat.pages;
@@ -187,6 +200,7 @@
       });
 
       document.getElementById('btn-save-sched').addEventListener('click', () => {
+        if (!db) return;
         const cid = Number(chapSel.value);
         const openAt = document.getElementById('sched-open').value;
         const dueAt = document.getElementById('sched-due').value;
@@ -200,7 +214,7 @@
         document.getElementById('mat-edit-orig-chap').value = '';
         document.getElementById('mat-form-title').textContent = 'Thêm tài liệu mới';
         document.getElementById('mat-submit-btn').textContent = '+ Thêm tài liệu vào chương';
-        document.getElementById('btn-cancel-edit').style.display = 'none';
+        document.getElementById('btn-cancel-edit').classList.add('is-hidden');
         document.getElementById('mat-title').value = '';
         document.getElementById('mat-url').value = '';
         document.getElementById('mat-type').value = 'pdf';
@@ -217,15 +231,14 @@
       };
 
       function renderMaterials() {
+        if (!db) return;
         const selectedChap = filterChap.value;
         const selectedStatus = filterStatus.value;
-        const container = document.getElementById('materials-container');
 
         const chapters = (db.chapters || []).filter(
           (c) => selectedChap === 'all' || c.id === Number(selectedChap)
         );
 
-        let totalShown = 0;
         const html = chapters.map((ch) => {
           const allMats = ch.materials || [];
           const filtered = allMats.filter(
@@ -234,7 +247,6 @@
           if (filtered.length === 0 && selectedChap === 'all' && selectedStatus !== 'all') {
             return '';
           }
-          totalShown += filtered.length;
 
           const schedText = [
             ch.openAt ? `Mở từ: ${escapeHtml(ch.openAt)}` : '',
@@ -252,23 +264,23 @@
                 const hrefUrl = m.type !== 'note' ? resolvePath(sanitizeUrl(m.url)) : '';
 
                 return `
-                  <div style="padding:0.85rem;border:1px solid var(--border);border-radius:10px;background:var(--surface-subtle);display:flex;flex-direction:column;gap:0.5rem;">
+                  <div class="material-item-card">
                     <div class="flex justify-between items-center wrap gap-2">
                       <div class="flex items-center wrap gap-2">
                         ${TYPE_BADGES[m.type] || TYPE_BADGES.note}
-                        <strong style="font-size:0.93rem;">${safeTitle}</strong>
+                        <strong class="text-base-sm">${safeTitle}</strong>
                         <span class="badge ${isPub ? 'badge-success' : 'badge-warning'}">${isPub ? 'Đã xuất bản' : 'Bản nháp'}</span>
                         ${m.type === 'pdf' && m.pages ? `<span class="badge badge-muted font-mono">${Number(m.pages)} trang</span>` : ''}
                       </div>
                       <div class="flex items-center gap-1 wrap">
-                        <button class="btn btn-secondary btn-sm mat-move" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}" data-dir="up" ${isFirst ? 'disabled' : ''} title="Đưa lên">↑</button>
-                        <button class="btn btn-secondary btn-sm mat-move" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}" data-dir="down" ${isLast ? 'disabled' : ''} title="Đưa xuống">↓</button>
-                        <button class="btn btn-soft btn-sm mat-toggle" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}">${isPub ? 'Ẩn về nháp' : 'Xuất bản'}</button>
-                        <button class="btn btn-secondary btn-sm mat-edit" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}">Sửa</button>
-                        <button class="btn btn-danger btn-sm mat-del" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}">Xóa</button>
+                        <button type="button" class="btn btn-secondary btn-sm mat-move" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}" data-dir="up" ${isFirst ? 'disabled' : ''} title="Đưa lên">↑</button>
+                        <button type="button" class="btn btn-secondary btn-sm mat-move" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}" data-dir="down" ${isLast ? 'disabled' : ''} title="Đưa xuống">↓</button>
+                        <button type="button" class="btn btn-soft btn-sm mat-toggle" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}">${isPub ? 'Ẩn về nháp' : 'Xuất bản'}</button>
+                        <button type="button" class="btn btn-secondary btn-sm mat-edit" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}">Sửa</button>
+                        <button type="button" class="btn btn-danger btn-sm mat-del" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}">Xóa</button>
                       </div>
                     </div>
-                    <div style="font-size:0.82rem;color:var(--muted);word-break:break-word;">
+                    <div class="text-sm text-muted break-word">
                       ${m.type === 'note'
                         ? `<span>${safeUrl}</span>`
                         : `<a href="${escapeHtml(hrefUrl)}" target="_blank" rel="noopener noreferrer" class="font-mono">${safeUrl}</a>`
@@ -277,16 +289,16 @@
                   </div>
                 `;
               }).join('')
-            : '<div class="state-box" style="padding:1.25rem;">Chưa có tài liệu nào trong chương này phù hợp bộ lọc.</div>';
+            : '<div class="state-box is-empty is-compact">Chưa có tài liệu nào trong chương này phù hợp bộ lọc.</div>';
 
           return `
-            <div style="border:1px solid var(--border);border-radius:12px;padding:1rem;background:var(--surface);">
+            <div class="chapter-group-box">
               <div class="flex justify-between items-center wrap gap-2 mb-2">
-                <div>
+                <div class="flex items-center gap-2 wrap">
                   <span class="badge badge-primary font-mono">${escapeHtml(ch.code)}</span>
-                  <strong style="margin-left:0.4rem;">${escapeHtml(ch.title)}</strong>
+                  <strong>${escapeHtml(ch.title)}</strong>
                 </div>
-                <div style="font-size:0.78rem;color:var(--muted);">
+                <div class="text-xs text-muted">
                   ${schedText || 'Mở theo lộ trình chuẩn'} • ${allMats.length} tài liệu
                 </div>
               </div>
@@ -295,7 +307,7 @@
           `;
         }).join('');
 
-        container.innerHTML = html || '<div class="state-box">Không tìm thấy tài liệu nào phù hợp bộ lọc hiện tại.</div>';
+        container.innerHTML = html || stateBoxHtml('empty', 'Không tìm thấy tài liệu nào phù hợp bộ lọc hiện tại.');
 
         container.querySelectorAll('.mat-move').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -333,7 +345,7 @@
             document.getElementById('mat-pages').value = m.pages || 0;
             document.getElementById('mat-form-title').textContent = 'Chỉnh sửa tài liệu';
             document.getElementById('mat-submit-btn').textContent = 'Lưu thay đổi';
-            document.getElementById('btn-cancel-edit').style.display = 'inline-flex';
+            document.getElementById('btn-cancel-edit').classList.remove('is-hidden');
             syncTypeHints();
             loadScheduleFields();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -352,6 +364,7 @@
 
       document.getElementById('mat-form').addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!db) return;
         const editId = document.getElementById('mat-edit-id').value;
         const origChap = Number(document.getElementById('mat-edit-orig-chap').value);
         const cid = Number(chapSel.value);
@@ -391,7 +404,7 @@
       filterStatus.addEventListener('change', renderMaterials);
       syncTypeHints();
       loadScheduleFields();
-      renderMaterials();
+      if (db) renderMaterials();
     }
   </script>
 </body>

@@ -9,38 +9,43 @@
 </head>
 <body>
   <div id="app-shell">
-    <div id="page-content" style="display:none;">
-      <div class="grid grid-4 mb-4" id="ad-kpis"></div>
+    <div id="page-content">
+      <section class="grid grid-4 mb-4" id="ad-kpis" aria-label="Chỉ số hệ thống">
+        <div class="state-box is-loading is-compact col-span-2" role="status" aria-live="polite">
+          <span class="state-spinner" aria-hidden="true"></span>
+          <span>Đang tải dữ liệu quản trị...</span>
+        </div>
+      </section>
 
-      <div class="notebook-callout warning mb-4" style="font-size:0.86rem;">
+      <div class="notebook-callout warning mb-4 callout-sm">
         <strong>Nguyên tắc giám sát minh bạch:</strong> Mọi tín hiệu bất thường (như trùng IP điểm danh, chuyển tab nhiều lần hoặc nộp bài quá nhanh) chỉ đóng vai trò <strong>tín hiệu gợi ý để xem xét thủ công</strong>, tuyệt đối không phải bằng chứng kết luận gian lận.
       </div>
 
       <div class="grid grid-2 mb-4">
-        <div class="card">
-          <h2 class="card-title mb-2">Giám sát điểm danh</h2>
+        <section class="card" aria-labelledby="ad-att-title">
+          <h2 class="card-title mb-2" id="ad-att-title">Giám sát điểm danh</h2>
           <div class="table-wrap">
             <table class="data-table">
               <thead><tr><th>Sinh viên</th><th>Buổi</th><th>Trạng thái</th><th>Tín hiệu</th></tr></thead>
               <tbody id="ad-att"></tbody>
             </table>
           </div>
-        </div>
+        </section>
 
-        <div class="card">
-          <h2 class="card-title mb-2">Giám sát hoạt động thi</h2>
+        <section class="card" aria-labelledby="ad-exam-title">
+          <h2 class="card-title mb-2" id="ad-exam-title">Giám sát hoạt động thi</h2>
           <div class="table-wrap">
             <table class="data-table">
               <thead><tr><th>Sinh viên</th><th>Chuyển tab</th><th>Thời gian</th><th>Tín hiệu</th></tr></thead>
               <tbody id="ad-exam"></tbody>
             </table>
           </div>
-        </div>
+        </section>
       </div>
 
-      <div class="card mb-4">
+      <section class="card mb-4" aria-labelledby="ad-logs-title">
         <div class="flex justify-between items-center wrap gap-2 mb-2">
-          <h2 class="card-title">Nhật ký hệ thống (Audit Logs)</h2>
+          <h2 class="card-title" id="ad-logs-title">Nhật ký hệ thống (Audit Logs)</h2>
           <div class="flex gap-2">
             <a href="./pages/admin/admin-user-management.html" class="btn btn-soft btn-sm">👥 Quản lý người dùng</a>
             <a href="./pages/admin/admin-distribution-config.html" class="btn btn-soft btn-sm">🎛️ Cấu hình phân phối</a>
@@ -52,13 +57,13 @@
             <tbody id="ad-logs"></tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   </div>
 
   <script type="module">
     import { requireRole, ensureDB } from './js/api.js';
-    import { renderAppShell } from './js/main.js';
+    import { renderAppShell, escapeHtml, stateBoxHtml, showToast } from './js/main.js';
 
     const user = requireRole(['admin']);
     if (user) {
@@ -69,42 +74,56 @@
         subtitle: `Phiên GitHub Demo: ${user.githubHandle || 'statlens-admin-demo'}`
       });
 
-      const db = await ensureDB();
-      const attReview = (db.attendanceRecords || []).filter((a) => a.signal !== 'normal').length;
-      const examReview = (db.examActivities || []).filter((e) => e.signal !== 'normal').length;
+      try {
+        const db = await ensureDB();
+        const attReview = (db.attendanceRecords || []).filter((a) => a.signal !== 'normal').length;
+        const examReview = (db.examActivities || []).filter((e) => e.signal !== 'normal').length;
 
-      document.getElementById('ad-kpis').innerHTML = `
-        <div class="kpi-card"><span class="kpi-label">Tổng tài khoản</span><span class="kpi-value">${(db.users || []).length}</span></div>
-        <div class="kpi-card"><span class="kpi-label">Lớp học đang mở</span><span class="kpi-value">${(db.classes || []).length}</span></div>
-        <div class="kpi-card"><span class="kpi-label">Tín hiệu điểm danh cần xem</span><span class="kpi-value" style="color:var(--warning);">${attReview}</span></div>
-        <div class="kpi-card"><span class="kpi-label">Tín hiệu thi cần xem</span><span class="kpi-value" style="color:var(--warning);">${examReview}</span></div>
-      `;
+        document.getElementById('ad-kpis').innerHTML = `
+          <div class="kpi-card"><span class="kpi-label">Tổng tài khoản</span><span class="kpi-value">${(db.users || []).length}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Lớp học đang mở</span><span class="kpi-value">${(db.classes || []).length}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Tín hiệu điểm danh cần xem</span><span class="kpi-value text-warning">${attReview}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Tín hiệu thi cần xem</span><span class="kpi-value text-warning">${examReview}</span></div>
+        `;
 
-      document.getElementById('ad-att').innerHTML = (db.attendanceRecords || []).map((a) => `
-        <tr>
-          <td><strong>${a.studentName}</strong> (${a.className})</td>
-          <td>${a.session}</td>
-          <td><span class="badge ${a.status === 'present' ? 'badge-success' : 'badge-warning'}">${a.status === 'present' ? 'Đúng giờ' : 'Muộn'}</span></td>
-          <td>${a.signal === 'normal' ? '<span class="badge badge-muted">Bình thường</span>' : '<span class="badge badge-warning">Cần xem xét thủ công</span>'}</td>
-        </tr>
-      `).join('');
+        const attRows = db.attendanceRecords || [];
+        document.getElementById('ad-att').innerHTML = attRows.length
+          ? attRows.map((a) => `
+            <tr>
+              <td><strong>${escapeHtml(a.studentName)}</strong> (${escapeHtml(a.className)})</td>
+              <td>${escapeHtml(a.session)}</td>
+              <td><span class="badge ${a.status === 'present' ? 'badge-success' : 'badge-warning'}">${a.status === 'present' ? 'Đúng giờ' : 'Muộn'}</span></td>
+              <td>${a.signal === 'normal' ? '<span class="badge badge-muted">Bình thường</span>' : '<span class="badge badge-warning">Cần xem xét thủ công</span>'}</td>
+            </tr>
+          `).join('')
+          : '<tr><td colspan="4" class="text-center text-muted">Chưa có dữ liệu điểm danh.</td></tr>';
 
-      document.getElementById('ad-exam').innerHTML = (db.examActivities || []).map((e) => `
-        <tr>
-          <td><strong>${e.studentName}</strong></td>
-          <td class="font-mono">${e.tabSwitches}</td>
-          <td class="font-mono">${e.durationMin} phút</td>
-          <td>${e.signal === 'normal' ? '<span class="badge badge-muted">Bình thường</span>' : '<span class="badge badge-warning">Nộp nhanh / Xem xét thủ công</span>'}</td>
-        </tr>
-      `).join('');
+        const examRows = db.examActivities || [];
+        document.getElementById('ad-exam').innerHTML = examRows.length
+          ? examRows.map((e) => `
+            <tr>
+              <td><strong>${escapeHtml(e.studentName)}</strong></td>
+              <td class="font-mono">${Number(e.tabSwitches)}</td>
+              <td class="font-mono">${Number(e.durationMin)} phút</td>
+              <td>${e.signal === 'normal' ? '<span class="badge badge-muted">Bình thường</span>' : '<span class="badge badge-warning">Nộp nhanh / Xem xét thủ công</span>'}</td>
+            </tr>
+          `).join('')
+          : '<tr><td colspan="4" class="text-center text-muted">Chưa có dữ liệu hoạt động thi.</td></tr>';
 
-      document.getElementById('ad-logs').innerHTML = (db.auditLogs || []).slice(0, 12).map((l) => `
-        <tr>
-          <td class="font-mono">${l.time}</td>
-          <td><strong>${l.actor}</strong></td>
-          <td>${l.action}</td>
-        </tr>
-      `).join('');
+        const logRows = (db.auditLogs || []).slice(0, 12);
+        document.getElementById('ad-logs').innerHTML = logRows.length
+          ? logRows.map((l) => `
+            <tr>
+              <td class="font-mono">${escapeHtml(l.time)}</td>
+              <td><strong>${escapeHtml(l.actor)}</strong></td>
+              <td>${escapeHtml(l.action)}</td>
+            </tr>
+          `).join('')
+          : '<tr><td colspan="3" class="text-center text-muted">Chưa có nhật ký hệ thống.</td></tr>';
+      } catch {
+        document.getElementById('ad-kpis').innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu quản trị. Vui lòng thử lại.');
+        showToast('Lỗi tải bảng điều khiển quản trị.', 'danger');
+      }
     }
   </script>
 </body>
