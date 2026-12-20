@@ -22,9 +22,31 @@ import { simulateCLT, computeTwoProportionZTest } from '../lens-math.js';
 const STEPS = [
   { key: 'L', short: 'Xác định', full: 'L · Locate — Tình huống & Dự đoán' },
   { key: 'E', short: 'Khám phá', full: 'E · Explore — Dữ liệu & Quan sát' },
-  { key: 'N', short: 'Toán học', full: 'N · Navigate — Bài giảng tự đủ & Ví dụ mẫu' },
+  { key: 'N', short: 'Lý thuyết', full: 'N · Navigate — Lý thuyết & phân tích' },
   { key: 'S', short: 'Vận dụng', full: 'S · Solve — Giải & Chuyển giao độc lập' }
 ];
+
+/**
+ * Parse câu trả lời số của người học: hỗ trợ dấu phẩy thập phân tiếng Việt ("0,14"),
+ * phân số ("1/6"), và ký hiệu phần trăm ("14%" -> 14 nếu expectedAsPercent, hoặc 0.14 nếu chuẩn hóa).
+ */
+export function parseNumericAnswer(raw, { expectPercent = false } = {}) {
+  if (raw == null) return null;
+  const cleaned = String(raw).trim().replace(/\s+/g, '').replace(/−/g, '-').replace(/,/g, '.');
+  if (!cleaned) return null;
+  const hasPct = cleaned.endsWith('%');
+  const core = hasPct ? cleaned.slice(0, -1) : cleaned;
+  let val = NaN;
+  if (/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(core)) {
+    const [num, den] = core.split('/').map(Number);
+    if (den !== 0) val = num / den;
+  } else if (/^-?\d+(\.\d+)?$/.test(core)) {
+    val = Number(core);
+  }
+  if (!Number.isFinite(val)) return null;
+  if (hasPct && !expectPercent) return val / 100;
+  return val;
+}
 
 const fmtNum = (v, d = 3) => (Number.isFinite(v) ? Number(v.toFixed(d)).toLocaleString('vi-VN', { maximumFractionDigits: d }).replace('-', '−') : '—');
 const fmtPct = (p, d = 2) => (Number.isFinite(p) ? (p * 100).toFixed(d).replace('.', ',') + '%' : 'Không xác định');
@@ -533,7 +555,8 @@ function mountSimpleWidget(host, lesson, db) {
 
 export function renderV4Question(container, { item, chapterId, lessonId, user, allowHints = false, mode = 'deep', onAnswered = null }) {
   const variantId = item.variantId || 'v1';
-  const order = optionOrder(`${item.id}-${variantId}`, item.options.length);
+  const isNumeric = item.kind === 'numeric';
+  const order = isNumeric ? [] : optionOrder(`${item.id}-${variantId}`, item.options.length);
   const priorExp = user ? getItemExposure(item.id, variantId, user.id) : null;
   let hintLevel = 0;
   let locked = false;
@@ -543,16 +566,25 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
   container.innerHTML = `
     <article class="lens-q-card ${item.isTransfer ? 'is-transfer' : ''}">
       <div class="lens-q-head">
-        <h4>${item.isTransfer ? 'Đánh giá chuyển giao độc lập' : 'Câu hỏi kiểm tra hiểu'}</h4>
+        <h4>${item.isTransfer ? 'Đánh giá chuyển giao độc lập' : (isNumeric ? 'Tự tính & kiểm tra số liệu' : 'Câu hỏi kiểm tra hiểu')}</h4>
         <span class="badge ${item.isTransfer ? 'badge-violet' : 'badge-primary'}">
-          ${item.isTransfer ? `Biến thể ${escapeHtml(variantId)} · Tắt gợi ý trước khi nộp` : 'Gợi ý trung lập theo tầng'}
+          ${item.isTransfer ? `Biến thể ${escapeHtml(variantId)} · Tắt gợi ý trước khi nộp` : (isNumeric ? 'Nhập kết quả số' : 'Gợi ý trung lập theo tầng')}
         </span>
       </div>
       ${priorExp ? '<p class="sv-hint">Lưu ý minh chứng: bạn đã mở gợi ý hoặc nộp biến thể này trước đó, nên lần thử lại được tính là luyện tập (không ghi nhận là lần đầu độc lập).</p>' : ''}
       <p class="exercise-q">${escapeHtml(item.prompt)}</p>
-      <div class="choices">
-        ${order.map((oi) => `<button type="button" class="choice" data-oi="${oi}">${escapeHtml(item.options[oi].label)}</button>`).join('')}
-      </div>
+      ${isNumeric ? `
+        <form class="lens-numeric-row" data-vnum-form>
+          <label class="sr-only" for="num-${escapeHtml(item.id)}">Nhập kết quả số</label>
+          <input id="num-${escapeHtml(item.id)}" type="text" inputmode="decimal" class="form-control font-mono"
+            placeholder="${escapeHtml(item.placeholder || 'VD: 0,14 hoặc 1/6')}" autocomplete="off" required />
+          ${item.unit ? `<span class="lens-num-unit">${escapeHtml(item.unit)}</span>` : ''}
+          <button type="submit" class="btn btn-primary btn-sm">Kiểm tra</button>
+        </form>
+        <p class="sv-hint mt-1 mb-0">Hỗ trợ dấu phẩy thập phân (0,14), dấu chấm (0.14) hoặc phân số (1/6).</p>` : `
+        <div class="choices">
+          ${order.map((oi) => `<button type="button" class="choice" data-oi="${oi}">${escapeHtml(item.options[oi].label)}</button>`).join('')}
+        </div>`}
       ${allowHints && neutralHints.length ? `
         <div class="lens-hint-bar">
           <button type="button" class="btn btn-soft btn-sm" data-vhint>Gợi ý trung lập (0/${neutralHints.length})</button>
@@ -581,6 +613,81 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
     });
   }
 
+  const handleResult = ({ ok, choiceId, detailLabel, misconceptionId, resetInputs }) => {
+    const misc = !ok && misconceptionId ? getMisconception(misconceptionId) : null;
+    const att = user ? recordLensAttempt({
+      lessonId,
+      chapterId,
+      objectiveId: item.objectiveId || '',
+      questionId: item.id,
+      variantId,
+      choiceId,
+      isCorrect: ok,
+      misconceptionId: misc?.id || '',
+      errorType: misc?.errorType || 'Sai tính toán / suy luận',
+      hintCount: allowHints ? hintLevel : 0,
+      isTransfer: Boolean(item.isTransfer),
+      mode,
+      detail: `${lessonId}: ${item.prompt} (${detailLabel})`
+    }, user.id) : null;
+
+    if (ok) {
+      const badgeTxt = att?.wasIndependent ? 'Đúng độc lập (lần đầu, không gợi ý)' : 'Đúng (có hỗ trợ / luyện lại)';
+      fb.innerHTML = `<p><strong class="ok">${badgeTxt}.</strong> ${escapeHtml(item.explanation)}</p>`;
+    } else {
+      fb.innerHTML = `
+        <div class="lens-dna-feedback">
+          <p><strong class="bad">Chưa đúng${misc ? ` · Error DNA (${escapeHtml(misc.errorType)})` : ''}:</strong>
+            ${escapeHtml(misc ? misc.diagnosis : 'Hãy kiểm tra lại bước lập công thức và đơn vị (phân số, số thập phân hoặc %).')}</p>
+          <p class="mb-1"><strong>Giải thích:</strong> ${escapeHtml(item.explanation)}</p>
+          <div class="flex wrap gap-2 mt-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-retry-practice>Luyện lại (không tính độc lập)</button>
+            ${misc ? `<a class="btn btn-soft btn-sm" href="#aitutor/context/${chapterId}/${escapeHtml(misc.id)}">Hỏi LENS Mentor</a>` : ''}
+          </div>
+        </div>`;
+      fb.querySelector('[data-retry-practice]')?.addEventListener('click', () => {
+        locked = false;
+        resetInputs();
+        fb.innerHTML = '<p class="sv-hint">Đang luyện lại — kết quả lần này chỉ ghi nhận là luyện tập.</p>';
+      });
+    }
+    if (onAnswered) onAnswered({ ok, att });
+  };
+
+  if (isNumeric) {
+    const form = container.querySelector('[data-vnum-form]');
+    const input = form.querySelector('input');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (locked) return;
+      const parsed = parseNumericAnswer(input.value, { expectPercent: Boolean(item.expectPercent) });
+      if (parsed === null) {
+        fb.innerHTML = '<p class="form-error">Vui lòng nhập một số hợp lệ (ví dụ 0,14 hoặc 1/6).</p>';
+        return;
+      }
+      const tol = item.tolerance ?? 0.01;
+      const targets = Array.isArray(item.acceptedValues) ? item.acceptedValues : [item.answer];
+      const ok = targets.some((t) => Math.abs(parsed - t) <= tol);
+      locked = true;
+      input.disabled = true;
+      submitBtn.disabled = true;
+      handleResult({
+        ok,
+        choiceId: String(input.value.trim()),
+        detailLabel: `Nhập: ${input.value.trim()}`,
+        misconceptionId: item.misconceptionId || '',
+        resetInputs: () => {
+          input.disabled = false;
+          submitBtn.disabled = false;
+          input.value = '';
+          input.focus();
+        }
+      });
+    });
+    return;
+  }
+
   container.querySelectorAll('.choice').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (locked) return;
@@ -592,45 +699,18 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
         b.classList.remove('is-right', 'is-wrong');
       });
       btn.classList.add(ok ? 'is-right' : 'is-wrong');
-
-      const misc = !ok && opt.misconceptionId ? getMisconception(opt.misconceptionId) : null;
-      const att = user ? recordLensAttempt({
-        lessonId,
-        chapterId,
-        objectiveId: item.objectiveId || '',
-        questionId: item.id,
-        variantId,
+      handleResult({
+        ok,
         choiceId: opt.id,
-        isCorrect: ok,
-        misconceptionId: misc?.id || '',
-        errorType: misc?.errorType || 'Sai suy luận',
-        hintCount: allowHints ? hintLevel : 0,
-        isTransfer: Boolean(item.isTransfer),
-        mode,
-        detail: `${lessonId}: ${item.prompt} (Chọn: ${opt.label})`
-      }, user.id) : null;
-
-      if (ok) {
-        const badgeTxt = att?.wasIndependent ? 'Đúng độc lập (lần đầu, không gợi ý)' : 'Đúng (có hỗ trợ / luyện lại)';
-        fb.innerHTML = `<p><strong class="ok">${badgeTxt}.</strong> ${escapeHtml(item.explanation)}</p>`;
-      } else {
-        fb.innerHTML = `
-          <div class="lens-dna-feedback">
-            <p><strong class="bad">Chưa đúng${misc ? ` · Error DNA (${escapeHtml(misc.errorType)})` : ''}:</strong>
-              ${escapeHtml(misc ? misc.diagnosis : 'Hãy xem lại điều kiện và thử biến thể mới.')}</p>
-            <p class="mb-1"><strong>Giải thích:</strong> ${escapeHtml(item.explanation)}</p>
-            <div class="flex wrap gap-2 mt-2">
-              <button type="button" class="btn btn-secondary btn-sm" data-retry-practice>Luyện lại (không tính độc lập)</button>
-              ${misc ? `<a class="btn btn-soft btn-sm" href="#aitutor/context/${chapterId}/${escapeHtml(misc.id)}">Hỏi LENS Mentor</a>` : ''}
-            </div>
-          </div>`;
-        fb.querySelector('[data-retry-practice]')?.addEventListener('click', () => {
-          locked = false;
-          container.querySelectorAll('.choice').forEach((b) => { b.disabled = false; b.classList.remove('is-right', 'is-wrong'); });
-          fb.innerHTML = '<p class="sv-hint">Đang luyện lại — kết quả lần này chỉ ghi nhận là luyện tập.</p>';
-        });
-      }
-      if (onAnswered) onAnswered({ ok, att });
+        detailLabel: `Chọn: ${opt.label}`,
+        misconceptionId: opt.misconceptionId || '',
+        resetInputs: () => {
+          container.querySelectorAll('.choice').forEach((b) => {
+            b.disabled = false;
+            b.classList.remove('is-right', 'is-wrong');
+          });
+        }
+      });
     });
   });
 }
@@ -750,28 +830,47 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       });
     } else if (step === 'N') {
       const n = lesson.navigate;
+      const workedList = Array.isArray(n.workedExamples) && n.workedExamples.length
+        ? n.workedExamples
+        : (n.workedExample ? [n.workedExample] : []);
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[2].full}</p>
-          <div class="lens-callout-box mb-3"><strong>Trực giác:</strong> ${escapeHtml(n.intuition)}</div>
-          <h4>Định nghĩa &amp; Mô hình toán học</h4>
-          <p>${escapeHtml(n.definition)}</p>
-          <ul class="lens-list">${(n.symbols || []).map((s) => `<li><code>${escapeHtml(s)}</code></li>`).join('')}</ul>
+          <div class="lens-prose">
+            ${n.whyItMatters ? `<div class="lens-decision-q mb-3"><strong>Tại sao cần học phần này?</strong> ${escapeHtml(n.whyItMatters)}</div>` : ''}
+            <div class="lens-callout-box mb-3"><strong>Trực giác:</strong> ${escapeHtml(n.intuition)}</div>
 
-          <h4>Từ trực giác đến công thức</h4>
-          <ol class="lens-list">${(n.derivationSteps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
-          <div class="lens-formulas mb-3">
-            ${(n.keyFormulas || []).map((f) => `<div class="side-formula" data-katex="${escapeHtml(f)}" data-display="true">${escapeHtml(f)}</div>`).join('')}
+            <h4>Định nghĩa &amp; Mô hình toán học</h4>
+            <p>${escapeHtml(n.definition)}</p>
+            ${Array.isArray(n.glossary) && n.glossary.length ? `
+              <dl class="lens-glossary mt-2 mb-3">
+                ${n.glossary.map((g) => `<div><dt>${escapeHtml(g.term)}</dt><dd>${escapeHtml(g.meaning)}</dd></div>`).join('')}
+              </dl>` : ''}
+            <ul class="lens-list">${(n.symbols || []).map((s) => `<li><code>${escapeHtml(s)}</code></li>`).join('')}</ul>
+
+            <h4>Từ trực giác đến công thức</h4>
+            <ol class="lens-list">${(n.derivationSteps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
+            <div class="lens-formulas mb-3">
+              ${(n.keyFormulas || []).map((f) => `<div class="side-formula" data-katex="${escapeHtml(f)}" data-display="true">${escapeHtml(f)}</div>`).join('')}
+            </div>
+
+            <h4>Điều kiện áp dụng &amp; Phản ví dụ cần tránh</h4>
+            <ul class="lens-list">${(n.assumptions || []).map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>
+            <p class="lens-decision-q"><strong>Phản ví dụ / Lỗi hay gặp:</strong> ${escapeHtml(n.counterexample)}</p>
+
+            ${workedList.map((wk, idx) => `
+              <details class="worked-box mt-3" ${idx === 0 ? 'open' : ''}>
+                <summary><strong>${escapeHtml(wk.title)}</strong></summary>
+                <ol class="lens-list mt-2">${(wk.steps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
+              </details>`).join('')}
+
+            ${plan?.aiConnection ? `
+              <div class="lens-app-box mt-3">
+                <strong>Kết nối thực tế &amp; ngành AI (${escapeHtml(plan.code)}):</strong>
+                <p class="mb-1 mt-1"><strong>Bài toán:</strong> ${escapeHtml(plan.aiConnection.problem)} · <strong>Công cụ:</strong> ${escapeHtml(plan.aiConnection.mathObject)}</p>
+                <p class="sv-hint mb-0"><strong>Giới hạn cần nhớ:</strong> ${escapeHtml(plan.aiConnection.limit)}</p>
+              </div>` : ''}
           </div>
-
-          <h4>Điều kiện áp dụng &amp; Phản ví dụ cần tránh</h4>
-          <ul class="lens-list">${(n.assumptions || []).map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>
-          <p class="lens-decision-q"><strong>Phản ví dụ / Lỗi hay gặp:</strong> ${escapeHtml(n.counterexample)}</p>
-
-          <details class="worked-box mt-3" open>
-            <summary><strong>${escapeHtml(n.workedExample.title)}</strong></summary>
-            <ol class="lens-list mt-2">${n.workedExample.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
-          </details>
 
           <div id="deep-n-guided" class="mt-3"></div>
           <div class="lens-nav-foot">

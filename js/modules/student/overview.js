@@ -66,16 +66,16 @@ export function renderOverview(root, { user, db }) {
           <p class="sv-lead">Chào ${escapeHtml(firstName)}, tiếp tục từ chỗ bạn dừng lại.</p>
           <h2 id="ov-continue-title">Chương ${next.id}: ${escapeHtml(next.title)}</h2>
           <div class="ov-facts">
-            <div><span>Đã đọc</span><strong>${status.viewedPages.length}/${status.totalPages} trang</strong></div>
-            <div><span>Bài tập đúng</span><strong>${status.correct}/${status.total} câu</strong></div>
-            <div><span>Thời gian đọc</span><strong>${Math.round(status.readingSeconds / 60)} phút</strong></div>
+            <div><span>Đúng độc lập (LENS)</span><strong>${lensSummary.independentCorrect} câu</strong></div>
+            <div><span>Chuyển giao đạt</span><strong>${lensSummary.transferPassed} bài</strong></div>
+            <div><span>Mở khóa chương ${next.id}</span><strong>${status.correct}/${status.total} câu</strong></div>
           </div>
           <div class="flex wrap gap-2">
             <a class="btn btn-primary btn-lg" href="#curriculum/${next.id}/lens">Học hiểu sâu (Chương ${next.id})</a>
             <a class="btn btn-secondary btn-lg" href="#curriculum/${next.id}/exam">Ôn thi &amp; Kiểm tra</a>
-            <a class="btn btn-secondary btn-lg" href="./pages/student/student-formula-reference.html">Bảng công thức</a>
+            <a class="btn btn-soft btn-lg" href="#curriculum/intro">Bắt đầu từ đây (CH00)</a>
           </div>
-          ${lensSummary.evaluatedQuestions > 0 ? `<p class="sv-hint mt-2">Minh chứng LENS: <strong>${lensSummary.independentCorrect}</strong> câu đúng độc lập, <strong>${lensSummary.hintedCorrect}</strong> đúng có gợi ý, <strong>${lensSummary.transferPassed}</strong> bài chuyển giao đạt.</p>` : ''}
+          ${lensSummary.evaluatedQuestions > 0 ? `<p class="sv-hint mt-2">Minh chứng LENS: <strong>${lensSummary.independentCorrect}</strong> đúng độc lập, <strong>${lensSummary.hintedCorrect}</strong> đúng có gợi ý, <strong>${lensSummary.transferPassed}</strong> bài chuyển giao đạt.</p>` : '<p class="sv-hint mt-2">Mới học lần đầu? Xem <a href="#curriculum/intro">CH00 Khởi động 5 phút</a> hoặc vào thẳng Chương 1 theo 4 bước L → E → N → S.</p>'}
           ${last && last.id !== next.id ? `<p class="sv-hint">Bài mở gần nhất: <a href="#curriculum/${last.id}">Chương ${last.id}, ${escapeHtml(last.shortTitle)}</a></p>` : ''}
         ` : `
           <p class="sv-lead">Chào ${escapeHtml(firstName)}, bạn đã đi hết giáo trình.</p>
@@ -94,15 +94,15 @@ export function renderOverview(root, { user, db }) {
         </div>
         <div id="ov-curve"></div>
         <p class="sv-hint">${share > 0 && share < 1
-          ? `Diện tích tô bằng đúng tiến độ của bạn: P(Z ≤ ${normalQuantile(share).toFixed(2).replace('-', '−')}) = ${share.toFixed(3)}.`
-          : (share ? 'Toàn bộ diện tích dưới đường cong bằng 1, và bạn đã tô kín.' : 'Hoàn thành chương đầu tiên để bắt đầu tô diện tích dưới đường cong.')}</p>
+          ? `Minh họa trực quan tỷ lệ chương đã mở khóa (${p.completedChapters.length}/${chapters.length} chương, không phải xác suất thông thạo): phân vị tương ứng z = ${normalQuantile(share).toFixed(2).replace('-', '−')}.`
+          : (share ? 'Bạn đã hoàn thành toàn bộ bài mở khóa 8 chương.' : 'Hoàn thành bài mở khóa Chương 1 (2/3 câu gốc) để bắt đầu tô phần tiến độ.')}</p>
       </section>
     </div>
 
     <dl class="ov-stats">
       <div><dt>Điểm quá trình</dt><dd>${hasScores ? (0.2 * att + 0.4 * asg + 0.4 * qz).toFixed(2) : 'Chưa có'}</dd><span>${hasScores ? 'Điểm mẫu: 20% chuyên cần, 40% bài tập, 40% quiz' : 'Giảng viên chưa nhập điểm thành phần'}</span></div>
       <div><dt>Điểm chuyên cần</dt><dd>${typeof att === 'number' ? att.toFixed(1) : 'Chưa có'}</dd><span>${checkedInToday(p) ? 'Hôm nay đã điểm danh' : '<a href="#attendance">Hôm nay chưa điểm danh</a>'}</span></div>
-      <div><dt>Thời gian đọc giáo trình</dt><dd>${minutes} phút</dd><span>Chỉ tính lúc bạn đang tương tác</span></div>
+      <div><dt>Tham khảo PDF (tùy chọn)</dt><dd>${minutes} phút</dd><span>Lịch sử mở tab PDF, không tính mastery</span></div>
       <div><dt>Điểm Detective</dt><dd>${p.detectivePoints}</dd><span>${p.detectiveCompleted.length}/${(db.detectiveMissions || []).length} vụ án đã phá</span></div>
     </dl>
 

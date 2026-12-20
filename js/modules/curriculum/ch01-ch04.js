@@ -32,14 +32,14 @@ export const CH01_TO_CH04 = {
         refPages: { start: 1, end: 1 },
         locate: {
           scenario: 'Một bộ định tuyến ngẫu nhiên hoạt động 2 bước: tung đồng xu cân đối; nếu ra Sấp (S) thì tung đồng xu lần 2, nếu ra Ngửa (N) thì tung xúc xắc cân đối 6 mặt.',
-          decisionQuestion: 'Không gian mẫu Ω có 8 kết quả cuối (SS, SN, N1…N6). Liệu xác suất ra “nhánh xúc xắc và mặt 5 hoặc 6” có bằng 2/8 = 25% không?',
-          predictionPrompt: 'Dự đoán trước khi dựng sơ đồ cây: P(N5 hoặc N6) bằng bao nhiêu?',
+          decisionQuestion: 'Không gian mẫu Ω có 8 kết quả cuối (SS, SN, N1…N6). Liệu xác suất ra “nhánh xúc xắc và mặt 5 hoặc 6” có bằng đúng 2/8 = 25% không?',
+          predictionPrompt: 'Dự đoán trước khi dựng sơ đồ cây: P(N5 hoặc N6) so với 25% như thế nào?',
           predictionOptions: [
-            { id: 'p11-a', label: '1/6 (≈ 16,67%) vì mỗi lá N1..N6 có trọng số 1/12', isCorrect: true },
-            { id: 'p11-b', label: '2/8 = 25% vì có 2 kết quả trên tổng 8 lá của cây', isCorrect: false, misconceptionId: 'equiprobability-bias' },
-            { id: 'p11-c', label: '2/6 = 33,33% vì xúc xắc có 6 mặt', isCorrect: false, misconceptionId: 'equiprobability-bias' }
+            { id: 'p11-a', label: 'Nhỏ hơn 25% (mỗi kết quả nhánh xúc xắc có khả năng nhỏ hơn nhánh đồng xu)', isCorrect: true },
+            { id: 'p11-b', label: 'Đúng bằng 25% vì có 2 kết quả trên tổng 8 kết quả cuối', isCorrect: false, misconceptionId: 'equiprobability-bias' },
+            { id: 'p11-c', label: 'Lớn hơn 25% vì xúc xắc có nhiều mặt hơn đồng xu', isCorrect: false, misconceptionId: 'equiprobability-bias' }
           ],
-          predictionReveal: '8 lá trên cây KHÔNG đồng khả năng: nhánh đồng xu chia đôi (1/2 × 1/2 = 1/4 mỗi lá), còn nhánh xúc xắc chia sáu (1/2 × 1/6 = 1/12 mỗi lá). Vậy P(N5 hoặc N6) = 2 × 1/12 = 1/6.'
+          predictionReveal: '8 lá trên cây KHÔNG đồng khả năng: nhánh đồng xu chia đôi (1/2 × 1/2 = 1/4 mỗi lá), còn nhánh xúc xắc chia sáu (1/2 × 1/6 = 1/12 mỗi lá). Vậy P(N5 hoặc N6) = 2 × 1/12 = 1/6 ≈ 16,67% < 25%.'
         },
         explore: {
           widget: 'event-tree',
@@ -57,10 +57,16 @@ export const CH01_TO_CH04 = {
           }
         },
         navigate: {
+          whyItMatters: 'Mọi bài toán xác suất — từ tung đồng xu đến định tuyến lưu lượng mạng — đều bắt đầu bằng việc liệt kê đủ mọi kịch bản có thể xảy ra mà không bỏ sót hay gán sai trọng số.',
           intuition: 'Trước khi tính bất kỳ xác suất nào, ta phải biết “tập tất cả những gì có thể xảy ra” (Ω) và trọng số của từng kết quả cơ bản.',
           definition: 'Phép thử ngẫu nhiên là quá trình có kết quả không biết trước chắc chắn. Không gian mẫu Ω (hoặc S) là tập mọi kết quả sơ cấp ω. Biến cố A là một tập con A ⊂ Ω.',
+          glossary: [
+            { term: 'Phép thử ngẫu nhiên', meaning: 'Hành động lặp lại được nhưng kết quả từng lần không đoán chắc (VD: tung xu, gửi 1 gói tin).' },
+            { term: 'Không gian mẫu Ω', meaning: 'Danh sách đầy đủ và không trùng lặp mọi kết quả sơ cấp có thể xảy ra.' },
+            { term: 'Biến cố (Event)', meaning: 'Nhóm các kết quả mà ta đang quan tâm (một tập con của Ω).' }
+          ],
           symbols: ['Ω: không gian mẫu', 'ω ∈ Ω: điểm mẫu (kết quả sơ cấp)', '∅: biến cố không thể (P(∅) = 0)', 'Ω: biến cố chắc chắn (P(Ω) = 1)'],
-          assumptions: ['Các nhánh rời khỏi cùng một nút trên sơ đồ cây phải xung khắc và phủ hết mọi khả năng (tổng xác suất = 1).', 'Công thức P(A) = |A|/|Ω| chỉ áp dụng khi Ω hữu hạn và đồng khả năng.'],
+          assumptions: ['Các nhánh rời khỏi cùng một nút trên sơ đồ cây phải xung khắc và phủ hết mọi khả năng (tổng xác suất = 1).', 'Công thức P(A) = |A|/|Ω| chỉ áp dụng khi Ω hữu hạn và mọi kết quả đều đồng khả năng.'],
           derivationSteps: [
             'Bước 1: Liệt kê tầng 1 — S (p = 1/2) và N (p = 1/2).',
             'Bước 2: Từ S rẽ SS (1/2×1/2 = 1/4), SN (1/4); từ N rẽ N1..N6 (mỗi lá 1/2×1/6 = 1/12).',
@@ -69,6 +75,24 @@ export const CH01_TO_CH04 = {
           ],
           counterexample: 'Tung 2 đồng xu và đếm số mặt ngửa {0, 1, 2}: 3 giá trị này KHÔNG đồng khả năng (1/4, 1/2, 1/4) vì kết quả 1 ngửa gồm 2 điểm mẫu (SN, NS).',
           keyFormulas: ['\\sum_{\\omega \\in \\Omega} P(\\omega) = 1,\\quad P(A) = \\sum_{\\omega \\in A} P(\\omega)'],
+          workedExamples: [
+            {
+              title: 'Bài mẫu 1 (Cơ bản — Tung 2 đồng xu cân đối)',
+              steps: [
+                'Liệt kê không gian mẫu đồng khả năng: Ω = {SS, SN, NS, NN} (4 kết quả, mỗi kết quả có xác suất 1/4).',
+                'Biến cố A = “ra đúng 1 mặt Ngửa” = {SN, NS} gồm 2 kết quả.',
+                'Vì 4 kết quả đồng khả năng nên P(A) = 2/4 = 1/2 (không phải 1/3 khi chỉ đếm số mặt ngửa {0, 1, 2}).'
+              ]
+            },
+            {
+              title: 'Bài mẫu 2 (Đầy đủ — Phép thử 2 tầng đồng xu–xúc xắc)',
+              steps: [
+                'Biến cố B = “có ít nhất một mặt Sấp” chỉ xảy ra ở nhánh tầng 1 ra S, tức B = {SS, SN}.',
+                'Cộng trọng số các lá thuộc B: P(B) = 1/4 + 1/4 = 1/2.',
+                'Kiểm tra hợp lý: vì tầng 1 ra S đã có xác suất 1/2, mọi lá con của nhánh S đều thuộc B nên P(B) = 1/2.'
+              ]
+            }
+          ],
           workedExample: {
             title: 'Bài mẫu (I do): Tính xác suất nhánh có ít nhất 1 mặt Sấp ở phép thử đồng xu–xúc xắc',
             steps: [
@@ -102,13 +126,9 @@ export const CH01_TO_CH04 = {
             explanation: 'SS và N6 là hai lá rời nhau với trọng số 1/4 và 1/12 ⇒ P(D) = 3/12 + 1/12 = 4/12 = 1/3.'
           },
           transferQuestion: {
-            id: 's11-transfer', variantId: 'v1', isTransfer: true,
-            prompt: 'Chuyển giao độc lập: Một pipeline CI chạy test nhanh (80% đạt, 20% lỗi). Nếu đạt thì dừng; nếu lỗi thì chạy thêm test sâu với 2 kết quả: lỗi thật (70%) hoặc lỗi môi trường (30%). Xác suất một lần chạy kết thúc ở trạng thái “lỗi thật” là:',
-            options: [
-              { id: 's11t-1', label: '0,20 × 0,70 = 0,14 (14%)', isCorrect: true },
-              { id: 's11t-2', label: '1/3 ≈ 33,33% vì có 3 trạng thái kết thúc', isCorrect: false, misconceptionId: 'equiprobability-bias' },
-              { id: 's11t-3', label: '0,70 (70%)', isCorrect: false, misconceptionId: 'conditional-denominator' }
-            ],
+            id: 's11-transfer', variantId: 'v1', isTransfer: true, kind: 'numeric',
+            prompt: 'Chuyển giao độc lập (tự tính số): Một pipeline CI chạy test nhanh (80% đạt, 20% lỗi). Nếu đạt thì dừng; nếu lỗi thì chạy thêm test sâu với 2 kết quả: lỗi thật (70%) hoặc lỗi môi trường (30%). Tính xác suất một lần chạy kết thúc ở trạng thái “lỗi thật” (nhập số thập phân như 0,14 hoặc 14%):',
+            answer: 0.14, tolerance: 0.005, placeholder: 'VD: 0,14 hoặc 14%', misconceptionId: 'equiprobability-bias',
             explanation: 'Theo sơ đồ cây 2 tầng: nhánh “lỗi nhanh → lỗi thật” có trọng số 0,20 × 0,70 = 0,14 (14%).'
           },
           freshVariant: {
@@ -533,12 +553,12 @@ export const CH01_TO_CH04 = {
         refPages: { start: 6, end: 7 },
         locate: {
           scenario: 'Từ bảng 1.000 email (200 spam A, 150 có link B, 120 cả hai): ta đặt hai câu hỏi khác nhau — (1) biết email CÓ LINK, xác suất là spam là bao nhiêu? (2) biết email LÀ SPAM, xác suất có link là bao nhiêu?',
-          decisionQuestion: 'Vì sao hai câu hỏi đều có cùng tử số 120 nhưng lại cho hai kết quả khác nhau (80% và 60%)?',
-          predictionPrompt: 'Dự đoán: Biết một email chứa link rút gọn (B), xác suất nó là spam P(A|B) bằng:',
+          decisionQuestion: 'Cả hai câu hỏi đều cùng đếm nhóm 120 email vừa là spam vừa có link — liệu xác suất của câu hỏi (1) và câu hỏi (2) có bằng nhau không?',
+          predictionPrompt: 'Dự đoán: Biết một email chứa link rút gọn (B), phép chia nào tính đúng xác suất nó là spam P(A|B)?',
           predictionOptions: [
-            { id: 'p16-a', label: '120 / 150 = 80%', isCorrect: true },
-            { id: 'p16-b', label: '120 / 200 = 60%', isCorrect: false, misconceptionId: 'conditional-denominator' },
-            { id: 'p16-c', label: '120 / 1000 = 12%', isCorrect: false, misconceptionId: 'conditional-denominator' }
+            { id: 'p16-a', label: '120 / 150 (chia cho nhóm email có link)', isCorrect: true },
+            { id: 'p16-b', label: '120 / 200 (chia cho nhóm email spam)', isCorrect: false, misconceptionId: 'conditional-denominator' },
+            { id: 'p16-c', label: '120 / 1000 (chia cho toàn bộ 1.000 email)', isCorrect: false, misconceptionId: 'conditional-denominator' }
           ],
           predictionReveal: 'Khi đã biết B xảy ra, thế giới thu hẹp chỉ còn 150 email có link ⇒ P(A|B) = 120/150 = 80%. Còn P(B|A) = 120/200 = 60%, và 120/1000 = 12% là xác suất đồng thời P(A∩B).'
         },
@@ -558,16 +578,39 @@ export const CH01_TO_CH04 = {
           }
         },
         navigate: {
+          whyItMatters: 'Trong thực tế ta hiếm khi đánh giá rủi ro “nói chung” — ta luôn đánh giá rủi ro sau khi đã có một thông tin mới (email có link, bệnh nhân có triệu chứng, giao dịch lúc 3 giờ sáng).',
           intuition: 'Điều kiện “biết B xảy ra” giống như dùng kéo cắt bỏ mọi kết quả nằm ngoài B — biến cố B trở thành không gian mẫu mới.',
-          definition: 'Với P(B) > 0, xác suất có điều kiện của A khi biết B là P(A|B) = P(A ∩ B) / P(B).',
+          definition: 'Với P(B) > 0, xác suất có điều kiện của A khi biết B là P(A|B) = P(A ∩ B) / P(B). Tỷ số đếm |A ∩ B| / |B| chỉ là trường hợp đặc biệt khi không gian mẫu hữu hạn và đồng khả năng.',
+          glossary: [
+            { term: 'P(A | B)', meaning: 'Đọc là “xác suất của A khi đã biết B xảy ra”. Mẫu số luôn là biến cố đứng SAU dấu gạch đứng (B).' },
+            { term: 'P(A ∩ B)', meaning: 'Xác suất đồng thời cả A và B cùng xảy ra trên toàn bộ không gian mẫu ban đầu Ω.' }
+          ],
           symbols: ['P(A|B): xác suất A với mẫu số là B', 'P(B|A): xác suất B với mẫu số là A', 'P(A∩B): xác suất chung trên toàn bộ Ω'],
-          assumptions: ['Mẫu số P(B) phải dương (> 0).', 'Nói chung P(A|B) ≠ P(B|A).'],
+          assumptions: ['Mẫu số P(B) phải dương (> 0).', 'Nói chung P(A|B) ≠ P(B|A) vì hai mẫu số khác nhau.'],
           derivationSteps: [
-            'Trong nhóm B có |B| phần tử; phần thuộc cả A lẫn B là |A ∩ B|.',
-            'Tỷ lệ A bên trong B là |A ∩ B| / |B| = (|A∩B|/N) / (|B|/N) = P(A∩B) / P(B).'
+            'Trường hợp đếm đồng khả năng: trong |B| phần tử thuộc B có |A ∩ B| phần tử thuộc A ⇒ |A ∩ B| / |B|.',
+            'Chia cả tử và mẫu cho N = |Ω| thu được công thức tổng quát dùng cho mọi không gian xác suất: P(A|B) = P(A∩B) / P(B).'
           ],
           counterexample: 'Bài chuyến bay: P(khởi hành đúng giờ A) = 0,83; P(đến đúng giờ B) = 0,82; P(AB) = 0,78 ⇒ P(B|A) = 0,78/0,83 ≈ 0,9398 khác P(A|B) = 0,78/0,82 ≈ 0,9512.',
           keyFormulas: ['P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} \\quad (P(B) > 0)'],
+          workedExamples: [
+            {
+              title: 'Bài mẫu 1 (Cơ bản — Bảng 1.000 email)',
+              steps: [
+                'Có 150 email chứa link (B), trong đó 120 email là spam (A ∩ B).',
+                'P(spam | có link) = 120 / 150 = 0,80 (80%).',
+                'Ngược lại, P(có link | spam) = 120 / 200 = 0,60 (60%) — hai chiều cho kết quả khác nhau.'
+              ]
+            },
+            {
+              title: 'Bài mẫu 2 (Đầy đủ — Chuyến bay khởi hành & đến đúng giờ)',
+              steps: [
+                'P(A) = 0,83; P(B) = 0,82; P(AB) = 0,78.',
+                'Biết khởi hành đúng giờ, xác suất đến đúng giờ: P(B|A) = 0,78 / 0,83 ≈ 0,9398.',
+                'Biết khởi hành TRỄ (Aᶜ), xác suất vẫn đến đúng giờ: P(B|Aᶜ) = (0,82 − 0,78)/(1 − 0,83) = 0,04/0,17 ≈ 0,2353.'
+              ]
+            }
+          ],
           workedExample: {
             title: 'Bài mẫu (I do): Chuyến bay khởi hành & đến đúng giờ',
             steps: [
@@ -611,14 +654,10 @@ export const CH01_TO_CH04 = {
             explanation: 'P(lỗi thật | báo) = 0,03 / 0,12 = 0,25 (25%). Muốn tính P(báo | lỗi thật) bắt buộc phải biết mẫu số P(lỗi thật).'
           },
           freshVariant: {
-            id: 's16-transfer', variantId: 'v2', isTransfer: true,
-            prompt: 'Biến thể mới độc lập: Trong 200 giao dịch bị chặn cảnh báo có 50 giao dịch gian lận thật (trên tổng 5.000 giao dịch). Tính P(gian lận thật | bị chặn):',
-            options: [
-              { id: 's16t2-1', label: '50 / 200 = 25%', isCorrect: true },
-              { id: 's16t2-2', label: '50 / 5000 = 1%', isCorrect: false, misconceptionId: 'conditional-denominator' },
-              { id: 's16t2-3', label: '200 / 5000 = 4%', isCorrect: false, misconceptionId: 'conditional-denominator' }
-            ],
-            explanation: 'Điều kiện “bị chặn” thu hẹp mẫu số về 200 ⇒ 50/200 = 25%.'
+            id: 's16-transfer', variantId: 'v2', isTransfer: true, kind: 'numeric',
+            prompt: 'Biến thể mới độc lập (tự tính số): Trong 200 giao dịch bị chặn cảnh báo có 50 giao dịch gian lận thật (trên tổng 5.000 giao dịch). Tính P(gian lận thật | bị chặn) (nhập 0,25 hoặc 25%):',
+            answer: 0.25, tolerance: 0.005, placeholder: 'VD: 0,25 hoặc 25%', misconceptionId: 'conditional-denominator',
+            explanation: 'Điều kiện “bị chặn” thu hẹp mẫu số về 200 ⇒ 50/200 = 0,25 (25%).'
           }
         }
       },
@@ -854,6 +893,22 @@ export const CH01_TO_CH04 = {
             { id: 'cp1-3c', label: 'P(A|B) = 0,4', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent' }
           ],
           explanation: 'Xung khắc ⇒ P(AB) = 0 ⇒ P(A∪B) = 0,4 + 0,5 = 0,9 và P(A|B) = 0 ≠ P(A).'
+        },
+        {
+          id: 'cp1-q4', variantId: 'v1', objectiveId: 'ch1.total-prob', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số (không cho sẵn công thức): Hai máy A (60% sản phẩm, 2% lỗi) và B (40% sản phẩm, 5% lỗi) cùng sản xuất. Chọn ngẫu nhiên 1 sản phẩm, tính xác suất nó bị lỗi (VD: 0,032 hoặc 3,2%):',
+          answer: 0.032, tolerance: 0.002, placeholder: 'VD: 0,032 hoặc 3,2%', misconceptionId: 'equiprobability-bias',
+          explanation: 'Công thức xác suất đầy đủ: 0,60×0,02 + 0,40×0,05 = 0,012 + 0,020 = 0,032 (3,2%).'
+        },
+        {
+          id: 'cp1-q5', variantId: 'v1', objectiveId: 'ch1.event-algebra', isTransfer: true,
+          prompt: 'Chọn phương pháp: Một đề bài cho P(A) = 0,3; P(B) = 0,4; P(A∩B) = 0,1 và hỏi xác suất KHÔNG xảy ra cả A lẫn B. Bước làm nào đúng?',
+          options: [
+            { id: 'cp1-5a', label: 'Tính P(A∪B) = 0,3 + 0,4 − 0,1 = 0,6 rồi lấy phần bù 1 − 0,6 = 0,4', isCorrect: true },
+            { id: 'cp1-5b', label: 'Lấy 1 − 0,1 = 0,9', isCorrect: false, misconceptionId: 'de-morgan-negation' },
+            { id: 'cp1-5c', label: 'Lấy 1 − (0,3 + 0,4) = 0,3', isCorrect: false, misconceptionId: 'union-double-count' }
+          ],
+          explanation: 'Theo De Morgan, P(Aᶜ∩Bᶜ) = P((A∪B)ᶜ) = 1 − P(A∪B) = 1 − 0,6 = 0,4.'
         }
       ]
     },
@@ -899,15 +954,15 @@ export const CH01_TO_CH04 = {
         dataNote: 'Mô phỏng 1.000 email giả lập (tham khảo bài toán UCI SMS Spam Collection DOI 10.24432/C5CC84, CC BY 4.0).',
         refPages: { start: 1, end: 2 },
         locate: {
-          scenario: 'Mô hình AI lọc spam có độ nhạy TPR = 90% và báo nhầm FPR = 5%. Trong hộp thư có 10% spam (π = 0,10).',
-          decisionQuestion: 'Nếu AI gắn cờ một email, xác suất nó thật sự là spam có bằng 90% không?',
-          predictionPrompt: 'Dự đoán: Với π = 10%, TPR = 90%, FPR = 5%, Precision P(spam | cảnh báo) gần nhất với:',
+          scenario: 'Một bộ lọc thư rác phát hiện đúng 90% thư rác thật, nhưng cũng gắn cờ nhầm 5% thư thường. Trong hộp thư của bạn, thực tế có 10% là thư rác (90% là thư thường).',
+          decisionQuestion: 'Trong những email bị bộ lọc gắn cờ cảnh báo, tỷ lệ email THẬT SỰ là thư rác có bằng 90% không?',
+          predictionPrompt: 'Dự đoán bằng trực giác trước khi tính: Trong số các email bị gắn cờ, tỷ lệ thư rác thật nằm gần mức nào nhất?',
           predictionOptions: [
-            { id: 'p21-a', label: '66,67% (90 spam đúng trên tổng 135 cảnh báo)', isCorrect: true },
-            { id: 'p21-b', label: '90% (bằng đúng độ nhạy của AI)', isCorrect: false, misconceptionId: 'bayes-inversion' },
-            { id: 'p21-c', label: '10% (bằng tỷ lệ spam ban đầu)', isCorrect: false, misconceptionId: 'bayes-inversion' }
+            { id: 'p21-a', label: 'Khoảng 2/3 (thấp hơn 90% rõ rệt vì có thêm thư thường bị báo nhầm)', isCorrect: true },
+            { id: 'p21-b', label: 'Đúng 90% vì bộ lọc bắt trúng 90% thư rác', isCorrect: false, misconceptionId: 'bayes-inversion' },
+            { id: 'p21-c', label: 'Đúng 10% bằng tỷ lệ thư rác ban đầu', isCorrect: false, misconceptionId: 'bayes-inversion' }
           ],
-          predictionReveal: 'TP = 90, FP = 45 ⇒ Precision = 90 / (90 + 45) = 66,67%. Khi π giảm xuống 1%, Precision tụt xuống còn 15,38%!'
+          predictionReveal: 'Trên 1.000 email (100 rác, 900 thường): bộ lọc bắt đúng 90 rác và báo nhầm 45 thư thường ⇒ 90 / (90 + 45) = 66,67%. Khi tỷ lệ thư rác chỉ còn 1%, con số này tụt mạnh xuống 15,38%!'
         },
         explore: {
           widget: 'bayes-lab',
@@ -925,16 +980,42 @@ export const CH01_TO_CH04 = {
           }
         },
         navigate: {
-          intuition: 'Độ nhạy 90% chỉ nói về nhóm spam; khi thư thường nhiều gấp 99 lần thư rác, chỉ 5% báo nhầm trên nhóm thư thường cũng áp đảo số spam bắt đúng.',
-          definition: 'Định lý Bayes: P(Bᵢ|A) = P(Bᵢ)P(A|Bᵢ) / Σⱼ P(Bⱼ)P(A|Bⱼ) với P(A) > 0.',
-          symbols: ['π = P(spam): xác suất tiền nghiệm (prior / base rate)', 'TPR = P(flag|spam): Recall', 'P(spam|flag): hậu nghiệm (Precision)'],
-          assumptions: ['Mẫu số P(A) phải > 0; nếu P(flag) = 0 thì Precision không xác định.'],
-          derivationSteps: [
-            'Từ P(A∩Bᵢ) = P(Bᵢ)P(A|Bᵢ) = P(A)P(Bᵢ|A).',
-            'Chia hai vế cho P(A) = Σ P(Bⱼ)P(A|Bⱼ) > 0 thu được công thức Bayes.'
+          whyItMatters: 'Hầu hết sai lầm đắt giá trong chẩn đoán y tế, lọc gian lận ngân hàng và đánh giá mô hình AI đều đến từ việc nhầm P(cảnh báo | có lỗi) với P(có lỗi | cảnh báo).',
+          intuition: 'Ở tỷ lệ nền 10%, thư thường nhiều gấp 9 lần thư rác nên 5% báo nhầm tạo 45 cảnh báo giả so với 90 cảnh báo đúng. Khi tỷ lệ nền giảm xuống 1%, thư thường nhiều gấp 99 lần thư rác nên 5% báo nhầm tạo tới 495 cảnh báo giả (trên 10.000 thư), áp đảo hoàn toàn 90 thư rác bắt đúng.',
+          definition: 'Cho hệ biến cố phân hoạch {B₁, …, Bₖ} (xung khắc từng đôi và hợp bằng Ω, mỗi P(Bᵢ) > 0) và biến cố A có P(A) > 0. Định lý Bayes: P(Bᵢ|A) = P(Bᵢ)P(A|Bᵢ) / Σⱼ P(Bⱼ)P(A|Bⱼ).',
+          glossary: [
+            { term: 'Tỷ lệ nền π (Base rate / Prior)', meaning: 'Tỷ lệ thư rác có sẵn trước khi chạy bộ lọc: P(spam).' },
+            { term: 'Độ nhạy TPR (Recall)', meaning: 'Trong các thư rác thật, bộ lọc bắt được bao nhiêu phần trăm: P(flag | spam).' },
+            { term: 'Tỷ lệ báo nhầm FPR', meaning: 'Trong các thư thường, bộ lọc gắn cờ nhầm bao nhiêu phần trăm: P(flag | thường).' },
+            { term: 'Hậu nghiệm (Precision)', meaning: 'Trong các thư đã bị gắn cờ, bao nhiêu phần trăm là rác thật: P(spam | flag).' },
+            { term: 'Độ đúng tổng thể (Accuracy)', meaning: 'Tỷ lệ phân loại đúng trên toàn bộ hộp thư (dễ gây ảo giác khi lớp rác rất hiếm).' }
           ],
-          counterexample: 'Accuracy tổng thể ở π = 1% đạt (9 + 940,5)/1000 = 94,95% rất cao, nhưng Precision chỉ 15,38% — không bao giờ dùng Accuracy thay Precision cho dữ liệu mất cân bằng!',
+          symbols: ['π = P(spam): xác suất tiền nghiệm', 'TPR = P(flag|spam): Recall', 'FPR = P(flag|thường): báo nhầm', 'P(spam|flag): hậu nghiệm (Precision)'],
+          assumptions: ['Các giả thuyết {Bᵢ} phải tạo thành một phân hoạch đầy đủ của Ω.', 'Mẫu số P(A) phải > 0; nếu P(flag) = 0 thì Precision không xác định.'],
+          derivationSteps: [
+            'Từ quy tắc nhân hai chiều: P(A∩Bᵢ) = P(Bᵢ)P(A|Bᵢ) = P(A)P(Bᵢ|A).',
+            'Khai triển mẫu số theo công thức xác suất đầy đủ: P(A) = Σⱼ P(Bⱼ)P(A|Bⱼ) > 0.',
+            'Chia hai vế cho P(A) thu được công thức Bayes.'
+          ],
+          counterexample: 'Trên 10.000 email với π = 1% (100 rác, 9.900 thường), TPR = 90% và FPR = 5%: TP = 90, FP = 495, TN = 9.405. Accuracy = (90 + 9.405)/10.000 = 94,95% rất cao, nhưng Precision chỉ đạt 90/(90 + 495) = 90/585 ≈ 15,38%!',
           keyFormulas: ['P(\\text{spam}\\mid\\text{flag}) = \\frac{\\text{TPR}\\cdot\\pi}{\\text{TPR}\\cdot\\pi + \\text{FPR}\\cdot(1-\\pi)}'],
+          workedExamples: [
+            {
+              title: 'Bài mẫu 1 (Đếm trực tiếp trên 10.000 email khi π = 1%)',
+              steps: [
+                '10.000 email gồm 100 thư rác (1%) và 9.900 thư thường (99% — gấp 99 lần).',
+                'Bắt đúng rác (TP) = 90% × 100 = 90; báo nhầm thư thường (FP) = 5% × 9.900 = 495.',
+                'Tổng số email bị gắn cờ = 90 + 495 = 585 ⇒ Precision = 90 / 585 ≈ 15,38%.'
+              ]
+            },
+            {
+              title: 'Bài mẫu 2 (Dùng công thức Bayes so sánh π = 10% và π = 1%)',
+              steps: [
+                'π = 0,10 (tỷ lệ thường:rác = 9:1): tử = 0,9×0,1 = 0,09; mẫu = 0,09 + 0,05×0,9 = 0,135 ⇒ 66,67%.',
+                'π = 0,01 (tỷ lệ thường:rác = 99:1): tử = 0,9×0,01 = 0,009; mẫu = 0,009 + 0,05×0,99 = 0,0585 ⇒ 15,38%.'
+              ]
+            }
+          ],
           workedExample: {
             title: 'Bài mẫu (I do): Tính hậu nghiệm ở π = 10% và π = 1%',
             steps: [
@@ -977,14 +1058,10 @@ export const CH01_TO_CH04 = {
             explanation: 'Trên 10.000 giao dịch: 50 gian lận → TP = 40; 9.950 sạch → FP = 199 ⇒ 40/239 ≈ 16,74%.'
           },
           freshVariant: {
-            id: 's21-transfer', variantId: 'v2', isTransfer: true,
-            prompt: 'Biến thể mới độc lập: Một xét nghiệm kiểm định chip lỗi có TPR = 95%, FPR = 1%, tỷ lệ chip lỗi thực tế π = 2%. Tính P(lỗi thật | báo lỗi):',
-            options: [
-              { id: 's21t2-1', label: '0,019 / (0,019 + 0,0098) ≈ 65,97%', isCorrect: true },
-              { id: 's21t2-2', label: '95,00%', isCorrect: false, misconceptionId: 'bayes-inversion' },
-              { id: 's21t2-3', label: '2,00%', isCorrect: false, misconceptionId: 'bayes-inversion' }
-            ],
-            explanation: 'P(lỗi|báo) = (0,95×0,02)/(0,95×0,02 + 0,01×0,98) = 0,019/0,0288 ≈ 65,97%.'
+            id: 's21-transfer', variantId: 'v2', isTransfer: true, kind: 'numeric',
+            prompt: 'Biến thể mới độc lập (tự tính số): Một xét nghiệm kiểm định chip lỗi có TPR = 95%, FPR = 1%, tỷ lệ chip lỗi thực tế π = 2%. Tính xác suất P(lỗi thật | báo lỗi) (nhập số thập phân 0,66 hoặc 65,97%):',
+            answer: 0.6597, tolerance: 0.01, placeholder: 'VD: 0,66 hoặc 66%', misconceptionId: 'bayes-inversion',
+            explanation: 'P(lỗi|báo) = (0,95×0,02)/(0,95×0,02 + 0,01×0,98) = 0,019/0,0288 ≈ 0,6597 (65,97%).'
           }
         }
       },
@@ -1324,7 +1401,7 @@ export const CH01_TO_CH04 = {
           intuition: 'X và Y độc lập khi và chỉ khi biết giá trị của Y không làm thay đổi phân phối xác suất của X.',
           definition: 'p_{X|Y}(x|y) = p_{XY}(x,y)/p_Y(y) (với p_Y(y) > 0). X, Y độc lập ⇔ p_{XY}(x,y) = p_X(x)p_Y(y) với mọi (x,y).',
           symbols: ['p_{X|Y}(x|y): PMF có điều kiện', 'f_{XY}(x,y) = f_X(x)f_Y(y): độc lập liên tục'],
-          assumptions: ['Với BNN liên tục, miền support của cặp độc lập phải là hình chữ nhật (tích Descartes); miền tam giác 0 < y < x < 1 KHÔNG BAO GIỜ độc lập.'],
+          assumptions: ['Hai BNN liên tục X, Y độc lập khi và chỉ khi f_{XY}(x,y) = f_X(x)·f_Y(y) hầu khắp nơi (và tập giá trị dương của mật độ tách được thành tích các tập biên theo x và y); miền tam giác 0 < y < x < 1 có cận y phụ thuộc vào x nên không bao giờ độc lập.'],
           derivationSteps: [
             'Kiểm tra độc lập rời rạc: tính p_X, p_Y rồi đối chiếu p_X(x)·p_Y(y) tại mọi ô.',
             'Nếu chỉ 1 ô sai khác ⇒ kết luận ngay không độc lập.'
@@ -1409,6 +1486,28 @@ export const CH01_TO_CH04 = {
             { id: 'cp2-2c', label: 'f(x) không hợp lệ vì f(1) = 2 > 1', isCorrect: false, misconceptionId: 'pmf-vs-pdf' }
           ],
           explanation: 'BNN liên tục có P(X=0,5)=0 và F(0,5) = 0,5² = 0,25.'
+        },
+        {
+          id: 'cp2-q3', variantId: 'v1', objectiveId: 'ch2.joint-marginal', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Bảng đồng thời (X,Y) ∈ {0,1}² có p₀₀=0,25; p₀₁=0,15; p₁₀=0,35; p₁₁=k. Tính P(Y = 1) (nhập số thập phân như 0,40):',
+          answer: 0.4, tolerance: 0.005, placeholder: 'VD: 0,40', misconceptionId: 'conditional-denominator',
+          explanation: 'k = 1 − (0,25+0,15+0,35) = 0,25 ⇒ P(Y=1) = p₀₁ + p₁₁ = 0,15 + 0,25 = 0,40.'
+        },
+        {
+          id: 'cp2-q4', variantId: 'v1', objectiveId: 'ch2.conditional-independence', isTransfer: true,
+          prompt: 'Cho mật độ đồng thời f(x,y) = 2 trên miền tam giác 0 < y < x < 1. Hai biến X và Y có độc lập không?',
+          options: [
+            { id: 'cp2-4a', label: 'Không độc lập vì f_X(x)·f_Y(y) = 4x(1−y) ≠ 2 và cận y phụ thuộc vào x', isCorrect: true },
+            { id: 'cp2-4b', label: 'Độc lập vì f(x,y) = 2 là hằng số', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent' },
+            { id: 'cp2-4c', label: 'Độc lập vì tổng tích phân bằng 1', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent' }
+          ],
+          explanation: 'Tiêu chuẩn độc lập liên tục đòi hỏi f_{XY}(x,y) = f_X(x)·f_Y(y) hầu khắp nơi; ở đây 4x(1−y) ≠ 2.'
+        },
+        {
+          id: 'cp2-q5', variantId: 'v1', objectiveId: 'ch2.discrete-pmf', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Biến rời rạc X có PMF p(0)=0,2; p(1)=0,5; p(2)=0,3. Tính giá trị hàm phân phối tích lũy F(1) = P(X ≤ 1):',
+          answer: 0.7, tolerance: 0.005, placeholder: 'VD: 0,7', misconceptionId: 'pmf-vs-pdf',
+          explanation: 'F(1) = P(X ≤ 1) = p(0) + p(1) = 0,2 + 0,5 = 0,7.'
         }
       ]
     },

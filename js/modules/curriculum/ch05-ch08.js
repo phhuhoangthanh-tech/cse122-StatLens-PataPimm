@@ -1739,15 +1739,15 @@ export const CH05_TO_CH08 = {
         dataNote: 'Bộ benchmark chuẩn x = [1, 2, 3, 4], y = [2, 4, 5, 7] ⇒ b = 1,6; a = 0,5; SSE = 0,2.',
         refPages: { start: 1, end: 3 },
         locate: {
-          scenario: 'Cho 4 điểm dữ liệu: (1, 2), (2, 4), (3, 5), (4, 7). Có vô số đường thẳng đi ngang qua đám điểm này.',
-          decisionQuestion: 'Làm sao tìm duy nhất đường thẳng “khớp tốt nhất” theo tiêu chuẩn tổng bình phương sai số SSE?',
-          predictionPrompt: 'Dự đoán: Với x = [1,2,3,4], y = [2,4,5,7] (x̄ = 2,5; ȳ = 4,5; S_{xx} = 5; S_{xy} = 8), phương trình OLS là:',
+          scenario: 'Cho 4 điểm dữ liệu: (1, 2), (2, 4), (3, 5), (4, 7). Bạn vẽ thử 3 đường thẳng đi ngang qua đám điểm: (1) ŷ = 2x, (2) ŷ = 1 + x, và (3) ŷ = −0,5 + 2x.',
+          decisionQuestion: 'Làm sao định nghĩa khách quan “đường thẳng khớp tốt nhất” thay vì chỉ nhìn bằng mắt, và vì sao chỉ yêu cầu tổng sai số Σ(yᵢ − ŷᵢ) = 0 là chưa đủ?',
+          predictionPrompt: 'Dự đoán trước khi tính: Nếu chỉ chọn đường có tổng sai số thường Σ(yᵢ − ŷᵢ) = 0, điều gì sẽ xảy ra?',
           predictionOptions: [
-            { id: 'p82-a', label: 'ŷ = 0,5 + 1,6x (SSE = 0,2)', isCorrect: true },
-            { id: 'p82-b', label: 'ŷ = 1,6 + 0,5x', isCorrect: false, misconceptionId: 'extrapolation-causation' },
-            { id: 'p82-c', label: 'ŷ = 0 + 2x', isCorrect: false, misconceptionId: 'extrapolation-causation' }
+            { id: 'p82-a', label: 'Có vô số đường cùng có Σeᵢ = 0 (sai số dương và âm triệt tiêu nhau), nên cần cực tiểu hóa tổng BÌNH PHƯƠNG sai số SSE', isCorrect: true },
+            { id: 'p82-b', label: 'Chỉ có đúng một đường duy nhất thỏa Σeᵢ = 0', isCorrect: false, misconceptionId: 'extrapolation-causation' },
+            { id: 'p82-c', label: 'Tổng sai số thường luôn dương nên không thể bằng 0', isCorrect: false, misconceptionId: 'extrapolation-causation' }
           ],
-          predictionReveal: 'b = S_{xy}/S_{xx} = 8/5 = 1,6; a = 4,5 − 1,6×2,5 = 0,5; phần dư [−0,1; +0,3; −0,3; +0,1] ⇒ SSE = 0,2.'
+          predictionReveal: 'Đường ŷ = −0,5 + 2x có tổng sai số Σeᵢ = 0 nhưng SSE = 1,0; trong khi đường OLS duy nhất ŷ = 0,5 + 1,6x có SSE = 0,20 nhỏ hơn gấp 5 lần!'
         },
         explore: {
           widget: 'ols-lab',
@@ -1765,16 +1765,44 @@ export const CH05_TO_CH08 = {
           }
         },
         navigate: {
-          intuition: 'Lấy đạo hàm riêng của hàm mất mát SSE(a, b) = Σ(yᵢ − a − bxᵢ)² theo a và b rồi cho bằng 0 — chính là bài toán tối ưu bậc hai nền tảng của Machine Learning.',
-          definition: 'b = S_{xy}/S_{xx} = Σ(xᵢ−x̄)(yᵢ−ȳ) / Σ(xᵢ−x̄)²; a = ȳ − b·x̄ (với S_{xx} > 0).',
-          symbols: ['SSE = Σ(yᵢ − ŷᵢ)²', 'S_{xx} = Σ(xᵢ−x̄)²', 'S_{xy} = Σ(xᵢ−x̄)(yᵢ−ȳ)'],
-          assumptions: ['S_{xx} > 0 và cần ít nhất n ≥ 3 điểm để ước lượng phương sai phần dư s².'],
-          derivationSteps: [
-            '∂SSE/∂a = −2Σ(yᵢ − a − bxᵢ) = 0 ⇒ a = ȳ − bx̄.',
-            '∂SSE/∂b = −2Σxᵢ(yᵢ − a − bxᵢ) = 0 ⇒ b = S_{xy} / S_{xx}.'
+          whyItMatters: 'Hồi quy bình phương tối thiểu (OLS) là bài toán tối ưu hàm mất mát bậc hai đầu tiên bạn gặp — cùng một tư duy cực tiểu hóa sai số bình phương dùng xuyên suốt Machine Learning và Deep Learning (MSE loss).',
+          intuition: 'Bình phương phần dư eᵢ² vừa chặn sai số dương–âm triệt tiêu nhau, vừa phạt nặng điểm lệch xa, vừa tạo hàm bậc hai lồi trơn có đúng một cực tiểu toàn cục giải được bằng đạo hàm.',
+          definition: 'Đường thẳng OLS ŷ = a + bx tối thiểu hóa SSE(a, b) = Σ(yᵢ − a − bxᵢ)², cho nghiệm đóng b = S_{xy}/S_{xx} và a = ȳ − b·x̄ (tương đương nghiệm phương trình chuẩn XᵀXβ = Xᵀy của min ||y − Xβ||₂² trong Đại số tuyến tính).',
+          glossary: [
+            { term: 'Phần dư eᵢ = yᵢ − ŷᵢ', meaning: 'Độ lệch theo phương thẳng đứng từ điểm quan sát thật yᵢ tới đường thẳng dự đoán ŷᵢ.' },
+            { term: 'SSE = Σ eᵢ²', meaning: 'Tổng bình phương phần dư (Sum of Squared Errors) — thước đo độ lệch tổng thể cần cực tiểu hóa.' },
+            { term: 'S_{xx} và S_{xy}', meaning: 'S_{xx} = Σ(xᵢ − x̄)² đo độ trải của x; S_{xy} = Σ(xᵢ − x̄)(yᵢ − ȳ) đo mức đồng biến của x và y.' }
           ],
-          counterexample: 'Tổng phần dư Σeᵢ = 0 nhưng SSE = Σeᵢ² mới là tiêu chuẩn tối ưu (đừng nhầm SSE với Σeᵢ!).',
+          symbols: ['SSE = Σ(yᵢ − ŷᵢ)²', 'S_{xx} = Σ(xᵢ−x̄)²', 'S_{xy} = Σ(xᵢ−x̄)(yᵢ−ȳ)', 'min ||y − Xβ||₂²'],
+          assumptions: ['Bắt buộc S_{xx} > 0 (các xᵢ không đồng nhất) để hàm SSE lồi chặt theo (a, b) và có nghiệm duy nhất.', 'Cần n > 2 (ít nhất 3 điểm) để ước lượng phương sai phần dư s² = SSE/(n − 2).'],
+          derivationSteps: [
+            'Áp dụng quy tắc đạo hàm hàm hợp cho SSE(a, b) = Σ(yᵢ − a − bxᵢ)²: ∂SSE/∂a = −2Σ(yᵢ − a − bxᵢ) = 0 ⇒ Σeᵢ = 0 ⇒ a = ȳ − b·x̄.',
+            'Lấy ∂SSE/∂b = −2Σxᵢ(yᵢ − a − bxᵢ) = 0, thay a = ȳ − b·x̄ vào rút gọn thu được b = Σ(xᵢ−x̄)(yᵢ−ȳ) / Σ(xᵢ−x̄)² = S_{xy} / S_{xx}.',
+            'Kiểm tra cực tiểu (ma trận Hessian dương xác định khi S_{xx} > 0): điểm dừng (a, b) là cực tiểu toàn cục duy nhất.',
+            'Liên hệ Đại số tuyến tính: viết y ≈ Xβ với X = [1, x], bài toán min ||y − Xβ||₂² cho phương trình chuẩn XᵀXβ = Xᵀy.'
+          ],
+          counterexample: 'Đường ŷ = −0,5 + 2x đi qua (x̄, ȳ) = (2,5; 4,5) nên có Σeᵢ = 0, nhưng SSE = 1,0 lớn gấp 5 lần đường OLS (SSE = 0,2) — chỉ Σeᵢ = 0 là KHÔNG đủ để tối ưu!',
           keyFormulas: ['b = \\frac{S_{xy}}{S_{xx}},\\qquad a = \\bar{y} - b\\bar{x},\\qquad \\text{SSE} = \\sum_{i=1}^n (y_i - \\hat{y}_i)^2'],
+          workedExamples: [
+            {
+              title: 'Bài mẫu 1 (So sánh 3 đường thử trên (1,2), (2,4), (3,5), (4,7))',
+              steps: [
+                'Thử đường ŷ = 2x: ŷ = [2, 4, 6, 8], phần dư e = [0, 0, −1, −1] ⇒ SSE = 0 + 0 + 1 + 1 = 2,0.',
+                'Thử đường ŷ = 1 + x: ŷ = [2, 3, 4, 5], phần dư e = [0, 1, 1, 2] ⇒ SSE = 0 + 1 + 1 + 4 = 6,0.',
+                'Thử đường ŷ = −0,5 + 2x: ŷ = [1,5; 3,5; 5,5; 7,5], e = [+0,5; +0,5; −0,5; −0,5] ⇒ Σe = 0 nhưng SSE = 1,0.',
+                'Đường OLS ŷ = 0,5 + 1,6x có e = [−0,1; +0,3; −0,3; +0,1] ⇒ Σe = 0 và SSE = 0,20 (nhỏ nhất có thể).'
+              ]
+            },
+            {
+              title: 'Bài mẫu 2 (Lập bảng tính tay đầy đủ x̄, ȳ, S_{xx}, S_{xy}, b, a)',
+              steps: [
+                'Tính trung bình: x̄ = (1+2+3+4)/4 = 2,5; ȳ = (2+4+5+7)/4 = 4,5.',
+                'Độ lệch xᵢ−x̄ = [−1,5; −0,5; +0,5; +1,5] ⇒ S_{xx} = 2,25 + 0,25 + 0,25 + 2,25 = 5.',
+                'Độ lệch yᵢ−ȳ = [−2,5; −0,5; +0,5; +2,5] ⇒ S_{xy} = (−1,5)(−2,5) + (−0,5)(−0,5) + (0,5)(0,5) + (1,5)(2,5) = 8.',
+                'Nghiệm OLS: b = 8/5 = 1,6; a = 4,5 − 1,6×2,5 = 0,5 ⇒ ŷ = 0,5 + 1,6x.'
+              ]
+            }
+          ],
           workedExample: {
             title: 'Bài mẫu (I do): Khớp OLS cho (1,2), (2,4), (3,5), (4,7)',
             steps: [
@@ -1784,15 +1812,11 @@ export const CH05_TO_CH08 = {
             ]
           },
           guidedCheck: {
-            id: 'n82-guided',
-            prompt: 'Bài cùng làm (We do): Cho 3 điểm thẳng hàng (1, 3), (2, 5), (3, 7). Phương trình OLS và SSE bằng:',
-            neutralHints: ['y tăng 2 mỗi khi x tăng 1.'],
-            options: [
-              { id: 'n82-1', label: 'ŷ = 1 + 2x và SSE = 0', isCorrect: true },
-              { id: 'n82-2', label: 'ŷ = 2 + 1x và SSE = 0', isCorrect: false, misconceptionId: 'extrapolation-causation' },
-              { id: 'n82-3', label: 'ŷ = 1 + 2x và SSE = 1', isCorrect: false, misconceptionId: 'extrapolation-causation' }
-            ],
-            explanation: '3 điểm nằm chính xác trên đường y = 1 + 2x nên mọi phần dư bằng 0 ⇒ SSE = 0.'
+            id: 'n82-guided', kind: 'numeric',
+            prompt: 'Bài cùng làm (We do — tự tính số): Cho 3 điểm (1, 2), (2, 3), (3, 6). Tự tính x̄, ȳ, S_{xx}, S_{xy} rồi nhập hệ số góc OLS b:',
+            answer: 2, tolerance: 0.02, placeholder: 'VD: 2', misconceptionId: 'extrapolation-causation',
+            neutralHints: ['x̄ = 2; ȳ = 11/3. Tính S_{xx} = (−1)² + 0² + 1² = 2.', 'S_{xy} = (−1)(2 − 11/3) + 0 + (1)(6 − 11/3) = 4 ⇒ b = S_{xy}/S_{xx}.'],
+            explanation: 'S_{xx} = 2, S_{xy} = 4 ⇒ b = 4/2 = 2 (và a = 11/3 − 4 = −1/3).'
           }
         },
         solve: {
@@ -2224,6 +2248,28 @@ export const CH05_TO_CH08 = {
             { id: 'cp8-2c', label: 'Ngoại suy luôn an toàn với OLS', isCorrect: false, misconceptionId: 'extrapolation-causation' }
           ],
           explanation: 'Quan sát cá thể dùng PI và luôn cảnh báo ngoại suy khi x₀ ngoài [x_min; x_max].'
+        },
+        {
+          id: 'cp8-q3', variantId: 'v1', objectiveId: 'ch8.ols', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số (không cho sẵn S_{xx}, S_{xy}): Cho 4 điểm (1, 3), (2, 4), (3, 6), (4, 7). Tự tính hệ số góc OLS b (VD: 1,4):',
+          answer: 1.4, tolerance: 0.02, placeholder: 'VD: 1,4', misconceptionId: 'extrapolation-causation',
+          explanation: 'x̄ = 2,5; ȳ = 5; S_{xx} = 5; S_{xy} = (−1,5)(−2)+(−0,5)(−1)+(0,5)(1)+(1,5)(2) = 7 ⇒ b = 7/5 = 1,4 (a = 1,5).'
+        },
+        {
+          id: 'cp8-q4', variantId: 'v1', objectiveId: 'ch8.coef-inference', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Hồi quy tuyến tính đơn trên n = 22 quan sát cho b = 1,5 và SE(b) = 0,5. Tính giá trị thống kê t kiểm định H₀: β₁ = 0:',
+          answer: 3, tolerance: 0.02, placeholder: 'VD: 3', misconceptionId: 'wrong-df-n',
+          explanation: 't = (b − 0) / SE(b) = 1,5 / 0,5 = 3,0 (với bậc tự do df = n − 2 = 20).'
+        },
+        {
+          id: 'cp8-q5', variantId: 'v1', objectiveId: 'ch8.transform', isTransfer: true,
+          prompt: 'Chọn phương pháp: Đồ thị phần dư cho thấy đường cong hình chữ U rõ rệt với x > 0, y > 0 tuân theo dạng y ≈ A·xᵇ. Nên xử lý thế nào?',
+          options: [
+            { id: 'cp8-5a', label: 'Tuyến tính hóa bằng ln(y) theo ln(x) (log-log), sau đó kiểm tra lại đồ thị phần dư', isCorrect: true },
+            { id: 'cp8-5b', label: 'Giữ nguyên đường thẳng cũ vì R² đã trên 0,85', isCorrect: false, misconceptionId: 'extrapolation-causation' },
+            { id: 'cp8-5c', label: 'Xóa bớt các điểm ở giữa để đường thẳng khớp hơn', isCorrect: false, misconceptionId: 'extrapolation-causation' }
+          ],
+          explanation: 'Khi quan hệ là lũy thừa y = A·xᵇ (x, y > 0), biến đổi log-log đưa về ln(y) = ln(A) + b·ln(x).'
         }
       ]
     },

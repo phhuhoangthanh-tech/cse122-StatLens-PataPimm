@@ -389,6 +389,7 @@
 
 .mode-switcher {
   display: inline-flex;
+  flex-wrap: wrap;
   padding: 0.25rem;
   border-radius: var(--radius-md);
   background: var(--surface-subtle);
@@ -398,22 +399,175 @@
 }
 
 .mode-btn {
-  min-height: 40px;
-  padding: 0.45rem 0.95rem;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
   border-radius: var(--radius-sm);
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
-  color: var(--muted);
+  color: var(--text);
   font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.mode-btn:hover {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.mode-btn-ref {
+  color: var(--muted);
 }
 
 .mode-btn.is-active {
   background: var(--primary);
+  border-color: var(--primary);
   color: #fff;
+}
+
+.deep-intro-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.65rem 0.75rem;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(14, 147, 132, 0.35);
+  background: rgba(14, 147, 132, 0.08);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.deep-intro-link:hover {
+  border-color: var(--success);
+  background: rgba(14, 147, 132, 0.14);
+}
+
+.deep-intro-link strong {
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.deep-intro-link small {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* ---------- Beginner-First Prose, Glossary & Numeric Input (V5.0) ---------- */
+.lens-prose {
+  max-width: 72ch;
+  line-height: 1.65;
+}
+
+.lens-prose h4 {
+  margin-top: 1.15rem;
+  margin-bottom: 0.45rem;
+}
+
+.lens-glossary {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  display: grid;
+  gap: 0.55rem;
+}
+
+.lens-glossary dt {
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 0.88rem;
+}
+
+.lens-glossary dd {
+  margin: 0.15rem 0 0 0;
+  font-size: 0.9rem;
+}
+
+.lens-app-box {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--violet-soft);
+  border: 1px solid rgba(122, 90, 248, 0.25);
+  font-size: 0.9rem;
+}
+
+.lens-numeric-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.5rem;
+}
+
+.lens-numeric-row input {
+  max-width: 220px;
+  min-height: 44px;
+}
+
+.lens-numeric-row button {
+  min-height: 44px;
+}
+
+.lens-num-unit {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ---------- CH00 Beginner Intro ---------- */
+.ch00-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.ch00-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.ch00-map-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.ch00-map-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.8rem 0.9rem;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ch00-map-card:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.ch00-map-card strong {
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.ch00-map-card small {
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 .deep-workspace {
@@ -570,5 +724,19 @@
   }
   .ab-inputs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ch00-compare,
+  .ch00-map-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lens-step-btn,
+  .mode-btn,
+  .deep-lesson-btn,
+  .deep-intro-link,
+  .ch00-map-card {
+    transition: none;
   }
 }

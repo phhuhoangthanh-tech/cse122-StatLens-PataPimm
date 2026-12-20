@@ -16,6 +16,12 @@ import {
 } from '../js/modules/curriculum/registry.js';
 import { MISCONCEPTIONS } from '../js/modules/lens-content.js';
 import { normalizeLensState, getLensEvidenceSummary } from '../js/api.js';
+import { parseNumericAnswer } from '../js/modules/curriculum/deep-renderer.js';
+import { simulateCoinFlips, CH00_CHAPTER_MAP, CH00_REFRESHER } from '../js/modules/curriculum/ch00-intro.js';
+
+const hasValidQuestion = (q) => (
+  q && (q.kind === 'numeric' ? Number.isFinite(q.answer) : (Array.isArray(q.options) && q.options.some((o) => o.isCorrect)))
+);
 
 const db = JSON.parse(readFileSync(new URL('../db.json', import.meta.url), 'utf8'));
 const near = (got, want, tol = 1e-3) => assert.ok(Math.abs(got - want) <= tol, `${got} ≠ ${want} (tol ${tol})`);
@@ -40,19 +46,23 @@ test('V4.0 coverage: đủ 8 chương, 42 micro-lessons + 8 checkpoints/capstone
       assert.ok(l.explore.check.options.some((o) => o.isCorrect), `${l.id}: thiếu câu kiểm tra E`);
       assert.ok(l.navigate.definition && l.navigate.intuition && l.navigate.counterexample, `${l.id}: thiếu nội dung tự đủ N`);
       assert.ok(l.navigate.workedExample.steps.length >= 2, `${l.id}: thiếu worked example N`);
-      assert.ok(l.navigate.guidedCheck.options.some((o) => o.isCorrect), `${l.id}: thiếu guided check N`);
-      assert.ok(l.solve.caseQuestion.options.some((o) => o.isCorrect), `${l.id}: thiếu case S`);
-      assert.ok(l.solve.transferQuestion.isTransfer && l.solve.freshVariant.isTransfer, `${l.id}: thiếu biến thể v1/v2 S`);
+      assert.ok(hasValidQuestion(l.navigate.guidedCheck), `${l.id}: thiếu guided check N`);
+      assert.ok(hasValidQuestion(l.solve.caseQuestion), `${l.id}: thiếu case S`);
+      assert.ok(hasValidQuestion(l.solve.transferQuestion) && hasValidQuestion(l.solve.freshVariant), `${l.id}: thiếu biến thể v1/v2 S`);
+      assert.ok(l.solve.transferQuestion.isTransfer && l.solve.freshVariant.isTransfer, `${l.id}: thiếu cờ isTransfer S`);
       assert.equal(l.solve.freshVariant.variantId, 'v2');
 
       // Kiểm tra không có tham chiếu misconception không tồn tại
       const allOpts = [
         ...l.locate.predictionOptions,
-        ...l.explore.check.options,
-        ...l.navigate.guidedCheck.options,
-        ...l.solve.caseQuestion.options,
-        ...l.solve.transferQuestion.options,
-        ...l.solve.freshVariant.options
+        ...(l.explore.check.options || []),
+        ...(l.navigate.guidedCheck.options || []),
+        ...(l.solve.caseQuestion.options || []),
+        ...(l.solve.transferQuestion.options || []),
+        ...(l.solve.freshVariant.options || []),
+        l.navigate.guidedCheck,
+        l.solve.transferQuestion,
+        l.solve.freshVariant
       ];
       allOpts.forEach((o) => {
         if (o.misconceptionId) {
@@ -202,4 +212,41 @@ test('V4.0 PDF-free static verification: student-dashboard.html không preload P
   assert.ok(!dashHtml.includes('pdf.min.js'), 'student-dashboard.html không được preload pdf.min.js');
   const readerJs = readFileSync(new URL('../js/modules/student/pdf-reader.js', import.meta.url), 'utf8');
   assert.ok(readerJs.includes('ensurePdfJsLoaded'), 'pdf-reader.js phải lazy-load PDF.js');
+});
+
+test('V5.0 Beginner-First: 3 tabs cấp cao, CH00, numeric parser và khắc phục lỗi audit 0.4', () => {
+  // 1. Numeric parser hỗ trợ dấu phẩy tiếng Việt, phân số và %
+  near(parseNumericAnswer('0,14'), 0.14, 1e-9);
+  near(parseNumericAnswer('14%'), 0.14, 1e-9);
+  near(parseNumericAnswer('1/6'), 1 / 6, 1e-9);
+  near(parseNumericAnswer('−1,5'), -1.5, 1e-9);
+  assert.equal(parseNumericAnswer('abc'), null);
+
+  // 2. CH00 Coin Flip deterministic + 8-chapter map + 4-card refresher
+  const c1 = simulateCoinFlips(1000, 2026);
+  const c2 = simulateCoinFlips(1000, 2026);
+  assert.equal(c1.heads, c2.heads);
+  assert.equal(c1.heads + c1.tails, 1000);
+  assert.ok(Math.abs(c1.finalProp - 0.5) < 0.08);
+  assert.equal(CH00_CHAPTER_MAP.length, 8);
+  assert.equal(CH00_REFRESHER.length, 4);
+
+  // 3. Không lộ đáp án ở bước L của bài 1.6 và 8.2
+  const l16 = getMicroLesson('ch01-conditional');
+  assert.ok(!l16.locate.decisionQuestion.includes('80%') && !l16.locate.decisionQuestion.includes('60%'));
+  const l82 = getMicroLesson('ch08-ols');
+  assert.ok(!l82.locate.predictionPrompt.includes('S_{xx}') && !l82.locate.predictionPrompt.includes('S_{xy}'));
+  assert.equal(l82.navigate.guidedCheck.kind, 'numeric');
+  assert.equal(l82.navigate.guidedCheck.answer, 2);
+
+  // 4. Sửa diễn đạt bài 2.1 và 2.5
+  const l21 = getMicroLesson('ch02-bayes');
+  assert.ok(l21.navigate.counterexample.includes('10.000') && l21.navigate.counterexample.includes('94,95%'));
+  const l25 = getMicroLesson('ch02-conditional-rv');
+  assert.ok(l25.navigate.assumptions[0].includes('f_{XY}(x,y) = f_X(x)'));
+
+  // 5. 3 tab cấp cao + gỡ overclaim "tự đủ 100% kiến thức" trong curriculum.js
+  const curJs = readFileSync(new URL('../js/modules/student/curriculum.js', import.meta.url), 'utf8');
+  assert.ok(curJs.includes('Học hiểu sâu') && curJs.includes('Ôn thi') && curJs.includes('Đọc tài liệu PDF'));
+  assert.ok(!curJs.includes('tự đủ 100% kiến thức'));
 });
