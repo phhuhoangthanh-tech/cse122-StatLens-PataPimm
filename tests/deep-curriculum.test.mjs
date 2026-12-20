@@ -15,7 +15,10 @@ import {
   getChapterPlan, getMicroLesson, getFullCourseMockExam, getCurriculumStats
 } from '../js/modules/curriculum/registry.js';
 import { MISCONCEPTIONS } from '../js/modules/lens-content.js';
-import { normalizeLensState, getLensEvidenceSummary } from '../js/api.js';
+import {
+  normalizeLensState, getLensEvidenceSummary,
+  updateObjectiveSchedule, getDueReviewQueue, toLocalDateKey, addLocalDays
+} from '../js/api.js';
 import { parseNumericAnswer } from '../js/modules/curriculum/deep-renderer.js';
 import { simulateCoinFlips, CH00_CHAPTER_MAP, CH00_REFRESHER } from '../js/modules/curriculum/ch00-intro.js';
 
@@ -249,4 +252,120 @@ test('V5.0 Beginner-First: 3 tabs cấp cao, CH00, numeric parser và khắc ph�
   const curJs = readFileSync(new URL('../js/modules/student/curriculum.js', import.meta.url), 'utf8');
   assert.ok(curJs.includes('Học hiểu sâu') && curJs.includes('Ôn thi') && curJs.includes('Đọc tài liệu PDF'));
   assert.ok(!curJs.includes('tự đủ 100% kiến thức'));
+});
+
+test('V6.0 P0 Zero-Leak Sweep & Math Precision (8/8 chương + 6 tác vụ/checkpoint)', () => {
+  // 1. Không một placeholder hoặc prompt câu numeric nào được lộ đáp án trước khi nộp
+  const rendererSrc = readFileSync(new URL('../js/modules/curriculum/deep-renderer.js', import.meta.url), 'utf8');
+  assert.ok(!rendererSrc.includes("VD: 0,14 hoặc 1/6"), 'deep-renderer.js không được dùng placeholder lộ số');
+
+  for (let ch = 1; ch <= 8; ch++) {
+    const plan = getChapterPlan(ch);
+    assert.ok(plan.checkpoint.items.length >= 6, `CH0${ch} checkpoint cần >= 6 tác vụ (hiện có ${plan.checkpoint.items.length})`);
+    const allItems = [
+      ...plan.checkpoint.items,
+      ...plan.lessons.flatMap((l) => [l.explore.check, l.navigate.guidedCheck, l.solve.caseQuestion, l.solve.transferQuestion, l.solve.freshVariant])
+    ].filter(Boolean);
+
+    allItems.forEach((item) => {
+      if (item.kind === 'numeric') {
+        const ph = String(item.placeholder || '');
+        const ansDot = String(item.answer);
+        const ansComma = ansDot.replace('.', ',');
+        const ansPctDot = String(Number((item.answer * 100).toFixed(2)));
+        const ansPctComma = ansPctDot.replace('.', ',');
+        assert.ok(!ph.includes(ansDot) && !ph.includes(ansComma) && !ph.includes(ansPctDot) && !ph.includes(ansPctComma),
+          `LEAK ở placeholder của ${item.id}: "${ph}" chứa đáp án ${item.answer}`);
+        assert.ok(!ph.startsWith('VD:'), `Placeholder của ${item.id} không nên chứa số ví dụ cụ thể: "${ph}"`);
+      }
+    });
+  }
+
+  // 2. P0 Math precision: 1.1 A ⊆ Ω, 1.4 cộng đếm được, 1.6 định nghĩa tổng quát, 1.7 P(A)=0
+  const l11 = getMicroLesson('ch01-sample-space');
+  assert.ok(l11.navigate.definition.includes('A ⊆ Ω'));
+  const l14 = getMicroLesson('ch01-probability-model');
+  assert.ok(l14.navigate.definition.includes('Cộng đếm được'));
+  const l16 = getMicroLesson('ch01-conditional');
+  assert.ok(l16.navigate.derivationSteps.join(' ').includes('không suy ra từ phép đếm'));
+  const l17 = getMicroLesson('ch01-independence');
+  assert.ok(l17.navigate.definition.includes('khi P(A) > 0'));
+
+  // 3. Locale parsing cho 0.032 / 0,032 / 3.2% / 3,2%
+  near(parseNumericAnswer('0.032'), 0.032, 1e-9);
+  near(parseNumericAnswer('0,032'), 0.032, 1e-9);
+  near(parseNumericAnswer('3.2%'), 0.032, 1e-9);
+  near(parseNumericAnswer('3,2%'), 0.032, 1e-9);
+});
+
+test('V6.0 Retention Scheduler D0/+1/+3/+7/+14/+30 (Fake Clock 9.4.5)', () => {
+  // Trace đúng lịch 9.4.5: 20/12 -> 21/12 -> 23/12 -> 27/12 -> 03/01 -> 19/01
+  const d = (iso) => new Date(`${iso}T10:00:00`);
+  let st = updateObjectiveSchedule(null, { isCorrect: true, wasIndependent: true, now: d('2026-12-20'), objectiveId: 'ch1.conditional' });
+  assert.equal(st.reviewStage, 0);
+  assert.equal(st.nextDueDate, '2026-12-21');
+
+  // Luyện tập lại trong cùng ngày hoặc trước ngày đến hạn -> KHÔNG tăng stage
+  const sameDay = updateObjectiveSchedule(st, { isCorrect: true, wasIndependent: true, now: d('2026-12-20') });
+  assert.equal(sameDay.reviewStage, 0);
+  assert.equal(sameDay.nextDueDate, '2026-12-21');
+
+  // Đúng độc lập vào ngày 21/12 -> stage 1, due 23/12 (+2 ngày)
+  st = updateObjectiveSchedule(st, { isCorrect: true, wasIndependent: true, now: d('2026-12-21') });
+  assert.equal(st.reviewStage, 1);
+  assert.equal(st.nextDueDate, '2026-12-23');
+
+  // Luyện sớm vào 22/12 -> KHÔNG tăng stage
+  const early = updateObjectiveSchedule(st, { isCorrect: true, wasIndependent: true, now: d('2026-12-22') });
+  assert.equal(early.reviewStage, 1);
+  assert.equal(early.nextDueDate, '2026-12-23');
+
+  // Đúng có gợi ý (không độc lập) vào 23/12 -> KHÔNG tăng stage
+  const guided = updateObjectiveSchedule(st, { isCorrect: true, wasIndependent: false, now: d('2026-12-23') });
+  assert.equal(guided.reviewStage, 1);
+
+  // Đúng độc lập các mốc tiếp theo: 23/12 -> 27/12 -> 03/01 -> 19/01 -> retained
+  st = updateObjectiveSchedule(st, { isCorrect: true, wasIndependent: true, now: d('2026-12-23') });
+  assert.equal(st.reviewStage, 2);
+  assert.equal(st.nextDueDate, '2026-12-27');
+
+  st = updateObjectiveSchedule(st, { isCorrect: true, wasIndependent: true, now: d('2026-12-27') });
+  assert.equal(st.reviewStage, 3);
+  assert.equal(st.nextDueDate, '2027-01-03');
+
+  st = updateObjectiveSchedule(st, { isCorrect: true, wasIndependent: true, now: d('2027-01-03') });
+  assert.equal(st.reviewStage, 4);
+  assert.equal(st.nextDueDate, '2027-01-19');
+
+  st = updateObjectiveSchedule(st, { isCorrect: true, wasIndependent: true, now: d('2027-01-19') });
+  assert.equal(st.reviewStage, 5);
+  assert.equal(st.status, 'retained');
+  assert.equal(st.nextDueDate, null);
+
+  // Trễ hạn: due 21/12 nhưng ôn vào 25/12 -> chỉ tăng ĐÚNG 1 bậc (stage 1) và hẹn 27/12
+  let late = updateObjectiveSchedule(null, { isCorrect: true, wasIndependent: true, now: d('2026-12-20'), objectiveId: 'ch1.late' });
+  late = updateObjectiveSchedule(late, { isCorrect: true, wasIndependent: true, now: d('2026-12-25') });
+  assert.equal(late.reviewStage, 1);
+  assert.equal(late.nextDueDate, '2026-12-27');
+
+  // Sai ở kỳ đến hạn -> mở needsRepair, sau đó đúng độc lập mới reset stage 0 và hẹn +1 ngày
+  late = updateObjectiveSchedule(late, { isCorrect: false, wasIndependent: true, now: d('2026-12-27'), misconceptionId: 'conditional-denominator' });
+  assert.equal(late.needsRepair, true);
+  assert.equal(late.status, 'needsRepair');
+  late = updateObjectiveSchedule(late, { isCorrect: true, wasIndependent: true, now: d('2026-12-28') });
+  assert.equal(late.needsRepair, false);
+  assert.equal(late.reviewStage, 0);
+  assert.equal(late.nextDueDate, '2026-12-29');
+
+  // Queue prioritization & cap
+  const q = getDueReviewQueue({
+    lens: {
+      schedules: {
+        a: { objectiveId: 'a', chapterId: 2, nextDueDate: '2026-12-20', needsRepair: false, status: 'scheduled' },
+        b: { objectiveId: 'b', chapterId: 1, nextDueDate: '2026-12-25', needsRepair: true, status: 'needsRepair' },
+        c: { objectiveId: 'c', chapterId: 3, nextDueDate: '2026-12-30', needsRepair: false, status: 'scheduled' }
+      }
+    }
+  }, { now: d('2026-12-26'), limit: 5 });
+  assert.deepEqual(q.map((x) => x.objectiveId), ['b', 'a']);
 });

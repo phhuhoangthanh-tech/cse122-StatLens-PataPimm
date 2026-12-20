@@ -31,7 +31,7 @@ export const CH01_TO_CH04 = {
         dataNote: 'Phép thử 2 giai đoạn đồng xu–xúc xắc minh họa trọng số nhánh không đồng khả năng.',
         refPages: { start: 1, end: 1 },
         locate: {
-          scenario: 'Một bộ định tuyến ngẫu nhiên hoạt động 2 bước: tung đồng xu cân đối; nếu ra Sấp (S) thì tung đồng xu lần 2, nếu ra Ngửa (N) thì tung xúc xắc cân đối 6 mặt.',
+          scenario: 'Sáng mai đi học, bạn chưa biết chắc thời tiết hay tình trạng xe buýt. Tương tự, xét một quy trình chọn ngẫu nhiên 2 bước: tung đồng xu cân đối; nếu ra Sấp (S) thì tung đồng xu lần 2, nếu ra Ngửa (N) thì tung xúc xắc cân đối 6 mặt.',
           decisionQuestion: 'Không gian mẫu Ω có 8 kết quả cuối (SS, SN, N1…N6). Liệu xác suất ra “nhánh xúc xắc và mặt 5 hoặc 6” có bằng đúng 2/8 = 25% không?',
           predictionPrompt: 'Dự đoán trước khi dựng sơ đồ cây: P(N5 hoặc N6) so với 25% như thế nào?',
           predictionOptions: [
@@ -59,14 +59,14 @@ export const CH01_TO_CH04 = {
         navigate: {
           whyItMatters: 'Mọi bài toán xác suất — từ tung đồng xu đến định tuyến lưu lượng mạng — đều bắt đầu bằng việc liệt kê đủ mọi kịch bản có thể xảy ra mà không bỏ sót hay gán sai trọng số.',
           intuition: 'Trước khi tính bất kỳ xác suất nào, ta phải biết “tập tất cả những gì có thể xảy ra” (Ω) và trọng số của từng kết quả cơ bản.',
-          definition: 'Phép thử ngẫu nhiên là quá trình có kết quả không biết trước chắc chắn. Không gian mẫu Ω (hoặc S) là tập mọi kết quả sơ cấp ω. Biến cố A là một tập con A ⊂ Ω.',
+          definition: 'Phép thử ngẫu nhiên là quá trình có kết quả không biết trước chắc chắn. Không gian mẫu Ω là tập mọi kết quả sơ cấp ω. Biến cố A là một tập con A ⊆ Ω (kể cả ∅ và Ω). Công thức cộng khối lượng điểm P(A) = Σ_{ω∈A} P(ω) áp dụng cho không gian hữu hạn hoặc đếm được (không dùng cộng điểm cho mô hình liên tục).',
           glossary: [
-            { term: 'Phép thử ngẫu nhiên', meaning: 'Hành động lặp lại được nhưng kết quả từng lần không đoán chắc (VD: tung xu, gửi 1 gói tin).' },
+            { term: 'Phép thử ngẫu nhiên', meaning: 'Hành động lặp lại được nhưng kết quả từng lần không đoán chắc (VD: đi học gặp mưa hay nắng, tung xu, gửi 1 gói tin).' },
             { term: 'Không gian mẫu Ω', meaning: 'Danh sách đầy đủ và không trùng lặp mọi kết quả sơ cấp có thể xảy ra.' },
-            { term: 'Biến cố (Event)', meaning: 'Nhóm các kết quả mà ta đang quan tâm (một tập con của Ω).' }
+            { term: 'Biến cố (A ⊆ Ω)', meaning: 'Nhóm các kết quả mà ta quan tâm — một tập con của Ω, bao gồm cả biến cố không thể ∅ và biến cố chắc chắn Ω.' }
           ],
-          symbols: ['Ω: không gian mẫu', 'ω ∈ Ω: điểm mẫu (kết quả sơ cấp)', '∅: biến cố không thể (P(∅) = 0)', 'Ω: biến cố chắc chắn (P(Ω) = 1)'],
-          assumptions: ['Các nhánh rời khỏi cùng một nút trên sơ đồ cây phải xung khắc và phủ hết mọi khả năng (tổng xác suất = 1).', 'Công thức P(A) = |A|/|Ω| chỉ áp dụng khi Ω hữu hạn và mọi kết quả đều đồng khả năng.'],
+          symbols: ['Ω: không gian mẫu', 'ω ∈ Ω: điểm mẫu (kết quả sơ cấp)', 'A ⊆ Ω: biến cố (gồm cả ∅ và Ω)', 'P(∅) = 0, P(Ω) = 1'],
+          assumptions: ['Các nhánh rời khỏi cùng một nút trên sơ đồ cây phải xung khắc và phủ hết mọi khả năng (tổng xác suất = 1).', 'Công thức P(A) = |A|/|Ω| chỉ áp dụng khi Ω hữu hạn và mọi kết quả đều đồng khả năng (ví dụ tung 2 đồng xu cân đối chỉ cho 4 kết quả đồng khả năng khi hai lần tung độc lập).'],
           derivationSteps: [
             'Bước 1: Liệt kê tầng 1 — S (p = 1/2) và N (p = 1/2).',
             'Bước 2: Từ S rẽ SS (1/2×1/2 = 1/4), SN (1/4); từ N rẽ N1..N6 (mỗi lá 1/2×1/6 = 1/12).',
@@ -127,8 +127,8 @@ export const CH01_TO_CH04 = {
           },
           transferQuestion: {
             id: 's11-transfer', variantId: 'v1', isTransfer: true, kind: 'numeric',
-            prompt: 'Chuyển giao độc lập (tự tính số): Một pipeline CI chạy test nhanh (80% đạt, 20% lỗi). Nếu đạt thì dừng; nếu lỗi thì chạy thêm test sâu với 2 kết quả: lỗi thật (70%) hoặc lỗi môi trường (30%). Tính xác suất một lần chạy kết thúc ở trạng thái “lỗi thật” (nhập số thập phân như 0,14 hoặc 14%):',
-            answer: 0.14, tolerance: 0.005, placeholder: 'VD: 0,14 hoặc 14%', misconceptionId: 'equiprobability-bias',
+            prompt: 'Chuyển giao độc lập (tự tính số): Một pipeline CI chạy test nhanh (80% đạt, 20% lỗi). Nếu đạt thì dừng; nếu lỗi thì chạy thêm test sâu với 2 kết quả: lỗi thật (70%) hoặc lỗi môi trường (30%). Tính xác suất một lần chạy kết thúc ở trạng thái “lỗi thật”:',
+            answer: 0.14, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'equiprobability-bias',
             explanation: 'Theo sơ đồ cây 2 tầng: nhánh “lỗi nhanh → lỗi thật” có trọng số 0,20 × 0,70 = 0,14 (14%).'
           },
           freshVariant: {
@@ -379,7 +379,7 @@ export const CH01_TO_CH04 = {
         },
         navigate: {
           intuition: 'Xác suất là cách gán “tổng khối lượng bằng 1” cho các khả năng; chỉ khi mọi khả năng nặng như nhau ta mới được chia đều cho N.',
-          definition: 'Hàm xác suất P trên Ω thỏa 3 tiên đề: (1) P(A) ≥ 0, (2) P(Ω) = 1, (3) Nếu A, B xung khắc thì P(A ∪ B) = P(A) + P(B).',
+          definition: 'Hàm xác suất P trên Ω thỏa 3 tiên đề Kolmogorov: (1) P(A) ≥ 0, (2) P(Ω) = 1, (3) Cộng đếm được: với mọi dãy biến cố đôi một xung khắc A₁, A₂, … thì P(⋃ Aᵢ) = Σ P(Aᵢ) (cộng hữu hạn P(A ∪ B) = P(A) + P(B) là hệ quả trực tiếp).',
           symbols: ['pᵢ = wᵢ / Σwⱼ: xác suất đã chuẩn hóa', 'fₙ(A) = k/n: tần suất thực nghiệm sau n phép thử'],
           assumptions: ['Mọi trọng số phải không âm và có tổng dương.', 'Tần suất thực nghiệm chỉ xấp xỉ P(A) khi các phép thử độc lập và lặp lại trong cùng điều kiện.'],
           derivationSteps: [
@@ -499,7 +499,7 @@ export const CH01_TO_CH04 = {
           },
           guidedCheck: {
             id: 'n15-guided',
-            prompt: 'Bài cùng làm (We do): Nếu P(A) = 0,45; P(B) = 0,35 và P(A∩B) = 0,15 thì P(không xảy ra cả A lẫn B) bằng:',
+            prompt: 'Bài cùng làm (We do): Nếu P(A) = 0,45; P(B) = 0,35 và P(A∩B) = 0,15 thì xác suất “không xảy ra biến cố nào trong A và B” (Aᶜ ∩ Bᶜ, khác với “không đồng thời cả hai” (A∩B)ᶜ) bằng:',
             neutralHints: ['Tính P(A∪B) trước rồi lấy 1 trừ đi.'],
             options: [
               { id: 'n15-1', label: '0,35', isCorrect: true },
@@ -588,8 +588,8 @@ export const CH01_TO_CH04 = {
           symbols: ['P(A|B): xác suất A với mẫu số là B', 'P(B|A): xác suất B với mẫu số là A', 'P(A∩B): xác suất chung trên toàn bộ Ω'],
           assumptions: ['Mẫu số P(B) phải dương (> 0).', 'Nói chung P(A|B) ≠ P(B|A) vì hai mẫu số khác nhau.'],
           derivationSteps: [
-            'Trường hợp đếm đồng khả năng: trong |B| phần tử thuộc B có |A ∩ B| phần tử thuộc A ⇒ |A ∩ B| / |B|.',
-            'Chia cả tử và mẫu cho N = |Ω| thu được công thức tổng quát dùng cho mọi không gian xác suất: P(A|B) = P(A∩B) / P(B).'
+            'Minh họa trực quan trên không gian hữu hạn đồng khả năng: trong |B| kết quả thuộc B có |A ∩ B| kết quả thuộc A ⇒ tỷ lệ đếm |A ∩ B| / |B|.',
+            'Trong lý thuyết xác suất tổng quát (kể cả không đồng khả năng hoặc liên tục), P(A|B) = P(A∩B) / P(B) với P(B) > 0 là định nghĩa chuẩn hóa xác suất trên tập điều kiện B, không suy ra từ phép đếm phần tử.'
           ],
           counterexample: 'Bài chuyến bay: P(khởi hành đúng giờ A) = 0,83; P(đến đúng giờ B) = 0,82; P(AB) = 0,78 ⇒ P(B|A) = 0,78/0,83 ≈ 0,9398 khác P(A|B) = 0,78/0,82 ≈ 0,9512.',
           keyFormulas: ['P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} \\quad (P(B) > 0)'],
@@ -655,8 +655,8 @@ export const CH01_TO_CH04 = {
           },
           freshVariant: {
             id: 's16-transfer', variantId: 'v2', isTransfer: true, kind: 'numeric',
-            prompt: 'Biến thể mới độc lập (tự tính số): Trong 200 giao dịch bị chặn cảnh báo có 50 giao dịch gian lận thật (trên tổng 5.000 giao dịch). Tính P(gian lận thật | bị chặn) (nhập 0,25 hoặc 25%):',
-            answer: 0.25, tolerance: 0.005, placeholder: 'VD: 0,25 hoặc 25%', misconceptionId: 'conditional-denominator',
+            prompt: 'Biến thể mới độc lập (tự tính số): Trong 200 giao dịch bị chặn cảnh báo có 50 giao dịch gian lận thật (trên tổng 5.000 giao dịch). Tính xác suất P(gian lận thật | bị chặn):',
+            answer: 0.25, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'conditional-denominator',
             explanation: 'Điều kiện “bị chặn” thu hẹp mẫu số về 200 ⇒ 50/200 = 0,25 (25%).'
           }
         }
@@ -697,9 +697,9 @@ export const CH01_TO_CH04 = {
         },
         navigate: {
           intuition: 'Xung khắc là khái niệm hình học của tập hợp (không giao nhau); độc lập là khái niệm thông tin (biết A xảy ra không làm đổi xác suất của B).',
-          definition: 'Quy tắc nhân: P(A∩B) = P(A)P(B|A). A và B độc lập ⇔ P(A∩B) = P(A)P(B).',
+          definition: 'Quy tắc nhân: P(A∩B) = P(A)P(B|A) khi P(A) > 0 (nếu P(A) = 0 thì P(A∩B) = 0, không nhân với P(B|A) không xác định). A và B độc lập ⇔ P(A∩B) = P(A)P(B).',
           symbols: ['P(A∩B) = P(A)P(B): điều kiện độc lập tổng quát', 'P(B|A) = P(B): tương đương khi P(A) > 0'],
-          assumptions: ['Hai biến cố có xác suất dương mà xung khắc thì KHÔNG BAO GIỜ độc lập.', 'Chỉ nhân trực tiếp P(A)P(B) khi đã kiểm chứng hoặc giả định rõ tính độc lập.'],
+          assumptions: ['Hai biến cố có xác suất dương mà xung khắc thì KHÔNG BAO GIỜ độc lập (còn nếu P(B) = 0 thì A và B đồng thời xung khắc và độc lập).', 'Chỉ nhân trực tiếp P(A)P(B) khi đã kiểm chứng hoặc giả định rõ tính độc lập.'],
           derivationSteps: [
             'Nếu P(A) > 0, P(B) > 0 và A ∩ B = ∅ thì P(A∩B) = 0 < P(A)P(B) ⇒ phụ thuộc.',
             'Chuỗi 3 biến cố: P(A₁A₂A₃) = P(A₁)·P(A₂|A₁)·P(A₃|A₁A₂).'
@@ -896,19 +896,25 @@ export const CH01_TO_CH04 = {
         },
         {
           id: 'cp1-q4', variantId: 'v1', objectiveId: 'ch1.total-prob', isTransfer: true, kind: 'numeric',
-          prompt: 'Tự tính số (không cho sẵn công thức): Hai máy A (60% sản phẩm, 2% lỗi) và B (40% sản phẩm, 5% lỗi) cùng sản xuất. Chọn ngẫu nhiên 1 sản phẩm, tính xác suất nó bị lỗi (VD: 0,032 hoặc 3,2%):',
-          answer: 0.032, tolerance: 0.002, placeholder: 'VD: 0,032 hoặc 3,2%', misconceptionId: 'equiprobability-bias',
+          prompt: 'Tự tính số (không cho sẵn công thức): Hai máy A (60% sản phẩm, 2% lỗi) và B (40% sản phẩm, 5% lỗi) cùng sản xuất. Chọn ngẫu nhiên 1 sản phẩm, tính xác suất nó bị lỗi:',
+          answer: 0.032, tolerance: 0.002, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'equiprobability-bias',
           explanation: 'Công thức xác suất đầy đủ: 0,60×0,02 + 0,40×0,05 = 0,012 + 0,020 = 0,032 (3,2%).'
         },
         {
           id: 'cp1-q5', variantId: 'v1', objectiveId: 'ch1.event-algebra', isTransfer: true,
-          prompt: 'Chọn phương pháp: Một đề bài cho P(A) = 0,3; P(B) = 0,4; P(A∩B) = 0,1 và hỏi xác suất KHÔNG xảy ra cả A lẫn B. Bước làm nào đúng?',
+          prompt: 'Chọn phương pháp: Một đề bài cho P(A) = 0,3; P(B) = 0,4; P(A∩B) = 0,1 và hỏi xác suất KHÔNG xảy ra biến cố nào trong A và B (Aᶜ ∩ Bᶜ). Bước làm nào đúng?',
           options: [
             { id: 'cp1-5a', label: 'Tính P(A∪B) = 0,3 + 0,4 − 0,1 = 0,6 rồi lấy phần bù 1 − 0,6 = 0,4', isCorrect: true },
             { id: 'cp1-5b', label: 'Lấy 1 − 0,1 = 0,9', isCorrect: false, misconceptionId: 'de-morgan-negation' },
             { id: 'cp1-5c', label: 'Lấy 1 − (0,3 + 0,4) = 0,3', isCorrect: false, misconceptionId: 'union-double-count' }
           ],
           explanation: 'Theo De Morgan, P(Aᶜ∩Bᶜ) = P((A∪B)ᶜ) = 1 − P(A∪B) = 1 − 0,6 = 0,4.'
+        },
+        {
+          id: 'cp1-q6', variantId: 'v1', objectiveId: 'ch1.probability-model', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Một vòng quay có 4 vùng với trọng số 1 : 2 : 3 : 4. Tính xác suất mũi tên dừng ở vùng thứ 2 hoặc vùng thứ 3:',
+          answer: 0.5, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'equiprobability-bias',
+          explanation: 'Tổng trọng số = 1 + 2 + 3 + 4 = 10 ⇒ P(vùng 2 hoặc 3) = (2 + 3)/10 = 0,5 (50%).'
         }
       ]
     },
@@ -1059,8 +1065,8 @@ export const CH01_TO_CH04 = {
           },
           freshVariant: {
             id: 's21-transfer', variantId: 'v2', isTransfer: true, kind: 'numeric',
-            prompt: 'Biến thể mới độc lập (tự tính số): Một xét nghiệm kiểm định chip lỗi có TPR = 95%, FPR = 1%, tỷ lệ chip lỗi thực tế π = 2%. Tính xác suất P(lỗi thật | báo lỗi) (nhập số thập phân 0,66 hoặc 65,97%):',
-            answer: 0.6597, tolerance: 0.01, placeholder: 'VD: 0,66 hoặc 66%', misconceptionId: 'bayes-inversion',
+            prompt: 'Biến thể mới độc lập (tự tính số): Một xét nghiệm kiểm định chip lỗi có TPR = 95%, FPR = 1%, tỷ lệ chip lỗi thực tế π = 2%. Tính xác suất P(lỗi thật | báo lỗi):',
+            answer: 0.6597, tolerance: 0.01, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'bayes-inversion',
             explanation: 'P(lỗi|báo) = (0,95×0,02)/(0,95×0,02 + 0,01×0,98) = 0,019/0,0288 ≈ 0,6597 (65,97%).'
           }
         }
@@ -1489,8 +1495,8 @@ export const CH01_TO_CH04 = {
         },
         {
           id: 'cp2-q3', variantId: 'v1', objectiveId: 'ch2.joint-marginal', isTransfer: true, kind: 'numeric',
-          prompt: 'Tự tính số: Bảng đồng thời (X,Y) ∈ {0,1}² có p₀₀=0,25; p₀₁=0,15; p₁₀=0,35; p₁₁=k. Tính P(Y = 1) (nhập số thập phân như 0,40):',
-          answer: 0.4, tolerance: 0.005, placeholder: 'VD: 0,40', misconceptionId: 'conditional-denominator',
+          prompt: 'Tự tính số: Bảng đồng thời (X,Y) ∈ {0,1}² có p₀₀=0,25; p₀₁=0,15; p₁₀=0,35; p₁₁=k. Tính P(Y = 1):',
+          answer: 0.4, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'conditional-denominator',
           explanation: 'k = 1 − (0,25+0,15+0,35) = 0,25 ⇒ P(Y=1) = p₀₁ + p₁₁ = 0,15 + 0,25 = 0,40.'
         },
         {
@@ -1506,8 +1512,18 @@ export const CH01_TO_CH04 = {
         {
           id: 'cp2-q5', variantId: 'v1', objectiveId: 'ch2.discrete-pmf', isTransfer: true, kind: 'numeric',
           prompt: 'Tự tính số: Biến rời rạc X có PMF p(0)=0,2; p(1)=0,5; p(2)=0,3. Tính giá trị hàm phân phối tích lũy F(1) = P(X ≤ 1):',
-          answer: 0.7, tolerance: 0.005, placeholder: 'VD: 0,7', misconceptionId: 'pmf-vs-pdf',
+          answer: 0.7, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'pmf-vs-pdf',
           explanation: 'F(1) = P(X ≤ 1) = p(0) + p(1) = 0,2 + 0,5 = 0,7.'
+        },
+        {
+          id: 'cp2-q6', variantId: 'v1', objectiveId: 'ch2.bayes', isTransfer: true,
+          prompt: 'Kiểm tra đủ dữ kiện: Một bộ lọc có Recall = 90% và tỷ lệ nền spam π = 5%, nhưng CHƯA biết tỷ lệ báo nhầm FPR. Ta có tính được Precision P(spam | báo) không?',
+          options: [
+            { id: 'cp2-6a', label: 'Không đủ dữ kiện: thiếu FPR nên không tính được mẫu số tổng số cảnh báo P(báo)', isCorrect: true },
+            { id: 'cp2-6b', label: 'Có, bằng 90% × 5% = 4,5%', isCorrect: false, misconceptionId: 'bayes-inversion' },
+            { id: 'cp2-6c', label: 'Có, bằng đúng Recall 90%', isCorrect: false, misconceptionId: 'bayes-inversion' }
+          ],
+          explanation: 'Mẫu số P(báo) = TPR·π + FPR·(1−π) bắt buộc cần biết FPR.'
         }
       ]
     },
@@ -1960,6 +1976,34 @@ export const CH01_TO_CH04 = {
             { id: 'cp3-2c', label: 'Đổi đơn vị dương aX + b không làm đổi ρ', isCorrect: false, misconceptionId: 'wrong-df-n' }
           ],
           explanation: 'ρ = 0 chỉ nói không tương quan tuyến tính, không chứng minh độc lập.'
+        },
+        {
+          id: 'cp3-q3', variantId: 'v1', objectiveId: 'ch3.expectation', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Một trò chơi cho 0 điểm (50%), 2 điểm (30%) và 10 điểm (20%). Tính kỳ vọng E(X):',
+          answer: 2.6, tolerance: 0.02, placeholder: 'Nhập số thập phân hoặc phân số', misconceptionId: 'equiprobability-bias',
+          explanation: 'E(X) = 0×0,5 + 2×0,3 + 10×0,2 = 0 + 0,6 + 2,0 = 2,6 điểm.'
+        },
+        {
+          id: 'cp3-q4', variantId: 'v1', objectiveId: 'ch3.variance', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Biết E(X) = 3 và E(X²) = 13. Tính độ lệch chuẩn σ = √Var(X):',
+          answer: 2, tolerance: 0.02, placeholder: 'Nhập số thập phân hoặc số nguyên', misconceptionId: 'wrong-df-n',
+          explanation: 'Var(X) = E(X²) − [E(X)]² = 13 − 9 = 4 ⇒ σ = √4 = 2.'
+        },
+        {
+          id: 'cp3-q5', variantId: 'v1', objectiveId: 'ch3.linear-transform', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Hai khâu xử lý độc lập có Var(X) = 9 và Var(Y) = 16. Tính độ lệch chuẩn của tổng X + Y:',
+          answer: 5, tolerance: 0.02, placeholder: 'Nhập số thập phân hoặc số nguyên', misconceptionId: 'sampling-vs-data-spread',
+          explanation: 'Vì độc lập nên Var(X+Y) = 9 + 16 = 25 ⇒ SD(X+Y) = √25 = 5 (KHÔNG cộng 3 + 4 = 7).'
+        },
+        {
+          id: 'cp3-q6', variantId: 'v1', objectiveId: 'ch3.linear-transform', isTransfer: true,
+          prompt: 'Kiểm tra đủ dữ kiện: Biết Var(X) = 4 và Var(Y) = 9 nhưng KHÔNG biết X, Y có độc lập không và chưa biết Cov(X,Y). Có tính được chính xác Var(X + Y) không?',
+          options: [
+            { id: 'cp3-6a', label: 'Không đủ dữ kiện: thiếu 2·Cov(X,Y) trong công thức Var(X+Y) = Var(X)+Var(Y)+2Cov(X,Y)', isCorrect: true },
+            { id: 'cp3-6b', label: 'Có, luôn bằng 4 + 9 = 13', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent' },
+            { id: 'cp3-6c', label: 'Có, luôn bằng (2 + 3)² = 25', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' }
+          ],
+          explanation: 'Phương sai tổng chỉ cộng trực tiếp khi Cov(X,Y) = 0 (ví dụ khi độc lập).'
         }
       ]
     },
@@ -2415,6 +2459,34 @@ export const CH01_TO_CH04 = {
             { id: 'cp4-2c', label: 'Tăng lên 99,73%', isCorrect: false, misconceptionId: 'sample-vs-model' }
           ],
           explanation: 'Z đổi từ ±2,273 sang ±1,25 ⇒ diện tích giảm còn 78,87%.'
+        },
+        {
+          id: 'cp4-q3', variantId: 'v1', objectiveId: 'ch4.binomial', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Biến X ~ B(n = 20; p = 0,3). Tính kỳ vọng E(X):',
+          answer: 6, tolerance: 0.02, placeholder: 'Nhập số thập phân hoặc số nguyên', misconceptionId: 'sample-vs-model',
+          explanation: 'Với Nhị thức B(n, p), E(X) = n·p = 20 × 0,3 = 6.'
+        },
+        {
+          id: 'cp4-q4', variantId: 'v1', objectiveId: 'ch4.normal', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Điểm thi mô hình hóa theo N(μ = 7; σ = 1,5). Tính điểm chuẩn hóa Z của sinh viên đạt 8,5 điểm:',
+          answer: 1, tolerance: 0.02, placeholder: 'Nhập số thập phân hoặc số nguyên', misconceptionId: 'sample-vs-model',
+          explanation: 'Z = (x − μ) / σ = (8,5 − 7) / 1,5 = 1,0.'
+        },
+        {
+          id: 'cp4-q5', variantId: 'v1', objectiveId: 'ch4.select-model', isTransfer: true,
+          prompt: 'Chọn phương pháp: Một máy chủ gặp sự cố mất điện chung khiến 50 request gửi cùng lúc đều thất bại đồng loạt. Có áp dụng được phân phối Nhị thức B(50, p) không?',
+          options: [
+            { id: 'cp4-5a', label: 'Không: vi phạm giả định độc lập giữa các phép thử vì chung sự cố mất điện', isCorrect: true },
+            { id: 'cp4-5b', label: 'Có, vì mỗi request chỉ có 2 kết quả thành công/thất bại', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent' },
+            { id: 'cp4-5c', label: 'Có, chỉ cần đổi sang Siêu bội', isCorrect: false, misconceptionId: 'sample-vs-model' }
+          ],
+          explanation: 'Nhị thức đòi hỏi các phép thử phải độc lập và cùng xác suất p.'
+        },
+        {
+          id: 'cp4-q6', variantId: 'v1', objectiveId: 'ch4.hypergeometric', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Trong 10 linh kiện có 4 chiếc hỏng, rút ngẫu nhiên 5 chiếc không hoàn lại. Tính số chiếc hỏng kỳ vọng E(X) trong mẫu 5 chiếc:',
+          answer: 2, tolerance: 0.02, placeholder: 'Nhập số thập phân hoặc số nguyên', misconceptionId: 'sample-vs-model',
+          explanation: 'Với Siêu bội H(N, K, n), E(X) = n·(K/N) = 5 × (4/10) = 2.'
         }
       ]
     },

@@ -67,10 +67,13 @@ function renderRoadmap({ user, db }) {
       const st = p.lens?.lessons?.[lid]?.steps || {};
       return Object.values(st).some((v) => v?.status === 'evidence_submitted' || v?.status === 'verified');
     }).length;
+    const stateText = s.state === 'completed'
+      ? (evLessons > 0 ? 'Đã mở khóa · Có minh chứng LENS' : 'Đã vượt mở khóa (2/3 gốc)')
+      : CHAPTER_STATES[s.state];
     return `
       <li class="is-${s.state}">
         <button type="button" data-chap="${c.id}" ${c.id === openId ? 'aria-current="true"' : ''} ${locked ? 'aria-disabled="true"' : ''}>
-          <span class="road-top"><b>Chương ${c.id}</b><span class="road-state">${glyph}${CHAPTER_STATES[s.state]}</span></span>
+          <span class="road-top"><b>Chương ${c.id}</b><span class="road-state">${glyph}${stateText}</span></span>
           <strong>${escapeHtml(c.shortTitle)}</strong>
           ${locked
             ? `<small>Mở sau khi qua Chương ${c.id - 1}</small>`

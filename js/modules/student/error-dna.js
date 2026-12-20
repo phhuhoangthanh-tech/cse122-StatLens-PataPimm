@@ -1,10 +1,16 @@
 /**
- * Error DNA: phân tích các lỗi đã ghi nhận từ bài tập và bài thi thử.
+ * Error DNA V3 & Spaced Retention (D0/1/3/7/14/30):
+ * - Phân tích lỗi theo bằng chứng & liên kết sửa lỗi tới đúng bài N
+ * - Hàng đợi "Ôn hôm nay (5–10 phút)" không phạt ngày bỏ lỡ, hỗ trợ "Để hôm khác"
  */
-import { getStudentProgress, getLensEvidenceSummary, exportAnonymizedPilotCSV } from '../../api.js';
+import {
+  getStudentProgress, getLensEvidenceSummary, exportAnonymizedPilotCSV,
+  getDueReviewQueue, deferObjectiveReview, V6_MILESTONE_LABELS
+} from '../../api.js';
 import { escapeHtml, showToast } from '../../main.js';
 import { countErrors } from './progress.js';
 import { getMisconception } from '../lens-content.js';
+import { getMicroLesson } from '../curriculum/registry.js';
 
 const CATEGORIES = {
   'Sai công thức': {
@@ -70,20 +76,64 @@ export function renderErrorDNA(root, { user, db }) {
   };
   const advice = byType.filter(([n]) => CATEGORIES[n]).slice(0, 2);
   const specificMiscIds = [...new Set(records.map((r) => r.misconceptionId).filter(Boolean))].slice(0, 4);
+  const dueQueue = getDueReviewQueue(p, { limit: 5 });
+  const scheduledList = Object.values(lensEv.schedules || {}).filter(Boolean);
+
+  const stageLabel = (s) => {
+    if (s.status === 'retained') return 'Duy trì qua mốc D+30';
+    if (s.needsRepair) return 'Cần củng cố (Repair)';
+    if (s.status === 'guided') return 'Làm được có hướng dẫn';
+    const nextLbl = V6_MILESTONE_LABELS[Math.min(V6_MILESTONE_LABELS.length - 1, s.reviewStage || 0)] || 'D+1';
+    return `Mốc kế tiếp: ${nextLbl} (${s.nextDueDate || 'hôm nay'})`;
+  };
 
   root.innerHTML = `
     <section class="sv-sheet" aria-labelledby="dna-evidence">
       <div class="sv-sheet-head">
-        <h2 id="dna-evidence">Minh chứng năng lực LENS × Error DNA</h2>
+        <h2 id="dna-evidence">Minh chứng năng lực LENS × Error DNA V3</h2>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-export-pilot-csv">Xuất CSV ẩn danh (Pilot)</button>
       </div>
-      <p class="sv-hint">Phân biệt rõ câu làm đúng độc lập với câu cần gợi ý — chỉ phản ánh bằng chứng bài làm hiện tại, không gán nhãn năng lực cố định.</p>
+      <p class="sv-hint">Phân biệt rõ câu làm đúng độc lập, có gợi ý và duy trì qua mốc D+1/3/7/14/30 — không gán nhãn năng lực cố định và không phạt ngày bỏ lỡ.</p>
       <dl class="facts mt-2">
         <div><dt>Đúng độc lập</dt><dd class="font-mono">${lensEv.independentCorrect}</dd></div>
         <div><dt>Đúng có gợi ý</dt><dd class="font-mono">${lensEv.hintedCorrect}</dd></div>
         <div><dt>Bài chuyển giao đạt</dt><dd class="font-mono">${lensEv.transferPassed}</dd></div>
-        <div><dt>Cần ôn lại (1–3–7 ngày)</dt><dd class="font-mono">${lensEv.activeReviews.length}</dd></div>
+        <div><dt>Đến hạn ôn hôm nay</dt><dd class="font-mono">${dueQueue.length}</dd></div>
+        <div><dt>Duy trì qua mốc D+30</dt><dd class="font-mono">${lensEv.retainedObjectives || 0}</dd></div>
       </dl>
+    </section>
+
+    <section class="sv-sheet" aria-labelledby="dna-retention">
+      <div class="sv-sheet-head">
+        <div>
+          <h2 id="dna-retention">Ôn hôm nay (5–10 phút · Lịch D+1 / +3 / +7 / +14 / +30)</h2>
+          <p class="sv-hint mb-0">${dueQueue.length
+            ? `Hôm nay gợi ý ôn ${dueQueue.length} mục tiêu (tối đa 5 mục/buổi). Bạn có thể làm ngay hoặc bấm “Để hôm khác” mà không bị phạt.`
+            : 'Hôm nay chưa có mục tiêu nào quá hạn. Bạn có thể tiếp tục Học hiểu sâu hoặc luyện bài mới.'}</p>
+        </div>
+      </div>
+      ${dueQueue.length ? `
+        <ul class="dna-chapters mt-2" id="dna-due-list">
+          ${dueQueue.map((item) => {
+            const lesson = item.lessonId ? getMicroLesson(item.lessonId) : null;
+            const title = lesson ? `Bài ${lesson.code}: ${lesson.title}` : `Mục tiêu ${item.objectiveId}`;
+            const repairHref = lesson ? `#curriculum/${lesson.chapterId}/lens/${lesson.id}/N` : `#curriculum/${item.chapterId || 1}/lens`;
+            const recheckHref = lesson ? `#curriculum/${lesson.chapterId}/lens/${lesson.id}/S` : `#curriculum/${item.chapterId || 1}/exam`;
+            return `
+              <li class="flex wrap justify-between items-center gap-2">
+                <div>
+                  <strong>${escapeHtml(title)}</strong>
+                  <div class="sv-hint">${escapeHtml(stageLabel(item))}</div>
+                </div>
+                <div class="flex wrap gap-2">
+                  ${item.needsRepair ? `<a class="btn btn-secondary btn-sm" href="${repairHref}">Ôn lại phần N</a>` : ''}
+                  <a class="btn btn-primary btn-sm" href="${recheckHref}">Làm bài mới (S)</a>
+                  <button type="button" class="btn btn-soft btn-sm" data-defer-obj="${escapeHtml(item.objectiveId)}">Để hôm khác</button>
+                </div>
+              </li>`;
+          }).join('')}
+        </ul>` : ''}
+      ${scheduledList.length > dueQueue.length ? `<p class="sv-hint mt-2 mb-0">Đang theo dõi tổng cộng ${scheduledList.length} mục tiêu trên lịch ôn cách quãng.</p>` : ''}
     </section>
 
     ${specificMiscIds.length ? `
@@ -162,6 +212,14 @@ export function renderErrorDNA(root, { user, db }) {
           </li>`).join('')}
       </ol>
     </section>` : ''}`;
+
+  root.querySelectorAll('[data-defer-obj]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      deferObjectiveReview(btn.dataset.deferObj, 1, user.id);
+      showToast('Đã chuyển mục tiêu sang ngày mai — không bị phạt tiến độ.', 'info');
+      renderErrorDNA(root, { user, db });
+    });
+  });
 
   document.getElementById('btn-export-pilot-csv')?.addEventListener('click', () => {
     const csv = exportAnonymizedPilotCSV(p, 'ANON-LOCAL');

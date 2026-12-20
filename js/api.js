@@ -106,14 +106,19 @@ export function normalizeLensState(rawLens) {
   const lastLocation = src.lastLocation && typeof src.lastLocation === 'object' && !Array.isArray(src.lastLocation)
     ? { ...src.lastLocation }
     : {};
+  const schedules = src.schedules && typeof src.schedules === 'object' && !Array.isArray(src.schedules)
+    ? { ...src.schedules }
+    : {};
   return {
     version: 2,
+    reviewPolicyVersion: V6_REVIEW_POLICY_VERSION,
     lessons,
     attempts: attempts.slice(0, 400),
     reviewQueue: reviewQueue.slice(0, 120),
     exposures,
     chapterModes,
-    lastLocation
+    lastLocation,
+    schedules
   };
 }
 
@@ -458,6 +463,186 @@ export function recordExerciseResult({ chapterId, topic, exerciseId, isCorrect, 
 
 const REVIEW_INTERVAL_DAYS = [1, 3, 7];
 
+/**
+ * V6 Spaced Retention Scheduler (D0 → D+1 → D+3 → D+7 → D+14 → D+30).
+ * Khoảng nhảy giữa các mốc: [1, 2, 4, 7, 16] ngày theo lịch địa phương (local calendar day).
+ * Có thể truyền `now` giả lập trong unit test (không bao giờ sửa đồng hồ thiết bị người dùng).
+ */
+export const V6_REVIEW_POLICY_VERSION = 'v6-1-3-7-14-30';
+export const V6_REVIEW_INTERVALS = [1, 2, 4, 7, 16];
+export const V6_MILESTONE_LABELS = ['D+1', 'D+3', 'D+7', 'D+14', 'D+30'];
+
+export function toLocalDateKey(dateInput = new Date()) {
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function addLocalDays(dateKey, days) {
+  const [y, m, d] = String(dateKey).split('-').map(Number);
+  const dt = new Date(y, m - 1, d + Number(days || 0));
+  return toLocalDateKey(dt);
+}
+
+/**
+ * Cập nhật lịch ôn tập cho 1 objective (pure function, deterministic).
+ * - Luyện tập trước ngày đến hạn không tăng stage / không đẩy dueDate.
+ * - Trễ hạn vẫn chỉ tăng đúng 1 stage, mốc tiếp theo tính từ ngày ôn đạt thực tế.
+ * - Không tăng 2 stage trong cùng một ngày dương lịch.
+ * - Sai ở kỳ đến hạn mở trạng thái needsRepair, giữ lịch sử và reset stage = 0 khi re-verify độc lập.
+ * - Khi đang paused không tạo tiến độ giả.
+ */
+export function updateObjectiveSchedule(prevState, {
+  isCorrect,
+  wasIndependent,
+  now = new Date(),
+  objectiveId = '',
+  lessonId = '',
+  chapterId = 0,
+  misconceptionId = ''
+} = {}) {
+  const today = toLocalDateKey(now);
+  const base = prevState ? { ...prevState } : null;
+  if (base?.paused) return base;
+
+  const meta = {
+    objectiveId: objectiveId || base?.objectiveId || '',
+    lessonId: lessonId || base?.lessonId || '',
+    chapterId: Number(chapterId) || base?.chapterId || 0,
+    reviewPolicyVersion: V6_REVIEW_POLICY_VERSION
+  };
+
+  if (!isCorrect) {
+    return {
+      ...base,
+      ...meta,
+      reviewStage: base ? (base.reviewStage || 0) : 0,
+      enrolledAt: base?.enrolledAt || null,
+      lastQualifiedSuccessAt: base?.lastQualifiedSuccessAt || null,
+      lastReviewedAt: today,
+      nextDueDate: base?.nextDueDate || today,
+      paused: false,
+      needsRepair: true,
+      resetOnNextIndependent: true,
+      misconceptionId: misconceptionId || base?.misconceptionId || '',
+      status: 'needsRepair'
+    };
+  }
+
+  if (!wasIndependent) {
+    if (!base) {
+      return {
+        ...meta,
+        reviewStage: 0,
+        enrolledAt: null,
+        lastQualifiedSuccessAt: null,
+        lastPracticedAt: today,
+        lastReviewedAt: today,
+        nextDueDate: null,
+        paused: false,
+        needsRepair: false,
+        resetOnNextIndependent: false,
+        status: 'guided'
+      };
+    }
+    return {
+      ...base,
+      ...meta,
+      lastPracticedAt: today,
+      lastReviewedAt: today
+    };
+  }
+
+  // Đúng ĐỘC LẬP: lần đầu ghi danh hoặc xác nhận lại sau khi sửa lỗi (needsRepair)
+  if (!base || !base.enrolledAt || base.resetOnNextIndependent) {
+    return {
+      ...base,
+      ...meta,
+      reviewStage: 0,
+      enrolledAt: base?.enrolledAt || today,
+      lastQualifiedSuccessAt: today,
+      lastReviewedAt: today,
+      lastAdvancedDate: today,
+      nextDueDate: addLocalDays(today, V6_REVIEW_INTERVALS[0]),
+      paused: false,
+      needsRepair: false,
+      resetOnNextIndependent: false,
+      misconceptionId: '',
+      status: 'scheduled'
+    };
+  }
+
+  // Đã đạt duy trì D+30 hoặc luyện sớm trước ngày đến hạn hoặc đã tăng bậc trong cùng ngày
+  if (base.status === 'retained' || !base.nextDueDate || today < base.nextDueDate || base.lastAdvancedDate === today) {
+    return {
+      ...base,
+      ...meta,
+      lastPracticedAt: today
+    };
+  }
+
+  // Đúng độc lập vào hoặc sau ngày đến hạn -> tăng đúng 1 bậc
+  const nextStage = Math.min(V6_REVIEW_INTERVALS.length, (base.reviewStage || 0) + 1);
+  const retained = nextStage >= V6_REVIEW_INTERVALS.length;
+  return {
+    ...base,
+    ...meta,
+    reviewStage: nextStage,
+    lastQualifiedSuccessAt: today,
+    lastReviewedAt: today,
+    lastAdvancedDate: today,
+    nextDueDate: retained ? null : addLocalDays(today, V6_REVIEW_INTERVALS[nextStage]),
+    retainedAt: retained ? today : (base.retainedAt || null),
+    paused: false,
+    needsRepair: false,
+    resetOnNextIndependent: false,
+    misconceptionId: '',
+    status: retained ? 'retained' : 'scheduled'
+  };
+}
+
+/** Lấy hàng đợi ôn hôm nay (ưu tiên mục needsRepair và quá hạn lâu nhất, giới hạn 3–5 câu mặc định). */
+export function getDueReviewQueue(progress, { now = new Date(), limit = 5 } = {}) {
+  const lens = normalizeLensState(progress?.lens);
+  const today = toLocalDateKey(now);
+  const cap = Math.max(1, Math.min(12, Number(limit) || 5));
+  const due = Object.values(lens.schedules || {})
+    .filter((s) => s && !s.paused && s.status !== 'retained' && (s.needsRepair || (s.nextDueDate && s.nextDueDate <= today)))
+    .sort((a, b) => {
+      if (Boolean(b.needsRepair) !== Boolean(a.needsRepair)) return a.needsRepair ? -1 : 1;
+      const da = a.nextDueDate || '9999-12-31';
+      const db = b.nextDueDate || '9999-12-31';
+      if (da !== db) return da.localeCompare(db);
+      return (a.chapterId || 0) - (b.chapterId || 0);
+    });
+  return due.slice(0, cap);
+}
+
+export function setObjectiveReviewPaused(objectiveId, paused, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest' || !objectiveId) return null;
+  const p = getStudentProgress(sid);
+  p.lens = normalizeLensState(p.lens);
+  if (!p.lens.schedules[objectiveId]) return null;
+  p.lens.schedules[objectiveId].paused = Boolean(paused);
+  saveStudentProgress(sid, p);
+  return p.lens.schedules[objectiveId];
+}
+
+export function deferObjectiveReview(objectiveId, days = 1, studentId, now = new Date()) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest' || !objectiveId) return null;
+  const p = getStudentProgress(sid);
+  p.lens = normalizeLensState(p.lens);
+  const rec = p.lens.schedules[objectiveId];
+  if (!rec) return null;
+  rec.nextDueDate = addLocalDays(toLocalDateKey(now), Math.max(1, Number(days) || 1));
+  saveStudentProgress(sid, p);
+  return rec;
+}
+
 /** Chống CSV formula injection khi xuất dữ liệu pilot ẩn danh. */
 export function csvEscapeCell(value) {
   let s = String(value ?? '');
@@ -609,7 +794,8 @@ export function recordLensAttempt({
   isTransfer = false,
   mode = 'deep',
   detail = '',
-  topic = ''
+  topic = '',
+  nowOverride = null
 }, studentId, { allowGuestPersist = false } = {}) {
   const sid = resolveTargetStudentId(studentId);
   if (sid === 'guest' && !allowGuestPersist) return null;
@@ -620,7 +806,7 @@ export function recordLensAttempt({
     return p.lens.attempts.find((a) => a.id === attemptId);
   }
 
-  const now = Date.now();
+  const now = nowOverride ? new Date(nowOverride).getTime() : Date.now();
   const nowIso = new Date(now).toISOString();
   const expKey = `${questionId}::${variantId || 'v1'}`;
   const priorExposure = p.lens.exposures[expKey] || null;
@@ -719,6 +905,18 @@ export function recordLensAttempt({
     }
   }
 
+  if (attempt.objectiveId) {
+    p.lens.schedules[attempt.objectiveId] = updateObjectiveSchedule(p.lens.schedules[attempt.objectiveId], {
+      isCorrect: attempt.isCorrect,
+      wasIndependent: attempt.wasIndependent,
+      now: new Date(now),
+      objectiveId: attempt.objectiveId,
+      lessonId: attempt.lessonId,
+      chapterId: attempt.chapterId,
+      misconceptionId: attempt.misconceptionId
+    });
+  }
+
   p.lastStudiedAt = nowIso;
   saveStudentProgress(sid, p);
   return attempt;
@@ -770,6 +968,8 @@ export function getLensEvidenceSummary(progress) {
   });
 
   const activeReviews = lens.reviewQueue.filter((r) => !r.resolved);
+  const dueObjectives = getDueReviewQueue({ lens });
+  const retainedObjectives = Object.values(lens.schedules || {}).filter((s) => s?.status === 'retained').length;
   const lessonsStarted = Object.keys(lens.lessons).length;
   const lessonsCompleted = Object.values(lens.lessons).filter((l) =>
     ['L', 'E', 'N', 'S'].every((st) => l.steps?.[st]?.status === 'evidence_submitted' || l.steps?.[st]?.status === 'verified')
@@ -785,23 +985,26 @@ export function getLensEvidenceSummary(progress) {
     legacyUnverified,
     lessonsStarted,
     lessonsCompleted,
-    activeReviews
+    activeReviews,
+    dueObjectives,
+    retainedObjectives,
+    schedules: lens.schedules
   };
 }
 
-/** Xuất nhật ký thử nghiệm LENS ẩn danh (không PII) dạng CSV V2 an toàn. */
+/** Xuất nhật ký thử nghiệm LENS ẩn danh (không PII) dạng CSV V3 an toàn. */
 export function exportAnonymizedPilotCSV(progress, anonCode = 'ANON-001') {
   const lens = normalizeLensState(progress?.lens);
   const headers = [
     'anon_id', 'schema_version', 'timestamp', 'mode', 'lesson_id', 'chapter_id', 'objective_id',
     'question_id', 'variant_id', 'is_correct', 'first_submission', 'exposure_before_submit',
-    'was_independent', 'hint_count', 'is_transfer', 'misconception_id', 'error_type'
+    'was_independent', 'hint_count', 'is_transfer', 'misconception_id', 'error_type', 'review_policy'
   ];
   const rows = lens.attempts.map((a) => [
     anonCode, a.schemaVersion || 1, a.timestamp, a.mode || 'deep', a.lessonId, a.chapterId, a.objectiveId,
     a.questionId, a.variantId || 'v1', a.isCorrect ? 1 : 0, a.firstSubmission ? 1 : 0,
     a.exposureBeforeSubmit ? 1 : 0, a.wasIndependent ? 1 : 0, a.hintCount,
-    a.isTransfer ? 1 : 0, a.misconceptionId, a.errorType
+    a.isTransfer ? 1 : 0, a.misconceptionId, a.errorType, V6_REVIEW_POLICY_VERSION
   ].map(csvEscapeCell).join(','));
   return [headers.join(','), ...rows].join('\r\n');
 }

@@ -534,6 +534,38 @@ export const CH05_TO_CH08 = {
             { id: 'cp5-2c', label: '2 (df = 9)', isCorrect: false, misconceptionId: 'wrong-df-n' }
           ],
           explanation: '(10 − 1)×4 / 2 = 18.'
+        },
+        {
+          id: 'cp5-q3', variantId: 'v1', objectiveId: 'ch5.descriptive', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Cho mẫu 3 quan sát [2, 4, 6]. Tính phương sai mẫu hiệu chỉnh s² (chia n − 1):',
+          answer: 4, tolerance: 0.02, placeholder: 'Nhập số thập phân hoặc số nguyên', misconceptionId: 'wrong-df-n',
+          explanation: 'x̄ = 4; Σ(xᵢ−x̄)² = 4 + 0 + 4 = 8 ⇒ s² = 8 / (3 − 1) = 4.'
+        },
+        {
+          id: 'cp5-q4', variantId: 'v1', objectiveId: 'ch5.clt', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Tổng thể có σ = 12. Lấy mẫu ngẫu nhiên độc lập cỡ n = 36. Tính sai số chuẩn SE(X̄):',
+          answer: 2, tolerance: 0.02, placeholder: 'Nhập số thập phân hoặc số nguyên', misconceptionId: 'sampling-vs-data-spread',
+          explanation: 'SE(X̄) = σ / √n = 12 / √36 = 12 / 6 = 2.'
+        },
+        {
+          id: 'cp5-q5', variantId: 'v1', objectiveId: 'ch5.sampling', isTransfer: true,
+          prompt: 'Phản biện thiết kế: Một khảo sát chỉ hỏi 500 bạn thân cùng khoa AI về thói quen học tập của sinh viên toàn trường. Cỡ mẫu n = 500 lớn có khắc phục được sai lệch chọn mẫu không?',
+          options: [
+            { id: 'cp5-5a', label: 'Không: cỡ mẫu lớn giảm sai số ngẫu nhiên SE nhưng không sửa được thiên lệch chọn mẫu (selection bias)', isCorrect: true },
+            { id: 'cp5-5b', label: 'Có, vì n = 500 > 30 nên theo CLT mẫu tự đại diện toàn trường', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' },
+            { id: 'cp5-5c', label: 'Có, chỉ cần tăng thêm lên 1.000 bạn cùng khoa', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' }
+          ],
+          explanation: 'Tăng n thu hẹp phương sai quanh trung bình của nhóm bị lệch chứ không đưa ước lượng về đúng tổng thể.'
+        },
+        {
+          id: 'cp5-q6', variantId: 'v1', objectiveId: 'ch5.difference', isTransfer: true,
+          prompt: 'Chọn thiết kế: Để so sánh tốc độ 2 thuật toán A và B, nhóm chạy CẢ HAI thuật toán trên cùng 20 bộ dữ liệu giống hệt nhau. Đây là thiết kế nào?',
+          options: [
+            { id: 'cp5-6a', label: 'Mẫu ghép cặp (paired): phân tích chênh lệch từng cặp Dᵢ = Aᵢ − Bᵢ', isCorrect: true },
+            { id: 'cp5-6b', label: 'Hai mẫu độc lập với n₁ = 20, n₂ = 20', isCorrect: false, misconceptionId: 'paired-vs-independent' },
+            { id: 'cp5-6c', label: 'Phân phối χ² với df = 39', isCorrect: false, misconceptionId: 'wrong-df-n' }
+          ],
+          explanation: 'Cùng đối tượng/bộ dữ liệu tạo ghép cặp tự nhiên, cần dùng sai phân từng cặp Dᵢ.'
         }
       ]
     },
@@ -1062,6 +1094,38 @@ export const CH05_TO_CH08 = {
             { id: 'cp6-2c', label: '35', isCorrect: false, misconceptionId: 'wrong-df-n' }
           ],
           explanation: '⌈(1,96 × 12 / 2)²⌉ = ⌈138,3⌉ = 139.'
+        },
+        {
+          id: 'cp6-q3', variantId: 'v1', objectiveId: 'ch6.proportion-ci', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Khảo sát n = 100 người dùng thấy x = 64 người hài lòng. Tính sai số chuẩn SE(p̂) = √(p̂(1−p̂)/n):',
+          answer: 0.048, tolerance: 0.002, placeholder: 'Nhập số thập phân hoặc %', misconceptionId: 'sampling-vs-data-spread',
+          explanation: 'p̂ = 0,64 ⇒ SE = √(0,64 × 0,36 / 100) = √(0,2304 / 100) = 0,48 / 10 = 0,048.'
+        },
+        {
+          id: 'cp6-q4', variantId: 'v1', objectiveId: 'ch6.mean-ci', isTransfer: true,
+          prompt: 'Chọn phương pháp: Mẫu n = 18 quan sát từ tổng thể gần chuẩn, CHƯA biết σ, chỉ có s từ mẫu. Nên dùng phân phối nào để lập KTC 95% cho μ?',
+          options: [
+            { id: 'cp6-4a', label: 'Student t với bậc tự do df = 17', isCorrect: true },
+            { id: 'cp6-4b', label: 'Chuẩn tắc Z (z* = 1,96)', isCorrect: false, misconceptionId: 'use-z-unknown-sigma' },
+            { id: 'cp6-4c', label: 'Student t với bậc tự do df = 18', isCorrect: false, misconceptionId: 'wrong-df-n' }
+          ],
+          explanation: 'Chưa biết σ ⇒ dùng Student t với df = n − 1 = 17.'
+        },
+        {
+          id: 'cp6-q5', variantId: 'v1', objectiveId: 'ch6.proportion-ci', isTransfer: true,
+          prompt: 'Kiểm tra điều kiện biên: Thử nghiệm n = 12 mẫu thấy x = 0 lỗi (p̂ = 0). Vì sao không dùng KTC Wald p̂ ± z*√(p̂(1−p̂)/n)?',
+          options: [
+            { id: 'cp6-5a', label: 'Vì SE = 0 cho khoảng [0; 0] vô lý, vi phạm điều kiện x ≥ 5 và n − x ≥ 5 của xấp xỉ chuẩn Wald', isCorrect: true },
+            { id: 'cp6-5b', label: 'Vì khi x = 0 thì tỷ lệ lỗi thực tế chắc chắn bằng 0%', isCorrect: false, misconceptionId: 'misread-ci' },
+            { id: 'cp6-5c', label: 'Vì phải đổi sang dùng Z = 2,58', isCorrect: false, misconceptionId: 'use-z-unknown-sigma' }
+          ],
+          explanation: 'Tại biên x = 0 hoặc x = n, công thức Wald sụp đổ thành độ rộng 0.'
+        },
+        {
+          id: 'cp6-q6', variantId: 'v1', objectiveId: 'ch6.sample-size', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Muốn ước lượng tỷ lệ tổng thể (chưa biết p, dùng mức bảo thủ p = 0,5) với sai số biên e = 0,05 ở độ tin cậy 95% (z* ≈ 1,96). Nhập cỡ mẫu tối thiểu (làm tròn lên):',
+          answer: 385, tolerance: 1, placeholder: 'Nhập số nguyên', misconceptionId: 'wrong-df-n',
+          explanation: '⌈1,96² × 0,25 / 0,05²⌉ = ⌈384,16⌉ = 385.'
         }
       ]
     },
@@ -1599,6 +1663,38 @@ export const CH05_TO_CH08 = {
             { id: 'cp7-2c', label: 't ≈ 1,897 với df = 4', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' }
           ],
           explanation: 'x̄_D = 3, s_D = √2,5, SE = 1/√2 ⇒ t = 3√2 ≈ 4,243, df = 4.'
+        },
+        {
+          id: 'cp7-q3', variantId: 'v1', objectiveId: 'ch7.one-proportion', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Kiểm định H₀: p = 0,90 trên n = 100 mẫu thấy x = 85 thành công. Tính thống kê kiểm định z = (p̂ − p₀)/√(p₀(1−p₀)/n):',
+          answer: -1.667, tolerance: 0.02, placeholder: 'Nhập số thập phân (có dấu âm nếu cần)', misconceptionId: 'wrong-df-n',
+          explanation: 'p̂ = 0,85; SE₀ = √(0,9×0,1/100) = 0,03 ⇒ z = (0,85 − 0,90)/0,03 = −5/3 ≈ −1,667.'
+        },
+        {
+          id: 'cp7-q4', variantId: 'v1', objectiveId: 'ch7.hypothesis-logic', isTransfer: true,
+          prompt: 'Diễn giải kết quả: Kiểm định thu được p-value = 0,18 với mức ý nghĩa α = 0,05. Kết luận nào ĐÚNG?',
+          options: [
+            { id: 'cp7-4a', label: 'Chưa đủ bằng chứng bác bỏ H₀ ở mức α = 0,05 (KHÔNG kết luận H₀ chắc chắn đúng)', isCorrect: true },
+            { id: 'cp7-4b', label: 'Chấp nhận H₀ và chứng minh hiệu ứng bằng đúng 0', isCorrect: false, misconceptionId: 'accept-h0-fallacy' },
+            { id: 'cp7-4c', label: 'Xác suất H₀ đúng là 18%', isCorrect: false, misconceptionId: 'misread-pvalue' }
+          ],
+          explanation: 'Không bác bỏ H₀ chỉ nghĩa là dữ liệu hiện tại chưa đủ mạnh để phản bác H₀.'
+        },
+        {
+          id: 'cp7-q5', variantId: 'v1', objectiveId: 'ch7.ab-test', isTransfer: true,
+          prompt: 'Kiểm tra đạo đức thống kê: Sau khi kiểm định 2 phía cho p = 0,08 (> 0,05), nhóm tự đổi sang kiểm định 1 phía để p giảm còn 0,04 rồi công bố “có ý nghĩa thống kê”. Lỗi này là gì?',
+          options: [
+            { id: 'cp7-5a', label: 'Chọn hướng kiểm định sau khi nhìn dữ liệu (p-hacking / làm sai lệch mức sai lầm loại I α)', isCorrect: true },
+            { id: 'cp7-5b', label: 'Hoàn toàn hợp lệ vì 0,04 < 0,05', isCorrect: false, misconceptionId: 'misread-pvalue' },
+            { id: 'cp7-5c', label: 'Chỉ sai nếu cỡ mẫu nhỏ hơn 30', isCorrect: false, misconceptionId: 'use-z-unknown-sigma' }
+          ],
+          explanation: 'Hướng của H₁ (1 phía hay 2 phía) phải được xác định TRƯỚC khi thu thập/xem dữ liệu.'
+        },
+        {
+          id: 'cp7-q6', variantId: 'v1', objectiveId: 'ch7.one-mean', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Mẫu n = 25 có x̄ = 104, s = 10, kiểm định H₀: μ = 100. Tính giá trị thống kê Student t:',
+          answer: 2, tolerance: 0.02, placeholder: 'Nhập số thập phân hoặc số nguyên', misconceptionId: 'sampling-vs-data-spread',
+          explanation: 'SE = 10 / √25 = 2 ⇒ t = (104 − 100) / 2 = 2,0 (với df = 24).'
         }
       ]
     },
@@ -1814,8 +1910,8 @@ export const CH05_TO_CH08 = {
           guidedCheck: {
             id: 'n82-guided', kind: 'numeric',
             prompt: 'Bài cùng làm (We do — tự tính số): Cho 3 điểm (1, 2), (2, 3), (3, 6). Tự tính x̄, ȳ, S_{xx}, S_{xy} rồi nhập hệ số góc OLS b:',
-            answer: 2, tolerance: 0.02, placeholder: 'VD: 2', misconceptionId: 'extrapolation-causation',
-            neutralHints: ['x̄ = 2; ȳ = 11/3. Tính S_{xx} = (−1)² + 0² + 1² = 2.', 'S_{xy} = (−1)(2 − 11/3) + 0 + (1)(6 − 11/3) = 4 ⇒ b = S_{xy}/S_{xx}.'],
+            answer: 2, tolerance: 0.02, placeholder: 'Nhập số thập phân hoặc phân số', misconceptionId: 'extrapolation-causation',
+            neutralHints: ['Tính x̄ = (1+2+3)/3 và S_{xx} = Σ(xᵢ − x̄)².', 'Tính S_{xy} = Σ(xᵢ − x̄)(yᵢ − ȳ) rồi lấy b = S_{xy} / S_{xx}.'],
             explanation: 'S_{xx} = 2, S_{xy} = 4 ⇒ b = 4/2 = 2 (và a = 11/3 − 4 = −1/3).'
           }
         },
@@ -2251,14 +2347,14 @@ export const CH05_TO_CH08 = {
         },
         {
           id: 'cp8-q3', variantId: 'v1', objectiveId: 'ch8.ols', isTransfer: true, kind: 'numeric',
-          prompt: 'Tự tính số (không cho sẵn S_{xx}, S_{xy}): Cho 4 điểm (1, 3), (2, 4), (3, 6), (4, 7). Tự tính hệ số góc OLS b (VD: 1,4):',
-          answer: 1.4, tolerance: 0.02, placeholder: 'VD: 1,4', misconceptionId: 'extrapolation-causation',
+          prompt: 'Tự tính số (không cho sẵn S_{xx}, S_{xy}): Cho 4 điểm (1, 3), (2, 4), (3, 6), (4, 7). Tự tính hệ số góc OLS b:',
+          answer: 1.4, tolerance: 0.02, placeholder: 'Nhập số thập phân hoặc phân số', misconceptionId: 'extrapolation-causation',
           explanation: 'x̄ = 2,5; ȳ = 5; S_{xx} = 5; S_{xy} = (−1,5)(−2)+(−0,5)(−1)+(0,5)(1)+(1,5)(2) = 7 ⇒ b = 7/5 = 1,4 (a = 1,5).'
         },
         {
           id: 'cp8-q4', variantId: 'v1', objectiveId: 'ch8.coef-inference', isTransfer: true, kind: 'numeric',
           prompt: 'Tự tính số: Hồi quy tuyến tính đơn trên n = 22 quan sát cho b = 1,5 và SE(b) = 0,5. Tính giá trị thống kê t kiểm định H₀: β₁ = 0:',
-          answer: 3, tolerance: 0.02, placeholder: 'VD: 3', misconceptionId: 'wrong-df-n',
+          answer: 3, tolerance: 0.02, placeholder: 'Nhập số thập phân hoặc số nguyên', misconceptionId: 'wrong-df-n',
           explanation: 't = (b − 0) / SE(b) = 1,5 / 0,5 = 3,0 (với bậc tự do df = n − 2 = 20).'
         },
         {
@@ -2270,6 +2366,12 @@ export const CH05_TO_CH08 = {
             { id: 'cp8-5c', label: 'Xóa bớt các điểm ở giữa để đường thẳng khớp hơn', isCorrect: false, misconceptionId: 'extrapolation-causation' }
           ],
           explanation: 'Khi quan hệ là lũy thừa y = A·xᵇ (x, y > 0), biến đổi log-log đưa về ln(y) = ln(A) + b·ln(x).'
+        },
+        {
+          id: 'cp8-q6', variantId: 'v1', objectiveId: 'ch8.diagnostics', isTransfer: true, kind: 'numeric',
+          prompt: 'Tự tính số: Mô hình hồi quy tuyến tính đơn trên n = 12 quan sát có SST = 50 và SSE = 10. Tính hệ số xác định R²:',
+          answer: 0.8, tolerance: 0.01, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'extrapolation-causation',
+          explanation: 'R² = 1 − SSE / SST = 1 − 10 / 50 = 0,80 (80%).'
         }
       ]
     },

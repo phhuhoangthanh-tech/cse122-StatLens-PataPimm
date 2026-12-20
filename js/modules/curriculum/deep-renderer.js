@@ -181,7 +181,9 @@ function mountConditionalTable(host, preset) {
       ['Đúng một |A △ B|', `${r.exactlyOne}/${r.total}`],
       ['P(A | B) = |A∩B|/|B|', r.pAGivenB === null ? 'Không xác định (|B|=0)' : `${r.joint}/${r.countB} = ${fmtPct(r.pAGivenB)}`],
       ['P(B | A) = |A∩B|/|A|', r.pBGivenA === null ? 'Không xác định (|A|=0)' : `${r.joint}/${r.countA} = ${fmtPct(r.pBGivenA)}`],
-      ['Quan hệ A & B', r.mutuallyExclusive ? 'Xung khắc (A∩B = ∅)' : (r.independent ? 'ĐỘC LẬP (P(AB)=P(A)P(B))' : 'Phụ thuộc')]
+      ['Quan hệ A & B', r.countB === 0 || r.countA === 0
+        ? 'Xung khắc đồng thời Độc lập (P = 0; điều kiện chia cho 0 không xác định)'
+        : (r.mutuallyExclusive ? 'Xung khắc (A∩B = ∅) — KHÔNG độc lập vì P(A), P(B) > 0' : (r.independent ? 'ĐỘC LẬP (P(AB)=P(A)P(B))' : 'Phụ thuộc'))]
     ].map(([k, v]) => `<div><dt>${k}</dt><dd class="font-mono">${v}</dd></div>`).join('');
   };
 
@@ -577,11 +579,11 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
         <form class="lens-numeric-row" data-vnum-form>
           <label class="sr-only" for="num-${escapeHtml(item.id)}">Nhập kết quả số</label>
           <input id="num-${escapeHtml(item.id)}" type="text" inputmode="decimal" class="form-control font-mono"
-            placeholder="${escapeHtml(item.placeholder || 'VD: 0,14 hoặc 1/6')}" autocomplete="off" required />
+            placeholder="${escapeHtml(item.placeholder || 'Nhập số thập phân, phân số hoặc %')}" autocomplete="off" required />
           ${item.unit ? `<span class="lens-num-unit">${escapeHtml(item.unit)}</span>` : ''}
           <button type="submit" class="btn btn-primary btn-sm">Kiểm tra</button>
         </form>
-        <p class="sv-hint mt-1 mb-0">Hỗ trợ dấu phẩy thập phân (0,14), dấu chấm (0.14) hoặc phân số (1/6).</p>` : `
+        <p class="sv-hint mt-1 mb-0">Hỗ trợ số thập phân (dấu phẩy hoặc dấu chấm), phân số (a/b) hoặc phần trăm (%).</p>` : `
         <div class="choices">
           ${order.map((oi) => `<button type="button" class="choice" data-oi="${oi}">${escapeHtml(item.options[oi].label)}</button>`).join('')}
         </div>`}
@@ -870,6 +872,17 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
                 <p class="mb-1 mt-1"><strong>Bài toán:</strong> ${escapeHtml(plan.aiConnection.problem)} · <strong>Công cụ:</strong> ${escapeHtml(plan.aiConnection.mathObject)}</p>
                 <p class="sv-hint mb-0"><strong>Giới hạn cần nhớ:</strong> ${escapeHtml(plan.aiConnection.limit)}</p>
               </div>` : ''}
+
+            <div class="lens-callout-box mt-3">
+              <strong>Mỏ neo ghi nhớ (Memory Anchor):</strong> ${escapeHtml(n.memoryAnchor || n.intuition)}
+            </div>
+
+            <details class="worked-box mt-3">
+              <summary><strong>Dạy lại bằng lời (Teach-back 2–3 câu · Tự kiểm tra D0)</strong></summary>
+              <p class="sv-hint mt-2 mb-2">Hãy tự giải thích khái niệm bài này cho một bạn chưa học môn XSTK (chỉ tự đối chiếu rubric, không tự tính là bằng chứng máy chấm):</p>
+              <textarea class="form-control" rows="2" placeholder="Viết 2–3 câu giải thích bằng lời của bạn trước khi xem tiêu chí đối chiếu..."></textarea>
+              <p class="sv-hint mt-2 mb-0"><strong>Tiêu chí tự đối chiếu:</strong> (1) Nêu đúng câu hỏi thực tế cần giải quyết; (2) Giải thích ý nghĩa công thức/mẫu số bằng lời; (3) Nêu ít nhất 1 điều kiện hoặc giới hạn áp dụng.</p>
+            </details>
           </div>
 
           <div id="deep-n-guided" class="mt-3"></div>
@@ -898,6 +911,15 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             ${lesson.solve.freshVariant ? '<button type="button" class="btn btn-secondary btn-sm" id="btn-fresh-variant">Đổi sang biến thể mới chưa thấy (v2)</button>' : ''}
           </div>
           <div id="deep-s-transfer" class="mt-2"></div>
+          <div id="deep-s-loop" class="lens-callout-box mt-3" hidden>
+            <strong>Khép vòng ghi nhớ (D0 → D+1/3/7/14/30):</strong>
+            <p class="sv-hint mt-1 mb-2" id="deep-s-loop-msg"></p>
+            <div class="flex wrap gap-2">
+              <button type="button" class="btn btn-secondary btn-sm" data-next="N">Ôn lại phần N này</button>
+              ${lesson.solve.freshVariant ? '<button type="button" class="btn btn-primary btn-sm" id="btn-loop-fresh">Làm bài biến thể mới</button>' : ''}
+              <a class="btn btn-soft btn-sm" href="#errordna">Để hôm khác (Xem lịch ôn)</a>
+            </div>
+          </div>
           <div class="lens-nav-foot">
             <button type="button" class="btn btn-secondary" data-next="N">← Quay lại N</button>
             <a class="btn btn-primary" href="#curriculum/${lesson.chapterId}/exam">Sang chế độ Ôn thi &amp; Kiểm tra chương →</a>
@@ -920,14 +942,29 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           lessonId: lesson.id,
           user,
           allowHints: false,
-          onAnswered: ({ ok }) => markStepEvidence('S', { transferSubmitted: true, transferCorrect: ok })
+          onAnswered: ({ ok, att }) => {
+            markStepEvidence('S', { transferSubmitted: true, transferCorrect: ok });
+            const loopEl = host.querySelector('#deep-s-loop');
+            const msgEl = host.querySelector('#deep-s-loop-msg');
+            if (loopEl && msgEl) {
+              loopEl.hidden = false;
+              msgEl.textContent = ok && att?.wasIndependent
+                ? 'Bạn đã tự giải đúng độc lập bài mới! Mục tiêu này đã được xếp vào lịch ôn D+1 / +3 / +7 / +14 / +30.'
+                : (ok
+                  ? 'Bạn đã giải đúng (có hỗ trợ / luyện lại). Hãy thử một biến thể mới chưa thấy để xác nhận làm độc lập.'
+                  : 'Chưa đúng — hãy xem lại đúng phần N để sửa cơ chế sai rồi thử biến thể mới.');
+            }
+          }
         });
       };
-      host.querySelector('#btn-fresh-variant')?.addEventListener('click', (e) => {
+      const toggleFresh = () => {
         useFresh = !useFresh;
-        e.target.textContent = useFresh ? 'Quay lại biến thể v1' : 'Đổi sang biến thể mới chưa thấy (v2)';
+        const btn = host.querySelector('#btn-fresh-variant');
+        if (btn) btn.textContent = useFresh ? 'Quay lại biến thể v1' : 'Đổi sang biến thể mới chưa thấy (v2)';
         mountTransfer();
-      });
+      };
+      host.querySelector('#btn-fresh-variant')?.addEventListener('click', toggleFresh);
+      host.querySelector('#btn-loop-fresh')?.addEventListener('click', toggleFresh);
       mountTransfer();
     }
 
