@@ -9,8 +9,10 @@ import { escapeHtml, sanitizeUrl, renderKatexIn, showToast, optionOrder, icon } 
 import { chapterStatus, nextChapter, CHAPTER_STATES } from './progress.js';
 import { createReader, readerHtml } from './pdf-reader.js';
 import { getChapterRealExamples } from '../chapter-examples.js';
+import { getLensLesson } from '../lens-content.js';
+import { renderLensLesson } from '../lens-renderer.js';
 
-const SECTIONS = [['read', 'Đọc giáo trình'], ['understand', 'Hiểu bản chất'], ['practice', 'Luyện tập'], ['qa', 'Hỏi đáp']];
+const SECTIONS = [['lens', 'Học theo LENS'], ['read', 'Đọc giáo trình'], ['understand', 'Hiểu bản chất'], ['practice', 'Luyện tập'], ['qa', 'Hỏi đáp']];
 
 let openId = null;
 let reader = null;
@@ -129,6 +131,8 @@ function renderChapter(ctx, section) {
 
     <div class="chap-layout">
       <div class="chap-main">
+        <section id="sec-lens" class="sv-sheet" aria-label="Hành trình học theo phương pháp LENS"></section>
+
         <section id="sec-read" class="sv-sheet">
           <div class="sv-sheet-head"><h3>Đọc giáo trình</h3><span class="font-mono" id="read-count">Đã đọc ${s.viewedPages.length}/${s.totalPages || '?'} trang</span></div>
           ${pdfs.length > 1 ? `<div class="flex wrap gap-2 mb-3">${pdfs.map((m, i) => `<button type="button" class="btn btn-secondary btn-sm" data-open-pdf="${i}" aria-pressed="${i === 0}">${escapeHtml(m.title)}</button>`).join('')}</div>` : ''}
@@ -200,6 +204,8 @@ function renderChapter(ctx, section) {
 
   renderUnlock(p, ch, isLast);
   renderQuestions(ch.id);
+  const lensLesson = getLensLesson(ch.id);
+  renderLensLesson(document.getElementById('sec-lens'), { lesson: lensLesson, db, user, isGuest: false });
   renderKatexIn(root);
 
   if (pdfs.length) {
@@ -244,7 +250,7 @@ function renderChapter(ctx, section) {
     const fb = card.querySelector('.exercise-fb');
     if (!isCorrect) {
       fb.innerHTML = `
-        <p><strong class="bad">Chưa đúng. Kiểu lỗi: ${escapeHtml(ex.errorType)}.</strong> Đã ghi vào Error DNA. Đọc lại đề rồi thử đáp án khác.</p>
+        <p><strong class="bad">Chưa đúng. Kiểu lỗi: ${escapeHtml(ex.errorType)}.</strong> Đã ghi vào Error DNA. Đọc lại đề rồi thử đáp án khác, hoặc <a href="#aitutor">hỏi LENS Mentor</a>.</p>
         <details><summary>Xem lời giải</summary><p>${escapeHtml(ex.explanation)}</p></details>`;
       return;
     }

@@ -9,9 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/responsive.css" />
   <link rel="stylesheet" href="./css/guest.css" />
+  <link rel="stylesheet" href="./css/lens.css" />
 </head>
 <body class="guest-body">
   <header id="public-header"></header>
@@ -28,7 +31,8 @@
           lỗi sai thường gặp — để sinh viên năm 2 thật sự hiểu bài thay vì học thuộc.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="./pages/visitor/visitor-distribution-preview.html">Xem biểu đồ mẫu</a>
+          <a class="btn btn-primary btn-lg" href="#lens-trial">Học thử LENS: 16 gói cà phê</a>
+          <a class="btn btn-secondary btn-lg" href="./pages/visitor/visitor-distribution-preview.html">Xem biểu đồ mẫu</a>
           <a class="btn btn-auth-register btn-lg" href="./register.html">Đăng ký học ngay</a>
         </div>
         <p class="hero-note">Dùng thử biểu đồ không cần tài khoản. Chọn một tình huống thực tế rồi kéo μ hoặc σ để thấy xác suất biến đổi tức thì.</p>
@@ -109,6 +113,16 @@
       </div>
     </section>
 
+    <section class="section" id="lens-trial" aria-labelledby="lens-trial-title">
+      <div class="section-head">
+        <div>
+          <h2 id="lens-trial-title">Học thử hành trình LENS (L → E → N → S)</h2>
+          <p>Dự đoán trước khi xem kết quả, khám phá mô phỏng, chuẩn hóa công thức rồi làm bài chuyển giao — không cần đăng nhập và không lưu vào hồ sơ sinh viên. <a href="./pages/visitor/methodology.html">Xem cơ sở khoa học &amp; nguồn →</a></p>
+        </div>
+      </div>
+      <div id="guest-lens-root"></div>
+    </section>
+
     <section class="section try-section" aria-labelledby="try-title">
       <div>
         <h2 id="try-title">Sai ở đâu, biết ngay ở đó</h2>
@@ -156,6 +170,8 @@
     import { renderDistributionSVG, intervalProbability, studentTQuantile } from './js/modules/distribution.js';
     import { computeConfidenceInterval, computeHypothesisTest } from './js/modules/calculator.js';
     import { getChapterRealExamples } from './js/modules/chapter-examples.js';
+    import { LENS_LESSONS } from './js/modules/lens-content.js';
+    import { renderGuestLensMini } from './js/modules/lens-renderer.js';
 
     renderPublicHeader('home');
     renderPublicFooter();
@@ -222,7 +238,7 @@
           : 'Đường cong bè ra hoặc hẹp lại, nhưng khoảng μ ± kσ cũng co giãn tương ứng theo σ nên xác suất luôn cố định.';
       }
       return interval === 'fixed'
-        ? `Tình huống ${sc.title}: vùng tô màu xanh là xác suất rơi vào khoảng [${sc.fixed[0]}; ${sc.fixed[1]}]${sc.unit ? ' ' + sc.unit : ''}. Hãy kéo thử thanh trượt μ hoặc σ!`
+        ? `Tình huống ${sc.title}: vùng tô màu xanh là xác suất theo mô hình chuẩn rơi vào khoảng [${sc.fixed[0]}; ${sc.fixed[1]}]${sc.unit ? ' ' + sc.unit : ''}.${heroKey === 'exam' ? ' (Lưu ý: điểm thi thang 0–10 bị chặn hai đầu nên phân phối chuẩn chỉ là xấp xỉ).' : ''} Hãy kéo thử thanh trượt μ hoặc σ!`
         : 'Khoảng này đo theo bội số của σ quanh tâm μ (quy tắc 68–95–99,7). Thử kéo μ và σ xem xác suất có đổi không!';
     }
 
@@ -294,7 +310,8 @@
         domain: [mean - 4 * sampleSD, mean + 4 * sampleSD],
         shadeRange: [-Infinity, mu0]
       });
-      byId('story-see-text').textContent = `Nếu khối lượng theo phân phối chuẩn với số liệu mẫu, khoảng ${(below * 100).toFixed(0)}% số gói nhẹ hơn ${mu0} g.`;
+      const observedBelow = dataset.values.filter((v) => v < mu0).length;
+      byId('story-see-text').textContent = `Trong mẫu 16 gói cân thử (dữ liệu minh họa), tỷ lệ quan sát nhẹ hơn ${mu0} g là ${observedBelow}/${n} (${((observedBelow / n) * 100).toFixed(2)}%); còn mô hình chuẩn khớp theo x̄ và s cho xác suất ước lượng khoảng ${(below * 100).toFixed(1)}%.`;
 
       byId('story-compute').innerHTML = `
         <dl class="story-calc">
@@ -312,7 +329,8 @@
         shadeRange: [-Infinity, -studentTQuantile(1 - test.alpha, test.df)],
         markers: [{ x: test.statVal, label: `t = ${minus(test.statVal, 2)}` }]
       });
-      byId('story-test-text').textContent = `Giá trị t nằm sâu trong miền bác bỏ, p-value ${test.pValue < 0.0001 ? '< 0.0001' : '= ' + test.pValue.toFixed(4)}. ${test.reject ? 'Đủ bằng chứng cho thấy máy đóng thiếu.' : 'Chưa đủ bằng chứng.'}`;
+      const pText = test.pValue < 0.0001 ? '< 0,0001' : '= ' + test.pValue.toFixed(4);
+      byId('story-test-text').textContent = `Kiểm định 1 phía trái (α = ${test.alpha}): t = ${minus(test.statVal, 2)}, p-value ${pText}. ${test.reject ? 'Bác bỏ H₀ (có bằng chứng trung bình thấp hơn 250 g dưới giả định mẫu độc lập, gần chuẩn; đề xuất kiểm tra máy).' : 'Chưa đủ bằng chứng bác bỏ H₀.'}`;
     }
 
     /* ---------- Thử một câu hỏi thật ---------- */
@@ -386,6 +404,7 @@
     coffee = (db.datasets || []).find((d) => d.id === 'ds-quality');
     if (coffee) drawStory(coffee);
     else document.querySelector('.story-sheet').hidden = true;
+    renderGuestLensMini(byId('guest-lens-root'), db, LENS_LESSONS);
 
     let resizeTimer;
     window.addEventListener('resize', () => {

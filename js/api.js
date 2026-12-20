@@ -9,10 +9,12 @@ const AUTH_KEY = 'statlens_auth_v2';
 const PROGRESS_KEY = 'statlens_progress_v2';
 
 // Xóa cache phiên bản cũ để tự động nạp dữ liệu 8 chương & 12 sinh viên mới từ db.json
-localStorage.removeItem('statlens_db_v1');
-localStorage.removeItem('statlens_db_v2');
-localStorage.removeItem('statlens_auth_v1');
-localStorage.removeItem('statlens_progress_v1');
+if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined') {
+  window.localStorage.removeItem('statlens_db_v1');
+  window.localStorage.removeItem('statlens_db_v2');
+  window.localStorage.removeItem('statlens_auth_v1');
+  window.localStorage.removeItem('statlens_progress_v1');
+}
 
 let memorySeedCache = null;
 
@@ -88,6 +90,21 @@ function createEmptyChapterMap(chapters = []) {
   return map;
 }
 
+export function normalizeLensState(rawLens) {
+  const src = rawLens && typeof rawLens === 'object' ? rawLens : {};
+  const lessons = src.lessons && typeof src.lessons === 'object' && !Array.isArray(src.lessons)
+    ? { ...src.lessons }
+    : {};
+  const attempts = Array.isArray(src.attempts) ? [...src.attempts] : [];
+  const reviewQueue = Array.isArray(src.reviewQueue) ? [...src.reviewQueue] : [];
+  return {
+    version: 1,
+    lessons,
+    attempts: attempts.slice(0, 300),
+    reviewQueue: reviewQueue.slice(0, 100)
+  };
+}
+
 function hydrateSeedProgress(rawSeed, chapters = []) {
   const baseMap = createEmptyChapterMap(chapters);
   const cp = {};
@@ -115,7 +132,10 @@ function hydrateSeedProgress(rawSeed, chapters = []) {
     detectivePoints: Number(rawSeed?.detectivePoints) || 0,
     quizHistory: Array.isArray(rawSeed?.quizHistory) ? [...rawSeed.quizHistory] : [],
     attendanceCheckedToday: Boolean(rawSeed?.attendanceCheckedToday),
-    chapterProgress: cp
+    attendanceCheckedOn: rawSeed?.attendanceCheckedOn || null,
+    flashcardKnown: Array.isArray(rawSeed?.flashcardKnown) ? [...rawSeed.flashcardKnown] : [],
+    chapterProgress: cp,
+    lens: normalizeLensState(rawSeed?.lens)
   };
 }
 
@@ -218,7 +238,7 @@ export function getStudentProgress(studentId) {
     const demoSeed = db?.demoStudentProgress?.[sid];
     map[sid] = hydrateSeedProgress(demoSeed || { unlockedChapter: 1 }, db?.chapters || []);
     saveProgressMap(map);
-  } else if (!map[sid].chapterProgress) {
+  } else if (!map[sid].chapterProgress || !map[sid].lens) {
     map[sid] = hydrateSeedProgress(map[sid], db?.chapters || []);
     saveProgressMap(map);
   }
@@ -420,6 +440,217 @@ export function recordExerciseResult({ chapterId, topic, exerciseId, isCorrect, 
 
   saveStudentProgress(sid, p);
   return { progress: p, chapterCorrectCount, requiredCount, newlyCompleted };
+}
+
+/* ---------- LENS Progress, Error DNA & Pilot Export ---------- */
+
+const REVIEW_INTERVAL_DAYS = [1, 3, 7];
+
+/** Chống CSV formula injection khi xuất dữ liệu pilot ẩn danh. */
+export function csvEscapeCell(value) {
+  let s = String(value ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) {
+    s = "'" + s;
+  }
+  if (/[",\r\n]/.test(s)) {
+    s = '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+/** Ghi tiến độ từng bước L/E/N/S của bài học. Khách (guest) không lưu trừ khi opt-in. */
+export function recordLensStep(lessonId, step, payload = {}, studentId, { allowGuestPersist = false } = {}) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest' && !allowGuestPersist) return null;
+  if (!lessonId || !['L', 'E', 'N', 'S'].includes(step)) return null;
+
+  const p = getStudentProgress(sid);
+  p.lens = normalizeLensState(p.lens);
+  const prev = p.lens.lessons[lessonId] || { steps: {}, updatedAt: null };
+  prev.steps = {
+    ...(prev.steps || {}),
+    [step]: {
+      ...(prev.steps?.[step] || {}),
+      ...payload,
+      completedAt: new Date().toISOString()
+    }
+  };
+  prev.updatedAt = new Date().toISOString();
+  p.lens.lessons[lessonId] = prev;
+  p.lastStudiedAt = prev.updatedAt;
+  saveStudentProgress(sid, p);
+  return p.lens.lessons[lessonId];
+}
+
+/**
+ * Ghi một lượt làm câu hỏi LENS / chuyển giao / bài tập kèm phân biệt độc lập vs có gợi ý.
+ * Khi sai, tự động ghi Error DNA có misconceptionId và xếp lịch ôn 1-3-7 ngày.
+ */
+export function recordLensAttempt({
+  lessonId,
+  chapterId,
+  objectiveId = '',
+  questionId,
+  choiceId = '',
+  isCorrect,
+  misconceptionId = '',
+  errorType = 'Sai suy luận',
+  hintCount = 0,
+  wasIndependent = null,
+  isTransfer = false,
+  detail = '',
+  topic = ''
+}, studentId, { allowGuestPersist = false } = {}) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest' && !allowGuestPersist) return null;
+
+  const p = getStudentProgress(sid);
+  p.lens = normalizeLensState(p.lens);
+  const now = Date.now();
+  const nowIso = new Date(now).toISOString();
+  const independent = wasIndependent !== null ? Boolean(wasIndependent) : Number(hintCount) === 0;
+
+  const attempt = {
+    id: `att-${now}-${Math.floor(Math.random() * 1000)}`,
+    lessonId: String(lessonId || ''),
+    chapterId: Number(chapterId) || 0,
+    objectiveId: String(objectiveId || ''),
+    questionId: String(questionId || ''),
+    choiceId: String(choiceId || ''),
+    isCorrect: Boolean(isCorrect),
+    misconceptionId: isCorrect ? '' : String(misconceptionId || ''),
+    errorType: isCorrect ? '' : String(errorType || 'Sai suy luận'),
+    hintCount: Math.max(0, Number(hintCount) || 0),
+    wasIndependent: independent,
+    isTransfer: Boolean(isTransfer),
+    timestamp: nowIso
+  };
+  p.lens.attempts.unshift(attempt);
+  p.lens.attempts = p.lens.attempts.slice(0, 300);
+
+  if (!isCorrect) {
+    p.errorRecords = p.errorRecords || [];
+    p.errorRecords.unshift({
+      id: `err-${now}`,
+      chapterId: attempt.chapterId,
+      topic: topic || `Chương ${attempt.chapterId}`,
+      type: attempt.errorType,
+      misconceptionId: attempt.misconceptionId,
+      questionId: attempt.questionId,
+      lessonId: attempt.lessonId,
+      detail: detail || 'Chọn phương án chưa chính xác trong hoạt động LENS.',
+      timestamp: new Date(now).toLocaleString('vi-VN')
+    });
+
+    // Xếp lịch ôn tập 1 → 3 → 7 ngày cho mục tiêu/ngộ nhận này
+    const existing = p.lens.reviewQueue.find((r) => r.questionId === attempt.questionId || (attempt.misconceptionId && r.misconceptionId === attempt.misconceptionId));
+    const stage = existing ? Math.min(REVIEW_INTERVAL_DAYS.length - 1, (existing.stage || 0)) : 0;
+    const dueAt = new Date(now + REVIEW_INTERVAL_DAYS[stage] * 86400000).toISOString();
+    if (existing) {
+      existing.dueAt = dueAt;
+      existing.chapterId = attempt.chapterId;
+      existing.lessonId = attempt.lessonId;
+      existing.updatedAt = nowIso;
+    } else {
+      p.lens.reviewQueue.unshift({
+        id: `rev-${now}`,
+        chapterId: attempt.chapterId,
+        lessonId: attempt.lessonId,
+        objectiveId: attempt.objectiveId,
+        questionId: attempt.questionId,
+        misconceptionId: attempt.misconceptionId,
+        errorType: attempt.errorType,
+        stage: 0,
+        dueAt,
+        updatedAt: nowIso
+      });
+    }
+  } else {
+    // Nếu đã làm đúng độc lập ở lần sau, nâng bậc lịch ôn (1→3→7 ngày) hoặc đánh dấu đã cải thiện
+    const item = p.lens.reviewQueue.find((r) => r.questionId === attempt.questionId || (attempt.objectiveId && r.objectiveId === attempt.objectiveId));
+    if (item && independent) {
+      item.stage = (item.stage || 0) + 1;
+      if (item.stage >= REVIEW_INTERVAL_DAYS.length) {
+        item.resolved = true;
+      } else {
+        item.dueAt = new Date(now + REVIEW_INTERVAL_DAYS[item.stage] * 86400000).toISOString();
+      }
+      item.updatedAt = nowIso;
+    }
+  }
+
+  p.lastStudiedAt = nowIso;
+  saveStudentProgress(sid, p);
+  return attempt;
+}
+
+/** Tổng hợp minh chứng năng lực dựa trên số liệu thực, không tự bịa % mastery. */
+export function getLensEvidenceSummary(progress) {
+  const lens = normalizeLensState(progress?.lens);
+  const attempts = lens.attempts;
+  const byQuestion = new Map();
+  // Duyệt từ cũ đến mới để ghi nhận trạng thái mới nhất + lần đầu
+  [...attempts].reverse().forEach((a) => {
+    if (!a.questionId) return;
+    const prev = byQuestion.get(a.questionId);
+    byQuestion.set(a.questionId, {
+      questionId: a.questionId,
+      chapterId: a.chapterId,
+      isTransfer: a.isTransfer,
+      firstIndependentCorrect: prev ? prev.firstIndependentCorrect : (a.isCorrect && a.wasIndependent),
+      latestCorrect: a.isCorrect,
+      latestIndependent: a.wasIndependent,
+      everHinted: (prev?.everHinted || false) || a.hintCount > 0,
+      attempts: (prev?.attempts || 0) + 1
+    });
+  });
+
+  let independentCorrect = 0;
+  let hintedCorrect = 0;
+  let needsSupport = 0;
+  let transferPassed = 0;
+
+  byQuestion.forEach((q) => {
+    if (q.latestCorrect) {
+      if (q.latestIndependent) independentCorrect++;
+      else hintedCorrect++;
+      if (q.isTransfer) transferPassed++;
+    } else {
+      needsSupport++;
+    }
+  });
+
+  const activeReviews = lens.reviewQueue.filter((r) => !r.resolved);
+  const lessonsStarted = Object.keys(lens.lessons).length;
+  const lessonsCompleted = Object.values(lens.lessons).filter((l) => l.steps?.L && l.steps?.E && l.steps?.N && l.steps?.S).length;
+
+  return {
+    evaluatedQuestions: byQuestion.size,
+    totalAttempts: attempts.length,
+    independentCorrect,
+    hintedCorrect,
+    needsSupport,
+    transferPassed,
+    lessonsStarted,
+    lessonsCompleted,
+    activeReviews
+  };
+}
+
+/** Xuất nhật ký thử nghiệm LENS ẩn danh (không PII) dạng CSV an toàn. */
+export function exportAnonymizedPilotCSV(progress, anonCode = 'ANON-001') {
+  const lens = normalizeLensState(progress?.lens);
+  const headers = [
+    'anon_id', 'timestamp', 'lesson_id', 'chapter_id', 'objective_id',
+    'question_id', 'is_correct', 'was_independent', 'hint_count',
+    'is_transfer', 'misconception_id', 'error_type'
+  ];
+  const rows = lens.attempts.map((a) => [
+    anonCode, a.timestamp, a.lessonId, a.chapterId, a.objectiveId,
+    a.questionId, a.isCorrect ? 1 : 0, a.wasIndependent ? 1 : 0, a.hintCount,
+    a.isTransfer ? 1 : 0, a.misconceptionId, a.errorType
+  ].map(csvEscapeCell).join(','));
+  return [headers.join(','), ...rows].join('\r\n');
 }
 
 /* ---------- Materials Service (Stage 2) ---------- */

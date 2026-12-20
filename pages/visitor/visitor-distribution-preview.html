@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
   <link rel="stylesheet" href="../../css/guest.css" />
+  <link rel="stylesheet" href="../../css/lens.css" />
 </head>
 <body class="guest-body">
   <header id="public-header"></header>
@@ -138,6 +139,20 @@
         <div class="notebook-callout lab-explain" id="preview-explain" aria-live="polite"></div>
       </section>
     </div>
+
+    <section class="card mt-4" aria-labelledby="guest-task-title">
+      <div class="lens-q-head">
+        <h2 id="guest-task-title">Nhiệm vụ khám phá có mục tiêu (Bước E — LENS)</h2>
+        <span class="badge badge-primary">Không cần tài khoản</span>
+      </div>
+      <p class="sv-hint">Đừng chỉ kéo thanh trượt ngẫu nhiên: hãy chọn kịch bản <strong>Gói cà phê 250g</strong>, dự đoán trước rồi tăng <code>σ</code> từ 2,2 g lên 4,0 g và kiểm tra kết luận của bạn.</p>
+      <div class="choices mt-2" id="guest-preview-quiz">
+        <button type="button" class="choice" data-gok="1">Tỷ lệ đạt chuẩn [245; 255] g giảm mạnh từ ~97,7% xuống ~78,9%, dù tâm μ vẫn ở 250 g</button>
+        <button type="button" class="choice" data-gok="0">Tỷ lệ đạt chuẩn giữ nguyên ~97,7% vì trung bình μ không thay đổi</button>
+        <button type="button" class="choice" data-gok="0">Tỷ lệ trong khoảng μ ± σ đổi khác 68,27% khi tăng σ</button>
+      </div>
+      <div id="guest-preview-fb" class="exercise-fb" aria-live="polite"></div>
+    </section>
   </main>
 
   <footer id="public-footer"></footer>
@@ -381,6 +396,17 @@
 
     applyScenarioControls();
     draw();
+
+    document.getElementById('guest-preview-quiz')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-gok]');
+      if (!btn) return;
+      const ok = btn.dataset.gok === '1';
+      document.querySelectorAll('#guest-preview-quiz .choice').forEach((b) => b.classList.remove('is-right', 'is-wrong'));
+      btn.classList.add(ok ? 'is-right' : 'is-wrong');
+      document.getElementById('guest-preview-fb').innerHTML = ok
+        ? '<p><strong class="ok">Chính xác!</strong> Với ngưỡng cố định [245; 255] g, tăng σ làm đường cong bè rộng nên phần diện tích tràn ra ngoài ngưỡng tăng mạnh. Còn khoảng động μ ± σ luôn cố định 68,27%.</p>'
+        : '<p><strong class="bad">Chưa đúng.</strong> Hãy chọn kịch bản “Gói cà phê 250g”, giữ vùng ngưỡng thực tế [245; 255] g rồi kéo σ lên 4,0 và quan sát số phần trăm đổi từ 97,70% xuống 78,87%.</p>';
+    });
   </script>
 </body>
 </html>

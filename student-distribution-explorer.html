@@ -13,10 +13,12 @@
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/responsive.css" />
   <link rel="stylesheet" href="./css/student.css" />
+  <link rel="stylesheet" href="./css/lens.css" />
 </head>
 <body>
   <div id="app-shell">
     <div id="page-content">
+      <div id="lens-context-banner" hidden></div>
       <div class="tool-tabs" id="lab-tabs" role="group" aria-label="Chọn phân phối">
         <button type="button" data-dist="normal" aria-pressed="true">Chuẩn</button>
         <button type="button" data-dist="binomial" aria-pressed="false">Nhị thức</button>
@@ -75,9 +77,10 @@
   </div>
 
   <script type="module">
-    import { requireRole } from './js/api.js';
+    import { requireRole, resolvePath } from './js/api.js';
     import { renderAppShell, renderKatexIn, escapeHtml } from './js/main.js';
     import { renderDistributionSVG, intervalProbability, studentTQuantile, chiSquareQuantile } from './js/modules/distribution.js';
+    import { LENS_LESSONS } from './js/modules/lens-content.js';
 
     const P = {
       mu: { label: 'Trung bình μ (tâm phân phối)', min: -4, max: 4, step: 0.1, hardMin: -1e6, hardMax: 1e6 },
@@ -513,6 +516,27 @@
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(update, 150);
       });
+      const qs = new URLSearchParams(location.search);
+      const qDist = qs.get('dist');
+      if (qDist && DISTS[qDist]) dist = qDist;
+      const qSc = qs.get('scenario');
+      if (qSc !== null && DISTS[dist].scenarios?.[Number(qSc)]) {
+        const sc = DISTS[dist].scenarios[Number(qSc)];
+        states[dist].scenarioIdx = Number(qSc);
+        states[dist].params = structuredClone(sc.params);
+        states[dist].a = sc.a;
+        states[dist].b = sc.b;
+      }
+      const qLesson = qs.get('lesson');
+      const matchedLesson = Object.values(LENS_LESSONS).find((l) => l.id === qLesson);
+      if (matchedLesson) {
+        const banner = $('lens-context-banner');
+        banner.hidden = false;
+        banner.className = 'lens-return-banner';
+        banner.innerHTML = `
+          <div><strong>Đang thực hành bước E cho:</strong> ${escapeHtml(matchedLesson.badge)} — ${escapeHtml(matchedLesson.title)}</div>
+          <a class="btn btn-primary btn-sm" href="${escapeHtml(resolvePath(`student-dashboard.html#curriculum/${matchedLesson.chapterId}/lens`))}">← Quay lại bài học LENS</a>`;
+      }
       build();
     }
   </script>

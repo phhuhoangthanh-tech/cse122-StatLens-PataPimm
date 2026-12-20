@@ -1,7 +1,7 @@
 /**
  * Tổng quan: hôm nay làm gì, học dở ở đâu, đang thế nào, cần cải thiện gì.
  */
-import { getStudentProgress, getNotificationsForUser } from '../../api.js';
+import { getStudentProgress, getNotificationsForUser, getLensEvidenceSummary } from '../../api.js';
 import { escapeHtml, icon } from '../../main.js';
 import { renderDistributionSVG, normalQuantile } from '../distribution.js';
 import { chapterStatus, nextChapter, countErrors, checkedInToday } from './progress.js';
@@ -52,6 +52,7 @@ export function renderOverview(root, { user, db }) {
   const [weakChapterId] = countErrors(p.errorRecords, 'chapterId')[0] || [];
   const weakChapter = chapters.find((c) => c.id === weakChapterId);
   const lastExam = p.quizHistory?.[0];
+  const lensSummary = getLensEvidenceSummary(p);
   const firstName = user.name.trim().split(/\s+/).pop();
 
   root.innerHTML = `
@@ -73,9 +74,11 @@ export function renderOverview(root, { user, db }) {
             <div><span>Thời gian đọc</span><strong>${Math.round(status.readingSeconds / 60)} phút</strong></div>
           </div>
           <div class="flex wrap gap-2">
-            <a class="btn btn-primary btn-lg" href="#curriculum/${next.id}">${status.viewedPages.length ? `Học tiếp từ trang ${status.resumePage}` : 'Bắt đầu chương này'}</a>
-            ${status.viewedPages.length ? `<a class="btn btn-secondary btn-lg" href="#curriculum/${next.id}/practice">Làm bài tập</a>` : ''}
+            <a class="btn btn-primary btn-lg" href="#curriculum/${next.id}/lens">Học theo LENS (Chương ${next.id})</a>
+            <a class="btn btn-secondary btn-lg" href="#curriculum/${next.id}/read">${status.viewedPages.length ? `Đọc PDF từ trang ${status.resumePage}` : 'Đọc giáo trình PDF'}</a>
+            <a class="btn btn-secondary btn-lg" href="./pages/student/student-formula-reference.html">Ôn thi &amp; công thức</a>
           </div>
+          ${lensSummary.evaluatedQuestions > 0 ? `<p class="sv-hint mt-2">Minh chứng LENS: <strong>${lensSummary.independentCorrect}</strong> câu đúng độc lập, <strong>${lensSummary.hintedCorrect}</strong> đúng có gợi ý, <strong>${lensSummary.transferPassed}</strong> bài chuyển giao đạt.</p>` : ''}
           ${last && last.id !== next.id ? `<p class="sv-hint">Bài mở gần nhất: <a href="#curriculum/${last.id}">Chương ${last.id}, ${escapeHtml(last.shortTitle)}</a></p>` : ''}
         ` : `
           <p class="sv-lead">Chào ${escapeHtml(firstName)}, bạn đã đi hết giáo trình.</p>

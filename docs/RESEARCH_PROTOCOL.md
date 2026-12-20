@@ -1,0 +1,24 @@
+# Đề cương Thực nghiệm Đánh giá Năng lực Học tập (Pilot Protocol)
+
+> **Trạng thái hiện tại:** *Chưa thực nghiệm trên sinh viên thật.* Toàn bộ kết quả kiểm thử hiện có là kiểm thử kỹ thuật (unit test và kiểm thử giao diện cục bộ). Không sử dụng dữ liệu demo/seed làm kết quả pilot.
+
+## 1. Thiết kế thăm dò
+
+- **Đối tượng dự kiến:** 20–40 sinh viên đại học tự nguyện (có đồng thuận tham gia), chia 2 nhóm cùng nội dung và thời lượng:
+  - Nhóm A: Học theo giáo trình PDF & bài tập thông thường.
+  - Nhóm B: Học theo hành trình LENS × Error DNA (ghi rõ sử dụng Mentor theo quy tắc offline hay có kết nối LLM).
+- **Phân bổ:** Ngẫu nhiên hóa nếu điều kiện lớp cho phép; nếu không, báo cáo rõ giới hạn không suy luận nhân quả tuyệt đối.
+
+## 2. Quy trình đo lường
+
+1. **Pretest** (độc lập, không AI) → đo nền tảng ban đầu.
+2. **Can thiệp học tập** → hành trình 16 gói cà phê (CH04–07) và Bayes (CH02).
+3. **Posttest độc lập (không gợi ý / không AI)** → câu tương đương độ khó, không trùng số.
+4. **Transfer test** → bài toán bối cảnh mới (gồm cả trường hợp không bác bỏ H₀ và thay đổi tỷ lệ nền Bayes).
+5. **Delayed retention test** sau 7 ngày.
+
+## 3. Bộ chỉ số & Quản trị dữ liệu
+
+- **Chỉ số năng lực:** Hiểu khái niệm, Chọn phương pháp & điều kiện (Z/t, df, base rate), Tính chính xác, Diễn giải & giới hạn, Vận dụng chuyển giao, Lưu giữ sau 7 ngày.
+- **Chỉ số phụ:** Mức độ tham gia (engagement) tách riêng, không đánh đồng với kết quả học.
+- **Bảo mật dữ liệu:** Dùng mã ẩn danh (`ANON-xxx`), xuất CSV an toàn từ Error DNA (`exportAnonymizedPilotCSV`), không thu PII, lưu tối đa đến hết kỳ báo cáo và xóa theo yêu cầu người tham gia.

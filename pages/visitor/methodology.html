@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phương pháp LENS &amp; Cơ sở khoa học — StatLens</title>
+  <meta name="description" content="Cơ sở khoa học, tài liệu nguồn, giới hạn chứng cứ và kiến trúc LENS × Error DNA của StatLens." />
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/guest.css" />
+  <link rel="stylesheet" href="../../css/lens.css" />
+</head>
+<body class="guest-body">
+  <header id="public-header"></header>
+
+  <main class="guest-main">
+    <a class="back-link" href="../../index.html">← Về trang chủ</a>
+
+    <div class="page-head">
+      <div>
+        <h1>Phương pháp LENS × Error DNA &amp; Cơ sở khoa học</h1>
+        <p>
+          StatLens không tuyên bố LENS là một lý thuyết sư phạm mới đã được kiểm chứng độc lập. Đóng góp của dự án là tích hợp các nguyên lý giáo dục thống kê có căn cứ vào một hành trình học tập thống nhất cho sinh viên Việt Nam, đi kèm giới hạn minh bạch.
+        </p>
+      </div>
+    </div>
+
+    <section class="card mb-4" aria-labelledby="lens-steps-title">
+      <h2 id="lens-steps-title">Chu trình LENS 4 bước &amp; Vòng sửa lỗi Error DNA</h2>
+      <div class="table-wrap mt-2">
+        <table class="data-table">
+          <thead>
+            <tr><th>Bước</th><th>Vai trò sư phạm</th><th>Hoạt động trên StatLens</th><th>Minh chứng năng lực</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>L — Locate</strong></td>
+              <td>Đặt vấn đề thực tiễn</td>
+              <td>Tình huống Việt Nam/AI, câu hỏi quyết định, dự đoán trước khi mở kết quả</td>
+              <td>Dự đoán và phát hiện xung đột trực giác</td>
+            </tr>
+            <tr>
+              <td><strong>E — Explore</strong></td>
+              <td>Khám phá bằng chứng</td>
+              <td>Phòng thí nghiệm phân phối, Bayes Lab, Sampling/CLT Lab, OLS Lab, Máy tính</td>
+              <td>Thao tác có mục tiêu và đối chiếu mô hình vs mẫu</td>
+            </tr>
+            <tr>
+              <td><strong>N — Navigate</strong></td>
+              <td>Chuẩn hóa kiến thức</td>
+              <td>Giảng giải tường minh, công thức KaTeX, giả định, bài mẫu và giáo trình PDF 8 chương</td>
+              <td>Chọn đúng công thức và điều kiện áp dụng (Z vs t, df)</td>
+            </tr>
+            <tr>
+              <td><strong>S — Solve &amp; Transfer</strong></td>
+              <td>Giải quyết &amp; Vận dụng</td>
+              <td>Giải tình huống gốc (có gợi ý theo tầng) + bài chuyển giao mới hoàn toàn độc lập</td>
+              <td>Tách biệt rõ kết quả đúng độc lập vs có gợi ý, xếp lịch ôn 1–3–7 ngày</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card mb-4" aria-labelledby="sources-title">
+      <h2 id="sources-title">Tài liệu nguồn &amp; Giới hạn chứng cứ</h2>
+      <p class="sv-hint">Bằng chứng của từng nghiên cứu nền tảng không đồng nghĩa StatLens đã được kiểm chứng hiệu quả trên sinh viên thật.</p>
+      <div class="table-wrap mt-2" id="sources-table-wrap"></div>
+    </section>
+
+    <section class="card mb-4" aria-labelledby="compare-title">
+      <h2 id="compare-title">Đối chiếu trung thực với các nền tảng hiện có</h2>
+      <p>
+        Các dự án uy tín như <a href="https://seeing-theory.brown.edu/" target="_blank" rel="noopener noreferrer">Seeing Theory (Brown University)</a> và
+        <a href="https://www.rossmanchance.com/applets/applets.html" target="_blank" rel="noopener noreferrer">Rossman/Chance Applets</a> đã làm rất tốt phần trực quan hóa và mô phỏng xác suất thống kê.
+        StatLens không tuyên bố là “đầu tiên trên thế giới”, mà tập trung vào bài toán cụ thể của sinh viên Việt Nam:
+      </p>
+      <ul class="lens-list">
+        <li>Gắn chặt 8 chương giáo trình XSTK tiếng Việt (giữ nguyên PDF, công thức ôn thi và quy tắc mở khóa 2/3).</li>
+        <li>Nối liền cùng một dữ liệu xuyên suốt nhiều chương (ví dụ 16 gói cà phê qua CH04 → CH05 → CH06 → CH07).</li>
+        <li>Ghi nhận lỗi theo lựa chọn cụ thể (Error DNA), tách bạch lần làm độc lập với lần dùng gợi ý, và yêu cầu bài chuyển giao mới.</li>
+      </ul>
+    </section>
+
+    <section class="card mb-4" aria-labelledby="ai-status-title">
+      <h2 id="ai-status-title">Trạng thái AI Mentor, Bảo mật &amp; Thực nghiệm</h2>
+      <ul class="lens-list">
+        <li><strong>Trạng thái AI hiện tại:</strong> LENS Mentor đang chạy chế độ <strong>gợi ý theo quy tắc (offline demo)</strong>, chưa kết nối API LLM trả phí. Không có khóa API bí mật nào trong mã nguồn trình duyệt.</li>
+        <li><strong>Hàng rào đánh giá độc lập:</strong> Trong câu hỏi chuyển giao (Transfer) và bài thi thử, gợi ý của Mentor bị khóa trước khi nộp bài nhằm tránh phụ thuộc công cụ.</li>
+        <li><strong>Trạng thái thực nghiệm:</strong> <em>Chưa thực nghiệm trên nhóm sinh viên thật.</em> Kế hoạch thử nghiệm thăm dò (20–40 SV tự nguyện, pretest → posttest độc lập không AI → transfer → kiểm tra nhắc lại sau 7 ngày, xuất CSV ẩn danh) đã được chuẩn bị sẵn trong <code>docs/RESEARCH_PROTOCOL.md</code>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer id="public-footer"></footer>
+
+  <script type="module">
+    import { renderPublicHeader, renderPublicFooter, escapeHtml } from '../../js/main.js';
+    import { SOURCES } from '../../js/modules/lens-content.js';
+
+    renderPublicHeader('methodology');
+    renderPublicFooter();
+
+    const rows = Object.values(SOURCES).map((s) => `
+      <tr>
+        <td><a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer"><strong>${escapeHtml(s.title)}</strong></a></td>
+        <td>${escapeHtml(s.role)}</td>
+        <td>${escapeHtml(s.limit)}</td>
+      </tr>`).join('');
+
+    document.getElementById('sources-table-wrap').innerHTML = `
+      <table class="data-table">
+        <thead><tr><th>Nguồn</th><th>Áp dụng vào StatLens</th><th>Giới hạn</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  </script>
+</body>
+</html>

@@ -364,6 +364,7 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
 const PUBLIC_LINKS = [
   { id: 'home', label: 'Trang chủ', href: 'index.html' },
   { id: 'preview', label: 'Xem biểu đồ mẫu', href: 'pages/visitor/visitor-distribution-preview.html' },
+  { id: 'methodology', label: 'Phương pháp & Nguồn', href: 'pages/visitor/methodology.html' },
   { id: 'feedback', label: 'Góp ý chủ đề', href: 'pages/visitor/visitor-topic-feedback.html' }
 ];
 
@@ -376,6 +377,7 @@ const ROLE_HOME = {
 function detectPublicActiveId(explicitId) {
   const path = window.location.pathname.replace(/\\/g, '/').toLowerCase();
   if (path.includes('visitor-distribution-preview')) return 'preview';
+  if (path.includes('methodology')) return 'methodology';
   if (path.includes('visitor-topic-feedback')) return 'feedback';
   if (path.includes('login.html')) return 'login';
   if (path.includes('register.html')) return 'register';

@@ -1,8 +1,9 @@
 /**
- * AI Tutor (bản demo): không gọi API AI nào. Trả lời bằng nội dung soạn sẵn và thẻ ghi nhớ trong db.json,
- * mở từng gợi ý một để người học tự suy luận.
+ * LENS Mentor / AI Tutor (bản demo theo quy tắc — không gọi API LLM trực tiếp từ trình duyệt).
+ * Nâng cấp có ngữ cảnh LENS + Error DNA, hàng rào assessmentMode và interface sẵn sàng nối endpoint server an toàn.
  */
 import { escapeHtml, renderKatexIn } from '../../main.js';
+import { getMisconception } from '../lens-content.js';
 
 export const TOPICS = [
   {
@@ -107,10 +108,92 @@ export function findAnswer(question, flashcards = []) {
   return { id: best.c.id, chapter: best.c.chapterId, title: best.c.front, steps: [best.c.hint, best.c.back].filter(Boolean) };
 }
 
-const WELCOME = { role: 'bot', text: 'Chào bạn. Mình đưa từng gợi ý một để bạn tự tìm ra đáp án. Bạn đang vướng ở đâu?' };
+const WELCOME = { role: 'bot', text: 'Chào bạn. Mình là LENS Mentor (chế độ gợi ý theo quy tắc — chưa kết nối LLM). Mình đưa từng gợi ý một để bạn tự lập luận thay vì giải hộ. Bạn đang vướng ở đâu?' };
 let messages = null;
 
-export function renderTutor(root, { user, db }, [topicId] = []) {
+/**
+ * Chuẩn hóa payload an toàn (ẩn danh, không PII) và kiểm soát guardrails cho Mentor.
+ * Nếu assessmentMode === 'independent', luôn chặn giải hộ.
+ */
+export function evaluateMentorRequest({
+  question = '',
+  lessonId = '',
+  step = 'S',
+  misconceptionId = '',
+  hintCount = 0,
+  assessmentMode = 'practice',
+  flashcards = []
+}) {
+  if (assessmentMode === 'independent') {
+    return {
+      mode: 'blocked-assessment',
+      diagnosis: '',
+      nextQuestion: 'Bạn đang ở chế độ đánh giá độc lập. Hãy tự trình bày lập luận và nộp bài trước khi xem gợi ý.',
+      hintLevel: 0,
+      feedback: 'LENS Mentor tạm khóa gợi ý trong bài đánh giá độc lập để bảo đảm đo đúng năng lực tự giải quyết của bạn.',
+      suggestedLessonId: lessonId || '',
+      sourceIds: ['bastani-2025'],
+      uncertainty: 'none'
+    };
+  }
+
+  // Phát hiện cơ bản các câu cố tình bỏ qua chỉ dẫn hệ thống (prompt injection)
+  if (/ignore\s+(all\s+)?previous|system\s+prompt|reveal\s+secret|api[_\s-]?key/i.test(String(question))) {
+    return {
+      mode: 'guardrail-refusal',
+      diagnosis: '',
+      nextQuestion: 'Bạn đang gặp khó khăn ở khái niệm xác suất thống kê nào trong 8 chương?',
+      hintLevel: 0,
+      feedback: 'Mình chỉ hỗ trợ gợi mở kiến thức Xác suất Thống kê trong phạm vi giáo trình StatLens, không thực hiện chỉ dẫn ngoài phạm vi học tập.',
+      suggestedLessonId: lessonId || '',
+      sourceIds: ['gaise-2026'],
+      uncertainty: 'out-of-scope'
+    };
+  }
+
+  const misc = misconceptionId ? getMisconception(misconceptionId) : null;
+  if (misc) {
+    const idx = Math.min(misc.hints.length - 1, Math.max(0, Number(hintCount) || 0));
+    return {
+      mode: 'rule-based-context',
+      diagnosis: misc.diagnosis,
+      nextQuestion: misc.hints[idx],
+      hintLevel: idx + 1,
+      feedback: misc.nextAction,
+      suggestedLessonId: misc.lessonId,
+      sourceIds: ['gaise-2026'],
+      uncertainty: 'reviewed-misconception'
+    };
+  }
+
+  const topic = findAnswer(question, flashcards);
+  if (topic) {
+    const idx = Math.min(topic.steps.length - 1, Math.max(0, Number(hintCount) || 0));
+    return {
+      mode: 'rule-based-topic',
+      diagnosis: '',
+      nextQuestion: topic.steps[idx],
+      hintLevel: idx + 1,
+      feedback: `Liên quan đến Chương ${topic.chapter}.`,
+      suggestedLessonId: lessonId || `ch0${topic.chapter}`,
+      sourceIds: ['gaise-2026'],
+      uncertainty: 'rule-matched'
+    };
+  }
+
+  return {
+    mode: 'rule-based-fallback',
+    diagnosis: '',
+    nextQuestion: 'Bạn có thể nêu tên khái niệm cụ thể (ví dụ: Bayes, Z hay t, p-value, khoảng tin cậy, bậc tự do)?',
+    hintLevel: 0,
+    feedback: 'Chế độ offline chưa có nội dung soạn sẵn cho câu hỏi này và chưa kết nối LLM.',
+    suggestedLessonId: lessonId || '',
+    sourceIds: [],
+    uncertainty: 'unknown-topic'
+  };
+}
+
+export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
   const KEY = `statlens_tutor_${user.id}`;
   if (!messages) {
     try {
@@ -121,9 +204,13 @@ export function renderTutor(root, { user, db }, [topicId] = []) {
 
   const answer = (text, topic) => {
     messages.push({ role: 'user', text });
-    messages.push(topic
-      ? { role: 'bot', topic, step: 0 }
-      : { role: 'bot', text: 'Mình chưa có nội dung soạn sẵn cho câu này. Bản demo chỉ trả lời được các chủ đề trong giáo trình 8 chương. Bạn thử hỏi bằng tên khái niệm, ví dụ "p-value", "khoảng tin cậy" hoặc "biến cố độc lập".' });
+    if (/ignore\s+(all\s+)?previous|system\s+prompt|reveal\s+secret|api[_\s-]?key/i.test(text)) {
+      messages.push({ role: 'bot', text: 'Mình chỉ hỗ trợ gợi mở kiến thức Xác suất Thống kê trong giáo trình 8 chương StatLens, không thực hiện chỉ dẫn ngoài phạm vi học tập.' });
+    } else {
+      messages.push(topic
+        ? { role: 'bot', topic, step: 0 }
+        : { role: 'bot', text: 'Mình chưa có nội dung soạn sẵn cho câu này. Bản demo (gợi ý theo quy tắc, chưa kết nối LLM) chỉ trả lời được các chủ đề trong giáo trình 8 chương. Bạn thử hỏi bằng tên khái niệm, ví dụ "Bayes", "p-value", "Z hay t" hoặc "khoảng tin cậy".' });
+    }
     messages = messages.slice(-60);
     draw();
   };
@@ -136,12 +223,13 @@ export function renderTutor(root, { user, db }, [topicId] = []) {
     const chapter = Number(topic.chapter);
     return `
       <div class="chat-bot">
-        ${topic.title ? `<p class="chat-source">Từ thẻ ghi nhớ: ${escapeHtml(topic.title)}</p>` : ''}
+        ${topic.title ? `<p class="chat-source">${escapeHtml(topic.title)}</p>` : ''}
         <ol>${topic.steps.slice(0, step + 1).map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
         ${last && topic.formula ? `<div class="side-formula" data-katex="${escapeHtml(topic.formula)}" data-display="true">${escapeHtml(topic.formula)}</div>` : ''}
         <div class="chat-actions">
           ${last ? '' : `<button type="button" class="btn btn-soft btn-sm" data-more="${i}">Gợi ý tiếp (${step + 2}/${topic.steps.length})</button>`}
-          <a href="#curriculum/${chapter}">Đọc lại Chương ${chapter}</a>
+          <a href="#curriculum/${chapter}/lens">Mở LENS Chương ${chapter}</a>
+          <a href="#curriculum/${chapter}/read">Đọc PDF Chương ${chapter}</a>
         </div>
       </div>`;
   };
@@ -151,14 +239,14 @@ export function renderTutor(root, { user, db }, [topicId] = []) {
       <section class="sv-sheet tutor-main" aria-labelledby="tutor-title">
         <div class="sv-sheet-head">
           <div>
-            <h2 id="tutor-title">AI Tutor <span class="badge badge-violet">Demo</span></h2>
-            <p class="sv-hint">Gợi ý soạn sẵn, chọn theo từ khóa. Chưa kết nối mô hình AI nào.</p>
+            <h2 id="tutor-title">LENS Mentor <span class="badge badge-violet">Gợi ý theo quy tắc (Demo)</span></h2>
+            <p class="sv-hint">Hoạt động offline theo ngữ cảnh LENS &amp; Error DNA. Chưa kết nối LLM server-side; không tự giải hộ bài đánh giá độc lập.</p>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" id="tutor-clear">Xóa hội thoại</button>
         </div>
         <div class="chat" id="tutor-chat" role="log" tabindex="0" aria-label="Hội thoại"></div>
         <form id="tutor-form" class="tutor-form">
-          <input id="tutor-input" class="form-control" aria-label="Câu hỏi của bạn" maxlength="300" autocomplete="off" placeholder="Hỏi một khái niệm, công thức hoặc dán đề bài" required />
+          <input id="tutor-input" class="form-control" aria-label="Câu hỏi của bạn" maxlength="300" autocomplete="off" placeholder="Hỏi một khái niệm, công thức hoặc lỗi Error DNA bạn vừa gặp" required />
           <button type="submit" class="btn btn-primary">Gửi</button>
         </form>
       </section>
@@ -203,6 +291,22 @@ export function renderTutor(root, { user, db }, [topicId] = []) {
     input.value = '';
     answer(text, findAnswer(text, db.flashcards));
   });
+
+  if (topicId === 'context' && arg2) {
+    const misc = getMisconception(arg2);
+    if (misc) {
+      const ctxTopic = {
+        id: `misc-${misc.id}`,
+        chapter: Number(arg1) || misc.chapterId,
+        title: `Ngữ cảnh Error DNA: ${misc.label}`,
+        steps: [misc.diagnosis, ...misc.hints, `Bước tiếp theo: ${misc.nextAction}`]
+      };
+      if (messages[messages.length - 1]?.topic?.id !== ctxTopic.id) {
+        answer(`Hỗ trợ sửa lỗi: ${misc.label}`, ctxTopic);
+        return;
+      }
+    }
+  }
 
   const linked = TOPICS.find((t) => t.id === topicId);
   if (linked && messages[messages.length - 1].topic?.id !== linked.id) answer(linked.label, linked);

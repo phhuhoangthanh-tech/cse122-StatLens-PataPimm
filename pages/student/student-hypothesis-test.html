@@ -13,10 +13,12 @@
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
   <link rel="stylesheet" href="../../css/student.css" />
+  <link rel="stylesheet" href="../../css/lens.css" />
 </head>
 <body>
   <div id="app-shell">
     <div id="page-content">
+      <div id="lens-context-banner" hidden></div>
       <div class="tool">
         <form class="sv-sheet" id="ht-form" novalidate aria-labelledby="ht-in-title">
           <h2 id="ht-in-title">Bài toán</h2>
@@ -82,10 +84,11 @@
   </div>
 
   <script type="module">
-    import { requireRole, ensureDB } from '../../js/api.js';
+    import { requireRole, ensureDB, resolvePath } from '../../js/api.js';
     import { renderAppShell, renderKatexIn, escapeHtml } from '../../js/main.js';
     import { parseDatasetInput, computeHypothesisTest } from '../../js/modules/calculator.js';
     import { renderDistributionSVG, normalQuantile, studentTQuantile } from '../../js/modules/distribution.js';
+    import { LENS_LESSONS } from '../../js/modules/lens-content.js';
 
     // μ₀ và hướng kiểm định gợi ý cho từng bộ dữ liệu mẫu; người học sửa theo đề bài
     const SUGGESTED = {
@@ -210,8 +213,21 @@
         resizeTimer = setTimeout(() => redrawCurve(), 150);
       });
 
+      const qs = new URLSearchParams(location.search);
       useSample('ds-quality');
-      useSample(new URLSearchParams(location.search).get('ds'));
+      useSample(qs.get('ds'));
+      if (qs.get('mu0') && Number.isFinite(parseFloat(qs.get('mu0')))) $('ht-mu0').value = qs.get('mu0');
+      if (['two', 'left', 'right'].includes(qs.get('tail'))) $('ht-tail').value = qs.get('tail');
+      if (['0.01', '0.05', '0.10'].includes(qs.get('alpha'))) $('ht-alpha').value = qs.get('alpha');
+      const matchedLesson = Object.values(LENS_LESSONS).find((l) => l.id === qs.get('lesson'));
+      if (matchedLesson) {
+        const banner = $('lens-context-banner');
+        banner.hidden = false;
+        banner.className = 'lens-return-banner';
+        banner.innerHTML = `
+          <div><strong>Đang thực hành cho:</strong> ${escapeHtml(matchedLesson.badge)} — ${escapeHtml(matchedLesson.title)}</div>
+          <a class="btn btn-primary btn-sm" href="${escapeHtml(resolvePath(`student-dashboard.html#curriculum/${matchedLesson.chapterId}/lens`))}">← Quay lại bài học LENS</a>`;
+      }
       run();
     }
   </script>
