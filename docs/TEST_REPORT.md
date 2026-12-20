@@ -1,34 +1,29 @@
-# Báo cáo Kiểm thử Kỹ thuật — StatLens LENS × Error DNA
+# Báo cáo Kiểm thử Kỹ thuật — StatLens V4.0 Digital Deep Curriculum (PDF-Free)
 
-**Ngày kiểm thử:** 20/12/2026 | **Nhánh:** `dev` (từ commit nền `a2629a5`)
+**Ngày kiểm thử:** 20/12/2026 | **Nhánh:** `dev`
 
 ## 1. Kiểm thử đơn vị tự động (Node.js built-in test runner)
 
 **Lệnh chạy:**
 ```bash
-node --test tests/stats.test.mjs tests/lens.test.mjs
+node --test tests/stats.test.mjs tests/lens.test.mjs tests/deep-curriculum.test.mjs
 ```
 
-**Kết quả thực tế:** `15/15 PASS`, `0 FAIL`, thời gian `111.96 ms`, không có warning.
+**Kết quả thực tế:** **20/20 PASS**, `0 FAIL`, không có warning.
 
-| Nhóm kiểm thử | Nội dung đã xác minh | Kết quả |
+| Bộ kiểm thử | Nội dung đã xác minh | Kết quả |
 |---|---|---|
-| `tests/stats.test.mjs` (8 bài baseline) | Normal Z, Binomial, Poisson, Student t, χ², khoảng mở, `parseDatasetInput`, thống kê mô tả CH05, KTC & biên, 3 nhiệm vụ Detective | **PASS (8/8)** |
-| Chuẩn & Nhị thức tham chiếu | `N(0,1)` `P(-1≤Z≤1) ≈ 0,682689`; `B(10; 0,25)` `P(X≥5) ≈ 0,0781269`; `N(250; 2,2²)` `P(245≤X≤255) ≈ 0,97695` | **PASS** |
-| Hành trình vàng 16 gói cà phê (`ds-quality`) | `x̄ = 248,625`, `s ≈ 0,8315`, `SE ≈ 0,2079`, `df = 15`, `t* ≈ 2,1315`, `CI 95% ≈ [248,18; 249,07]`, `t ≈ −6,6148`, `p < 0,0001`, tỷ lệ quan sát `15/16`; bài chuyển giao dây chuyền B không bác bỏ `H₀` (`p > 0,25`) | **PASS** |
-| Bayes Lab | `π = 10%, TPR = 90%, FPR = 5%` → `90/135 = 66,67%`; `π = 1%` → `9/58,5 = 15,38%`; mẫu số `0` trả `posterior = null` kèm thông báo; biên `π = 0/1` | **PASS** |
-| Sampling & CLT Lab | Seed tái lập cùng kết quả, `SE = σ/√n` giảm khi `n` tăng (`30 → 100`), giá trị thực nghiệm khớp dung sai | **PASS** |
-| A/B Test & OLS | Z hai tỷ lệ (`40/200` vs `54/200`, `Δ = +7%`); OLS `R² > 0,99`, phân biệt trong miền vs ngoại suy (`x = 200`) | **PASS** |
-| Toàn vẹn Schema 8 chương | Khớp đúng 8 chương ID `1..8` trong `db.json`, mọi `sourceIds` và `misconceptionId` đều hợp lệ | **PASS** |
-| State migration, CSV & Mentor Guardrails | `normalizeLensState` bảo toàn state cũ; `csvEscapeCell` trung hòa `=`, `+`; `evaluateMentorRequest` chặn khi `assessmentMode === 'independent'` và từ chối prompt injection | **PASS** |
+| `tests/stats.test.mjs` (8 test) | Normal Z, Binomial, Poisson, Student t, χ², khoảng mở, `parseDatasetInput`, thống kê mô tả CH05, KTC & biên, 3 nhiệm vụ Detective | **PASS (8/8)** |
+| `tests/lens.test.mjs` (7 test) | Chuẩn/Nhị thức tham chiếu, 16 gói cà phê (`ds-quality`) + dây chuyền B không bác bỏ, Bayes (`66,67%`, `15,38%`, mẫu số `0`), CLT seed, A/B & OLS ngoại suy, schema 8 chương, CSV formula-injection escape & Mentor guardrails | **PASS (7/7)** |
+| `tests/deep-curriculum.test.mjs` (5 test) | Toàn vẹn **50 đơn vị nội dung V4.0** (42 micro-lessons + 8 checkpoints/capstones, 8/8 chương, 0 placeholder, biến thể v1/v2, đề tích hợp 8 chương), toàn bộ benchmark toán mục 5.3 (`C(12,2)=66`, `5!/(2!2!1!)=30`, `4/9`, `108/495`, `χ²=18`, `Wald 70/100`, `ceil 139/385`, `paired t=4,2426`, `1-prop z=-1,6667`, `OLS b=1,6/a=0,5/SSE=0,2/CI/PI/exact-fit`), Evidence State Machine (chống bấm lại thành độc lập, tách legacy, không auto-complete khi mới visited) và kiểm tra tĩnh **PDF-free** (`student-dashboard.html` không preload `pdf.min.js`, `pdf-reader.js` lazy-load) | **PASS (5/5)** |
 
 ## 2. Kiểm thử máy chủ HTTP tĩnh cục bộ
 
-**Lệnh chạy:** `python -m http.server 5500` và kiểm tra HTTP status trên 13 đường dẫn gốc, đường dẫn lồng (`/pages/visitor/...`, `/pages/student/...`, `/pages/teacher/...`), CSS/JS module và `db.json`.
+**Lệnh chạy:** `python -m http.server 5500` và kiểm tra HTTP status cho các trang chính và toàn bộ module V4 (`index.html`, `student-dashboard.html`, `js/modules/curriculum/registry.js`, `ch01-ch04.js`, `ch05-ch08.js`, `deep-renderer.js`, `curriculum.js`, `pdf-reader.js`, `pages/visitor/methodology.html`, `css/lens.css`).
 
-**Kết quả thực tế:** Tất cả **13/13** endpoint trả về `HTTP 200 OK`.
+**Kết quả thực tế:** Tất cả **10/10** tuyến & module V4 trả về `HTTP 200 OK`.
 
 ## 3. Phạm vi chưa kiểm thử tự động (ghi nhận trung thực)
 
-- Chưa chạy E2E trình duyệt tự động đầy đủ cho toàn bộ luồng đăng nhập 4 vai trò (SV/GV/Admin/Khách) và mobile viewport 360px; khuyến nghị kiểm tra thủ công theo `docs/DEMO_SCRIPT.md` trên `http://localhost:5500`.
+- Chưa chạy kiểm thử trình duyệt E2E tự động có ảnh chụp màn hình đầy đủ trên cả desktop và mobile 360px cho 4 vai trò đăng nhập; cần kiểm tra trực tiếp trên `http://localhost:5500` theo `docs/DEMO_SCRIPT.md`.
 - Chưa thực nghiệm trên nhóm sinh viên thật (xem `docs/RESEARCH_PROTOCOL.md`).

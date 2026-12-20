@@ -97,11 +97,23 @@ export function normalizeLensState(rawLens) {
     : {};
   const attempts = Array.isArray(src.attempts) ? [...src.attempts] : [];
   const reviewQueue = Array.isArray(src.reviewQueue) ? [...src.reviewQueue] : [];
+  const exposures = src.exposures && typeof src.exposures === 'object' && !Array.isArray(src.exposures)
+    ? { ...src.exposures }
+    : {};
+  const chapterModes = src.chapterModes && typeof src.chapterModes === 'object' && !Array.isArray(src.chapterModes)
+    ? { ...src.chapterModes }
+    : {};
+  const lastLocation = src.lastLocation && typeof src.lastLocation === 'object' && !Array.isArray(src.lastLocation)
+    ? { ...src.lastLocation }
+    : {};
   return {
-    version: 1,
+    version: 2,
     lessons,
-    attempts: attempts.slice(0, 300),
-    reviewQueue: reviewQueue.slice(0, 100)
+    attempts: attempts.slice(0, 400),
+    reviewQueue: reviewQueue.slice(0, 120),
+    exposures,
+    chapterModes,
+    lastLocation
   };
 }
 
@@ -458,7 +470,96 @@ export function csvEscapeCell(value) {
   return s;
 }
 
-/** Ghi tiến độ từng bước L/E/N/S của bài học. Khách (guest) không lưu trừ khi opt-in. */
+/** Ghi trạng thái chế độ học ('deep' | 'exam') và vị trí bài đang học theo chương. */
+export function getCurriculumMode(chapterId, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest') return 'deep';
+  const p = getStudentProgress(sid);
+  const mode = p?.lens?.chapterModes?.[String(chapterId)];
+  return mode === 'exam' ? 'exam' : 'deep';
+}
+
+export function setCurriculumMode(chapterId, mode, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest') return 'deep';
+  const safe = mode === 'exam' ? 'exam' : 'deep';
+  const p = getStudentProgress(sid);
+  p.lens = normalizeLensState(p.lens);
+  p.lens.chapterModes[String(chapterId)] = safe;
+  saveStudentProgress(sid, p);
+  return safe;
+}
+
+export function getLastMicroLesson(chapterId, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest') return null;
+  const p = getStudentProgress(sid);
+  return p?.lens?.lastLocation?.[String(chapterId)] || null;
+}
+
+export function setLastMicroLesson(chapterId, lessonId, step = 'L', studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest') return null;
+  const p = getStudentProgress(sid);
+  p.lens = normalizeLensState(p.lens);
+  p.lens.lastLocation[String(chapterId)] = {
+    lessonId: String(lessonId || ''),
+    step: ['L', 'E', 'N', 'S'].includes(step) ? step : 'L',
+    updatedAt: new Date().toISOString()
+  };
+  saveStudentProgress(sid, p);
+  return p.lens.lastLocation[String(chapterId)];
+}
+
+/** Ghi nhận chỉ lượt mở xem (visitedAt) — KHÔNG bao giờ tự đánh dấu hoàn thành hay hiểu. */
+export function recordLensVisit(lessonId, step, studentId, { allowGuestPersist = false } = {}) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest' && !allowGuestPersist) return null;
+  if (!lessonId || !['L', 'E', 'N', 'S'].includes(step)) return null;
+
+  const p = getStudentProgress(sid);
+  p.lens = normalizeLensState(p.lens);
+  const prev = p.lens.lessons[lessonId] || { steps: {}, updatedAt: null };
+  const curStep = prev.steps?.[step] || {};
+  prev.steps = {
+    ...(prev.steps || {}),
+    [step]: {
+      ...curStep,
+      status: curStep.status || 'visited',
+      visitedAt: curStep.visitedAt || new Date().toISOString()
+    }
+  };
+  prev.updatedAt = new Date().toISOString();
+  p.lens.lessons[lessonId] = prev;
+  saveStudentProgress(sid, p);
+  return prev;
+}
+
+/** Ghi nhận đã tiếp xúc (mở gợi ý / xem lời giải / đã nộp trước đó) — bền vững qua reload & đổi chế độ. */
+export function recordItemExposure(itemId, variantId = 'v1', reason = 'hint', studentId, { allowGuestPersist = false } = {}) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest' && !allowGuestPersist) return null;
+  if (!itemId) return null;
+
+  const p = getStudentProgress(sid);
+  p.lens = normalizeLensState(p.lens);
+  const key = `${itemId}::${variantId || 'v1'}`;
+  const cur = p.lens.exposures[key] || { reasons: [], firstExposedAt: new Date().toISOString() };
+  if (!cur.reasons.includes(reason)) cur.reasons.push(reason);
+  cur.lastExposedAt = new Date().toISOString();
+  p.lens.exposures[key] = cur;
+  saveStudentProgress(sid, p);
+  return cur;
+}
+
+export function getItemExposure(itemId, variantId = 'v1', studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest') return null;
+  const p = getStudentProgress(sid);
+  return p?.lens?.exposures?.[`${itemId}::${variantId || 'v1'}`] || null;
+}
+
+/** Ghi bằng chứng thực sự cho từng bước L/E/N/S (chỉ gọi khi người học nộp sản phẩm/quan sát/kiểm tra). */
 export function recordLensStep(lessonId, step, payload = {}, studentId, { allowGuestPersist = false } = {}) {
   const sid = resolveTargetStudentId(studentId);
   if (sid === 'guest' && !allowGuestPersist) return null;
@@ -467,37 +568,46 @@ export function recordLensStep(lessonId, step, payload = {}, studentId, { allowG
   const p = getStudentProgress(sid);
   p.lens = normalizeLensState(p.lens);
   const prev = p.lens.lessons[lessonId] || { steps: {}, updatedAt: null };
+  const nowIso = new Date().toISOString();
   prev.steps = {
     ...(prev.steps || {}),
     [step]: {
       ...(prev.steps?.[step] || {}),
       ...payload,
-      completedAt: new Date().toISOString()
+      status: payload.status || 'evidence_submitted',
+      evidenceSubmittedAt: nowIso
     }
   };
-  prev.updatedAt = new Date().toISOString();
+  prev.updatedAt = nowIso;
   p.lens.lessons[lessonId] = prev;
-  p.lastStudiedAt = prev.updatedAt;
+  p.lastStudiedAt = nowIso;
   saveStudentProgress(sid, p);
   return p.lens.lessons[lessonId];
 }
 
 /**
- * Ghi một lượt làm câu hỏi LENS / chuyển giao / bài tập kèm phân biệt độc lập vs có gợi ý.
- * Khi sai, tự động ghi Error DNA có misconceptionId và xếp lịch ôn 1-3-7 ngày.
+ * Ghi một lượt làm câu hỏi LENS / Ôn thi / Chuyển giao theo state machine V4:
+ * - Tách firstSubmission, exposureBeforeSubmit, variantId, assistanceFlags.
+ * - wasIndependent chỉ true khi: firstSubmission && !exposureBeforeSubmit && hintCount === 0 && không có assistanceFlags.
+ * - Khi sai, ghi Error DNA có misconceptionId và xếp lịch ôn 1-3-7 ngày.
+ * - Không cho phép tự tăng bậc review nếu lần đúng không độc lập (ví dụ bấm lại sau khi xem lời giải).
  */
 export function recordLensAttempt({
+  attemptId = '',
   lessonId,
   chapterId,
   objectiveId = '',
   questionId,
+  variantId = 'v1',
   choiceId = '',
   isCorrect,
   misconceptionId = '',
   errorType = 'Sai suy luận',
   hintCount = 0,
+  assistanceFlags = [],
   wasIndependent = null,
   isTransfer = false,
+  mode = 'deep',
   detail = '',
   topic = ''
 }, studentId, { allowGuestPersist = false } = {}) {
@@ -506,27 +616,55 @@ export function recordLensAttempt({
 
   const p = getStudentProgress(sid);
   p.lens = normalizeLensState(p.lens);
+  if (attemptId && p.lens.attempts.some((a) => a.id === attemptId)) {
+    return p.lens.attempts.find((a) => a.id === attemptId);
+  }
+
   const now = Date.now();
   const nowIso = new Date(now).toISOString();
-  const independent = wasIndependent !== null ? Boolean(wasIndependent) : Number(hintCount) === 0;
+  const expKey = `${questionId}::${variantId || 'v1'}`;
+  const priorExposure = p.lens.exposures[expKey] || null;
+  const priorOnVariant = p.lens.attempts.some((a) => a.questionId === questionId && (a.variantId || 'v1') === (variantId || 'v1'));
+  const firstSubmission = !priorOnVariant;
+  const exposureBeforeSubmit = Boolean(priorExposure);
+  const hints = Math.max(0, Number(hintCount) || 0);
+  const flags = Array.isArray(assistanceFlags) ? [...assistanceFlags] : [];
+  if (hints > 0 && !flags.includes('hint')) flags.push('hint');
+  if (exposureBeforeSubmit && !flags.includes('exposed')) flags.push('exposed');
+
+  // Quy tắc độc lập V4: bắt buộc lần đầu nộp biến thể này, chưa lộ gợi ý/lời giải trước đó
+  const computedIndependent = firstSubmission && !exposureBeforeSubmit && hints === 0 && flags.length === 0;
+  const independent = wasIndependent === false ? false : computedIndependent;
 
   const attempt = {
-    id: `att-${now}-${Math.floor(Math.random() * 1000)}`,
+    id: attemptId || `att-${now}-${Math.floor(Math.random() * 10000)}`,
+    schemaVersion: 2,
     lessonId: String(lessonId || ''),
     chapterId: Number(chapterId) || 0,
     objectiveId: String(objectiveId || ''),
     questionId: String(questionId || ''),
+    variantId: String(variantId || 'v1'),
     choiceId: String(choiceId || ''),
+    mode: mode === 'exam' ? 'exam' : 'deep',
     isCorrect: Boolean(isCorrect),
     misconceptionId: isCorrect ? '' : String(misconceptionId || ''),
     errorType: isCorrect ? '' : String(errorType || 'Sai suy luận'),
-    hintCount: Math.max(0, Number(hintCount) || 0),
+    hintCount: hints,
+    assistanceFlags: flags,
+    firstSubmission,
+    exposureBeforeSubmit,
     wasIndependent: independent,
     isTransfer: Boolean(isTransfer),
     timestamp: nowIso
   };
   p.lens.attempts.unshift(attempt);
-  p.lens.attempts = p.lens.attempts.slice(0, 300);
+  p.lens.attempts = p.lens.attempts.slice(0, 400);
+
+  // Sau khi đã nộp biến thể này một lần, đánh dấu đã tiếp xúc để lần bấm thứ hai không bị tính là độc lập
+  const expRec = p.lens.exposures[expKey] || { reasons: [], firstExposedAt: nowIso };
+  if (!expRec.reasons.includes('submitted')) expRec.reasons.push('submitted');
+  expRec.lastExposedAt = nowIso;
+  p.lens.exposures[expKey] = expRec;
 
   if (!isCorrect) {
     p.errorRecords = p.errorRecords || [];
@@ -537,12 +675,12 @@ export function recordLensAttempt({
       type: attempt.errorType,
       misconceptionId: attempt.misconceptionId,
       questionId: attempt.questionId,
+      variantId: attempt.variantId,
       lessonId: attempt.lessonId,
       detail: detail || 'Chọn phương án chưa chính xác trong hoạt động LENS.',
       timestamp: new Date(now).toLocaleString('vi-VN')
     });
 
-    // Xếp lịch ôn tập 1 → 3 → 7 ngày cho mục tiêu/ngộ nhận này
     const existing = p.lens.reviewQueue.find((r) => r.questionId === attempt.questionId || (attempt.misconceptionId && r.misconceptionId === attempt.misconceptionId));
     const stage = existing ? Math.min(REVIEW_INTERVAL_DAYS.length - 1, (existing.stage || 0)) : 0;
     const dueAt = new Date(now + REVIEW_INTERVAL_DAYS[stage] * 86400000).toISOString();
@@ -550,6 +688,7 @@ export function recordLensAttempt({
       existing.dueAt = dueAt;
       existing.chapterId = attempt.chapterId;
       existing.lessonId = attempt.lessonId;
+      existing.resolved = false;
       existing.updatedAt = nowIso;
     } else {
       p.lens.reviewQueue.unshift({
@@ -562,13 +701,14 @@ export function recordLensAttempt({
         errorType: attempt.errorType,
         stage: 0,
         dueAt,
+        resolved: false,
         updatedAt: nowIso
       });
     }
-  } else {
-    // Nếu đã làm đúng độc lập ở lần sau, nâng bậc lịch ôn (1→3→7 ngày) hoặc đánh dấu đã cải thiện
-    const item = p.lens.reviewQueue.find((r) => r.questionId === attempt.questionId || (attempt.objectiveId && r.objectiveId === attempt.objectiveId));
-    if (item && independent) {
+  } else if (independent) {
+    // Chỉ nâng bậc review khi đúng ĐỘC LẬP trên biến thể chưa tiếp xúc
+    const item = p.lens.reviewQueue.find((r) => !r.resolved && (r.questionId === attempt.questionId || (attempt.objectiveId && r.objectiveId === attempt.objectiveId)));
+    if (item) {
       item.stage = (item.stage || 0) + 1;
       if (item.stage >= REVIEW_INTERVAL_DAYS.length) {
         item.resolved = true;
@@ -584,23 +724,31 @@ export function recordLensAttempt({
   return attempt;
 }
 
-/** Tổng hợp minh chứng năng lực dựa trên số liệu thực, không tự bịa % mastery. */
+/** Tổng hợp minh chứng năng lực V4: không nâng cấp bấm lại thành độc lập; tách dữ liệu legacy chưa xác minh. */
 export function getLensEvidenceSummary(progress) {
   const lens = normalizeLensState(progress?.lens);
   const attempts = lens.attempts;
   const byQuestion = new Map();
-  // Duyệt từ cũ đến mới để ghi nhận trạng thái mới nhất + lần đầu
+  let legacyUnverified = 0;
+
+  // Duyệt từ cũ đến mới để xác định đúng lần nộp đầu tiên trên từng câu/biến thể
   [...attempts].reverse().forEach((a) => {
     if (!a.questionId) return;
-    const prev = byQuestion.get(a.questionId);
-    byQuestion.set(a.questionId, {
+    const isV2 = a.schemaVersion >= 2;
+    if (!isV2) legacyUnverified++;
+    const key = `${a.questionId}::${a.variantId || 'v1'}`;
+    const prev = byQuestion.get(key);
+    const qualifiedIndependent = isV2
+      ? Boolean(a.isCorrect && a.wasIndependent && a.firstSubmission && !a.exposureBeforeSubmit)
+      : false;
+    byQuestion.set(key, {
       questionId: a.questionId,
+      variantId: a.variantId || 'v1',
       chapterId: a.chapterId,
-      isTransfer: a.isTransfer,
-      firstIndependentCorrect: prev ? prev.firstIndependentCorrect : (a.isCorrect && a.wasIndependent),
-      latestCorrect: a.isCorrect,
-      latestIndependent: a.wasIndependent,
-      everHinted: (prev?.everHinted || false) || a.hintCount > 0,
+      isTransfer: Boolean(a.isTransfer),
+      everIndependentCorrect: (prev?.everIndependentCorrect || false) || qualifiedIndependent,
+      latestCorrect: Boolean(a.isCorrect),
+      isLegacy: !isV2,
       attempts: (prev?.attempts || 0) + 1
     });
   });
@@ -611,10 +759,11 @@ export function getLensEvidenceSummary(progress) {
   let transferPassed = 0;
 
   byQuestion.forEach((q) => {
-    if (q.latestCorrect) {
-      if (q.latestIndependent) independentCorrect++;
-      else hintedCorrect++;
+    if (q.everIndependentCorrect) {
+      independentCorrect++;
       if (q.isTransfer) transferPassed++;
+    } else if (q.latestCorrect) {
+      hintedCorrect++;
     } else {
       needsSupport++;
     }
@@ -622,7 +771,9 @@ export function getLensEvidenceSummary(progress) {
 
   const activeReviews = lens.reviewQueue.filter((r) => !r.resolved);
   const lessonsStarted = Object.keys(lens.lessons).length;
-  const lessonsCompleted = Object.values(lens.lessons).filter((l) => l.steps?.L && l.steps?.E && l.steps?.N && l.steps?.S).length;
+  const lessonsCompleted = Object.values(lens.lessons).filter((l) =>
+    ['L', 'E', 'N', 'S'].every((st) => l.steps?.[st]?.status === 'evidence_submitted' || l.steps?.[st]?.status === 'verified')
+  ).length;
 
   return {
     evaluatedQuestions: byQuestion.size,
@@ -631,23 +782,25 @@ export function getLensEvidenceSummary(progress) {
     hintedCorrect,
     needsSupport,
     transferPassed,
+    legacyUnverified,
     lessonsStarted,
     lessonsCompleted,
     activeReviews
   };
 }
 
-/** Xuất nhật ký thử nghiệm LENS ẩn danh (không PII) dạng CSV an toàn. */
+/** Xuất nhật ký thử nghiệm LENS ẩn danh (không PII) dạng CSV V2 an toàn. */
 export function exportAnonymizedPilotCSV(progress, anonCode = 'ANON-001') {
   const lens = normalizeLensState(progress?.lens);
   const headers = [
-    'anon_id', 'timestamp', 'lesson_id', 'chapter_id', 'objective_id',
-    'question_id', 'is_correct', 'was_independent', 'hint_count',
-    'is_transfer', 'misconception_id', 'error_type'
+    'anon_id', 'schema_version', 'timestamp', 'mode', 'lesson_id', 'chapter_id', 'objective_id',
+    'question_id', 'variant_id', 'is_correct', 'first_submission', 'exposure_before_submit',
+    'was_independent', 'hint_count', 'is_transfer', 'misconception_id', 'error_type'
   ];
   const rows = lens.attempts.map((a) => [
-    anonCode, a.timestamp, a.lessonId, a.chapterId, a.objectiveId,
-    a.questionId, a.isCorrect ? 1 : 0, a.wasIndependent ? 1 : 0, a.hintCount,
+    anonCode, a.schemaVersion || 1, a.timestamp, a.mode || 'deep', a.lessonId, a.chapterId, a.objectiveId,
+    a.questionId, a.variantId || 'v1', a.isCorrect ? 1 : 0, a.firstSubmission ? 1 : 0,
+    a.exposureBeforeSubmit ? 1 : 0, a.wasIndependent ? 1 : 0, a.hintCount,
     a.isTransfer ? 1 : 0, a.misconceptionId, a.errorType
   ].map(csvEscapeCell).join(','));
   return [headers.join(','), ...rows].join('\r\n');

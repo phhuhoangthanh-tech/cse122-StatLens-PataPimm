@@ -1,59 +1,71 @@
 /**
- * Giáo trình 8 chương: lộ trình, đọc PDF, bài tập mở khóa, hỏi đáp.
+ * StatLens Deep Curriculum V4.0 (js/modules/student/curriculum.js)
+ * Giáo trình web tương tác tự đủ kiến thức (PDF-free) với 2 chế độ:
+ * - Học hiểu sâu (mặc định): danh sách micro-lesson L→E→N→S + Checkpoint
+ * - Ôn thi: tóm tắt công thức có điều kiện, cây nhận dạng, bài tự luận, luyện tập mở khóa 2/3 & đề tích hợp
+ * Tài liệu PDF và học liệu GV nằm ở vùng phụ "Tài liệu tham khảo", chỉ lazy-load khi người học chủ động mở.
  */
 import {
   resolvePath, getStudentProgress, markLessonViewed, recordReadingTime, recordExerciseResult,
-  getChapterMaterials, getChapterQuestions, addChapterQuestion
+  getChapterMaterials, getChapterQuestions, addChapterQuestion,
+  getCurriculumMode, setCurriculumMode, getLastMicroLesson
 } from '../../api.js';
 import { escapeHtml, sanitizeUrl, renderKatexIn, showToast, optionOrder, icon } from '../../main.js';
 import { chapterStatus, nextChapter, CHAPTER_STATES } from './progress.js';
 import { createReader, readerHtml } from './pdf-reader.js';
-import { getChapterRealExamples } from '../chapter-examples.js';
-import { getLensLesson } from '../lens-content.js';
-import { renderLensLesson } from '../lens-renderer.js';
-
-const SECTIONS = [['lens', 'Học theo LENS'], ['read', 'Đọc giáo trình'], ['understand', 'Hiểu bản chất'], ['practice', 'Luyện tập'], ['qa', 'Hỏi đáp']];
+import { getChapterPlan, getMicroLesson, getFullCourseMockExam } from '../curriculum/registry.js';
+import { renderMicroLessonWorkspace, renderV4Question } from '../curriculum/deep-renderer.js';
 
 let openId = null;
 let reader = null;
 let lastActivity = Date.now();
+let readingPdfActive = false;
 
 const clock = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
-const list = (items) => `<ul>${(items || []).map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`;
 
-/** Gọi khi rời mục Giáo trình: hủy tài liệu đang tải và dừng đếm giờ. */
 export function closeChapter() {
   reader?.destroy();
   reader = null;
   openId = null;
+  readingPdfActive = false;
 }
 
-/** Đếm giờ đọc thật: chương đang mở, tab hiển thị và có tương tác trong 60 giây gần nhất. */
+/** Chỉ ghi lịch sử thời gian đọc PDF khi người dùng chủ động mở vùng tham khảo PDF (không tính vào mastery). */
 export function startReadingTimer(user) {
   ['mousemove', 'keydown', 'scroll', 'click', 'touchstart'].forEach((evt) => {
     window.addEventListener(evt, () => { lastActivity = Date.now(); }, { passive: true, capture: true });
   });
   setInterval(() => {
     const el = document.getElementById('reading-timer');
-    if (!openId || !el) return;
+    if (!openId || !el || !readingPdfActive) return;
     const active = document.visibilityState === 'visible' && Date.now() - lastActivity <= 60000;
     if (active) {
       const p = recordReadingTime(openId, 1, user.id);
-      el.querySelector('strong').textContent = clock(p.chapterProgress[String(openId)].readingSeconds);
+      const strong = el.querySelector('strong');
+      if (strong) strong.textContent = clock(p.chapterProgress[String(openId)].readingSeconds);
     }
-    el.classList.toggle('is-paused', !active);
-    el.querySelector('span').textContent = active ? 'Đang tính giờ đọc' : 'Tạm dừng, chờ bạn quay lại';
   }, 1000);
 }
 
 function renderRoadmap({ user, db }) {
   const p = getStudentProgress(user.id);
-  document.getElementById('cur-summary').textContent =
-    `Đã hoàn thành ${p.completedChapters.length}/${db.chapters.length} chương. Làm đúng ít nhất 2/3 bài tập của một chương để mở chương sau.`;
-  document.getElementById('cur-roadmap').innerHTML = db.chapters.map((c) => {
+  const summaryEl = document.getElementById('cur-summary');
+  if (summaryEl) {
+    summaryEl.textContent =
+      `Đã hoàn thành bài mở khóa ${p.completedChapters.length}/${db.chapters.length} chương. Làm đúng ít nhất 2/3 bài tập gốc trong chế độ Ôn thi để mở chương sau.`;
+  }
+  const roadEl = document.getElementById('cur-roadmap');
+  if (!roadEl) return;
+  roadEl.innerHTML = db.chapters.map((c) => {
     const s = chapterStatus(p, c);
+    const plan = getChapterPlan(c.id);
     const locked = s.state === 'locked';
     const glyph = s.state === 'completed' ? icon('check', 15) : (locked ? icon('lock', 14) : '');
+    const lessonIds = (plan?.lessons || []).map((l) => l.id);
+    const evLessons = lessonIds.filter((lid) => {
+      const st = p.lens?.lessons?.[lid]?.steps || {};
+      return Object.values(st).some((v) => v?.status === 'evidence_submitted' || v?.status === 'verified');
+    }).length;
     return `
       <li class="is-${s.state}">
         <button type="button" data-chap="${c.id}" ${c.id === openId ? 'aria-current="true"' : ''} ${locked ? 'aria-disabled="true"' : ''}>
@@ -61,9 +73,8 @@ function renderRoadmap({ user, db }) {
           <strong>${escapeHtml(c.shortTitle)}</strong>
           ${locked
             ? `<small>Mở sau khi qua Chương ${c.id - 1}</small>`
-            : `<span class="sv-meter" role="img" aria-label="Đã đọc ${s.readPct}%"><i style="width:${s.readPct}%"></i></span>
-               <small>Đọc ${s.viewedPages.length}/${s.totalPages} trang, đúng ${s.correct}/${s.total} câu</small>
-               <small>${getChapterMaterials(c.id).length} tài liệu</small>`}
+            : `<small>LENS: ${evLessons}/${lessonIds.length} bài có minh chứng</small>
+               <small>Mở khóa gốc: đúng ${s.correct}/${s.total} câu</small>`}
         </button>
       </li>`;
   }).join('');
@@ -84,18 +95,23 @@ function exerciseHtml(ex, idx, done) {
 function renderUnlock(progress, ch, isLast) {
   const s = chapterStatus(progress, ch);
   const left = s.required - s.correct;
-  document.getElementById('chap-state').textContent = CHAPTER_STATES[s.state];
-  let text = isLast ? 'Bạn đã hoàn thành chương cuối.' : `Chương ${ch.id + 1} đã mở.`;
-  if (left > 0) text = `Cần đúng thêm ${left} câu để ${isLast ? 'hoàn thành giáo trình' : `mở Chương ${ch.id + 1}`}.`;
-  document.getElementById('unlock-meter').innerHTML = `
+  const stEl = document.getElementById('chap-state');
+  if (stEl) stEl.textContent = CHAPTER_STATES[s.state];
+  const meter = document.getElementById('unlock-meter');
+  if (!meter) return;
+  let text = isLast ? 'Bạn đã hoàn thành bài mở khóa chương cuối.' : `Chương ${ch.id + 1} đã mở.`;
+  if (left > 0) text = `Cần đúng thêm ${left} câu bài gốc để ${isLast ? 'hoàn thành giáo trình' : `mở Chương ${ch.id + 1}`}.`;
+  meter.innerHTML = `
     <span class="unlock-dots" aria-hidden="true">${Array.from({ length: s.total }, (_, i) => `<i class="${i < s.correct ? 'on' : ''}"></i>`).join('')}</span>
     <span><strong>Đúng ${s.correct}/${s.total} câu.</strong> ${text}</span>
     ${left <= 0 && !isLast ? `<a class="btn btn-primary btn-sm" href="#curriculum/${ch.id + 1}">Sang Chương ${ch.id + 1}</a>` : ''}`;
 }
 
 function renderQuestions(chapterId) {
+  const listEl = document.getElementById('qa-list');
+  if (!listEl) return;
   const items = getChapterQuestions(chapterId);
-  document.getElementById('qa-list').innerHTML = items.length ? items.map((q) => `
+  listEl.innerHTML = items.length ? items.map((q) => `
     <article class="qa-item">
       <header><strong>${escapeHtml(q.studentName)}</strong> <span>${escapeHtml(q.className)}, ${escapeHtml(q.createdAt)}</span>
         ${q.type === 'confused' ? '<span class="badge badge-warning">Cần giảng lại</span>' : ''}</header>
@@ -104,131 +120,180 @@ function renderQuestions(chapterId) {
     </article>`).join('') : '<p class="sv-empty">Chưa có câu hỏi nào ở chương này.</p>';
 }
 
-function renderChapter(ctx, section) {
+/* ---------- Deep Mode (Default — 100% PDF-free) ---------- */
+function renderDeepView(mount, { ctx, ch, plan, activeLessonId, initialStep }) {
   const { user, db } = ctx;
-  const ch = db.chapters.find((c) => c.id === openId);
-  const isLast = ch.id === db.chapters[db.chapters.length - 1].id;
-  markLessonViewed(ch.id, user.id);
   const p = getStudentProgress(user.id);
-  const s = chapterStatus(p, ch);
-  const solved = p.chapterProgress?.[String(ch.id)]?.completedExercises || [];
-  const materials = getChapterMaterials(ch.id);
-  const pdfs = materials.filter((m) => m.type === 'pdf');
-  const href = (m) => escapeHtml(resolvePath(sanitizeUrl(m.url)));
-  const root = document.getElementById('cur-chapter');
+  const lessons = plan.lessons || [];
+  let selectedId = activeLessonId === 'checkpoint'
+    ? 'checkpoint'
+    : (lessons.some((l) => l.id === activeLessonId) ? activeLessonId : lessons[0]?.id);
 
-  root.innerHTML = `
-    <header class="chap-head">
-      <div>
-        <h2 tabindex="-1" id="chap-title">Chương ${ch.id}: ${escapeHtml(ch.title)}</h2>
-        <p><span id="chap-state"></span>${ch.dueAt ? `. Hạn nộp: ${escapeHtml(ch.dueAt)}` : ''}</p>
-      </div>
-      <div class="chap-timer" id="reading-timer">${icon('clock', 20)}<div><strong class="font-mono">${clock(s.readingSeconds)}</strong><span>Đang tính giờ đọc</span></div></div>
-    </header>
-    <nav class="chap-steps" aria-label="Các phần của chương">
-      ${SECTIONS.map(([id, label]) => `<button type="button" data-goto="${id}">${label}</button>`).join('')}
-    </nav>
+  const stepStatusLabel = (lid) => {
+    const st = p.lens?.lessons?.[lid]?.steps || {};
+    const evCount = ['L', 'E', 'N', 'S'].filter((k) => st[k]?.status === 'evidence_submitted' || st[k]?.status === 'verified').length;
+    if (evCount >= 4) return { cls: 'is-done', text: '4/4 bước có bằng chứng' };
+    if (evCount > 0) return { cls: 'is-prog', text: `${evCount}/4 bước có bằng chứng` };
+    if (Object.keys(st).length > 0) return { cls: 'is-seen', text: 'Đã mở (chưa có bằng chứng)' };
+    return { cls: '', text: 'Chưa học' };
+  };
 
-    <div class="chap-layout">
-      <div class="chap-main">
-        <section id="sec-lens" class="sv-sheet" aria-label="Hành trình học theo phương pháp LENS"></section>
+  mount.innerHTML = `
+    <div class="deep-workspace">
+      <aside class="deep-rail" aria-label="Danh sách bài học trong chương">
+        <div class="deep-rail-head">
+          <h3>Lộ trình ${escapeHtml(plan.code)}</h3>
+          <p class="sv-hint">${lessons.length} bài hiểu sâu + 1 checkpoint</p>
+        </div>
+        <ol class="deep-lesson-list" id="deep-lesson-list">
+          ${lessons.map((l) => {
+            const st = stepStatusLabel(l.id);
+            return `
+              <li>
+                <button type="button" class="deep-lesson-btn ${l.id === selectedId ? 'is-active' : ''} ${st.cls}" data-lid="${escapeHtml(l.id)}" aria-current="${l.id === selectedId ? 'true' : 'false'}">
+                  <span class="deep-l-code">Bài ${escapeHtml(l.code)}</span>
+                  <strong>${escapeHtml(l.title)}</strong>
+                  <small>${st.text}</small>
+                </button>
+              </li>`;
+          }).join('')}
+          <li>
+            <button type="button" class="deep-lesson-btn is-checkpoint ${selectedId === 'checkpoint' ? 'is-active' : ''}" data-lid="checkpoint" aria-current="${selectedId === 'checkpoint' ? 'true' : 'false'}">
+              <span class="deep-l-code">Checkpoint</span>
+              <strong>${escapeHtml(plan.checkpoint.title)}</strong>
+              <small>${plan.checkpoint.items.length} nhiệm vụ độc lập</small>
+            </button>
+          </li>
+        </ol>
 
-        <section id="sec-read" class="sv-sheet">
-          <div class="sv-sheet-head"><h3>Đọc giáo trình</h3><span class="font-mono" id="read-count">Đã đọc ${s.viewedPages.length}/${s.totalPages || '?'} trang</span></div>
-          ${pdfs.length > 1 ? `<div class="flex wrap gap-2 mb-3">${pdfs.map((m, i) => `<button type="button" class="btn btn-secondary btn-sm" data-open-pdf="${i}" aria-pressed="${i === 0}">${escapeHtml(m.title)}</button>`).join('')}</div>` : ''}
-          ${pdfs.length ? readerHtml() : '<p class="sv-empty">Giảng viên chưa xuất bản giáo trình PDF cho chương này. Bạn vẫn có thể đọc phần tóm tắt bên dưới.</p>'}
-          ${materials.length ? `
-            <ul class="mat-list">
-              ${materials.map((m) => {
-                const title = `<span>${escapeHtml(m.title)}</span>`;
-                if (m.type === 'pdf') return `<li>${title}<a href="${href(m)}" download>Tải PDF</a></li>`;
-                if (m.type === 'video') return `<li>${title}<a href="${href(m)}" target="_blank" rel="noopener noreferrer">Mở video</a></li>`;
-                return `<li class="mat-note"><strong>${escapeHtml(m.title)}</strong><span>${escapeHtml(m.url)}</span></li>`;
-              }).join('')}
-            </ul>` : ''}
+        <section class="deep-ai-card" aria-label="Ứng dụng trong ngành AI">
+          <h4>Toán này dùng ở đâu (AI)?</h4>
+          <p><strong>Bài toán:</strong> ${escapeHtml(plan.aiConnection.problem)}</p>
+          <p><strong>Công cụ toán:</strong> ${escapeHtml(plan.aiConnection.mathObject)}</p>
+          <p class="sv-hint mb-0"><strong>Giới hạn:</strong> ${escapeHtml(plan.aiConnection.limit)}</p>
         </section>
-
-        <section id="sec-understand" class="sv-sheet chap-prose">
-          <h3>Hiểu bản chất</h3>
-          <p>${escapeHtml(ch.theory)}</p>
-          <h4>Bộ ví dụ thực tế (Hiểu vì sao dùng công thức)</h4>
-          <div class="real-examples-grid">
-            <article class="real-ex-card is-instructor">
-              <span class="real-ex-tag">Ví dụ trọng tâm giáo trình</span>
-              <h5>Bài toán chuẩn Chương ${ch.id}</h5>
-              <p>${escapeHtml(ch.example)}</p>
-              <p class="real-ex-why">Ví dụ gốc bám sát bài giảng PDF (giảng viên có thể cập nhật trực tiếp).</p>
-            </article>
-            ${getChapterRealExamples(ch).map((ex) => `
-              <article class="real-ex-card">
-                <span class="real-ex-tag">${escapeHtml(ex.tag)}</span>
-                <h5>${escapeHtml(ex.title)}</h5>
-                <p>${escapeHtml(ex.problem)}</p>
-                <p class="real-ex-why"><strong>Bản chất:</strong> ${escapeHtml(ex.why)}</p>
-                ${ex.toolHref ? `<a class="real-ex-link" href="${escapeHtml(resolvePath(ex.toolHref))}">${escapeHtml(ex.toolLabel || 'Mở công cụ thực hành')} →</a>` : ''}
-              </article>`).join('')}
-          </div>
-          <h4>Vẽ và đọc đồ thị</h4>
-          <p>${escapeHtml(ch.graphGuide)}</p>
-          <h4>Tự hỏi lại mình</h4>
-          ${list(ch.reviewQuestions)}
-        </section>
-
-        <section id="sec-practice" class="sv-sheet">
-          <h3>Luyện tập</h3>
-          <div class="unlock" id="unlock-meter" aria-live="polite"></div>
-          ${(ch.exercises || []).map((ex, i) => exerciseHtml(ex, i, solved.includes(ex.id))).join('')}
-        </section>
-
-        <section id="sec-qa" class="sv-sheet">
-          <h3>Hỏi đáp</h3>
-          <form id="qa-form">
-            <label class="form-label" for="qa-input">Câu hỏi, hoặc phần bạn chưa hiểu</label>
-            <textarea id="qa-input" class="form-control" rows="2" maxlength="500" placeholder="VD: Vì sao chia cho n − 1 mà không phải n?" required></textarea>
-            <div class="flex wrap gap-2 mt-2">
-              <button type="submit" class="btn btn-primary btn-sm">Gửi câu hỏi</button>
-              <button type="submit" class="btn btn-secondary btn-sm" value="confused">Em chưa hiểu phần này</button>
-            </div>
-          </form>
-          <div id="qa-list"></div>
-        </section>
-      </div>
-
-      <aside class="chap-side" aria-label="Ghi nhớ của chương">
-        <section><h3>Mục tiêu</h3>${list(ch.objectives)}</section>
-        <section><h3>Công thức</h3>${(ch.formulas || []).map((f) => `<div class="side-formula" data-katex="${escapeHtml(f)}" data-display="true">${escapeHtml(f)}</div>`).join('')}
-          <a href="${resolvePath('pages/student/student-formula-reference.html')}">Bảng công thức đầy đủ</a></section>
-        <section class="side-warn"><h3>Lỗi hay gặp</h3>${list(ch.commonMistakes)}</section>
       </aside>
+
+      <div class="deep-main" id="deep-main-stage"></div>
+    </div>`;
+
+  const stage = mount.querySelector('#deep-main-stage');
+
+  const drawSelected = (stepOverride) => {
+    mount.querySelectorAll('[data-lid]').forEach((b) => {
+      const on = b.dataset.lid === selectedId;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-current', on ? 'true' : 'false');
+    });
+
+    if (selectedId === 'checkpoint') {
+      stage.innerHTML = `
+        <section class="sv-sheet">
+          <h3>${escapeHtml(plan.checkpoint.title)}</h3>
+          <p class="sv-hint">Chế độ đánh giá độc lập — không bật gợi ý trước khi nộp. Kết quả lần đầu độc lập được tách biệt rõ với lần luyện lại.</p>
+          <div id="cp-items" class="flex-col gap-3 mt-3"></div>
+        </section>`;
+      const cpHost = stage.querySelector('#cp-items');
+      plan.checkpoint.items.forEach((item) => {
+        const box = document.createElement('div');
+        cpHost.appendChild(box);
+        renderV4Question(box, {
+          item,
+          chapterId: ch.id,
+          lessonId: plan.checkpoint.id,
+          user,
+          allowHints: false,
+          mode: 'deep',
+          onAnswered: () => renderRoadmap(ctx)
+        });
+      });
+      return;
+    }
+
+    const lesson = lessons.find((l) => l.id === selectedId) || lessons[0];
+    renderMicroLessonWorkspace(stage, {
+      lesson,
+      plan,
+      db,
+      user,
+      initialStep: stepOverride || initialStep || 'L',
+      onProgressChange: () => renderRoadmap(ctx)
+    });
+  };
+
+  mount.querySelector('#deep-lesson-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-lid]');
+    if (!btn) return;
+    selectedId = btn.dataset.lid;
+    drawSelected('L');
+    stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  drawSelected(initialStep);
+}
+
+/* ---------- Exam Mode (Self-Contained — 100% PDF-free) ---------- */
+function renderExamView(mount, { ctx, ch, plan, isLast }) {
+  const { user } = ctx;
+  const p = getStudentProgress(user.id);
+  const solved = p.chapterProgress?.[String(ch.id)]?.completedExercises || [];
+  const fullMock = getFullCourseMockExam();
+
+  mount.innerHTML = `
+    <div class="exam-workspace">
+      <section class="sv-sheet">
+        <h3>1. Hệ thống hóa công thức &amp; điều kiện (${escapeHtml(plan.code)})</h3>
+        <p class="sv-hint">Trích trực tiếp từ cùng nguồn giáo trình web. Bấm “Học lại khái niệm” để quay về đúng bài N tương ứng.</p>
+        <div class="exam-concepts-grid mt-2">
+          ${plan.lessons.map((l) => `
+            <article class="exam-concept-card">
+              <div class="flex justify-between items-center gap-2">
+                <strong>Bài ${escapeHtml(l.code)}: ${escapeHtml(l.title)}</strong>
+                <a class="btn btn-soft btn-sm" href="#curriculum/${ch.id}/lens/${escapeHtml(l.id)}/N">Học lại khái niệm</a>
+              </div>
+              <p class="mt-2 mb-1">${escapeHtml(l.navigate.definition)}</p>
+              ${(l.navigate.keyFormulas || []).map((f) => `<div class="side-formula" data-katex="${escapeHtml(f)}" data-display="true">${escapeHtml(f)}</div>`).join('')}
+              <p class="sv-hint mt-1 mb-0"><strong>Điều kiện:</strong> ${escapeHtml(l.navigate.assumptions[0] || '')}</p>
+            </article>`).join('')}
+        </div>
+      </section>
+
+      <section class="sv-sheet">
+        <h3>2. Cây nhận dạng dạng bài thi</h3>
+        <ol class="lens-list mt-2">${(plan.exam.decisionTree || []).map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ol>
+        <details class="worked-box mt-3" open>
+          <summary><strong>3. ${escapeHtml(plan.exam.essayExample.title)}</strong></summary>
+          <p class="mt-2"><strong>Đề bài:</strong> ${escapeHtml(plan.exam.essayExample.prompt)}</p>
+          <ol class="lens-list mt-2">${plan.exam.essayExample.solutionSteps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
+        </details>
+      </section>
+
+      <section id="sec-practice" class="sv-sheet">
+        <h3>4. Bài tập mở khóa chương (quy tắc 2/3 gốc)</h3>
+        <div class="unlock" id="unlock-meter" aria-live="polite"></div>
+        ${(ch.exercises || []).map((ex, i) => exerciseHtml(ex, i, solved.includes(ex.id))).join('')}
+      </section>
+
+      <section class="sv-sheet">
+        <div class="flex justify-between items-center wrap gap-2">
+          <div>
+            <h3>5. Đề kiểm tra độc lập (không gợi ý trước khi nộp)</h3>
+            <p class="sv-hint">Chọn luyện riêng Checkpoint ${escapeHtml(plan.code)} hoặc đề tích hợp 8 chương toàn khóa.</p>
+          </div>
+          <div class="lens-presets" role="group" aria-label="Chọn bộ đề ôn thi">
+            <button type="button" class="sc-chip is-active" data-mock="chapter">Checkpoint ${escapeHtml(plan.code)}</button>
+            <button type="button" class="sc-chip" data-mock="full">Đề tích hợp 8 chương (${fullMock.length} câu)</button>
+          </div>
+        </div>
+        <div id="exam-mock-host" class="flex-col gap-3 mt-3"></div>
+      </section>
     </div>`;
 
   renderUnlock(p, ch, isLast);
-  renderQuestions(ch.id);
-  const lensLesson = getLensLesson(ch.id);
-  renderLensLesson(document.getElementById('sec-lens'), { lesson: lensLesson, db, user, isGuest: false });
-  renderKatexIn(root);
+  renderKatexIn(mount);
 
-  if (pdfs.length) {
-    reader = createReader({
-      chapterId: ch.id,
-      studentId: user.id,
-      onPage(progress) {
-        const st = chapterStatus(progress, ch);
-        document.getElementById('read-count').textContent = `Đã đọc ${st.viewedPages.length}/${st.totalPages} trang`;
-        renderRoadmap(ctx);
-      }
-    });
-    reader.open(pdfs[0].url, s.resumePage);
-  }
-
-  const goTo = (id, smooth) => document.getElementById('sec-' + id).scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
-  root.querySelectorAll('[data-goto]').forEach((btn) => btn.addEventListener('click', () => goTo(btn.dataset.goto, true)));
-  root.querySelectorAll('[data-open-pdf]').forEach((btn, _, all) => btn.addEventListener('click', () => {
-    all.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    reader.open(pdfs[Number(btn.dataset.openPdf)].url);
-  }));
-
-  document.getElementById('sec-practice').addEventListener('click', (e) => {
+  // Legacy 3-exercise unlock handler
+  mount.querySelector('#sec-practice').addEventListener('click', (e) => {
     const btn = e.target.closest('.choice');
     if (!btn) return;
     const card = btn.closest('.exercise');
@@ -250,7 +315,7 @@ function renderChapter(ctx, section) {
     const fb = card.querySelector('.exercise-fb');
     if (!isCorrect) {
       fb.innerHTML = `
-        <p><strong class="bad">Chưa đúng. Kiểu lỗi: ${escapeHtml(ex.errorType)}.</strong> Đã ghi vào Error DNA. Đọc lại đề rồi thử đáp án khác, hoặc <a href="#aitutor">hỏi LENS Mentor</a>.</p>
+        <p><strong class="bad">Chưa đúng. Kiểu lỗi: ${escapeHtml(ex.errorType)}.</strong> Đã ghi vào Error DNA. Thử lại hoặc <a href="#aitutor">hỏi LENS Mentor</a>.</p>
         <details><summary>Xem lời giải</summary><p>${escapeHtml(ex.explanation)}</p></details>`;
       return;
     }
@@ -260,27 +325,206 @@ function renderChapter(ctx, section) {
     renderUnlock(getStudentProgress(user.id), ch, isLast);
     renderRoadmap(ctx);
     if (res.newlyCompleted) {
-      showToast(isLast ? 'Bạn đã hoàn thành toàn bộ giáo trình.' : `Đã qua Chương ${ch.id}. Chương ${ch.id + 1} vừa mở.`, 'success');
+      showToast(isLast ? 'Bạn đã hoàn thành toàn bộ bài mở khóa.' : `Đã qua Chương ${ch.id}. Chương ${ch.id + 1} vừa mở.`, 'success');
     }
   });
 
-  document.getElementById('qa-form').addEventListener('submit', (e) => {
+  const mockHost = mount.querySelector('#exam-mock-host');
+  const drawMock = (scope) => {
+    mockHost.innerHTML = '';
+    const items = scope === 'full' ? fullMock : plan.checkpoint.items;
+    items.forEach((item) => {
+      const box = document.createElement('div');
+      mockHost.appendChild(box);
+      renderV4Question(box, {
+        item,
+        chapterId: item.chapterId || ch.id,
+        lessonId: scope === 'full' ? 'full-course-mock' : plan.checkpoint.id,
+        user,
+        allowHints: false,
+        mode: 'exam'
+      });
+    });
+  };
+  mount.querySelectorAll('[data-mock]').forEach((b) => b.addEventListener('click', () => {
+    mount.querySelectorAll('[data-mock]').forEach((x) => x.classList.toggle('is-active', x === b));
+    drawMock(b.dataset.mock);
+  }));
+  drawMock('chapter');
+}
+
+/* ---------- Optional References & Q&A Drawer (Lazy PDF Reader ONLY on click) ---------- */
+function renderReferencesPanel(mount, { ctx, ch, plan, autoOpenReader = false }) {
+  const { user } = ctx;
+  const p = getStudentProgress(user.id);
+  const s = chapterStatus(p, ch);
+  const materials = getChapterMaterials(ch.id);
+  const pdfs = materials.filter((m) => m.type === 'pdf');
+  const href = (m) => escapeHtml(resolvePath(sanitizeUrl(m.url)));
+
+  mount.innerHTML = `
+    <section class="sv-sheet">
+      <div class="sv-sheet-head">
+        <div>
+          <h3>Tài liệu tham khảo &amp; Học liệu Giảng viên (Tùy chọn)</h3>
+          <p class="sv-hint">Giáo trình web ở chế độ Học hiểu sâu và Ôn thi đã tự đủ 100% kiến thức. File PDF dưới đây chỉ phục vụ đối chiếu/tải về khi bạn muốn, không bắt buộc và không tính vào điểm năng lực.</p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="#curriculum/${ch.id}/lens">← Quay lại bài học web</a>
+      </div>
+
+      ${materials.length ? `
+        <ul class="mat-list mt-2">
+          ${materials.map((m) => {
+            const title = `<span>${escapeHtml(m.title)} ${m.type === 'pdf' ? `<small class="text-muted">(${m.pages} trang vật lý · in ${escapeHtml(plan.reference.printedRange)})</small>` : ''}</span>`;
+            if (m.type === 'pdf') return `<li>${title}<a href="${href(m)}" download>Tải PDF</a></li>`;
+            if (m.type === 'video') return `<li>${title}<a href="${href(m)}" target="_blank" rel="noopener noreferrer">Mở video</a></li>`;
+            return `<li class="mat-note"><strong>${escapeHtml(m.title)}</strong><span>${escapeHtml(m.url)}</span></li>`;
+          }).join('')}
+        </ul>` : '<p class="sv-empty">Chưa có tài liệu bổ sung của giảng viên.</p>'}
+
+      ${pdfs.length ? `
+        <div class="mt-3 flex wrap items-center gap-2">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-lazy-pdf">Mở trình đọc PDF tham khảo (Lazy load)</button>
+          <span class="sv-hint" id="reading-timer">Lịch sử tham khảo: <strong class="font-mono">${clock(s.readingSeconds)}</strong> (không tính mastery)</span>
+        </div>
+        <div id="lazy-pdf-stage" class="mt-3" hidden></div>` : ''}
+    </section>
+
+    <section id="sec-qa" class="sv-sheet">
+      <h3>Hỏi đáp Chương ${ch.id}</h3>
+      <form id="qa-form">
+        <label class="form-label" for="qa-input">Câu hỏi, hoặc phần bạn chưa hiểu</label>
+        <textarea id="qa-input" class="form-control" rows="2" maxlength="500" placeholder="VD: Vì sao chia cho n − 1 mà không phải n?" required></textarea>
+        <div class="flex wrap gap-2 mt-2">
+          <button type="submit" class="btn btn-primary btn-sm">Gửi câu hỏi</button>
+          <button type="submit" class="btn btn-secondary btn-sm" value="confused">Em chưa hiểu phần này</button>
+        </div>
+      </form>
+      <div id="qa-list"></div>
+    </section>`;
+
+  renderQuestions(ch.id);
+
+  const openLazyReader = () => {
+    const stage = mount.querySelector('#lazy-pdf-stage');
+    if (!stage || !pdfs.length) return;
+    stage.hidden = false;
+    stage.innerHTML = readerHtml();
+    readingPdfActive = true;
+    reader?.destroy();
+    reader = createReader({
+      chapterId: ch.id,
+      studentId: user.id,
+      onPage() {}
+    });
+    reader.open(pdfs[0].url, s.resumePage);
+  };
+
+  mount.querySelector('#btn-lazy-pdf')?.addEventListener('click', openLazyReader);
+  if (autoOpenReader && pdfs.length) openLazyReader();
+
+  mount.querySelector('#qa-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const input = document.getElementById('qa-input');
+    const input = mount.querySelector('#qa-input');
     const content = input.value.trim();
     if (!content) return;
     const type = e.submitter?.value === 'confused' ? 'confused' : 'question';
     addChapterQuestion({ chapterId: ch.id, studentId: user.id, studentName: user.name, className: user.className || '', type, content });
     input.value = '';
     renderQuestions(ch.id);
-    showToast('Đã lưu. Giảng viên thấy câu này khi đăng nhập trên cùng trình duyệt.', 'success');
+    showToast('Đã lưu câu hỏi của bạn.', 'success');
   });
-
-  if (section) goTo(section);
 }
 
-/** args = ["4", "practice"] lấy từ hash. Chương chưa mở bị chặn ở đây, kể cả khi gõ thẳng đường dẫn. */
-export function renderCurriculum(root, ctx, [idArg, sectionArg] = []) {
+function renderChapter(ctx, { sectionArg, lessonArg, stepArg }) {
+  const { user, db } = ctx;
+  const ch = db.chapters.find((c) => c.id === openId);
+  const plan = getChapterPlan(ch.id);
+  const isLast = ch.id === db.chapters[db.chapters.length - 1].id;
+  markLessonViewed(ch.id, user.id);
+  reader?.destroy();
+  reader = null;
+  readingPdfActive = false;
+
+  // Xác định chế độ hiển thị từ route hoặc chế độ đã nhớ (mặc định 'deep')
+  let activeView = 'deep';
+  let resolvedStep = stepArg || 'L';
+  if (sectionArg === 'exam' || sectionArg === 'practice') activeView = 'exam';
+  else if (sectionArg === 'references' || sectionArg === 'read' || sectionArg === 'qa') activeView = 'references';
+  else if (sectionArg === 'understand') { activeView = 'deep'; resolvedStep = 'N'; }
+  else if (sectionArg === 'lens') activeView = 'deep';
+  else activeView = getCurriculumMode(ch.id, user.id);
+
+  if (activeView === 'deep' || activeView === 'exam') {
+    setCurriculumMode(ch.id, activeView, user.id);
+  }
+
+  // Khôi phục đúng micro-lesson/step gần nhất nếu không chỉ định rõ trong URL
+  const lastLoc = getLastMicroLesson(ch.id, user.id);
+  const resolvedLessonId = lessonArg
+    ? (lessonArg === 'checkpoint' ? 'checkpoint' : (getMicroLesson(lessonArg)?.id || plan.lessons[0]?.id))
+    : (lastLoc?.lessonId || plan.lessons[0]?.id);
+  if (!stepArg && lastLoc?.lessonId === resolvedLessonId && sectionArg !== 'understand') {
+    resolvedStep = lastLoc.step || 'L';
+  }
+
+  const root = document.getElementById('cur-chapter');
+  root.innerHTML = `
+    <header class="chap-head deep-chap-head">
+      <div>
+        <h2 tabindex="-1" id="chap-title">Chương ${ch.id}: ${escapeHtml(ch.title)}</h2>
+        <p class="sv-hint mb-1">${escapeHtml(plan.coreQuestion)}</p>
+        <p class="m-0"><span id="chap-state" class="badge badge-primary"></span>${ch.dueAt ? ` · Hạn nộp: ${escapeHtml(ch.dueAt)}` : ''}</p>
+      </div>
+      <div class="mode-switcher" role="tablist" aria-label="Chế độ học của chương">
+        <button type="button" role="tab" class="mode-btn ${activeView === 'deep' ? 'is-active' : ''}" data-view="deep" aria-selected="${activeView === 'deep'}">Học hiểu sâu</button>
+        <button type="button" role="tab" class="mode-btn ${activeView === 'exam' ? 'is-active' : ''}" data-view="exam" aria-selected="${activeView === 'exam'}">Ôn thi</button>
+      </div>
+    </header>
+
+    <div id="cur-mode-outlet"></div>
+
+    <footer class="cur-ref-bar" aria-label="Tài liệu tham khảo phụ và hỏi đáp">
+      <button type="button" class="btn btn-secondary btn-sm ${activeView === 'references' ? 'is-active' : ''}" data-view="references">Tài liệu tham khảo (PDF / GV) &amp; Hỏi đáp</button>
+      <a class="btn btn-soft btn-sm" href="#errordna">Error DNA của tôi</a>
+      <a class="btn btn-soft btn-sm" href="#aitutor">LENS Mentor</a>
+    </footer>`;
+
+  const outlet = document.getElementById('cur-mode-outlet');
+  const p = getStudentProgress(user.id);
+  document.getElementById('chap-state').textContent = CHAPTER_STATES[chapterStatus(p, ch).state];
+
+  const mountView = (view) => {
+    activeView = view;
+    reader?.destroy();
+    reader = null;
+    readingPdfActive = false;
+    root.querySelectorAll('[data-view]').forEach((b) => {
+      const on = b.dataset.view === view;
+      b.classList.toggle('is-active', on);
+      if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected', String(on));
+    });
+    if (view === 'deep') {
+      setCurriculumMode(ch.id, 'deep', user.id);
+      renderDeepView(outlet, { ctx, ch, plan, activeLessonId: resolvedLessonId, initialStep: resolvedStep });
+    } else if (view === 'exam') {
+      setCurriculumMode(ch.id, 'exam', user.id);
+      renderExamView(outlet, { ctx, ch, plan, isLast });
+    } else {
+      renderReferencesPanel(outlet, { ctx, ch, plan, autoOpenReader: sectionArg === 'read' });
+      if (sectionArg === 'qa') outlet.querySelector('#sec-qa')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  root.querySelectorAll('[data-view]').forEach((btn) => {
+    btn.addEventListener('click', () => mountView(btn.dataset.view));
+  });
+
+  mountView(activeView);
+}
+
+/** Hỗ trợ route #curriculum/<id>/<section>/<lessonId>/<step> (giữ nguyên chặn khóa chương 2/3). */
+export function renderCurriculum(root, ctx, [idArg, sectionArg, lessonArg, stepArg] = []) {
   const { user, db } = ctx;
   closeChapter();
   if (!db.chapters?.length) {
@@ -291,7 +535,7 @@ export function renderCurriculum(root, ctx, [idArg, sectionArg] = []) {
   const wanted = db.chapters.find((c) => c.id === Number(idArg));
   const locked = wanted && chapterStatus(p, wanted).state === 'locked';
   const fallback = nextChapter(p, db.chapters) || db.chapters[0];
-  const tellLocked = (id) => showToast(`Chương ${id} chưa mở. Làm đúng ít nhất 2/3 bài tập Chương ${getStudentProgress(user.id).unlockedChapter} trước.`, 'warning');
+  const tellLocked = (id) => showToast(`Chương ${id} chưa mở. Làm đúng ít nhất 2/3 bài tập gốc Chương ${getStudentProgress(user.id).unlockedChapter} trước.`, 'warning');
   if (locked) {
     tellLocked(wanted.id);
     history.replaceState(null, '', `#curriculum/${fallback.id}`);
@@ -299,12 +543,15 @@ export function renderCurriculum(root, ctx, [idArg, sectionArg] = []) {
   openId = wanted && !locked ? wanted.id : fallback.id;
 
   root.innerHTML = `
-    <section class="sv-sheet" aria-labelledby="cur-title">
-      <h2 id="cur-title">Lộ trình 8 chương</h2>
-      <p class="sv-hint" id="cur-summary"></p>
-      <ol class="roadmap" id="cur-roadmap"></ol>
-    </section>
+    <details class="sv-sheet roadmap-collapse" ${wanted ? '' : 'open'}>
+      <summary class="roadmap-summary">
+        <strong id="cur-title">Lộ trình 8 chương giáo trình số</strong>
+        <span class="sv-hint" id="cur-summary"></span>
+      </summary>
+      <ol class="roadmap mt-3" id="cur-roadmap"></ol>
+    </details>
     <div id="cur-chapter"></div>`;
+
   renderRoadmap(ctx);
   document.getElementById('cur-roadmap').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-chap]');
@@ -315,10 +562,8 @@ export function renderCurriculum(root, ctx, [idArg, sectionArg] = []) {
     else location.hash = target;
   });
 
-  const section = SECTIONS.some(([id]) => id === sectionArg) ? sectionArg : '';
-  renderChapter(ctx, section);
-  if (!section && wanted && !locked) {
-    document.getElementById('cur-chapter').scrollIntoView();
-    document.getElementById('chap-title').focus({ preventScroll: true });
+  renderChapter(ctx, { sectionArg, lessonArg, stepArg });
+  if (wanted && !locked) {
+    document.getElementById('chap-title')?.focus({ preventScroll: true });
   }
 }

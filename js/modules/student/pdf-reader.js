@@ -4,7 +4,27 @@
 import { recordPageViewed, resolvePath } from '../../api.js';
 import { escapeHtml, sanitizeUrl } from '../../main.js';
 
+const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 const WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+let pdfjsLoadPromise = null;
+/** Chỉ tải PDF.js khi người dùng chủ động mở vùng Tài liệu tham khảo (0 request PDF trong luồng học chính). */
+function ensurePdfJsLoaded() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (pdfjsLoadPromise) return pdfjsLoadPromise;
+  pdfjsLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = PDFJS_CDN;
+    s.async = true;
+    s.onload = () => (window.pdfjsLib ? resolve(window.pdfjsLib) : reject(new Error('pdfjsLib missing')));
+    s.onerror = () => {
+      pdfjsLoadPromise = null;
+      reject(new Error('Không tải được thư viện PDF.js'));
+    };
+    document.head.appendChild(s);
+  });
+  return pdfjsLoadPromise;
+}
 
 export function readerHtml() {
   return `
@@ -106,11 +126,15 @@ export function createReader({ chapterId, studentId, onPage }) {
     pages.innerHTML = '';
     canvas.hidden = true;
     msg.hidden = false;
-    msg.textContent = 'Đang tải giáo trình…';
-    if (!window.pdfjsLib) {
-      fail('Chưa tải được thư viện đọc PDF. Hãy kiểm tra kết nối mạng rồi tải lại trang.');
+    msg.textContent = 'Đang tải thư viện đọc PDF tham khảo…';
+    try {
+      await ensurePdfJsLoaded();
+    } catch {
+      if (mine !== openSeq) return;
+      fail('Không tải được thư viện đọc PDF. Tài liệu PDF là tham khảo tùy chọn — bạn vẫn học đủ 100% kiến thức ngay trên web.');
       return;
     }
+    if (mine !== openSeq) return;
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER;
     try {
       const loaded = await window.pdfjsLib.getDocument(url).promise;

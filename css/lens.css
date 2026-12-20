@@ -368,7 +368,196 @@
   gap: 0.5rem;
 }
 
+/* ---------- Deep Curriculum V4.0 Workspace & Exam Mode ---------- */
+.roadmap-collapse summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.roadmap-collapse summary::-webkit-details-marker {
+  display: none;
+}
+
+.deep-chap-head {
+  align-items: flex-start;
+}
+
+.mode-switcher {
+  display: inline-flex;
+  padding: 0.25rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.mode-btn {
+  min-height: 40px;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mode-btn.is-active {
+  background: var(--primary);
+  color: #fff;
+}
+
+.deep-workspace {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+}
+
+.deep-rail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.deep-lesson-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.deep-lesson-btn {
+  width: 100%;
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font: inherit;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.deep-lesson-btn:hover {
+  border-color: var(--primary);
+}
+
+.deep-lesson-btn.is-active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.deep-lesson-btn.is-done {
+  border-left: 3px solid var(--success);
+}
+
+.deep-lesson-btn.is-checkpoint {
+  border-style: dashed;
+  border-color: var(--violet);
+}
+
+.deep-l-code {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.deep-lesson-btn strong {
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.deep-lesson-btn small {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.deep-ai-card {
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--violet-soft);
+  border: 1px solid rgba(122, 90, 248, 0.25);
+  font-size: 0.84rem;
+}
+
+.deep-ai-card h4 {
+  font-size: 0.86rem;
+  color: var(--violet-ink);
+  margin-bottom: 0.35rem;
+}
+
+.worked-box {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+
+.tree-leaves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.data-table .is-hl {
+  background: var(--primary-soft);
+}
+
+.exam-concepts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.exam-concept-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem;
+  background: var(--surface-subtle);
+}
+
+.cur-ref-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
 /* ---------- Responsive (Mobile 360px+) ---------- */
+@media (max-width: 900px) {
+  .deep-workspace {
+    grid-template-columns: 1fr;
+  }
+  .exam-concepts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 768px) {
   .lens-stepper {
     grid-template-columns: repeat(2, minmax(0, 1fr));

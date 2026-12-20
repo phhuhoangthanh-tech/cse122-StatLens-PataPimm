@@ -88,7 +88,7 @@
     import { renderAppShell, renderKatexIn, escapeHtml } from '../../js/main.js';
     import { parseDatasetInput, computeHypothesisTest } from '../../js/modules/calculator.js';
     import { renderDistributionSVG, normalQuantile, studentTQuantile } from '../../js/modules/distribution.js';
-    import { LENS_LESSONS } from '../../js/modules/lens-content.js';
+    import { getMicroLesson } from '../../js/modules/curriculum/registry.js';
 
     // μ₀ và hướng kiểm định gợi ý cho từng bộ dữ liệu mẫu; người học sửa theo đề bài
     const SUGGESTED = {
@@ -219,14 +219,14 @@
       if (qs.get('mu0') && Number.isFinite(parseFloat(qs.get('mu0')))) $('ht-mu0').value = qs.get('mu0');
       if (['two', 'left', 'right'].includes(qs.get('tail'))) $('ht-tail').value = qs.get('tail');
       if (['0.01', '0.05', '0.10'].includes(qs.get('alpha'))) $('ht-alpha').value = qs.get('alpha');
-      const matchedLesson = Object.values(LENS_LESSONS).find((l) => l.id === qs.get('lesson'));
+      const matchedLesson = getMicroLesson(qs.get('lesson'));
       if (matchedLesson) {
         const banner = $('lens-context-banner');
         banner.hidden = false;
         banner.className = 'lens-return-banner';
         banner.innerHTML = `
-          <div><strong>Đang thực hành cho:</strong> ${escapeHtml(matchedLesson.badge)} — ${escapeHtml(matchedLesson.title)}</div>
-          <a class="btn btn-primary btn-sm" href="${escapeHtml(resolvePath(`student-dashboard.html#curriculum/${matchedLesson.chapterId}/lens`))}">← Quay lại bài học LENS</a>`;
+          <div><strong>Đang thực hành bước E cho:</strong> Bài ${escapeHtml(matchedLesson.code)} — ${escapeHtml(matchedLesson.title)}</div>
+          <a class="btn btn-primary btn-sm" href="${escapeHtml(resolvePath(`student-dashboard.html#curriculum/${matchedLesson.chapterId}/lens/${matchedLesson.id}/E`))}">← Quay lại đúng bước E</a>`;
       }
       run();
     }

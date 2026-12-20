@@ -13,15 +13,12 @@ function buildTasks(progress, db, next) {
   }
   if (next) {
     const s = chapterStatus(progress, next);
-    const unread = s.totalPages - s.viewedPages.length;
-    if (unread > 0) {
-      tasks.push({ href: `#curriculum/${next.id}`, title: `Đọc nốt ${unread} trang Chương ${next.id}`, note: next.title });
-    }
+    tasks.push({ href: `#curriculum/${next.id}/lens`, title: `Học hiểu sâu Chương ${next.id}`, note: next.title });
     if (s.correct < s.required) {
       tasks.push({
-        href: `#curriculum/${next.id}/practice`,
-        title: `Làm đúng thêm ${s.required - s.correct} câu Chương ${next.id}`,
-        note: next.id < db.chapters.length ? `Đủ ${s.required}/${s.total} câu là mở Chương ${next.id + 1}` : 'Hoàn thành chương cuối của giáo trình'
+        href: `#curriculum/${next.id}/exam`,
+        title: `Ôn thi & làm đúng thêm ${s.required - s.correct} câu Chương ${next.id}`,
+        note: next.id < db.chapters.length ? `Đủ ${s.required}/${s.total} câu gốc là mở Chương ${next.id + 1}` : 'Hoàn thành chương cuối của giáo trình'
       });
     }
   }
@@ -74,9 +71,9 @@ export function renderOverview(root, { user, db }) {
             <div><span>Thời gian đọc</span><strong>${Math.round(status.readingSeconds / 60)} phút</strong></div>
           </div>
           <div class="flex wrap gap-2">
-            <a class="btn btn-primary btn-lg" href="#curriculum/${next.id}/lens">Học theo LENS (Chương ${next.id})</a>
-            <a class="btn btn-secondary btn-lg" href="#curriculum/${next.id}/read">${status.viewedPages.length ? `Đọc PDF từ trang ${status.resumePage}` : 'Đọc giáo trình PDF'}</a>
-            <a class="btn btn-secondary btn-lg" href="./pages/student/student-formula-reference.html">Ôn thi &amp; công thức</a>
+            <a class="btn btn-primary btn-lg" href="#curriculum/${next.id}/lens">Học hiểu sâu (Chương ${next.id})</a>
+            <a class="btn btn-secondary btn-lg" href="#curriculum/${next.id}/exam">Ôn thi &amp; Kiểm tra</a>
+            <a class="btn btn-secondary btn-lg" href="./pages/student/student-formula-reference.html">Bảng công thức</a>
           </div>
           ${lensSummary.evaluatedQuestions > 0 ? `<p class="sv-hint mt-2">Minh chứng LENS: <strong>${lensSummary.independentCorrect}</strong> câu đúng độc lập, <strong>${lensSummary.hintedCorrect}</strong> đúng có gợi ý, <strong>${lensSummary.transferPassed}</strong> bài chuyển giao đạt.</p>` : ''}
           ${last && last.id !== next.id ? `<p class="sv-hint">Bài mở gần nhất: <a href="#curriculum/${last.id}">Chương ${last.id}, ${escapeHtml(last.shortTitle)}</a></p>` : ''}

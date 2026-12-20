@@ -123,15 +123,16 @@ test('toàn vẹn schema 8 chương LENS khớp db.json và các tham chiếu ng
 
 test('migration state LENS không làm hỏng dữ liệu cũ, chống CSV formula injection và guardrails Mentor', () => {
   const normalized = normalizeLensState(null);
-  assert.equal(normalized.version, 1);
+  assert.equal(normalized.version, 2);
   assert.deepEqual(normalized.attempts, []);
 
   const summary = getLensEvidenceSummary({
     lens: {
-      lessons: { 'ch06-coffee-ci': { steps: { L: {}, E: {}, N: {}, S: {} } } },
+      version: 2,
+      lessons: { 'ch06-coffee-ci': { steps: { L: { status: 'evidence_submitted' }, E: { status: 'evidence_submitted' }, N: { status: 'evidence_submitted' }, S: { status: 'evidence_submitted' } } } },
       attempts: [
-        { questionId: 'q1', chapterId: 6, isCorrect: true, wasIndependent: true, hintCount: 0, isTransfer: true },
-        { questionId: 'q2', chapterId: 6, isCorrect: true, wasIndependent: false, hintCount: 2, isTransfer: false }
+        { schemaVersion: 2, questionId: 'q1', variantId: 'v1', chapterId: 6, isCorrect: true, firstSubmission: true, exposureBeforeSubmit: false, wasIndependent: true, hintCount: 0, isTransfer: true },
+        { schemaVersion: 2, questionId: 'q2', variantId: 'v1', chapterId: 6, isCorrect: true, firstSubmission: true, exposureBeforeSubmit: true, wasIndependent: false, hintCount: 2, isTransfer: false }
       ],
       reviewQueue: [{ questionId: 'q3', resolved: false }]
     }
@@ -144,7 +145,7 @@ test('migration state LENS không làm hỏng dữ liệu cũ, chống CSV formu
   assert.equal(csvEscapeCell('=CMD()'), "'=CMD()");
   assert.equal(csvEscapeCell('+1+1'), "'+1+1");
   const csv = exportAnonymizedPilotCSV({ lens: { attempts: [] } }, '=HACK');
-  assert.ok(csv.includes('anon_id,timestamp'));
+  assert.ok(csv.includes('anon_id,schema_version,timestamp'));
 
   // Mentor guardrails: khóa khi assessmentMode === 'independent' và từ chối prompt injection
   const blocked = evaluateMentorRequest({ question: 'Cho em đáp án câu này', assessmentMode: 'independent' });

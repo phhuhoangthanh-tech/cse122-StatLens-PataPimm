@@ -79,7 +79,7 @@
     import { renderAppShell, renderKatexIn, escapeHtml } from './js/main.js';
     import { parseDatasetInput, computeConfidenceInterval } from './js/modules/calculator.js';
     import { renderDotPlot } from './js/modules/plots.js';
-    import { LENS_LESSONS } from './js/modules/lens-content.js';
+    import { getMicroLesson } from './js/modules/curriculum/registry.js';
 
     const user = requireRole(['student', 'lecturer', 'admin']);
     if (user) {
@@ -200,14 +200,14 @@
 
       const qs = new URLSearchParams(location.search);
       useSample(qs.get('ds'));
-      const matchedLesson = Object.values(LENS_LESSONS).find((l) => l.id === qs.get('lesson'));
+      const matchedLesson = getMicroLesson(qs.get('lesson'));
       if (matchedLesson) {
         const banner = $('lens-context-banner');
         banner.hidden = false;
         banner.className = 'lens-return-banner';
         banner.innerHTML = `
-          <div><strong>Đang thực hành cho:</strong> ${escapeHtml(matchedLesson.badge)} — ${escapeHtml(matchedLesson.title)}</div>
-          <a class="btn btn-primary btn-sm" href="${escapeHtml(resolvePath(`student-dashboard.html#curriculum/${matchedLesson.chapterId}/lens`))}">← Quay lại bài học LENS</a>`;
+          <div><strong>Đang thực hành bước E cho:</strong> Bài ${escapeHtml(matchedLesson.code)} — ${escapeHtml(matchedLesson.title)}</div>
+          <a class="btn btn-primary btn-sm" href="${escapeHtml(resolvePath(`student-dashboard.html#curriculum/${matchedLesson.chapterId}/lens/${matchedLesson.id}/E`))}">← Quay lại đúng bước E</a>`;
       }
       run();
     }

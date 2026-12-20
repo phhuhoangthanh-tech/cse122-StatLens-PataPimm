@@ -8,8 +8,29 @@ export const SOURCES = {
     id: 'gaise-2026',
     title: 'ASA — GAISE College Report 2026 & AI Guidelines',
     url: 'https://asacollegegaise.org/recommendations',
-    role: 'Khung khuyến nghị dạy học thống kê hiện đại: tư duy thống kê, dữ liệu có bối cảnh, công nghệ, học tập chủ động, đánh giá và AI có trách nhiệm.',
+    role: 'Khung khuyến nghị dạy học thống kê hiện đại: điều tra từ vấn đề–dữ liệu–phân tích–kết luận, hiểu khái niệm, công nghệ, học tập chủ động và AI có trách nhiệm.',
     limit: 'Hướng dẫn chuyên môn ngành thống kê, không phải bằng chứng thực nghiệm riêng cho LENS.'
+  },
+  'chi-wylie-2014': {
+    id: 'chi-wylie-2014',
+    title: 'Chi & Wylie (2014), ICAP Framework — Educational Psychologist',
+    url: 'https://doi.org/10.1080/00461520.2014.965823',
+    role: 'Phân biệt mức tương tác nhận thức (Thụ động → Chủ động thao tác → Tự kiến tạo giải thích → Đối thoại lập luận); định hướng E/N/S không dừng ở kéo slider.',
+    limit: 'Khung lý thuyết nhận thức; tương tác web không tự động đạt mức kiến tạo nếu thiếu nhiệm vụ giải thích.'
+  },
+  'ies-wwc-2007': {
+    id: 'ies-wwc-2007',
+    title: 'IES / What Works Clearinghouse (2007), Practice Guide',
+    url: 'https://ies.ed.gov/ncee/wwc/practiceguide/1',
+    role: 'Xen kẽ ví dụ mẫu (worked examples) với luyện tập giảm dần hỗ trợ, nối biểu diễn cụ thể–trừu tượng, câu hỏi giải thích sâu và ôn tập cách quãng.',
+    limit: 'Mức chứng cứ khác nhau theo từng khuyến nghị; cần kiểm chứng riêng trên sinh viên AI.'
+  },
+  'dunlosky-2013': {
+    id: 'dunlosky-2013',
+    title: 'Dunlosky et al. (2013), Psychological Science in the Public Interest',
+    url: 'https://doi.org/10.1177/1529100612453266',
+    role: 'Cơ sở cho luyện nhớ lại (retrieval practice) và ôn phân tán bằng biến thể mới thay vì đọc lại giáo trình thụ động.',
+    limit: 'Không chứng minh lịch 1–3–7 ngày là tối ưu phổ quát cho mọi người học.'
   },
   'freeman-2014': {
     id: 'freeman-2014',
@@ -215,6 +236,126 @@ export const MISCONCEPTIONS = {
       'Tương quan vs nhân quả: Hệ số r cao chỉ cho thấy hai biến cùng biến thiên tuyến tính.'
     ],
     nextAction: 'Thử nhập x ngoài miền ở OLS Mini-Lab Chương 8 để xem cảnh báo ngoại suy.'
+  },
+  'union-double-count': {
+    id: 'union-double-count',
+    label: 'Cộng P(A) + P(B) nhưng quên trừ phần giao P(A ∩ B)',
+    errorType: 'Sai công thức',
+    tutorTopicId: 'bayes',
+    chapterId: 1,
+    lessonId: 'ch01-addition',
+    diagnosis: 'Khi A và B có thể cùng xảy ra, phần giao A ∩ B bị đếm hai lần nếu chỉ cộng trực tiếp P(A) + P(B).',
+    hints: [
+      'Biểu diễn: Nhìn bảng 2×2 — ô A ∩ B vừa nằm trong tổng hàng A, vừa nằm trong tổng cột B.',
+      'Công thức: P(A ∪ B) = P(A) + P(B) − P(A ∩ B).',
+      'Kiểm tra hợp lý: Xác suất không bao giờ vượt quá 1.'
+    ],
+    nextAction: 'Mở bài 1.5 Quy tắc cộng để thao tác bảng 2×2 và làm biến thể mới.'
+  },
+  'de-morgan-negation': {
+    id: 'de-morgan-negation',
+    label: 'Phủ định sai hợp/giao theo luật De Morgan',
+    errorType: 'Sai công thức',
+    tutorTopicId: 'bayes',
+    chapterId: 1,
+    lessonId: 'ch01-event-algebra',
+    diagnosis: 'Phủ định của “A hoặc B” là “không A VÀ không B”: (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ, không phải Aᶜ ∪ Bᶜ.',
+    hints: [
+      'Ngôn ngữ tự nhiên: Để không có lỗi A lẫn lỗi B, cả hai lỗi đều phải vắng mặt đồng thời.',
+      'Kiểm tra bằng tập hợp: Chọn một phần tử chỉ thuộc A — nó nằm ngoài A ∪ B không?',
+      'Công thức: (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ và (A ∩ B)ᶜ = Aᶜ ∪ Bᶜ.'
+    ],
+    nextAction: 'Ôn bài 1.2 Phép toán biến cố & De Morgan và thử lại bài biến thể.'
+  },
+  'equiprobability-bias': {
+    id: 'equiprobability-bias',
+    label: 'Áp dụng công thức cổ điển 1/N khi các kết quả không đồng khả năng',
+    errorType: 'Sai điều kiện áp dụng',
+    tutorTopicId: 'bayes',
+    chapterId: 1,
+    lessonId: 'ch01-sample-space',
+    diagnosis: 'Công thức P(A) = |A|/|Ω| chỉ đúng khi mọi điểm mẫu trong Ω có xác suất như nhau.',
+    hints: [
+      'Kiểm tra cây xác suất: Nhân xác suất dọc theo từng nhánh xem các lá có bằng nhau không.',
+      'Ví dụ: Nhánh đồng xu (1/4) khác trọng số với nhánh xúc xắc (1/12).',
+      'Quy tắc: Luôn cộng trọng số pᵢ của các kết quả thuộc biến cố A.'
+    ],
+    nextAction: 'Mở bài 1.1 Không gian mẫu & 1.4 Mô hình xác suất để kiểm tra trọng số nhánh.'
+  },
+  'counting-order': {
+    id: 'counting-order',
+    label: 'Nhầm chỉnh hợp A(n,k) (có thứ tự) với tổ hợp C(n,k) (không thứ tự)',
+    errorType: 'Sai điều kiện áp dụng',
+    tutorTopicId: 'bayes',
+    chapterId: 1,
+    lessonId: 'ch01-counting',
+    diagnosis: 'Hoán đổi vị trí các phần tử có tạo ra phương án mới hay không quyết định dùng chỉnh hợp hay tổ hợp.',
+    hints: [
+      'Câu hỏi kiểm tra: Nhóm {An, Bình} có khác nhóm {Bình, An} không? Nếu giống nhau thì không tính thứ tự.',
+      'Nếu không tính thứ tự, phải chia cho k! để loại các cách xếp trùng.',
+      'Công thức: Chọn nhóm dùng C(n,k) = n!/(k!(n−k)!); phân vai/xếp hàng dùng A(n,k) = n!/(n−k)!.'
+    ],
+    nextAction: 'Mở bài 1.3 Quy tắc đếm để dùng cây quyết định thứ tự & hoàn lại.'
+  },
+  'conditional-denominator': {
+    id: 'conditional-denominator',
+    label: 'Chọn sai mẫu số trong xác suất có điều kiện P(A|B)',
+    errorType: 'Sai công thức',
+    tutorTopicId: 'bayes',
+    chapterId: 1,
+    lessonId: 'ch01-conditional',
+    diagnosis: 'Khi đã biết B xảy ra, không gian mẫu thu hẹp về đúng tập B nên mẫu số phải là P(B), không phải toàn bộ Ω hay P(A).',
+    hints: [
+      'Đọc kỹ vế sau dấu gạch đứng “|”: đó là điều kiện đã biết và là mẫu số.',
+      'Tử số là phần giao P(A ∩ B), mẫu số là P(B) (yêu cầu P(B) > 0).',
+      'Phân biệt P(A ∩ B) (mẫu số là toàn bộ N) với P(A|B) (mẫu số là số phần tử thuộc B).'
+    ],
+    nextAction: 'Mở bài 1.6 Xác suất có điều kiện để thao tác thu hẹp mẫu số trên bảng 2×2.'
+  },
+  'pmf-vs-pdf': {
+    id: 'pmf-vs-pdf',
+    label: 'Nhầm chiều cao hàm mật độ f(x) với xác suất P(X = x)',
+    errorType: 'Sai đọc biểu đồ',
+    tutorTopicId: 'z-score',
+    chapterId: 2,
+    lessonId: 'ch02-continuous',
+    diagnosis: 'Với BNN liên tục, xác suất là DIỆN TÍCH tích phân ∫ f(x)dx; giá trị mật độ f(x) có thể lớn hơn 1 và P(X = x) = 0.',
+    hints: [
+      'Khái niệm: Chiều cao f(x) có đơn vị nghịch đảo của x; nhân với bề rộng dx mới ra xác suất không đơn vị.',
+      'Ví dụ: Uniform(0; 0,5) có f(x) = 2 > 1 nhưng tổng diện tích 2 × 0,5 = 1.',
+      'Tính xác suất khoảng bằng F(b) − F(a) = ∫ₐᵇ f(x)dx.'
+    ],
+    nextAction: 'Mở bài 2.3 BNN liên tục, PDF & CDF để kéo cận tính diện tích.'
+  },
+  'paired-vs-independent': {
+    id: 'paired-vs-independent',
+    label: 'Áp dụng công thức hai mẫu độc lập cho dữ liệu ghép cặp (hoặc ngược lại)',
+    errorType: 'Sai điều kiện áp dụng',
+    tutorTopicId: 'kiem-dinh',
+    chapterId: 7,
+    lessonId: 'ch07-two-means',
+    diagnosis: 'Khi hai phép đo thực hiện trên cùng một đối tượng / cùng bộ đề test, chúng phụ thuộc theo cặp nên phải lấy hiệu Dᵢ = Xᵢ − Yᵢ rồi dùng t một mẫu.',
+    hints: [
+      'Kiểm tra thiết kế: Mỗi quan sát ở nhóm A có tương ứng 1-1 với một quan sát ở nhóm B không?',
+      'Nếu ghép cặp, tính hiệu từng cặp Dᵢ trước để loại bỏ nhiễu giữa các đối tượng.',
+      'Công thức độc lập SE = √(s₁²/n₁ + s₂²/n₂) bỏ qua hiệp phương sai giữa cặp.'
+    ],
+    nextAction: 'Mở bài 5.4 & 7.3 để so sánh thiết kế ghép cặp và hai mẫu độc lập.'
+  },
+  'mean-vs-prediction-interval': {
+    id: 'mean-vs-prediction-interval',
+    label: 'Nhầm khoảng tin cậy trung bình E(Y|x₀) với khoảng dự đoán một quan sát mới Y₀',
+    errorType: 'Sai điều kiện áp dụng',
+    tutorTopicId: 'hoi-quy',
+    chapterId: 8,
+    lessonId: 'ch08-intervals',
+    diagnosis: 'Dự đoán một quan sát cá lẻ mới Y₀ có thêm phương sai nhiễu ngẫu nhiên ε (số hạng “+ 1” dưới căn) nên khoảng dự đoán PI luôn rộng hơn CI trung bình.',
+    hints: [
+      'Phân biệt câu hỏi: “trung bình nhiều lần chạy tại x₀” (CI) vs “thời gian của một lần chạy mới cụ thể” (PI).',
+      'Công thức: SE_CI = s√(1/n + (x₀−x̄)²/Sxx), còn SE_PI = s√(1 + 1/n + (x₀−x̄)²/Sxx).',
+      'Khi n → ∞, CI co về 0 nhưng PI vẫn giữ độ rộng tối thiểu do nhiễu cá thể.'
+    ],
+    nextAction: 'Mở bài 8.6 CI trung bình vs Khoảng dự đoán PI để so sánh trực quan.'
   }
 };
 

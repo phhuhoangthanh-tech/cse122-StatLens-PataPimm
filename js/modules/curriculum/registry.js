@@ -1,0 +1,80 @@
+/**
+ * StatLens Deep Curriculum V4.0 Unified Registry (js/modules/curriculum/registry.js)
+ * Kết nối toàn bộ 8 chương (42 micro-lessons + 8 checkpoints/capstones = 50 đơn vị nội dung),
+ * hỗ trợ cả chế độ Học hiểu sâu (deep) lẫn Ôn thi (exam) từ cùng nguồn chân lý duy nhất.
+ */
+
+import { CH01_TO_CH04 } from './ch01-ch04.js';
+import { CH05_TO_CH08 } from './ch05-ch08.js';
+
+export const CHAPTER_PLANS = {
+  ...CH01_TO_CH04,
+  ...CH05_TO_CH08
+};
+
+export const LEGACY_LESSON_ALIAS = {
+  'ch01-prob-bayes-intro': { chapterId: 1, lessonId: 'ch01-conditional' },
+  'ch02-ai-spam-bayes': { chapterId: 2, lessonId: 'ch02-bayes' },
+  'ch03-risk-variance': { chapterId: 3, lessonId: 'ch03-variance' },
+  'ch04-coffee-normal': { chapterId: 4, lessonId: 'ch04-normal' },
+  'ch05-coffee-sampling-clt': { chapterId: 5, lessonId: 'ch05-clt' },
+  'ch06-coffee-ci': { chapterId: 6, lessonId: 'ch06-mean-ci' },
+  'ch07-coffee-hypothesis': { chapterId: 7, lessonId: 'ch07-one-mean' },
+  'ch08-ols-training-time': { chapterId: 8, lessonId: 'ch08-ols' }
+};
+
+export const MICRO_LESSONS_BY_ID = {};
+Object.values(CHAPTER_PLANS).forEach((plan) => {
+  plan.lessons.forEach((lesson) => {
+    MICRO_LESSONS_BY_ID[lesson.id] = lesson;
+  });
+});
+
+export function getChapterPlan(chapterId) {
+  return CHAPTER_PLANS[Number(chapterId)] || null;
+}
+
+export function getMicroLesson(lessonId) {
+  if (!lessonId) return null;
+  if (MICRO_LESSONS_BY_ID[lessonId]) return MICRO_LESSONS_BY_ID[lessonId];
+  const alias = LEGACY_LESSON_ALIAS[lessonId];
+  return alias ? MICRO_LESSONS_BY_ID[alias.lessonId] || null : null;
+}
+
+export function getChapterMicroLessons(chapterId) {
+  return getChapterPlan(chapterId)?.lessons || [];
+}
+
+/** Đề ôn tập tích hợp toàn khóa (lấy mỗi chương 1 biến thể tươi độc lập từ checkpoint). */
+export function getFullCourseMockExam() {
+  const items = [];
+  for (let ch = 1; ch <= 8; ch++) {
+    const plan = CHAPTER_PLANS[ch];
+    if (plan?.checkpoint?.items?.[0]) {
+      items.push({
+        ...plan.checkpoint.items[0],
+        id: `mock-full-ch${ch}`,
+        variantId: 'mock-v1',
+        chapterId: ch,
+        chapterCode: plan.code
+      });
+    }
+  }
+  return items;
+}
+
+/** Thống kê tổng số đơn vị nội dung (micro-lessons + checkpoints) toàn bộ 8 chương. */
+export function getCurriculumStats() {
+  let lessons = 0;
+  let checkpoints = 0;
+  const perChapter = {};
+  for (let ch = 1; ch <= 8; ch++) {
+    const plan = CHAPTER_PLANS[ch];
+    const lCount = plan?.lessons?.length || 0;
+    const cCount = plan?.checkpoint ? 1 : 0;
+    lessons += lCount;
+    checkpoints += cCount;
+    perChapter[ch] = { lessons: lCount, checkpoints: cCount, total: lCount + cCount };
+  }
+  return { lessons, checkpoints, totalUnits: lessons + checkpoints, perChapter };
+}
