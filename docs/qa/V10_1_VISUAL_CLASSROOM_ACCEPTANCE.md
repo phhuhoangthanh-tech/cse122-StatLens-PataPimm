@@ -2,7 +2,7 @@
 
 Trạng thái: **PARTIAL** (chưa đạt PRODUCT_LOCAL_FULL). Public: **NOT_RUN** (chưa push). Nghiên cứu người học: **RESEARCH_NOT_RUN**.
 
-Nền: nhánh `dev`, đợt 1 là commit `9784050`; đợt 2 (nghiệm thu) đang ở working tree, chưa commit. Chi tiết từng bài và từng ô: [v10_1_lesson_matrix.json](v10_1_lesson_matrix.json).
+Nền: nhánh `dev`, đợt 1 là commit `9784050`; đợt 2 (nghiệm thu) là commit `efb6fd2`. Chi tiết từng bài và từng ô: [v10_1_lesson_matrix.json](v10_1_lesson_matrix.json).
 
 ## Ba giá trị khác biệt: đã chứng minh được gì
 | Giá trị | Minh chứng kỹ thuật đã chạy | Chưa chứng minh |
