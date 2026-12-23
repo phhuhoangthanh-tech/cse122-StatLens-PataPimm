@@ -306,3 +306,147 @@ pair('ch07-ab', 's75',
       pick('read', 'Đánh giá', ['Có ý nghĩa thống kê nhưng dưới ngưỡng thực tiễn', 'Không có ý nghĩa thống kê', 'Đạt ngưỡng triển khai'], 'Có ý nghĩa thống kê nhưng dưới ngưỡng thực tiễn', ''),
       pick('peek', 'Xem p mỗi ngày và dừng ngay khi p < 0,05 (không hiệu chỉnh) sẽ', ['Giữ nguyên sai lầm loại I', 'Làm tăng sai lầm loại I'], 'Làm tăng sai lầm loại I', 'misread-pvalue')],
     'Tăng 0,15 điểm phần trăm, z ≈ 2,35: có ý nghĩa thống kê nhưng nhỏ hơn 0,3 điểm yêu cầu. Dừng sớm tùy ý làm tăng sai lầm loại I.']);
+
+/* ---------- CH01, CH02, CH08 còn lại ---------- */
+const tag = (m, fields) => fields.map((f) => ({ ...f, misconceptionId: f.misconceptionId || m }));
+const tagged = (lessonId, code, m, s2, s3) => pair(lessonId, code, [s2[0], tag(m, s2[1]), s2[2]], [s3[0], tag(m, s3[1]), s3[2]]);
+const YN = ['Có', 'Không'];
+
+tagged('ch01-sample-space', 's11', 'equiprobability-bias',
+  ['cửa hàng có 70% đơn trả trực tuyến (trong đó 10% bị hủy) và 30% trả khi nhận (25% bị hủy). Tự lập sơ đồ cây cho một đơn ngẫu nhiên.',
+    [n4('leaves', 'Số lá của cây', 4, 0), n4('leaf', 'P(trả khi nhận và bị hủy)', 0.075), n4('cancel', 'P(đơn bị hủy)', 0.145), n4('ok', 'P(trả trực tuyến và không hủy)', 0.63)],
+    'Bốn lá: 0,07; 0,63; 0,075; 0,225 (tổng 1). P(hủy) = 0,07 + 0,075 = 0,145.'],
+  ['kiểm tra một linh kiện tối đa 3 lần, dừng ngay khi đạt. Mỗi lần đạt với xác suất 0,8, độc lập. Kết quả là chuỗi đạt/hỏng đã quan sát.',
+    [n4('size', 'Số điểm mẫu của Ω', 4, 0), n4('second', 'P(dừng đúng ở lần thứ 2)', 0.16), n4('fail', 'P(hỏng cả 3 lần)', 0.008), n4('pass', 'P(cuối cùng đạt)', 0.992),
+      pick('eq', 'Các điểm mẫu có đồng khả năng không?', YN, 'Không', '')],
+    'Ω = {Đ, HĐ, HHĐ, HHH} với xác suất 0,8; 0,16; 0,032; 0,008: không đồng khả năng nên không được đếm rồi chia 4.']);
+
+tagged('ch01-event-algebra', 's12', 'union-double-count',
+  ['600 đơn hàng: 150 giao trễ (T), 90 bị hỏng (H), 30 bị cả hai.',
+    [n4('u', 'Số đơn thuộc T ∪ H', 210, 0), n4('none', 'Số đơn thuộc Tᶜ ∩ Hᶜ', 390, 0, 'de-morgan-negation'), n4('one', 'Số đơn bị đúng một lỗi', 180, 0),
+      pick('dm', '(T ∪ H)ᶜ bằng', ['Tᶜ ∪ Hᶜ', 'Tᶜ ∩ Hᶜ'], 'Tᶜ ∩ Hᶜ', 'de-morgan-negation')],
+    'T ∪ H = 150 + 90 − 30 = 210; không lỗi nào 390; đúng một lỗi = 120 + 60 = 180.'],
+  ['200 người dùng và ba tính năng: |A| = 90, |B| = 80, |C| = 70, |AB| = 30, |AC| = 25, |BC| = 20, |ABC| = 10.',
+    [n4('u', 'Số người dùng ít nhất một tính năng', 175, 0), n4('none', 'Số người không dùng tính năng nào', 25, 0), n4('onlya', 'Số người chỉ dùng A', 45, 0), n4('notall', 'Số người KHÔNG dùng đồng thời cả ba', 190, 0, 'de-morgan-negation'),
+      pick('dm', 'Phủ định của "dùng cả ba" là', ['Không dùng tính năng nào', 'Thiếu ít nhất một trong ba'], 'Thiếu ít nhất một trong ba', 'de-morgan-negation')],
+    'Bù trừ: 240 − 75 + 10 = 175; không dùng gì 25; chỉ A = 90 − 30 − 25 + 10 = 45; không đồng thời cả ba = 200 − 10 = 190.']);
+
+tagged('ch01-counting', 's13', 'counting-order',
+  ['nhóm có 8 người. Đếm: (a) cách chọn 1 trưởng và 1 phó; (b) cách chọn ban 2 người không phân vai; (c) số mã 3 chữ số (0–9, được lặp).',
+    [n4('a', '(a) Trưởng và phó', 56, 0), n4('b', '(b) Ban 2 người', 28, 0), n4('c', '(c) Số mã', 1000, 0), pick('ord', 'Trường hợp nào KHÔNG xét thứ tự?', ['(a)', '(b)', '(c)'], '(b)', '')],
+    '(a) 8·7 = 56; (b) 56/2 = 28; (c) 10³ = 1000.'],
+  ['nhóm gồm 4 nam và 3 nữ. Lập ban 3 người; sau đó chia 6 người khác vào 3 nhóm, mỗi nhóm 2 người.',
+    [n4('atleast', 'Số ban có ít nhất 1 nữ', 31, 0), n4('one', 'Số ban có đúng 1 nữ', 18, 0), n4('lab', 'Số cách chia 6 người vào 3 nhóm CÓ tên', 90, 0), n4('unlab', 'Số cách chia khi 3 nhóm KHÔNG có tên', 15, 0)],
+    'C(7,3) − C(4,3) = 31; đúng 1 nữ: 3·C(4,2) = 18; có nhãn 6!/(2!)³ = 90; bỏ nhãn chia 3! được 15.']);
+
+tagged('ch01-probability-model', 's14', 'equiprobability-bias',
+  ['250 phiếu hỗ trợ: 150 loại A, 70 loại B, 30 loại C.',
+    [n4('a', 'Tần suất loại A', 0.6), n4('b', 'Tần suất loại B', 0.28), n4('notA', 'Tần suất không phải A', 0.4), pick('truth', 'Đây có phải xác suất thật của phiếu tương lai?', ['Đúng là xác suất thật', 'Chỉ là ước lượng từ mẫu'], 'Chỉ là ước lượng từ mẫu', 'sample-vs-model')],
+    'Tần suất 0,6; 0,28; 0,12 (tổng 1). Đó là ước lượng, có thể đổi khi dữ liệu đổi.'],
+  ['một con xúc xắc lệch có xác suất mỗi mặt tỷ lệ với số trên mặt đó (mặt k có xác suất ck).',
+    [n4('c', 'Hằng số c', 1 / 21, 0.0005), n4('even', 'P(mặt chẵn)', 12 / 21), n4('high', 'P(mặt ≥ 5)', 11 / 21), pick('eq', 'Có được dùng "số trường hợp thuận lợi / 6"?', YN, 'Không', '')],
+    'Tổng ck = 21c = 1 ⇒ c = 1/21; P(chẵn) = 12/21; P(≥5) = 11/21.']);
+
+tagged('ch01-addition', 's15', 'union-double-count',
+  ['P(A) = 0,45, P(B) = 0,30, P(A ∩ B) = 0,12.',
+    [n4('u', 'P(ít nhất một)', 0.63), n4('none', 'P(không biến cố nào)', 0.37), n4('one', 'P(đúng một)', 0.51)],
+    'P(A∪B) = 0,63; không cái nào 0,37; đúng một = 0,63 − 0,12 = 0,51.'],
+  ['chỉ biết P(A) = 0,7 và P(B) = 0,6. Sau đó bổ sung P(A ∪ B) = 0,9.',
+    [pick('know', 'Với riêng P(A), P(B) có tính được P(A ∪ B)?', ['Được', 'Chưa đủ dữ kiện'], 'Chưa đủ dữ kiện', ''), n4('min', 'Giá trị nhỏ nhất có thể của P(A ∩ B)', 0.3), n4('max', 'Giá trị lớn nhất có thể của P(A ∩ B)', 0.6),
+      n4('both', 'P(A ∩ B) sau khi bổ sung', 0.4), n4('one', 'P(đúng một) sau khi bổ sung', 0.5)],
+    'P(A∩B) ≥ 0,7 + 0,6 − 1 = 0,3 và ≤ 0,6. Với hợp 0,9: giao = 0,4, đúng một = 0,5.']);
+
+tagged('ch01-independence', 's17', 'mutually-exclusive-vs-independent',
+  ['hộp có 8 chip gồm 5 tốt, 3 lỗi. Lấy 2 chip, xét cả hai cách lấy.',
+    [n4('wo', 'P(cả hai tốt), không hoàn lại', 20 / 56, 0.001, 'conditional-denominator'), n4('wr', 'P(cả hai tốt), có hoàn lại', 25 / 64), n4('any', 'P(ít nhất một lỗi), không hoàn lại', 1 - 20 / 56)],
+    'Không hoàn lại: 5/8·4/7 ≈ 0,3571; có hoàn lại: (5/8)² ≈ 0,3906; ít nhất một lỗi ≈ 0,6429.'],
+  ['(1) P(A) = 0,4; P(B) = 0,5; P(A∩B) = 0,2. (2) P(C) = 0,3; P(D) = 0,4; C, D không thể cùng xảy ra. (3) Ba máy chủ hỏng độc lập với xác suất 0,05; 0,1; 0,2.',
+    [pick('ab', 'A và B', ['Độc lập', 'Phụ thuộc'], 'Độc lập', ''), pick('cd', 'C và D', ['Xung khắc nên độc lập', 'Xung khắc và không độc lập'], 'Xung khắc và không độc lập', ''),
+      n4('up', 'P(ít nhất một máy hoạt động)', 0.999, 0.0004), n4('all', 'P(cả ba hoạt động)', 0.684)],
+    '0,4·0,5 = 0,2 nên độc lập. C∩D = ∅ nhưng P(C)P(D) = 0,12 ≠ 0. 1 − 0,05·0,1·0,2 = 0,999; 0,95·0,9·0,8 = 0,684.']);
+
+tagged('ch01-total-prob-bridge', 's18', 'bayes-inversion',
+  ['ba nhà cung cấp giao 50%, 30%, 20% linh kiện với tỷ lệ lỗi 2%, 3%, 5%.',
+    [n4('all', 'Tỷ lệ lỗi chung', 0.029, 0.0005), n4('c3', 'P(từ nhà 3 và lỗi)', 0.01, 0.0005), n4('post', 'P(từ nhà 3 | lỗi)', 0.01 / 0.029)],
+    'P(lỗi) = 0,01 + 0,009 + 0,01 = 0,029; trong số lỗi, nhà 3 chiếm 0,01/0,029 ≈ 0,345.'],
+  ['báo cáo đầu chia khách thành ba nhóm 40%, 35%, 30%. Sau khi sửa còn 40%, 35%, 25%. Tỷ lệ phàn nàn chung là 8%, hai nhóm đầu là 6% và 10%.',
+    [pick('part', 'Ba nhóm 40%, 35%, 30% có là phân hoạch không?', YN, 'Không', ''), n4('known', 'Phần xác suất chung do hai nhóm đầu đóng góp', 0.059, 0.0005), n4('third', 'Tỷ lệ phàn nàn của nhóm thứ ba', 0.084)],
+    'Tổng 105% nên chồng lấn hoặc sai. 0,4·0,06 + 0,35·0,1 = 0,059; (0,08 − 0,059)/0,25 = 0,084.']);
+
+tagged('ch02-discrete', 's22', 'pmf-vs-pdf',
+  ['X ∈ {0, 1, 2, 3} với p(x) = k(x + 1).',
+    [n4('k', 'k', 0.1), n4('f1', 'F(1)', 0.3), n4('f25', 'F(2,5)', 0.6), n4('ge', 'P(X ≥ 2)', 0.7)],
+    'Tổng k(1+2+3+4) = 1 ⇒ k = 0,1; F(1) = 0,3; F(2,5) = F(2) = 0,6; P(X≥2) = 0,7.'],
+  ['CDF của X: F(x) = 0 khi x < 1; 0,2 khi 1 ≤ x < 3; 0,7 khi 3 ≤ x < 6; 1 khi x ≥ 6. Tự khôi phục PMF.',
+    [n4('p3', 'P(X = 3)', 0.5), n4('p6', 'P(X = 6)', 0.3), n4('p4', 'P(X = 4)', 0), n4('int', 'P(1 < X ≤ 6)', 0.8), n4('f5', 'F(5)', 0.7)],
+    'Bước nhảy: p(1) = 0,2; p(3) = 0,5; p(6) = 0,3. P(1<X≤6) = F(6) − F(1) = 0,8.']);
+
+tagged('ch02-continuous', 's23', 'pmf-vs-pdf',
+  ['X có mật độ f(x) = cx trên [0; 4], ngoài đoạn bằng 0.',
+    [n4('c', 'c', 0.125), n4('f2', 'F(2)', 0.25), n4('mid', 'P(1 ≤ X ≤ 3)', 0.5), n4('point', 'P(X = 2)', 0)],
+    'c·4²/2 = 1 ⇒ c = 1/8; F(x) = x²/16; P(1≤X≤3) = 0,5; xác suất tại một điểm bằng 0.'],
+  ['thời gian chờ T (phút) có mật độ f(t) = 2e^(−2t), t ≥ 0. Cho e^(−2) ≈ 0,1353; ln 2 ≈ 0,6931.',
+    [pick('big', 'f(0) = 2 > 1: mật độ này có hợp lệ?', ['Hợp lệ', 'Không hợp lệ'], 'Hợp lệ', ''), n4('tail', 'P(T > 1)', 0.1353), n4('med', 'Trung vị của T (phút)', 0.3466, 0.002)],
+    'Mật độ không phải xác suất nên được phép lớn hơn 1. P(T>1) = e^(−2); trung vị ln 2/2 ≈ 0,3466.']);
+
+tagged('ch02-joint', 's24', 'conditional-denominator',
+  ['bảng đồng thời của X ∈ {0,1} và Y ∈ {0,1,2}. Hàng X = 0: 0,10; 0,20; 0,10. Hàng X = 1: 0,15; 0,25; k.',
+    [n4('k', 'k', 0.2), n4('px', 'P(X = 1)', 0.6), n4('py', 'P(Y = 2)', 0.3), n4('sum', 'P(X + Y = 2)', 0.35)],
+    'Tổng bằng 1 ⇒ k = 0,2; biên X=1 là 0,6; biên Y=2 là 0,3; X+Y=2 gồm (0,2) và (1,1) = 0,35.'],
+  ['(X, Y) có mật độ đều f = c trên tam giác x ≥ 0, y ≥ 0, x + y ≤ 2.',
+    [n4('c', 'c', 0.5), n4('fx', 'Mật độ biên f_X(1)', 0.5), n4('p', 'P(X ≤ 1)', 0.75), pick('ind', 'X và Y có độc lập không?', YN, 'Không', '')],
+    'Diện tích 2 ⇒ c = 1/2; f_X(x) = (2−x)/2; P(X≤1) = 0,75. Miền tam giác nên biết X giới hạn Y: không độc lập.']);
+
+tagged('ch02-conditional-rv', 's25', 'conditional-denominator',
+  ['P(X=0,Y=0) = 0,2; P(0,1) = 0,3; P(1,0) = 0,1; P(1,1) = 0,4.',
+    [n4('a', 'P(Y = 1 | X = 1)', 0.8), n4('b', 'P(X = 1 | Y = 1)', 4 / 7), n4('prod', 'P(X=1)·P(Y=1)', 0.35), pick('ind', 'Kết luận', ['Độc lập', 'Phụ thuộc'], 'Phụ thuộc', '')],
+    'P(X=1) = 0,5; P(Y=1) = 0,7; tích 0,35 khác P(1,1) = 0,4 nên phụ thuộc.'],
+  ['(X, Y) có mật độ f(x, y) = 4xy trên hình vuông [0;1] × [0;1].',
+    [n4('fx', 'Mật độ biên f_X(0,5)', 1), n4('cond', 'Mật độ có điều kiện f_{Y|X}(0,5 | 0,3)', 1), n4('p', 'P(X ≤ 0,5 và Y ≤ 0,5)', 0.0625), pick('ind', 'X và Y', ['Độc lập', 'Phụ thuộc'], 'Độc lập', '')],
+    'f_X(x) = 2x, f_Y(y) = 2y, tích bằng 4xy trên miền tích nên độc lập; f_{Y|X}(y|x) = 2y.']);
+
+tagged('ch08-scatter', 's81', 'extrapolation-causation',
+  ['chi quảng cáo x (triệu) và số đơn y (trăm) của 5 tuần: (1;3), (2;5), (3;7), (4;9), (5;30).',
+    [pick('x', 'Biến giải thích trong câu hỏi "chi quảng cáo dự đoán số đơn"', ['Số đơn', 'Chi quảng cáo'], 'Chi quảng cáo', ''), n4('b1', 'Hệ số góc OLS khi giữ cả 5 điểm', 5.8, 0.01), n4('b0', 'Hệ số góc khi bỏ điểm (5;30)', 2, 0.01),
+      pick('cause', 'Dữ liệu quan sát này chứng minh quảng cáo gây tăng đơn?', YN, 'Không', '')],
+    'Một điểm ngoại lai đổi hệ số góc từ 2 lên 5,8. Cần tìm hiểu tuần đó trước khi giữ hay bỏ; tương quan không chứng minh nhân quả.'],
+  ['(1;4), (2;1), (3;0), (4;1), (5;4).',
+    [n4('b', 'Hệ số góc OLS', 0), n4('a', 'Tung độ gốc', 2), pick('rel', 'Kết luận đúng', ['x và y không liên quan', 'Có quan hệ rõ nhưng không tuyến tính'], 'Có quan hệ rõ nhưng không tuyến tính', '')],
+    'Sxy = 0 nên b = 0, a = ȳ = 2; nhưng y = (x − 3)²: hãy vẽ scatter trước khi fit.']);
+
+tagged('ch08-diagnostics', 's83', 'extrapolation-causation',
+  ['dữ liệu (1;2), (2;5), (3;4), (4;7). Tự fit OLS rồi phân tích phần dư.',
+    [n4('b', 'b', 1.4), n4('sse', 'SSE', 3.2, 0.01), n4('sst', 'SST', 13, 0.01), n4('r2', 'R²', 1 - 3.2 / 13), n4('s2', 's²', 1.6, 0.01, 'wrong-df-n')],
+    'a = 1, b = 1,4; phần dư −0,4; 1,2; −1,2; 0,4 ⇒ SSE = 3,2; SST = 13; R² ≈ 0,754; s² = SSE/2 = 1,6.'],
+  ['dữ liệu (1;1), (2;4), (3;9), (4;16), (5;25) được fit bằng đường thẳng.',
+    [n4('b', 'b', 6, 0.01), n4('a', 'a', -7, 0.01), n4('sse', 'SSE', 14, 0.01), n4('r2', 'R²', 1 - 14 / 374, 0.002),
+      pick('read', 'Phần dư 2; −1; −2; −1; 2 cho thấy', ['Mô hình tốt vì R² cao', 'Dạng đường thẳng sai dù R² cao'], 'Dạng đường thẳng sai dù R² cao', '')],
+    'R² ≈ 0,963 nhưng phần dư có hình chữ U: quan hệ cong.']);
+
+tagged('ch08-transform', 's84', 'extrapolation-causation',
+  ['ba quan sát (x; y) = (1; 3), (2; 12), (4; 48) nghi theo y = A·x^b.',
+    [pick('t', 'Phép biến đổi làm tuyến tính', ['ln y theo x', 'ln y theo ln x', 'y theo ln x'], 'ln y theo ln x', ''), n4('b', 'b', 2, 0.01), n4('a', 'A', 3, 0.01), n4('pred', 'Dự đoán y tại x = 3', 27, 0.1)],
+    'ln y = ln A + b ln x; x gấp đôi thì y gấp 4 nên b = 2, A = 3; y(3) = 27.'],
+  ['fit được ln ŷ = 0,5 + 0,2t. Cho e^(0,2) ≈ 1,2214; e^(0,5) ≈ 1,6487; e^(1,5) ≈ 4,4817.',
+    [n4('pred', 'ŷ tại t = 5 (thang gốc)', 4.4817, 0.01), n4('a', 'Hệ số A trong y = A·e^(bt)', 1.6487, 0.002), n4('g', 'Mức tăng tương đối mỗi đơn vị t', 0.2214, 0.002),
+      pick('neg', 'Nếu có quan sát y = 0 thì', ['Vẫn lấy ln bình thường', 'Không lấy ln được, phải xem lại mô hình'], 'Không lấy ln được, phải xem lại mô hình', '')],
+    'Trở lại thang gốc bằng mũ: ŷ = e^(1,5); A = e^(0,5); mỗi đơn vị t nhân 1,2214. ln 0 không xác định.']);
+
+tagged('ch08-coefficient-inference', 's85', 'wrong-df-n',
+  ['n = 12, b = 1,5, s = 2, Sxx = 100. Cho t₀,₉₇₅(10) = 2,228.',
+    [n4('se', 'SE(b)', 0.2), n4('t', 't cho H₀: β₁ = 0', 7.5, 0.01), n4('df', 'df', 10, 0), n4('lo', 'Cận dưới KTC 95%', 1.0544, 0.002), n4('hi', 'Cận trên KTC 95%', 1.9456, 0.002)],
+    'SE = 2/√100 = 0,2; t = 7,5; df = n − 2 = 10; 1,5 ± 0,4456.'],
+  ['nghiên cứu quan sát n = 6 cho b = 0,4, SE(b) = 0,25. Cho t₀,₉₇₅(4) = 2,776; t₀,₉₇₅(5) = 2,571.',
+    [n4('t', 't', 1.6, 0.01), n4('lo', 'Cận dưới KTC 95%', -0.294, 0.002), n4('hi', 'Cận trên KTC 95%', 1.094, 0.002),
+      pick('d', 'Kết luận ở α = 0,05', ['Đã chứng minh β₁ = 0', 'Chưa đủ bằng chứng β₁ ≠ 0'], 'Chưa đủ bằng chứng β₁ ≠ 0', 'accept-h0-fallacy'),
+      pick('cause', 'Nếu β₁ có ý nghĩa, có kết luận được x GÂY RA y?', YN, 'Không', 'extrapolation-causation')],
+    'df = 4: 0,4 ± 0,694 chứa 0. Không bác bỏ không có nghĩa β₁ = 0; dữ liệu quan sát không cho nhân quả.']);
+
+tagged('ch08-intervals', 's86', 'mean-vs-prediction-interval',
+  ['n = 10, x̄ = 5, Sxx = 40, s = 2, ŷ = 3 + 1,2x, x₀ = 7. Cho t₀,₉₇₅(8) = 2,306.',
+    [n4('y', 'ŷ tại x₀', 11.4, 0.01), n4('sem', 'SE cho trung bình E(Y|x₀)', 2 * Math.sqrt(0.2), 0.002), n4('sep', 'SE cho một quan sát mới', 2 * Math.sqrt(1.2), 0.002), n4('half', 'Nửa độ rộng khoảng dự đoán 95%', 2.306 * 2 * Math.sqrt(1.2), 0.01)],
+    '1/n + (x₀−x̄)²/Sxx = 0,2: SE trung bình = 2√0,2; SE dự đoán = 2√1,2; nửa PI ≈ 5,05.'],
+  ['cùng mô hình (n = 10, x̄ = 5, Sxx = 40, s = 2, t = 2,306), dữ liệu x nằm trong [1; 9]. Khách cần khoảng cho MỘT lô mới tại x = 5; người khác muốn dự đoán tại x = 20.',
+    [pick('which', 'Khoảng cần dùng cho một lô mới', ['Khoảng tin cậy trung bình (CI)', 'Khoảng dự đoán (PI)'], 'Khoảng dự đoán (PI)', ''), n4('ci', 'Nửa độ rộng CI tại x = 5', 2.306 * 2 * Math.sqrt(0.1), 0.01), n4('pi', 'Nửa độ rộng PI tại x = 5', 2.306 * 2 * Math.sqrt(1.1), 0.01),
+      pick('far', 'Dự đoán tại x = 20', ['Dùng bình thường', 'Là ngoại suy, không đáng tin'], 'Là ngoại suy, không đáng tin', 'extrapolation-causation')],
+    'Tại x̄: CI ≈ 1,46, PI ≈ 4,84. PI rộng hơn vì thêm dao động của cá thể; x = 20 ngoài miền dữ liệu.']);
