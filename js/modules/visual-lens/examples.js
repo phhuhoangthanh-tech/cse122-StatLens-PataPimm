@@ -68,7 +68,7 @@ const DRAW = {
       const sx = (v) => 60 + v * 300; const sy = (v) => 320 - v * 300;
       const slices = [...ctx.on].map((k) => k.split(':')).map(([axis, raw]) => {
         const v = Number(raw);
-        if (axis === 'x') return `<line x1="${sx(v)}" y1="${sy(0)}" x2="${sx(v)}" y2="${sy(v)}" class="vl-line-c ex-thick"/>${txt(sx(v), sy(0) + 16, `x = ${num(v)}`)}`;
+        if (axis === 'x') return `<line x1="${sx(v)}" y1="${sy(0)}" x2="${sx(v)}" y2="${sy(v)}" class="vl-line-c ex-thick"/>${txt(sx(v), sy(0) + 16, `x = ${num(v)}`, v > 0.9 ? 'end' : 'middle')}`;
         if (axis === 'y') return `<line x1="${sx(v)}" y1="${sy(v)}" x2="${sx(1)}" y2="${sy(v)}" class="vl-line-c ex-thick"/>${txt(sx(0) - 6, sy(v) + 4, `y = ${num(v)}`, 'end')}`;
         return '';
       }).join('');
@@ -88,19 +88,27 @@ const DRAW = {
     const inner = [...new Set([...(kind === 'normal' ? [params[0]] : kind === 't' ? [0] : []), ...ranges.flat()])];
     // Bỏ nhãn đầu trục khi quá sát một mốc đang nói tới, tránh chữ đè nhau.
     const marks = [...new Set([...[lo, hi].filter((end) => !inner.some((v) => v !== end && Math.abs(sx(v) - sx(end)) < 48)), ...inner])];
+    marks.sort((a, b) => a - b);
+    const row = marks.reduce((rows, v, i) => [...rows, i && sx(v) - sx(marks[i - 1]) < 48 && rows[i - 1] === 198 ? 174 : 198], []);
     return svg(560, 215, `${label}. Đường mật độ${ranges.map(([a, b]) => `, tô từ ${num(a)} đến ${num(b)}`).join('')}`,
       `${ranges.map(([a, b]) => `<path d="${path(a, b)}L${sx(b)},180L${sx(a)},180Z" class="vl-shade-c"/>`).join('')}
       <path d="${path(lo, hi)}" class="vl-line-a"/><line x1="20" y1="180" x2="540" y2="180" class="vl-axis"/>
-      ${marks.map((v) => `<line x1="${sx(v)}" y1="180" x2="${sx(v)}" y2="185" class="vl-axis"/>${txt(sx(v), 198, num(v, 2))}`).join('')}${txt(280, 212, label, 'middle', 'vl-val')}`);
+      ${marks.map((v, i) => `<line x1="${sx(v)}" y1="180" x2="${sx(v)}" y2="185" class="vl-axis"/>${txt(sx(v), row[i], num(v, 2))}`).join('')}${txt(280, 212, label, 'middle', 'vl-val')}`);
   },
 
   P: ([, points, lines, extra], ctx) => {
     const xs = points.map(([x]) => x); const ys = points.map(([, y]) => y);
     const pad = (a, b) => [a - (b - a || 1) * 0.12, b + (b - a || 1) * 0.12];
-    const [x0, x1] = pad(Math.min(...xs), Math.max(...xs));
+    // Một giá trị x duy nhất: nới ±20% để đường có độ dốc thật, không phóng to phần dư nhỏ.
+    const lone = Math.min(...xs) === Math.max(...xs);
+    const [x0, x1] = lone ? [xs[0] * 0.8, xs[0] * 1.2] : pad(Math.min(...xs), Math.max(...xs));
     const band = extra.band;
-    const wide = band ? [Math.min(...ys) - 1.2, Math.max(...ys) + 1.2] : pad(Math.min(...ys), Math.max(...ys));
-    const [y0, y1] = wide;
+    // Trục tung chứa trọn mọi đường và dải PI ở hai đầu miền x, giữ nguyên thang khi chuyển bước.
+    const reach = [x0, x1].flatMap((v) => lines.flatMap(([a, b]) => {
+      const half = band ? band.t * band.s * Math.sqrt(1 + 1 / band.n + (v - band.xbar) ** 2 / band.sxx) : 0;
+      return [a + b * v - half, a + b * v + half];
+    }));
+    const [y0, y1] = pad(Math.min(...ys, ...reach), Math.max(...ys, ...reach));
     const sx = (v) => 50 + ((v - x0) / (x1 - x0)) * 490; const sy = (v) => 250 - ((v - y0) / (y1 - y0)) * 230;
     const shown = lines.map((line, i) => ({ line, i })).filter(({ i }) => ctx.seen.has(`l${i}`) || !ctx.reveal.has(`l${i}`));
     const curve = (fn) => Array.from({ length: 61 }, (_, i) => x0 + ((x1 - x0) * i) / 60).map((v, i) => `${i ? 'L' : 'M'}${sx(v).toFixed(1)},${sy(fn(v)).toFixed(1)}`).join('');
@@ -111,11 +119,13 @@ const DRAW = {
     }).join('') : '';
     const residuals = shown.filter(({ i }) => ctx.on.has(`e${i}`) || ctx.on.has(`q${i}`)).map(({ line: [a, b], i }) => points.map(([x, y]) => {
       const fit = a + b * x; const side = Math.abs(sy(y) - sy(fit));
-      return `${ctx.on.has(`q${i}`) ? `<rect x="${sx(x)}" y="${Math.min(sy(y), sy(fit))}" width="${side}" height="${side}" class="vl-shade-c"/>` : ''}<line x1="${sx(x)}" y1="${sy(y)}" x2="${sx(x)}" y2="${sy(fit)}" class="vl-line-c"/>`;
+      return `${ctx.on.has(`q${i}`) ? `<rect x="${sx(x) + side > 556 ? sx(x) - side : sx(x)}" y="${Math.min(sy(y), sy(fit))}" width="${side}" height="${side}" class="vl-shade-c"/>` : ''}<line x1="${sx(x)}" y1="${sy(y)}" x2="${sx(x)}" y2="${sy(fit)}" class="vl-line-c"/>`;
     }).join('')).join('');
+    const crowded = (side) => points.some(([x, y]) => (sx(x) < 295) === (side === 'left') && sy(y) < 40 + lines.length * 19);
+    const [keyX, keyAnchor] = !crowded('left') ? [62, 'start'] : !crowded('right') ? [540, 'end'] : [295, 'middle'];
     return svg(560, 290, `Biểu đồ phân tán ${points.map(([x, y]) => `(${x}; ${y})`).join(', ')}`,
       `<line x1="50" y1="250" x2="540" y2="250" class="vl-axis"/><line x1="50" y1="20" x2="50" y2="250" class="vl-axis"/>
-      ${residuals}${shown.map(({ line: [a, b, name], i }) => `<g data-k="l${i} e${i} q${i}" class="${mark(ctx, `l${i}`, `e${i}`, `q${i}`)}"><path d="${curve((v) => a + b * v)}" class="vl-line-a"/>${txt(62, 34 + i * 19, name || '', 'start', 'vl-val')}</g>`).join('')}${bands}
+      ${residuals}${shown.map(({ line: [a, b, name], i }) => `<g data-k="l${i} e${i} q${i}" class="${mark(ctx, `l${i}`, `e${i}`, `q${i}`)}"><path d="${curve((v) => a + b * v)}" class="vl-line-a"/>${txt(keyX, 34 + i * 19, name || '', keyAnchor, 'vl-val')}</g>`).join('')}${bands}
       ${points.map(([x, y], i) => `<g data-k="p${i}" class="${mark(ctx, `p${i}`, 'pts')}"><circle cx="${sx(x)}" cy="${sy(y)}" r="6" class="vl-fill-b"/>${txt(sx(x), sy(y) - 10, `(${num(x)}; ${num(y)})`)}</g>`).join('')}
       ${[...new Set(xs)].map((v) => txt(sx(v), 265, num(v))).join('')}${txt(295, 283, extra.x || 'x', 'middle', 'vl-val')}${txt(8, 14, extra.y || 'y', 'start', 'vl-val')}`);
   },

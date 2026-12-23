@@ -795,6 +795,7 @@ export function recordLensAttempt({
   mode = 'deep',
   detail = '',
   topic = '',
+  rubric = null,
   nowOverride = null
 }, studentId, { allowGuestPersist = false } = {}) {
   const sid = resolveTargetStudentId(studentId);
@@ -841,6 +842,7 @@ export function recordLensAttempt({
     exposureBeforeSubmit,
     wasIndependent: independent,
     isTransfer: Boolean(isTransfer),
+    ...(rubric ? { rubric } : {}),
     timestamp: nowIso
   };
   p.lens.attempts.unshift(attempt);

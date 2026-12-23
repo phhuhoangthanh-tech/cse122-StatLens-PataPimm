@@ -262,7 +262,7 @@ pair('ch06-sample-size', 's65',
 const REJ = ['Bác bỏ H₀', 'Chưa bác bỏ H₀'];
 pair('ch07-hypothesis-logic', 's71',
   ['nhà cung cấp cam kết tỷ lệ lỗi không quá 3%. Bên mua muốn tìm bằng chứng tỷ lệ lỗi CAO HƠN cam kết và thu được p-value = 0,012.',
-    [pick('h1', 'Đối thuyết H₁', ['p < 0,03', 'p > 0,03', 'p ≠ 0,03'], 'p > 0,03', ''), pick('d1', 'Quyết định ở α = 0,01', REJ, 'Chưa bác bỏ H₀', 'accept-h0-fallacy'), pick('d5', 'Quyết định ở α = 0,05', REJ, 'Bác bỏ H₀', ''),
+    [pick('h1', 'Đối thuyết H₁', ['p < 0,03', 'p > 0,03', 'p ≠ 0,03'], 'p > 0,03', ''), { ...pick('d1', 'Quyết định ở α = 0,01', REJ, 'Chưa bác bỏ H₀', 'accept-h0-fallacy'), dim: 'K' }, { ...pick('d5', 'Quyết định ở α = 0,05', REJ, 'Bác bỏ H₀', ''), dim: 'K' },
       pick('p', 'p-value = 0,012 nghĩa là', ['Xác suất H₀ đúng là 0,012', 'Nếu H₀ đúng (tại biên), xác suất thấy kết quả ít nhất cực đoan như vậy là 0,012'], 'Nếu H₀ đúng (tại biên), xác suất thấy kết quả ít nhất cực đoan như vậy là 0,012', 'misread-pvalue')],
     'H₁ theo điều muốn chứng minh: p > 0,03. 0,012 > 0,01 nên chưa bác bỏ; 0,012 ≤ 0,05 nên bác bỏ. p-value tính dưới giả định H₀.'],
   ['tung đồng xu 6 lần độc lập, H₀: p = 0,5, H₁: p > 0,5. Xét hai luật: R1 bác bỏ khi X = 6; R2 bác bỏ khi X ≥ 5.',

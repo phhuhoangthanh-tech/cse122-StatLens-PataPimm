@@ -4,6 +4,9 @@
  * - Sẵn sàng adapter remote (`POST /api/mentor/v1/respond`) chỉ khi có endpoint/key/quyền hợp lệ ở server.
  * - Không bao giờ tự ghi điểm mastery, không lộ đáp án khi activeAssessment, không giả delay.
  */
+import { DIMENSIONS, repairTarget } from '../curriculum/s-rubric.js';
+import { getMicroLesson } from '../curriculum/registry.js';
+import { lessonExamples } from '../curriculum/n-stage.js';
 import { escapeHtml, renderKatexIn } from '../../main.js';
 import { getMisconception } from '../lens-content.js';
 import { computeConditionalTable } from '../lens-math.js';
@@ -503,6 +506,26 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
         answer(`Hỗ trợ sửa lỗi: ${misc.label}`, ctxTopic);
         return;
       }
+    }
+  }
+
+  // Ngữ cảnh bài đang sửa: arg2 dạng "mã-bài.K|C|T"; chỉ dùng các bước của ví dụ mẫu, không đụng bài S.
+  const [lessonId, dim] = topicId === 'context' ? String(arg2 || '').split('.') : [];
+  const lesson = DIMENSIONS[dim] && getMicroLesson(lessonId);
+  if (lesson) {
+    const target = repairTarget(lesson.code, dim);
+    const example = lessonExamples(lesson)[target.example];
+    const topic = {
+      id: `lesson-${arg2}`,
+      chapter: lesson.chapterId,
+      title: `Bài ${lesson.code}: ${example.title}`,
+      steps: [`${DIMENSIONS[dim].advice} Bạn đọc đề của ${example.title} và thử nói bước ${target.step + 1} sẽ làm gì.`,
+        ...example.steps.slice(0, target.step + 1).map(([text]) => text),
+        'Giờ hãy nói lại lý do bằng lời của bạn, rồi làm bài mới ở bước S.']
+    };
+    if (messages[messages.length - 1]?.topic?.id !== topic.id) {
+      answer(`Sửa lỗi ${dim} ở bài ${lesson.code}`, topic);
+      return;
     }
   }
 

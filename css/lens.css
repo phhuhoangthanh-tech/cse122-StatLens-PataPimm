@@ -888,3 +888,9 @@
 body.lens-norail .deep-workspace, body.lens-focus .deep-workspace { grid-template-columns: minmax(0, 1fr); }
 body.lens-norail .deep-rail, body.lens-focus .deep-rail { display: none; }
 body.lens-focus:has(.deep-workspace) :is(.student-topnav-wrap, [data-map]) { display: none; }
+
+/* V10.1: vùng chạm tối thiểu 44px trên màn cảm ứng và màn hẹp. */
+@media (pointer: coarse), (max-width: 768px) {
+  .lens-shell .btn-sm { min-height: 44px; }
+  .lens-shell summary { padding-block: 10px; }
+}
