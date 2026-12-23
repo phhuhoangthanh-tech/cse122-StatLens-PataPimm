@@ -104,7 +104,7 @@ export function renderOverview(root, { user, db }) {
         <div id="ov-curve"></div>
         <p class="sv-hint">${share > 0 && share < 1
           ? `Minh họa trực quan tỷ lệ chương đã mở khóa (${p.completedChapters.length}/${chapters.length} chương, không phải xác suất thông thạo): phân vị tương ứng z = ${normalQuantile(share).toFixed(2).replace('-', '−')}.`
-          : (share ? 'Bạn đã hoàn thành toàn bộ bài mở khóa 8 chương.' : 'Hoàn thành bài mở khóa Chương 1 (2/3 câu gốc) để bắt đầu tô phần tiến độ.')}</p>
+          : (share ? 'Bạn đã đạt điều kiện mở khóa cả 8 chương.' : 'Hoàn thành bài mở khóa Chương 1 (2/3 câu gốc) để bắt đầu tô phần tiến độ.')}</p>
       </section>
     </div>
 

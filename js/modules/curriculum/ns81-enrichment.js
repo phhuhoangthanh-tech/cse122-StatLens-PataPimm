@@ -24,8 +24,8 @@ export const NS81_ENRICHMENT = {
     }
   },
   'ch01-event-algebra': {
-    whyItMatters: 'Mọi điều kiện lọc dữ liệu (“và”, “hoặc”, “không thuộc cả hai”) đều tương ứng trực tiếp với phép toán tập hợp trên biến cố.',
-    memoryAnchor: '“Hoặc” là hợp A ∪ B; “không thuộc cả hai” là (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ.',
+    whyItMatters: 'Mọi điều kiện lọc dữ liệu (“và”, “hoặc”, “không thuộc cái nào”) đều tương ứng trực tiếp với phép toán tập hợp trên biến cố.',
+    memoryAnchor: '“Hoặc” là hợp A ∪ B; “không thuộc cái nào” là (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ.',
     teachBackPrompt: 'Dùng ví dụ đời thực giải thích vì sao “không dùng cả Python lẫn SQL” bằng (A ∪ B)ᶜ chứ không phải Aᶜ ∪ Bᶜ.',
     secondWorkedExample: {
       title: 'Ví dụ 2: Áp dụng luật De Morgan cho khảo sát kỹ năng 200 sinh viên',
@@ -392,7 +392,7 @@ export const NS81_ENRICHMENT = {
       steps: [
         'Mô hình phân loại đúng 17 trên 20 ảnh kiểm thử độc lập ⇒ ước lượng điểm p̂ = 17/20 = 0,85 (85%).',
         'Sai số chuẩn ước lượng: SE = √(0,85 × 0,15 / 20) ≈ 0,0798 (~8,0 điểm phần trăm).',
-        'Nếu giữ nguyên tổng thể (cùng σ²) và tăng cỡ mẫu độc lập từ n = 25 lên n = 100, SE giảm đúng √(100/25) = 2 lần.',
+        'Nếu giữ nguyên tổng thể (cùng σ²) và tăng cỡ mẫu độc lập từ n = 20 lên n = 80, SE giảm đúng √(80/20) = 2 lần.',
         'Lưu ý: KTC đối xứng (ước lượng ± giá trị tới hạn × SE) chỉ là một dạng phổ biến; nhiều tham số (như phương sai hay Wilson) có KTC bất đối xứng.'
       ]
     }
@@ -427,7 +427,7 @@ export const NS81_ENRICHMENT = {
   },
   'ch06-difference-ci': {
     whyItMatters: 'KTC cho hiệu hai trung bình/tỷ lệ không chỉ cho biết có khác biệt hay không (chứa 0?) mà còn đo độ lớn thực tế của khác biệt.',
-    memoryAnchor: 'KTC hiệu không chứa 0 ⇒ khác biệt có ý nghĩa; độ rộng đo mức thực tiễn.',
+    memoryAnchor: 'KTC hiệu không chứa 0 ⇒ khác biệt có ý nghĩa thống kê; độ lớn của Δ cho biết có đáng làm không; độ rộng cho biết ước lượng chính xác đến đâu.',
     teachBackPrompt: 'Giải thích cách đọc ý nghĩa của con số 0 nằm trong hay ngoài khoảng tin cậy cho hiệu (p₂ − p₁).',
     secondWorkedExample: {
       title: 'Ví dụ 2: KTC 95% cho hiệu tỷ lệ click giữa giao diện B và A',
@@ -472,7 +472,7 @@ export const NS81_ENRICHMENT = {
   'ch07-one-mean': {
     whyItMatters: 'Kiểm định một trung bình giúp xác minh xem dây chuyền sản xuất hay thời gian phản hồi hệ thống có vi phạm cam kết SLA hay không.',
     memoryAnchor: 't = (x̄ − μ₀)/(s/√n), df = n − 1; đối chiếu chiều H₁ trước khi đọc p-value.',
-    teachBackPrompt: 'Trình bày 4 bước kiểm định một trung bình khi chưa biết σ và cách xác định bài toán 1 phía hay 2 phía.',
+    teachBackPrompt: 'Trình bày 5 bước kiểm định một trung bình khi chưa biết σ và cách xác định bài toán 1 phía hay 2 phía.',
     secondWorkedExample: {
       title: 'Ví dụ 2: Kiểm định thời gian tải trang SLA (H₀: μ = 2,0 s vs H₁: μ > 2,0 s)',
       steps: [

@@ -1,3 +1,17 @@
+# Đợt V9 Visual LENS (2026-12-23, nhánh `dev`)
+
+| Hạng mục V9 | Trạng thái | Ghi chú |
+|---|---|---|
+| Hình tương tác bước E | Đã làm 42/42 | `js/modules/visual-lens/`, kiểm kê ở `CURRICULUM_VISUAL_AUDIT.md`. Chưa phải nghiệm thu sư phạm |
+| Lỗi lý thuyết A1–A11, mục D | Đã sửa | Theo `THEORY_REVIEW.md`; mục B (chủ đề thiếu) và C (chờ quyết định) chưa làm |
+| V9-A01 (nhãn mở khóa) | Đã sửa | |
+| V9-A02, A03 (cây 1.1, 100 biểu tượng 1.6) | Đã làm | |
+| V9-A06 (cây chọn mô hình 4.4) | Một phần | Mới có câu hỏi dẫn đường dạng chữ |
+| V9-A07 (7.1 phân phối null) | Một phần | Có miền bác bỏ, α, β, lực; β hiện ở bảng, chưa tô trên hình |
+| V9-A08 (bảng sửa lỗi), A09 (mentor), A10 | Chưa làm | |
+| N 3 tầng, S1 dạng tự dựng, Error DNA theo khối, đồ thị tri thức, AI mentor, hồ sơ thi | Chưa làm | |
+| Trình đọc màn hình, bàn phím toàn tuyến, giảng viên, sinh viên thử | NOT_RUN | |
+
 # Trạng thái triển khai MASTER PROMPT V8.1
 
 Cập nhật: 2026-12-23 · nhánh `dev` · nền trước đợt checkpoint: `7b3657b`

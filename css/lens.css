@@ -751,3 +751,56 @@
 .lens-built fieldset { border: 0; margin: 0; padding: 0; }
 .lens-built legend { font-weight: 600; margin-bottom: 4px; }
 .lens-built .lens-radio { display: flex; gap: 8px; align-items: center; min-height: 44px; font-weight: 400; cursor: pointer; }
+
+/* ---------- Visual Lens (hình tương tác bước E) ---------- */
+.vl { display: grid; gap: 12px; }
+.vl-title { margin: 0; font-size: 1.1rem; }
+.vl-intro { margin: 0; }
+.vl-grid-layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
+.vl-stage, .vl-task { display: grid; gap: 10px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.vl-controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; }
+.vl-ctl { display: grid; gap: 4px; flex: 1 1 200px; min-width: 0; margin: 0; font-size: .9rem; }
+.vl-ctl input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--primary); }
+.vl fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; }
+.vl legend { padding: 0; margin-bottom: 4px; font-size: .9rem; }
+.vl-chip { min-height: 40px; min-width: 44px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer; }
+.vl-chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.vl-field { display: grid; gap: 4px; margin: 0; }
+.vl-task { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.vl-task p { margin: 0; }
+.vl-feedback ul { list-style: none; margin: 0 0 6px; padding: 0; }
+.vl-view { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.vl-view .table-wrap { overflow-x: auto; }
+.vl-table td, .vl-table th { white-space: nowrap; }
+.vl-data summary { cursor: pointer; min-height: 32px; font-size: .9rem; color: var(--muted); }
+.vl-data .vl-table td:last-child { white-space: normal; }
+.vl-note, .vl-scenario { margin: 0; }
+.vl-scenario { font-weight: 600; }
+.vl-path { margin: 0; padding-left: 20px; }
+.vl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.vl-token { border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-family: var(--font-mono, monospace); }
+.vl-svg { display: block; width: 100%; height: auto; max-width: 640px; margin-inline: auto; }
+.vl-svg text { font-size: 12px; fill: var(--text); }
+.vl-svg .vl-val { fill: var(--muted); }
+.vl-axis, .vl-grid { stroke: var(--border); stroke-width: 1; }
+.vl-line-a, .vl-line-b, .vl-line-c, .vl-line-d, .vl-line-e { fill: none; stroke-width: 3; }
+.vl-line-a { stroke: var(--primary); }
+.vl-line-b { stroke: var(--success); stroke-dasharray: 8 4; }
+.vl-line-c { stroke: var(--warning); stroke-dasharray: 4 3; }
+.vl-line-d { stroke: var(--muted); stroke-width: 1.5; }
+.vl-line-e { stroke: var(--danger); }
+.vl-fill-a, .vl-cell-a { fill: var(--primary); background: var(--primary); }
+.vl-fill-b, .vl-cell-b { fill: var(--success); background: var(--success); }
+.vl-fill-c, .vl-cell-c { fill: var(--warning); background: var(--warning); }
+.vl-fill-d, .vl-cell-d { fill: #94a3b8; background: #94a3b8; }
+.vl-fill-e { fill: var(--danger); }
+.vl-shade-a { fill: var(--primary); opacity: .25; }
+.vl-shade-b { fill: var(--success); opacity: .15; }
+.vl-shade-c { fill: var(--warning); opacity: .2; }
+.vl-svg .vl-mark { fill: #fff; font-weight: 700; }
+.vl-svg .vl-cell-d + .vl-mark { fill: #0f172a; }
+.vl-dim { opacity: .18; }
+.vl-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; font-size: .9rem; }
+.vl-key { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 4px; color: #fff; font-size: 11px; font-weight: 700; }
+.vl-key.vl-cell-d { color: #0f172a; }
+@media (max-width: 900px) { .vl-grid-layout { grid-template-columns: minmax(0, 1fr); } }

@@ -54,7 +54,7 @@ function renderRoadmap({ user, db }) {
   const summaryEl = document.getElementById('cur-summary');
   if (summaryEl) {
     summaryEl.textContent =
-      `Đã hoàn thành bài mở khóa ${p.completedChapters.length}/${db.chapters.length} chương. Làm đúng ít nhất 2/3 bài tập gốc trong chế độ Ôn thi để mở chương sau.`;
+      `Đã đạt điều kiện mở khóa ${p.completedChapters.length}/${db.chapters.length} chương. Làm đúng ít nhất 2/3 bài tập gốc trong chế độ Ôn thi để mở chương sau.`;
   }
   const roadEl = document.getElementById('cur-roadmap');
   if (!roadEl) return;
@@ -104,7 +104,7 @@ function renderUnlock(progress, ch, isLast) {
   if (stEl) stEl.textContent = CHAPTER_STATES[s.state];
   const meter = document.getElementById('unlock-meter');
   if (!meter) return;
-  let text = isLast ? 'Bạn đã hoàn thành bài mở khóa chương cuối.' : `Chương ${ch.id + 1} đã mở.`;
+  let text = isLast ? 'Bạn đã đạt điều kiện mở khóa của chương cuối.' : `Chương ${ch.id + 1} đã mở.`;
   if (left > 0) text = `Cần đúng thêm ${left} câu bài gốc để ${isLast ? 'hoàn thành giáo trình' : `mở Chương ${ch.id + 1}`}.`;
   meter.innerHTML = `
     <span class="unlock-dots" aria-hidden="true">${Array.from({ length: s.total }, (_, i) => `<i class="${i < s.correct ? 'on' : ''}"></i>`).join('')}</span>
@@ -346,7 +346,7 @@ function renderExamView(mount, { ctx, ch, plan, isLast }) {
     renderUnlock(getStudentProgress(user.id), ch, isLast);
     renderRoadmap(ctx);
     if (res.newlyCompleted) {
-      showToast(isLast ? 'Bạn đã hoàn thành toàn bộ bài mở khóa.' : `Đã qua Chương ${ch.id}. Chương ${ch.id + 1} vừa mở.`, 'success');
+      showToast(isLast ? 'Bạn đã đạt điều kiện mở khóa của tất cả các chương.' : `Đã qua Chương ${ch.id}. Chương ${ch.id + 1} vừa mở.`, 'success');
     }
   });
 

@@ -66,7 +66,7 @@ export const CH01_TO_CH04 = {
             { term: 'Biến cố (A ⊆ Ω)', meaning: 'Nhóm các kết quả mà ta quan tâm — một tập con của Ω, bao gồm cả biến cố không thể ∅ và biến cố chắc chắn Ω.' }
           ],
           symbols: ['Ω: không gian mẫu', 'ω ∈ Ω: điểm mẫu (kết quả sơ cấp)', 'A ⊆ Ω: biến cố (gồm cả ∅ và Ω)', 'P(∅) = 0, P(Ω) = 1'],
-          assumptions: ['Các nhánh rời khỏi cùng một nút trên sơ đồ cây phải xung khắc và phủ hết mọi khả năng (tổng xác suất = 1).', 'Công thức P(A) = |A|/|Ω| chỉ áp dụng khi Ω hữu hạn và mọi kết quả đều đồng khả năng (ví dụ tung 2 đồng xu cân đối chỉ cho 4 kết quả đồng khả năng khi hai lần tung độc lập).'],
+          assumptions: ['Các nhánh rời khỏi cùng một nút trên sơ đồ cây phải xung khắc và phủ hết mọi khả năng (tổng xác suất = 1).', 'Công thức P(A) = |A|/|Ω| chỉ áp dụng khi Ω hữu hạn và mọi kết quả đều đồng khả năng. Ví dụ tung 2 đồng xu cân đối: 4 kết quả đồng khả năng nếu hai lần tung độc lập.'],
           derivationSteps: [
             'Bước 1: Liệt kê tầng 1 — S (p = 1/2) và N (p = 1/2).',
             'Bước 2: Từ S rẽ SS (1/2×1/2 = 1/4), SN (1/4); từ N rẽ N1..N6 (mỗi lá 1/2×1/6 = 1/12).',
@@ -87,18 +87,18 @@ export const CH01_TO_CH04 = {
             {
               title: 'Bài mẫu 2 (Đầy đủ — Phép thử 2 tầng đồng xu–xúc xắc)',
               steps: [
-                'Biến cố B = “có ít nhất một mặt Sấp” chỉ xảy ra ở nhánh tầng 1 ra S, tức B = {SS, SN}.',
-                'Cộng trọng số các lá thuộc B: P(B) = 1/4 + 1/4 = 1/2.',
-                'Kiểm tra hợp lý: vì tầng 1 ra S đã có xác suất 1/2, mọi lá con của nhánh S đều thuộc B nên P(B) = 1/2.'
+                'Phép thử: tung đồng xu cân đối; ra S thì tung đồng xu lần hai, ra N thì tung xúc xắc. Ω = {SS, SN, N1, …, N6}.',
+                'Trọng số lá: SS, SN mỗi lá 1/2 × 1/2 = 1/4; N1…N6 mỗi lá 1/2 × 1/6 = 1/12. Tổng 8 lá bằng 1.',
+                'Biến cố C = {SN, N1, N3, N5}: P(C) = 1/4 + 3 × 1/12 = 1/2 (đếm lá sẽ ra 4/8, trùng kết quả ở đây chỉ là ngẫu nhiên).'
               ]
             }
           ],
           workedExample: {
-            title: 'Bài mẫu (I do): Tính xác suất nhánh có ít nhất 1 mặt Sấp ở phép thử đồng xu–xúc xắc',
+            title: 'Bài mẫu (I do): Tính xác suất biến cố C = {SN, N1, N3, N5} ở phép thử đồng xu–xúc xắc',
             steps: [
-              'Biến cố B = “có ít nhất một mặt Sấp” chỉ xảy ra ở nhánh tầng 1 ra S, tức B = {SS, SN}.',
-              'Cộng trọng số các lá thuộc B: P(B) = 1/4 + 1/4 = 1/2.',
-              'Kiểm tra hợp lý: vì tầng 1 ra S đã có xác suất 1/2, mọi lá con của nhánh S đều thuộc B nên P(B) = 1/2.'
+              'Phép thử: tung đồng xu cân đối; ra S thì tung đồng xu lần hai, ra N thì tung xúc xắc.',
+              'Trọng số lá: SS, SN mỗi lá 1/4; N1…N6 mỗi lá 1/12.',
+              'P(C) = 1/4 + 3 × 1/12 = 1/2.'
             ]
           },
           guidedCheck: {
@@ -185,7 +185,7 @@ export const CH01_TO_CH04 = {
           derivationSteps: [
             'De Morgan 1: ω ∉ (A ∪ B) ⇔ ω ∉ A và ω ∉ B ⇔ ω ∈ Aᶜ ∩ Bᶜ.',
             'De Morgan 2: ω ∉ (A ∩ B) ⇔ ω ∉ A hoặc ω ∉ B ⇔ ω ∈ Aᶜ ∪ Bᶜ.',
-            'Biến cố “đúng một”: |A △ B| = |A ∪ B| − |A ∩ B| = (|A|−|A∩B|) + (|B|−|A∩B|).'
+            'Biến cố “đúng một” (hiệu đối xứng A △ B: thuộc A hoặc B nhưng không cả hai): |A △ B| = |A ∪ B| − |A ∩ B| = (|A|−|A∩B|) + (|B|−|A∩B|).'
           ],
           counterexample: 'Nhiều sinh viên viết “không xảy ra cả hai cùng lúc” là Aᶜ ∩ Bᶜ — sai! “Không xảy ra cả hai cùng lúc” là (A∩B)ᶜ = Aᶜ ∪ Bᶜ (vẫn cho phép 1 cái xảy ra).',
           keyFormulas: ['(A \\cup B)^c = A^c \\cap B^c,\\qquad (A \\cap B)^c = A^c \\cup B^c'],
@@ -199,7 +199,7 @@ export const CH01_TO_CH04 = {
           },
           guidedCheck: {
             id: 'n12-guided',
-            prompt: 'Bài cùng làm (We do): Một request có 2 lỗi độc lập về định nghĩa: L₁ (timeout) và L₂ (sai schema). Biến cố “request không gặp cả hai lỗi cùng lúc” là:',
+            prompt: 'Bài cùng làm (We do): Một request có thể gặp 2 loại lỗi khác nhau: L₁ (timeout) và L₂ (sai schema). Biến cố “request không gặp cả hai lỗi cùng lúc” là:',
             neutralHints: ['Viết biến cố “gặp cả hai lỗi cùng lúc” trước rồi lấy phần bù theo De Morgan.'],
             options: [
               { id: 'n12-1', label: '(L₁ ∩ L₂)ᶜ = L₁ᶜ ∪ L₂ᶜ', isCorrect: true },
@@ -487,7 +487,7 @@ export const CH01_TO_CH04 = {
             'P(A) = P(A∩Bᶜ) + P(A∩B) và P(B) = P(Aᶜ∩B) + P(A∩B).',
             'Cộng hai vế sẽ dư 1 lần P(A∩B) ⇒ P(A ∪ B) = P(A) + P(B) − P(A∩B).'
           ],
-          counterexample: 'Trong bài Paula (đỗ Toán 0,7; đỗ Anh 0,6; cả hai 0,4): P(ít nhất 1 môn) = 0,9; P(đúng 1 môn) = 0,9 − 0,4 = 0,5; P(trượt cả hai) = 0,1.',
+          counterexample: 'Lỗi hay gặp: P(A) = 0,7, P(B) = 0,6 rồi cộng thẳng ra 1,3 — xác suất không thể lớn hơn 1, vì phần giao đã bị đếm hai lần.',
           keyFormulas: ['P(A \\cup B) = P(A) + P(B) - P(A \\cap B),\\quad P(A^c) = 1 - P(A)'],
           workedExample: {
             title: 'Bài mẫu (I do): Bài toán Paula thi 2 môn Toán và tiếng Anh',
@@ -591,7 +591,7 @@ export const CH01_TO_CH04 = {
             'Minh họa trực quan trên không gian hữu hạn đồng khả năng: trong |B| kết quả thuộc B có |A ∩ B| kết quả thuộc A ⇒ tỷ lệ đếm |A ∩ B| / |B|.',
             'Trong lý thuyết xác suất tổng quát (kể cả không đồng khả năng hoặc liên tục), P(A|B) = P(A∩B) / P(B) với P(B) > 0 là định nghĩa chuẩn hóa xác suất trên tập điều kiện B, không suy ra từ phép đếm phần tử.'
           ],
-          counterexample: 'Bài chuyến bay: P(khởi hành đúng giờ A) = 0,83; P(đến đúng giờ B) = 0,82; P(AB) = 0,78 ⇒ P(B|A) = 0,78/0,83 ≈ 0,9398 khác P(A|B) = 0,78/0,82 ≈ 0,9512.',
+          counterexample: 'Đảo chiều là sai: P(spam | có link) = 120/150 = 0,8 nhưng P(có link | spam) = 120/200 = 0,6. Cùng tử số, khác mẫu số.',
           keyFormulas: ['P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} \\quad (P(B) > 0)'],
           workedExamples: [
             {
@@ -689,7 +689,7 @@ export const CH01_TO_CH04 = {
         },
         navigate: {
           intuition: 'Xung khắc là khái niệm hình học của tập hợp (không giao nhau); độc lập là khái niệm thông tin (biết A xảy ra không làm đổi xác suất của B).',
-          definition: 'Quy tắc nhân: P(A∩B) = P(A)P(B|A) khi P(A) > 0 (nếu P(A) = 0 thì P(A∩B) = 0, không nhân với P(B|A) không xác định). A và B độc lập ⇔ P(A∩B) = P(A)P(B).',
+          definition: 'Quy tắc nhân: P(A∩B) = P(A)P(B|A) khi P(A) > 0 (nếu P(A) = 0 thì P(A∩B) = 0, không nhân với P(B|A) không xác định). A và B độc lập ⇔ P(A∩B) = P(A)P(B). Phụ thuộc dương: P(B|A) > P(B) (biết A làm B dễ xảy ra hơn). Ba biến cố độc lập từng đôi chưa chắc độc lập toàn thể: còn cần P(A∩B∩C) = P(A)P(B)P(C).',
           symbols: ['P(A∩B) = P(A)P(B): điều kiện độc lập tổng quát', 'P(B|A) = P(B): tương đương khi P(A) > 0'],
           assumptions: ['Hai biến cố có xác suất dương mà xung khắc thì KHÔNG BAO GIỜ độc lập (còn nếu P(B) = 0 thì A và B đồng thời xung khắc và độc lập).', 'Chỉ nhân trực tiếp P(A)P(B) khi đã kiểm chứng hoặc giả định rõ tính độc lập.'],
           derivationSteps: [
@@ -820,7 +820,7 @@ export const CH01_TO_CH04 = {
         solve: {
           caseQuestion: {
             id: 's18-case', variantId: 'v1',
-            prompt: 'Trong ví dụ 2 dây chuyền trên (P(lỗi) = 1,9%), nếu nhặt ra 1 sản phẩm bị lỗi, xác suất nó đến từ Dây 2 bằng:',
+            prompt: 'Trong bài cùng làm ở trên (Dây 1: 70%, lỗi 1%; Dây 2: 30%, lỗi 4%; P(lỗi) = 1,9%), nếu nhặt ra 1 sản phẩm bị lỗi, xác suất nó đến từ Dây 2 bằng:',
             neutralHints: ['Lấy phần đóng góp của Dây 2 (0,012) chia cho tổng lỗi (0,019).'],
             options: [
               { id: 's18-1', label: '0,012 / 0,019 ≈ 63,16%', isCorrect: true },
@@ -979,7 +979,7 @@ export const CH01_TO_CH04 = {
         },
         navigate: {
           whyItMatters: 'Hầu hết sai lầm đắt giá trong chẩn đoán y tế, lọc gian lận ngân hàng và đánh giá mô hình AI đều đến từ việc nhầm P(cảnh báo | có lỗi) với P(có lỗi | cảnh báo).',
-          intuition: 'Ở tỷ lệ nền 10%, thư thường nhiều gấp 9 lần thư rác nên 5% báo nhầm tạo 45 cảnh báo giả so với 90 cảnh báo đúng. Khi tỷ lệ nền giảm xuống 1%, thư thường nhiều gấp 99 lần thư rác nên 5% báo nhầm tạo tới 495 cảnh báo giả (trên 10.000 thư), áp đảo hoàn toàn 90 thư rác bắt đúng.',
+          intuition: 'Ở tỷ lệ nền 10%, (trên 10.000 thư) thư thường nhiều gấp 9 lần thư rác nên 5% báo nhầm tạo 450 cảnh báo giả so với 900 cảnh báo đúng. Khi tỷ lệ nền giảm xuống 1%, thư thường nhiều gấp 99 lần thư rác nên 5% báo nhầm tạo tới 495 cảnh báo giả (trên 10.000 thư), áp đảo hoàn toàn 90 thư rác bắt đúng.',
           definition: 'Cho hệ biến cố phân hoạch {B₁, …, Bₖ} (xung khắc từng đôi và hợp bằng Ω, mỗi P(Bᵢ) > 0) và biến cố A có P(A) > 0. Định lý Bayes: P(Bᵢ|A) = P(Bᵢ)P(A|Bᵢ) / Σⱼ P(Bⱼ)P(A|Bⱼ).',
           glossary: [
             { term: 'Tỷ lệ nền π (Base rate / Prior)', meaning: 'Tỷ lệ thư rác có sẵn trước khi chạy bộ lọc: P(spam).' },
@@ -1317,14 +1317,14 @@ export const CH01_TO_CH04 = {
           },
           guidedCheck: {
             id: 'n24-guided',
-            prompt: 'Bài cùng làm (We do): Với f(x,y) = 2 trên 0 < y < x < 1, hàm mật độ biên f_X(x) trên (0,1) là:',
+            prompt: 'Bài cùng làm (We do): Với f(x,y) = 8xy trên 0 < y < x < 1, hàm mật độ biên f_X(x) trên (0,1) là:',
             neutralHints: ['Tích phân theo y từ 0 đến x.'],
             options: [
-              { id: 'n24-1', label: 'f_X(x) = 2x', isCorrect: true },
-              { id: 'n24-2', label: 'f_X(x) = 2', isCorrect: false, misconceptionId: 'pmf-vs-pdf' },
-              { id: 'n24-3', label: 'f_X(x) = 2(1 − x)', isCorrect: false, misconceptionId: 'pmf-vs-pdf' }
+              { id: 'n24-1', label: 'f_X(x) = 4x³', isCorrect: true },
+              { id: 'n24-2', label: 'f_X(x) = 8x', isCorrect: false, misconceptionId: 'pmf-vs-pdf' },
+              { id: 'n24-3', label: 'f_X(x) = 4x(1 − x²)', isCorrect: false, misconceptionId: 'pmf-vs-pdf' }
             ],
-            explanation: '∫₀ˣ 2 dy = 2x.'
+            explanation: '∫₀ˣ 8xy dy = 8x·x²/2 = 4x³.'
           }
         },
         solve: {
@@ -1889,7 +1889,7 @@ export const CH01_TO_CH04 = {
             'Khai triển E[(X−μ_X)(Y−μ_Y)] = E(XY) − μ_X E(Y) − μ_Y E(X) + μ_X μ_Y = E(XY) − μ_X μ_Y.',
             'Theo bất đẳng thức Cauchy–Schwarz: |Cov(X,Y)| ≤ σ_X σ_Y ⇒ |ρ| ≤ 1.'
           ],
-          counterexample: 'Số lượt bật điều hòa và lượng kem bán ra có r = +0,86 do biến nhiễu nhiệt độ mùa hè, không phải bật điều hòa gây mua kem.',
+          counterexample: 'Số lượt bật điều hòa và lượng kem bán ra có r = +0,86 do biến nhiễu nhiệt độ mùa hè, không phải bật điều hòa gây mua kem. Cov = 0 vẫn có thể phụ thuộc: X đều trên {−1, 0, 1}, Y = X². Ta có E(X) = 0 và E(XY) = E(X³) = 0 nên Cov = 0, dù Y được xác định hoàn toàn bởi X.',
           keyFormulas: ['\\text{Cov}(X,Y) = E(XY) - E(X)E(Y),\\qquad \\rho_{XY} = \\frac{\\text{Cov}(X,Y)}{\\sigma_X \\sigma_Y} \\in [-1, 1]'],
           workedExample: {
             title: 'Bài mẫu (I do): Tính Cov cho bảng server 2.4',

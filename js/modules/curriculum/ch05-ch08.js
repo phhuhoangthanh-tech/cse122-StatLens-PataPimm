@@ -158,7 +158,7 @@ export const CH05_TO_CH08 = {
         },
         navigate: {
           intuition: 'Vì x̄ nằm ở chính giữa mẫu nên tổng bình phương độ lệch quanh x̄ luôn nhỏ hơn quanh μ thật; chia cho (n − 1) bù lại phần hụt đó (và do ràng buộc Σ(xᵢ − x̄) = 0 chỉ còn n − 1 bậc tự do).',
-          definition: 'x̄ = (1/n)Σxᵢ; s² = Σ(xᵢ−x̄)²/(n−1) (với n ≥ 2); p̂ = x/n. Dưới mẫu i.i.d., E(s²) = σ² (không chệch).',
+          definition: 'x̄ = (1/n)Σxᵢ; s² = Σ(xᵢ−x̄)²/(n−1) (với n ≥ 2); p̂ = x/n. Trung vị là giá trị đứng giữa dãy đã sắp xếp (n chẵn: trung bình hai giá trị giữa); mode là giá trị xuất hiện nhiều nhất. Ví dụ [10, 12, 12, 14, 100]: trung vị 12, mode 12, còn x̄ = 29,6 bị ngoại lai kéo lên. Dưới mẫu i.i.d., E(s²) = σ² (không chệch).',
           symbols: ['x̄: trung bình mẫu', 's²: phương sai mẫu (df = n−1)', 'p̂ = x/n: tỷ lệ mẫu'],
           assumptions: ['Cần n ≥ 2 để tính s²; nếu mọi xᵢ giống hệt nhau thì s = 0.'],
           derivationSteps: [
@@ -361,7 +361,7 @@ export const CH05_TO_CH08 = {
           derivationSteps: [
             'Var(X̄₁ − X̄₂) = Var(X̄₁) + (−1)²Var(X̄₂) = σ₁²/n₁ + σ₂²/n₂ (khi độc lập).'
           ],
-          counterexample: 'Ghép cặp D = [2, 4, 0] có x̄_D = 2, s_D = 2 ⇒ SE = 2/√3 ≈ 1,155 (df = 2).',
+          counterexample: 'Lỗi hay gặp: đo trước–sau trên cùng một người nhưng lại tính SE như hai mẫu độc lập. Hai cột phụ thuộc nhau, phải lấy hiệu D của từng người rồi tính SE = s_D/√n.',
           keyFormulas: ['\\text{SE}(\\bar{X}_1 - \\bar{X}_2) = \\sqrt{\\frac{\\sigma_1^2}{n_1} + \\frac{\\sigma_2^2}{n_2}}'],
           workedExample: {
             title: 'Bài mẫu (I do): σ₁=6, n₁=36; σ₂=8, n₂=64 (độc lập)',
@@ -1227,7 +1227,8 @@ export const CH05_TO_CH08 = {
             title: 'Bài mẫu (I do): Phân tích 2 loại sai lầm ở dây chuyền cà phê',
             steps: [
               'Sai lầm loại I: Máy đóng đúng 250 g nhưng mẫu ngẫu nhiên nhẹ → dừng máy sửa oan (tốn chi phí dừng dây chuyền).',
-              'Sai lầm loại II: Máy thật sự đóng thiếu nhưng mẫu chưa đủ rõ → tiếp tục bán hàng thiếu cân (mất uy tín / vi phạm luật).'
+              'Sai lầm loại II: Máy thật sự đóng thiếu nhưng mẫu chưa đủ rõ → tiếp tục bán hàng thiếu cân (mất uy tín / vi phạm luật).',
+              'Một p-value cụ thể: tung xu 10 lần được 9 ngửa, H₀: p = 0,5, H₁: p > 0,5 ⇒ p-value = P(X ≥ 9) = (10 + 1)/1024 ≈ 0,011.'
             ]
           },
           guidedCheck: {
@@ -1413,7 +1414,7 @@ export const CH05_TO_CH08 = {
         },
         navigate: {
           intuition: 'Ghép cặp biến 2 cột số thành 1 cột hiệu Dᵢ để loại nhiễu giữa từng bài test; hai mẫu độc lập so hai nhóm đối tượng tách biệt.',
-          definition: 'Ghép cặp: t = x̄_D / (s_D/√n), df = n−1. Độc lập pooled (khi σ₁=σ₂): s_p² = ((n₁−1)s₁²+(n₂−1)s₂²)/(n₁+n₂−2), df = n₁+n₂−2.',
+          definition: 'Ghép cặp: t = x̄_D / (s_D/√n), df = n−1. Độc lập pooled (khi σ₁=σ₂): s_p² = ((n₁−1)s₁²+(n₂−1)s₂²)/(n₁+n₂−2), df = n₁+n₂−2. Độc lập Welch (không giả định phương sai bằng nhau): SE = √(s₁²/n₁ + s₂²/n₂), df theo Welch–Satterthwaite (tính tay có thể lấy an toàn min(n₁, n₂) − 1).',
           symbols: ['t_paired (df = n−1)', 's_p²: phương sai gộp'],
           assumptions: ['Kiểm tra cấu trúc dữ liệu trước khi chọn công thức: ghép cặp ≠ độc lập.'],
           derivationSteps: ['Với D = [1,2,3,4,5]: x̄_D = 3; Σ(Dᵢ−3)² = 10 ⇒ s_D² = 10/4 = 2,5 ⇒ t = 3 / √(2,5/5) = 3√2 ≈ 4,2426.'],
@@ -1513,7 +1514,7 @@ export const CH05_TO_CH08 = {
           keyFormulas: ['z = \\frac{\\hat{p} - p_0}{\\sqrt{p_0(1-p_0)/n}}'],
           workedExample: {
             title: 'Bài mẫu (I do): SLA 90% với 85/100 thành công',
-            steps: ['n·p₀ = 90 ≥ 5, n(1−p₀) = 10 ≥ 5.', 'z = −1,6667, p (1 phía trái) ≈ 0,0478 ≤ 0,05 ⇒ bác bỏ H₀.']
+            steps: ['n·p₀ = 90 ≥ 5, n(1−p₀) = 10 ≥ 5.', 'z = −1,6667, p (1 phía trái) ≈ 0,0478 ≤ 0,05 ⇒ theo xấp xỉ Z thì bác bỏ H₀.', 'Lưu ý: p sát ngưỡng α. Tính bằng nhị thức chính xác, P(X ≤ 85 | n = 100, p = 0,9) ≈ 0,0726 > 0,05 ⇒ chưa bác bỏ. Khi p-value sát α phải kiểm tra lại bằng phép tính chính xác và nói rõ phương pháp trong kết luận.']
           },
           guidedCheck: {
             id: 'n74-guided',
@@ -1601,7 +1602,7 @@ export const CH05_TO_CH08 = {
           symbols: ['p_pool: tỷ lệ gộp dưới H₀', 'Z: thống kê kiểm định hai tỷ lệ'],
           assumptions: ['Phân bổ ngẫu nhiên độc lập; không đổi hướng kiểm định sau khi xem dữ liệu; không peeking tùy tiện.'],
           derivationSteps: ['p_pool = 94/400 = 0,235; SE_pool = √(0,235×0,765×0,01) ≈ 0,04240; Z = 0,07/0,04240 ≈ 1,651.'],
-          counterexample: 'Với n = 1.000.000/nhóm, chênh lệch +0,05% vẫn có thể p < 0,001 (ý nghĩa thống kê) nhưng không đáng để sửa giao diện (không có ý nghĩa thực tiễn).',
+          counterexample: 'Với n = 1.000.000/nhóm, chênh lệch chỉ +0,2 điểm phần trăm (20,0% → 20,2%) đã cho z ≈ 3,5 và p ≈ 0,0004 (ý nghĩa thống kê), nhưng có thể không đáng để sửa giao diện (ý nghĩa thực tiễn là câu hỏi khác).',
           keyFormulas: ['\\hat{p}_{\\text{pool}} = \\frac{x_1+x_2}{n_1+n_2},\\qquad Z = \\frac{\\hat{p}_2 - \\hat{p}_1}{\\sqrt{\\hat{p}_{\\text{pool}}(1-\\hat{p}_{\\text{pool}})(\\frac{1}{n_1}+\\frac{1}{n_2})}}'],
           workedExample: {
             title: 'Bài mẫu (I do): A/B 40/200 vs 54/200 (kiểm định 2 phía, α = 0,05)',
