@@ -44,7 +44,7 @@
     </div>
   </div>
   <script type="module">
-    import { requireRole, ensureDB, saveDB } from '../../js/api.js';
+    import { requireRole, ensureDB, saveDBSync as saveDB } from '../../js/api.js';
     import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from '../../js/main.js';
 
     const user = requireRole(['admin']);

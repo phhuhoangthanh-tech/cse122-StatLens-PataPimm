@@ -26,6 +26,8 @@ Tài liệu này khai báo minh bạch việc sử dụng công cụ AI trong qu
 | **StatLens AI Mentor Pro** | **Local Verified (Rule + Math Verification)** | Chưa kết nối LLM API server-side trả phí; không giả lập độ trễ hay bịa kết quả LLM. |
 | **Khảo sát người dùng thật (Pilot)** | **Chưa chạy (`NOT RUN`)** | Không tạo số liệu khảo sát giả. |
 
+**Đợt final fix V10.1:** trợ lý AI chẩn đoán và sửa Máy tính, thêm mũi tên lộ trình, viết test và tài liệu học. Sinh viên chưa rà các thay đổi này (NOT_RUN).
+
 ## 5. Điều học được & Cam kết bảo vệ
 - Nắm vững kiến trúc đa vai trò Frontend (Khách / Sinh viên / Giảng viên / Quản trị viên), cách tổ chức mock API với `db.json` + `LocalStorage`, và cách trực quan hóa toán học bằng SVG + KaTeX.
 - Mọi thành viên trong nhóm đều có thể mở trực tiếp tệp HTML/CSS/JS phụ trách, giải thích luồng dữ liệu, chỉnh sửa trực tiếp khi bảo vệ và quay video OBS theo đúng quy tắc đặt tên (`SV1-01-...mp4`, `SV2-01-...mp4`, `SV3-01-...mp4`).

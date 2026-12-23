@@ -24,6 +24,7 @@ node --test tests/
 - Hướng dẫn cho người và trợ lý AI sửa mã: `AGENTS.md`
 - Trạng thái nghiệm thu giáo trình: `docs/CURRICULUM_AUDIT.md`
 - Đặc tả hiện hành: `docs/MASTER_PROMPT.md`
+- Học mã nguồn và chuẩn bị vấn đáp: `docs/DEVELOPER_LEARNING_GUIDE.md`
 
 - Cơ sở sư phạm & bản đồ 8 chương: `docs/archive/LENS_PEDAGOGY.md` và trang `pages/visitor/methodology.html`
 - An toàn AI & Guardrails: `docs/archive/AI_SAFETY.md`

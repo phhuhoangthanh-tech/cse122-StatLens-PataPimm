@@ -125,3 +125,8 @@
     margin: 1rem auto;
   }
 }
+
+/* Ô lưới và ô chọn được phép co: bảng rộng cuộn trong .table-wrap thay vì đẩy tràn cả trang. */
+.grid > * { min-width: 0; }
+select.form-control { max-width: 100%; }
+.sv-sheet-head > .flex { min-width: 0; max-width: 100%; }

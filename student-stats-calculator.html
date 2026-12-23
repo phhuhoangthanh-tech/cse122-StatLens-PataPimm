@@ -82,7 +82,7 @@
   </div>
 
   <script type="module">
-    import { requireRole, ensureDB, saveDB, resolvePath } from './js/api.js';
+    import { requireRole, ensureDB, saveDBSync as saveDB, resolvePath } from './js/api.js';
     import { renderAppShell, renderKatexIn, escapeHtml, showToast } from './js/main.js';
     import { parseDatasetInput, computeConfidenceInterval } from './js/modules/calculator.js';
     import { renderDotPlot } from './js/modules/plots.js';
@@ -101,7 +101,7 @@
 
       const renderHistory = () => {
         const list = $('calc-history');
-        const items = db.calculations.filter((c) => !c.archived);
+        const items = db.calculations.filter((c) => !c.archived && (!c.userId || c.userId === user.id));
         if (!items.length) {
           list.innerHTML = '<li class="text-xs text-muted">Chưa có phép tính nào được lưu.</li>';
           return;
@@ -110,7 +110,7 @@
           <li class="list-row-item flex justify-between items-center gap-2">
             <div>
               <strong class="text-xs">${escapeHtml(c.label)}</strong>
-              <div class="text-xs text-muted font-mono">x̄=${c.mean} · CI ${Math.round((c.confidence || 0.95) * 100)}%: ${escapeHtml(c.ciText)}</div>
+              <div class="text-xs text-muted font-mono">x̄=${escapeHtml(String(c.mean))} · CI ${Math.round((c.confidence || 0.95) * 100)}%: ${escapeHtml(c.ciText)}</div>
             </div>
             <div class="flex gap-1">
               <button type="button" class="btn btn-soft btn-sm" data-load-calc="${escapeHtml(c.id)}">Nạp</button>
@@ -141,6 +141,7 @@
       const formula = (t) => `<div class="side-formula" data-katex="${escapeHtml(t)}" data-display="true">${escapeHtml(t)}</div>`;
 
       function run() {
+        lastCalcSnapshot = null; // không cho lưu kết quả cũ khi dữ liệu mới bị lỗi
         const raw = $('calc-data').value.trim();
         const stateEl = $('calc-state');
         if (!raw) {
@@ -154,7 +155,7 @@
         const parsed = parseDatasetInput(raw);
         const sigmaRaw = $('calc-sigma').value.trim();
         let res;
-        let error = parsed.error || '';
+        let error = parsed.error || ($('calc-sigma').validity.badInput ? 'σ phải là một số. Hãy xóa ô σ nếu chưa biết.' : '');
         if (!error) {
           try {
             res = computeConfidenceInterval({
@@ -213,6 +214,7 @@
         $('calc-ci-label').textContent = useZ ? 'Dùng phân phối chuẩn Z' : `Dùng Student t, ν = ${res.df}`;
         $('calc-ci').textContent = `[${num(res.lower, 3)}; ${num(res.upper, 3)}]`;
         $('calc-reading').textContent = `Dựa trên ${s.n} quan sát, trung bình tổng thể ước lượng khoảng ${num(s.mean, 3)}, sai số ±${num(res.margin, 3)}${ds ? ` (${ds.unit})` : ''}. Nếu lấy mẫu lại nhiều lần theo cách này, khoảng ${pct}% số khoảng tính được sẽ chứa μ.`;
+        if (!useZ && s.sampleSD === 0) $('calc-reading').textContent = 'Mọi quan sát bằng nhau nên s = 0: khoảng co lại thành một điểm và không phản ánh độ bất định. Hãy kiểm tra dữ liệu hoặc cách đo.';
 
         const symbol = useZ ? '\\sigma' : 's';
         const crit = useZ ? 'z_{\\alpha/2}' : 't_{\\alpha/2,\\,n-1}';

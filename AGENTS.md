@@ -16,5 +16,6 @@ StatLens: trang học Xác suất Thống kê, HTML/CSS và JavaScript ES Module
 ## Tài liệu
 - `docs/MASTER_PROMPT.md`: đặc tả hiện hành (V10.1).
 - `docs/CURRICULUM_AUDIT.md`: trạng thái từng gate.
+- `docs/DEVELOPER_LEARNING_GUIDE.md`: tài liệu học mã cho sinh viên.
 - `docs/RESEARCH.md`: đề cương thực nghiệm (chưa chạy).
 - `docs/archive/`: tài liệu các đợt trước.

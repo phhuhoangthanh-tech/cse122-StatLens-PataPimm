@@ -4,6 +4,38 @@ Trạng thái: **PARTIAL** (chưa đạt PRODUCT_LOCAL_FULL). Public: **NOT_RUN*
 
 Nền: nhánh `dev`, đợt 1 là commit `9784050`; đợt 2 (nghiệm thu) là commit `efb6fd2`. Chi tiết từng bài và từng ô: [v10_1_lesson_matrix.json](archive/qa/v10_1_lesson_matrix.json).
 
+## Đợt "final fix V10.1" — FINAL-01…08
+
+Nền: nhánh `dev`, sửa trên commit `9c68a41`. Bản công khai: **PUBLIC_UNVERIFIED** cho đợt này; lúc kiểm, GitHub Pages vẫn còn lỗi Máy tính và chưa có mũi tên lộ trình vì chưa push.
+
+**Máy tính: KEEP_FIXED** (ở bản cục bộ).
+
+| Lỗi | Nguyên nhân gốc | Sửa | Kiểm lại |
+|---|---|---|---|
+| Máy tính trắng trang | `import { saveDB }` nhưng `js/api.js` chỉ xuất `saveDBSync` | `student-stats-calculator.html` | `tests/imports.test.mjs`, trình duyệt |
+| Trang cấu hình phân phối (quản trị) không chạy | cùng nguyên nhân | `admin-distribution-config.html` | như trên |
+| Lưu được kết quả cũ sau khi nhập sai | `lastCalcSnapshot` không xóa | trang máy tính | trình duyệt |
+| σ nhập chữ bị coi là "chưa biết σ"; số quá lớn cho ra vô hạn; σ vô hạn được nhận | thiếu kiểm biên | trang máy tính, `calculator.js` | `tests/calculator.test.mjs` |
+| s = 0 cho khoảng một điểm mà không cảnh báo | thiếu giải thích | trang máy tính | trình duyệt |
+| Lịch sử lẫn phép tính của người dùng khác | không lọc `userId` | trang máy tính | đọc mã, chưa thử hai tài khoản |
+| Không rõ lộ trình mở được | `summary` không có mũi tên | chevron CSS, nhớ lựa chọn | click, Enter, Space, 375px |
+| Chữ trạng thái chương tràn thẻ | `.road-top` không xuống dòng | `lens.css` | chưa chụp lại |
+| Quiz và ba trang giảng viên tràn ngang ở 375px | ô lưới không co | `responsive.css` | quét lại: không tràn |
+| Bài 5.1, 7.1 phát biểu quá mạnh | "chỉ… khi"; p-value luôn đều | `n-deep.js` | đọc lại |
+
+| Gate | Kết quả | Bằng chứng / còn thiếu |
+|---|---|---|
+| FINAL-01 Máy tính | PASS cục bộ | Đối chiếu tính tay và bảng tra; public chưa cập nhật |
+| FINAL-02 Lộ trình | PARTIAL | 8 chương, chuột và phím, giữ trạng thái; chưa thử đủ mọi bề rộng, zoom 200% và trạng thái khóa sau khi sửa |
+| FINAL-03 Lỗi toàn hệ thống | PARTIAL | 40 lượt trang/vai trò ở 1280 và 375px; bấm 174 nút và form, không lỗi JS. Không phải mọi tổ hợp dữ liệu; điểm danh bằng camera NOT_RUN |
+| FINAL-04 42 bài | PARTIAL | 419 đẳng thức số tính lại đúng (`tests/arithmetic.test.mjs`); số liệu trong hình chưa có oracle riêng; S1 chưa chấm K/C/T; đề cương bổ sung NOT_RUN |
+| FINAL-05 HOF/callback | PASS | 4 HOF, 4 callback trong tài liệu học; `tests/callbacks.test.mjs` chạy `renderGuided` và `onStepChange`, hai callback còn lại kiểm trên trình duyệt |
+| FINAL-06 Vai trò, PDF, storage | PARTIAL | 4 vai trò; PDF mở được, 8 tệp tải 200; chưa thử trình đọc màn hình |
+| FINAL-07 Tài liệu học | PASS tài liệu | `docs/DEVELOPER_LEARNING_GUIDE.md`; năng lực tự làm của sinh viên NOT_RUN |
+| FINAL-08 Hồ sơ | PASS | Mục này; RESEARCH_NOT_RUN |
+
+Cảnh báo KaTeX "No character metrics" là do font không có số đo cho chữ Việt trong `\text{}`, không làm sai công thức.
+
 ## Ba giá trị khác biệt: đã chứng minh được gì
 | Giá trị | Minh chứng kỹ thuật đã chạy | Chưa chứng minh |
 |---|---|---|
@@ -23,7 +55,7 @@ Nền: nhánh `dev`, đợt 1 là commit `9784050`; đợt 2 (nghiệm thu) là 
 | Vùng chạm 44px trên màn hẹp/cảm ứng | `css/lens.css` |
 
 ## Minh chứng đã chạy
-- `node --test tests/`: 70/70.
+- `node --test tests/`: 77/77 (đợt final fix).
 - Trình duyệt cục bộ, cả 42 bài: thao tác ở E làm hình đổi; chuỗi sai → sửa → bài mới → lịch ôn ở S; không lỗi JS.
 - Bố cục 42 bài: hai cột 168/168 ở 1280, 1440, 1920; xếp dọc, không tràn ở 360, 640 (mô phỏng zoom 200% của 1280) và 1024; đợt 1 đã thử 375, 768, 1366.
 - 168 hình, mọi bước, ở 1280: không phần tử nào ra ngoài viewBox, không nhãn chữ đè nhau (nhãn trùng y hệt tại cùng chỗ được bỏ qua).

@@ -573,6 +573,8 @@ function renderChapter(ctx, { sectionArg, lessonArg, stepArg }) {
   mountView(activeView);
 }
 
+const ROADMAP_PREF = 'statlens_roadmap_open';
+
 /** Hỗ trợ route #curriculum/intro (CH00) và #curriculum/<id>/<section>/<lessonId>/<step> (giữ nguyên chặn khóa chương 2/3). */
 export function renderCurriculum(root, ctx, [idArg, sectionArg, lessonArg, stepArg] = []) {
   const { user, db } = ctx;
@@ -594,7 +596,7 @@ export function renderCurriculum(root, ctx, [idArg, sectionArg, lessonArg, stepA
   openId = isIntro ? null : (wanted && !locked ? wanted.id : fallback.id);
 
   root.innerHTML = `
-    <details class="sv-sheet roadmap-collapse" ${wanted || isIntro ? '' : 'open'}>
+    <details class="sv-sheet roadmap-collapse" ${(sessionStorage.getItem(ROADMAP_PREF) ?? (wanted || isIntro ? '0' : '1')) === '1' ? 'open' : ''}>
       <summary class="roadmap-summary">
         <strong id="cur-title">Lộ trình 8 chương giáo trình số</strong>
         <span class="sv-hint" id="cur-summary"></span>
@@ -608,6 +610,10 @@ export function renderCurriculum(root, ctx, [idArg, sectionArg, lessonArg, stepA
     <div id="cur-chapter"></div>`;
 
   renderRoadmap(ctx);
+  // click (kể cả Enter/Space) chạy trước khi details đổi trạng thái; chỉ lưu lựa chọn do người học bấm.
+  root.querySelector('.roadmap-collapse summary').addEventListener('click', (e) => {
+    sessionStorage.setItem(ROADMAP_PREF, e.currentTarget.parentElement.open ? '0' : '1');
+  });
   document.getElementById('cur-roadmap').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-chap]');
     if (!btn) return;

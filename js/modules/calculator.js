@@ -49,6 +49,7 @@ export function computeDescriptiveStats(values) {
   const sumSqDiff = values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0);
   const sampleVariance = n > 1 ? sumSqDiff / (n - 1) : 0;
   const sampleSD = Math.sqrt(sampleVariance);
+  if (![sum, sumSqDiff].every(Number.isFinite)) throw new Error('Giá trị quá lớn, phép tính bị tràn số. Hãy đổi đơn vị đo.');
 
   return {
     n,
@@ -66,7 +67,7 @@ export function computeDescriptiveStats(values) {
 }
 
 function assertKnownSigma(knownSigma) {
-  if (knownSigma !== null && !(knownSigma > 0)) {
+  if (knownSigma !== null && !(knownSigma > 0 && Number.isFinite(knownSigma))) {
     throw new Error('Độ lệch chuẩn tổng thể σ phải là số dương. Hãy để trống nếu chưa biết σ.');
   }
 }
