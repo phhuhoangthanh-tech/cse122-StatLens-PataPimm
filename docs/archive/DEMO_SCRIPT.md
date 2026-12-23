@@ -13,7 +13,7 @@
 - **2:10 – 2:45 (Bayes Lab — CH02):**
   - Mở CH02 → Bayes Lab 1.000 email giả lập (`π = 10%`, `TPR = 90%`, `FPR = 5%` → `Precision = 66,67%`), bấm preset **Spam hiếm (π = 1%)** để thấy Precision rơi xuống **15,38%**, giải thích nghịch lý tỷ lệ nền trong AI.
 - **2:45 – 3:00 (Trung thực & Lộ trình):**
-  - Nêu rõ Mentor hiện chạy **gợi ý theo quy tắc (offline demo)**, không giấu API key ở frontend; đã chuẩn bị sẵn đề cương pilot (`docs/RESEARCH_PROTOCOL.md`) và chưa thực nghiệm trên người dùng thật.
+  - Nêu rõ Mentor hiện chạy **gợi ý theo quy tắc (offline demo)**, không giấu API key ở frontend; đã chuẩn bị sẵn đề cương pilot (`docs/RESEARCH.md`) và chưa thực nghiệm trên người dùng thật.
 
 ## Hướng dẫn giám khảo tự kiểm tra nhanh (2 phút)
 

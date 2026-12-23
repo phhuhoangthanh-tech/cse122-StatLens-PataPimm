@@ -16,15 +16,19 @@ Vì dự án sử dụng **HTML5 + CSS3 + JavaScript ES Modules** thuần (kèm 
 ## Chạy bộ kiểm thử tự động (Node.js ≥ 18)
 
 ```bash
-node --test tests/stats.test.mjs tests/lens.test.mjs
+node --test tests/
 ```
 
 ## Tài liệu đi kèm
 
-- Cơ sở sư phạm & bản đồ 8 chương: `docs/LENS_PEDAGOGY.md` và trang `pages/visitor/methodology.html`
-- An toàn AI & Guardrails: `docs/AI_SAFETY.md`
-- Đề cương thực nghiệm (Pilot): `docs/RESEARCH_PROTOCOL.md`
-- Kịch bản demo 2–3 phút: `docs/DEMO_SCRIPT.md`
+- Hướng dẫn cho người và trợ lý AI sửa mã: `AGENTS.md`
+- Trạng thái nghiệm thu giáo trình: `docs/CURRICULUM_AUDIT.md`
+- Đặc tả hiện hành: `docs/MASTER_PROMPT.md`
+
+- Cơ sở sư phạm & bản đồ 8 chương: `docs/archive/LENS_PEDAGOGY.md` và trang `pages/visitor/methodology.html`
+- An toàn AI & Guardrails: `docs/archive/AI_SAFETY.md`
+- Đề cương thực nghiệm (Pilot): `docs/RESEARCH.md`
+- Kịch bản demo 2–3 phút: `docs/archive/DEMO_SCRIPT.md`
 
 ## Tài khoản Demo 4 vai trò (`login.html`)
 

@@ -26,4 +26,4 @@ node --test tests/stats.test.mjs tests/lens.test.mjs tests/deep-curriculum.test.
 ## 3. Phạm vi chưa kiểm thử tự động (ghi nhận trung thực)
 
 - Chưa chạy kiểm thử trình duyệt E2E tự động có ảnh chụp màn hình đầy đủ trên cả desktop và mobile 360px cho 4 vai trò đăng nhập; cần kiểm tra trực tiếp trên `http://localhost:5500` theo `docs/DEMO_SCRIPT.md`.
-- Chưa thực nghiệm trên nhóm sinh viên thật (xem `docs/RESEARCH_PROTOCOL.md`).
+- Chưa thực nghiệm trên nhóm sinh viên thật (xem `docs/RESEARCH.md`).
