@@ -1,6 +1,6 @@
 # Trạng thái triển khai MASTER PROMPT V8.1
 
-Cập nhật: 2026-12-23 · nhánh `dev` · nền trước đợt 16 bài cuối: `d3efe7d`
+Cập nhật: 2026-12-23 · nhánh `dev` · nền trước đợt checkpoint: `7b3657b`
 
 ## Tổng quan
 
@@ -15,13 +15,16 @@ Cập nhật: 2026-12-23 · nhánh `dev` · nền trước đợt 16 bài cuối
 
 ## Kiểm thử đã chạy
 
-- `node --test tests/`: 41/41 pass. Phần lớn test cũ kiểm tra cấu trúc; không chứng minh chất lượng sư phạm.
+- `node --test tests/`: 42/42 pass. Phần lớn test cũ kiểm tra cấu trúc; không chứng minh chất lượng sư phạm.
 - `tests/constructed-*.test.mjs`: đáp án S2/S3 của 42 bài được tính lại từ dữ liệu đề (liệt kê, tổ hợp, mô men, tích phân số, OLS từ định nghĩa). Giá trị tới hạn t, z và một số giá trị mũ lấy từ đề.
 - Trình duyệt (local, tự động, 375px): 84/84 nhiệm vụ hiển thị; nộp sai một ô chỉ báo đúng ô đó; luyện lại rồi nộp đúng được chấm đúng; không tràn ngang; console không lỗi.
 - Chưa kiểm: thao tác bằng bàn phím, trình đọc màn hình, các bước L/E/N.
 
 ## Thay đổi nội dung
 
+- Checkpoint và Ôn thi: 15 câu trắc nghiệm có in sẵn phép tính hoặc chỉ cần chọn con số được thay bằng nhiệm vụ tự dựng (`variantId` `cv2`, đề tích hợp `mock-v2`). Kiểm trên trình duyệt 375px: 15/15 ở checkpoint, 15/15 ở Ôn thi, 7/7 ở đề tích hợp, cả nộp sai và nộp đúng.
+- Sửa lỗi có sẵn: trang Ôn thi tràn ngang ở 375px do thẻ công thức.
+- Còn 14 câu trắc nghiệm khái niệm trong checkpoint; phương án đúng thường dài hơn phương án sai nên vẫn có thể đoán theo hình thức.
 - Cả 42 bài: S2 và S3 là nhiệm vụ tự dựng, bắt buộc viết lý do (chưa chấm tự động).
 - Test `v8-salc-ai.test.mjs` từng cố định đáp án đơn 0,36 / 0,2 của 1.6; cập nhật vì nội dung đổi có chủ đích.
 
@@ -86,14 +89,14 @@ Cập nhật: 2026-12-23 · nhánh `dev` · nền trước đợt 16 bài cuối
 | ID | Trạng thái | Ghi chú |
 |---|---|---|
 | RC81-03 / A81-02 (1.6) | PARTIAL | S2/S3 tự dựng; E và We-do chưa rà lại, gợi ý S1 còn nêu sẵn 120/150 |
-| RC81-04 / A81-03 (2.1) | PARTIAL | S2/S3 tự dựng; N chưa rà; Ôn thi CH02 chưa sửa |
+| RC81-04 / A81-03 (2.1) | PARTIAL | S2/S3 tự dựng; N chưa rà |
 | RC81-10 / A81-09 (8.2) | PARTIAL | S2/S3 từ dữ liệu thô; lab E chưa cho tự chỉnh a, b |
 | Các A81 / RC81 còn lại | NOT_RUN | Chưa kiểm chứng lại trong đợt này (một số có test cấu trúc từ trước) |
 
 ## Việc tiếp theo
 
 1. Rà N từng bài theo rubric 8 trục (9.7) và đối chiếu PDF.
-2. Checkpoint 8 chương và Ôn thi: thay câu trắc nghiệm lộ phép tính.
+2. Viết lại 14 câu trắc nghiệm khái niệm còn lại để không đoán được theo độ dài phương án.
 3. Gắn mã ngộ nhận cho các ô còn thiếu và đường học lại đúng khối.
 4. Thêm đề mới cho các kỳ ôn giãn cách.
 5. Giảng viên duyệt học thuật.

@@ -7,7 +7,7 @@
 import { CH01_TO_CH04 } from './ch01-ch04.js';
 import { CH05_TO_CH08 } from './ch05-ch08.js';
 import { NS81_ENRICHMENT } from './ns81-enrichment.js';
-import { CONSTRUCTED_TASKS } from './constructed-tasks.js';
+import { CONSTRUCTED_TASKS, CHECKPOINT_TASKS } from './constructed-tasks.js';
 
 export const CHAPTER_PLANS = {
   ...CH01_TO_CH04,
@@ -64,6 +64,11 @@ export function getChapterMicroLessons(chapterId) {
   return getChapterPlan(chapterId)?.lessons || [];
 }
 
+for (const plan of Object.values(CHAPTER_PLANS)) {
+  plan.checkpoint.items = plan.checkpoint.items.map(({ options, neutralHints, ...old }) =>
+    CHECKPOINT_TASKS[old.id] ? { ...old, ...CHECKPOINT_TASKS[old.id] } : { ...old, options, neutralHints });
+}
+
 /** Đề ôn tập tích hợp toàn khóa (lấy mỗi chương 1 biến thể tươi độc lập từ checkpoint). */
 export function getFullCourseMockExam() {
   const items = [];
@@ -73,7 +78,7 @@ export function getFullCourseMockExam() {
       items.push({
         ...plan.checkpoint.items[0],
         id: `mock-full-ch${ch}`,
-        variantId: 'mock-v1',
+        variantId: 'mock-v2',
         chapterId: ch,
         chapterCode: plan.code
       });

@@ -689,9 +689,9 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
   container.innerHTML = `
     <article class="lens-q-card ${item.isTransfer ? 'is-transfer' : ''}">
       <div class="lens-q-head">
-        <h4>${item.level === 'S3' ? 'S3 · Vận dụng bối cảnh mới' : (item.level === 'S2' ? 'S2 · Tự dựng lời giải' : (item.isTransfer ? 'Đánh giá chuyển giao độc lập' : (isNumeric ? 'Tự tính & kiểm tra số liệu' : 'Câu hỏi kiểm tra hiểu')))}</h4>
+        <h4>${item.level === 'S3' ? 'S3 · Vận dụng bối cảnh mới' : (item.level === 'S2' ? 'S2 · Tự dựng lời giải' : (isBuilt ? 'Tự dựng lời giải' : item.isTransfer ? 'Đánh giá chuyển giao độc lập' : (isNumeric ? 'Tự tính & kiểm tra số liệu' : 'Câu hỏi kiểm tra hiểu')))}</h4>
         <span class="badge ${item.isTransfer ? 'badge-violet' : 'badge-primary'}">
-          ${item.isTransfer ? `Biến thể ${escapeHtml(variantId)} · Tắt gợi ý trước khi nộp` : (isNumeric ? 'Nhập kết quả số' : 'Gợi ý trung lập theo tầng')}
+          ${item.isTransfer ? `Biến thể ${escapeHtml(variantId)} · Tắt gợi ý trước khi nộp` : (isBuilt ? 'Tính từng đại lượng và viết lý do' : isNumeric ? 'Nhập kết quả số' : 'Gợi ý trung lập theo tầng')}
         </span>
       </div>
       ${priorExp ? '<p class="sv-hint">Lưu ý minh chứng: bạn đã mở gợi ý hoặc nộp biến thể này trước đó, nên lần thử lại được tính là luyện tập (không ghi nhận là lần đầu độc lập).</p>' : ''}
