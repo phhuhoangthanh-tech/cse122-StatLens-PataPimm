@@ -4,6 +4,7 @@
  * hiện '?' cho tới khi một bước tô tới nó.
  */
 import { esc, num } from './svg.js';
+import { studentTPDF } from '../distribution.js';
 
 export const T = (head, rows) => ['T', head, rows];
 export const B = (items) => ['B', items];
@@ -74,13 +75,19 @@ const DRAW = {
       return svg(420, 345, label, `<path d="M${sx(0)},${sy(0)}L${sx(1)},${sy(0)}L${sx(1)},${sy(1)}Z" class="vl-shade-a"/>
         <path d="M${sx(0)},${sy(0)}L${sx(1)},${sy(0)}L${sx(1)},${sy(1)}Z" class="vl-line-a"/>${slices}${txt(sx(1) + 8, sy(0) + 4, 'x', 'start')}${txt(sx(0), 14, 'y')}${txt(sx(0.72), sy(0.25), label)}`);
     }
-    const [f, lo, hi] = density(kind, params);
+    const [f, baseLo, baseHi] = density(kind, params);
+    // Trục t nới ra để thống kê nằm ngoài khung (vd t = −6,6) vẫn được vẽ đúng chỗ.
+    const cuts = kind === 't' ? ctx.all_cuts : [];
+    const lo = Math.min(baseLo, ...cuts.map((v) => v - 0.5));
+    const hi = Math.max(baseHi, ...cuts.map((v) => v + 0.5));
     const top = Math.max(...Array.from({ length: 201 }, (_, i) => f(lo + ((hi - lo) * i) / 200)).filter(Number.isFinite));
     const sx = (v) => 20 + ((v - lo) / (hi - lo)) * 520; const sy = (v) => 180 - (v / top) * 150;
     const path = (a, b) => Array.from({ length: 161 }, (_, i) => a + ((b - a) * i) / 160)
       .map((v, i) => `${i ? 'L' : 'M'}${sx(v).toFixed(1)},${sy(f(v)).toFixed(1)}`).join('');
     const ranges = [...ctx.on].filter((k) => k.includes(':')).map((k) => k.split(':').map((v, i) => (v === '' ? [lo, hi][i] : Number(v))));
-    const marks = [...new Set([lo, hi, ...(kind === 'normal' ? [params[0]] : []), ...ranges.flat()])];
+    const inner = [...new Set([...(kind === 'normal' ? [params[0]] : kind === 't' ? [0] : []), ...ranges.flat()])];
+    // Bỏ nhãn đầu trục khi quá sát một mốc đang nói tới, tránh chữ đè nhau.
+    const marks = [...new Set([...[lo, hi].filter((end) => !inner.some((v) => v !== end && Math.abs(sx(v) - sx(end)) < 48)), ...inner])];
     return svg(560, 215, `${label}. Đường mật độ${ranges.map(([a, b]) => `, tô từ ${num(a)} đến ${num(b)}`).join('')}`,
       `${ranges.map(([a, b]) => `<path d="${path(a, b)}L${sx(b)},180L${sx(a)},180Z" class="vl-shade-c"/>`).join('')}
       <path d="${path(lo, hi)}" class="vl-line-a"/><line x1="20" y1="180" x2="540" y2="180" class="vl-axis"/>
@@ -134,7 +141,8 @@ const DRAW = {
     `<li data-k="${i}" class="vl-box ${mark(ctx, String(i))}"><span class="vl-box-title">${esc(title)}</span><span>${esc(cell(ctx, body, String(i)))}</span></li>`).join('')}</ol>`
 };
 
-function density(kind, p) {
+export function density(kind, p) {
+  if (kind === 't') return [(x) => studentTPDF(x, p[0]), -4.5, 4.5];
   if (kind === 'normal') {
     const [mu, sd] = p;
     return [(x) => Math.exp(-((x - mu) ** 2) / (2 * sd * sd)) / (sd * Math.sqrt(2 * Math.PI)), mu - 3.5 * sd, mu + 3.5 * sd];
@@ -152,7 +160,8 @@ export function drawFigure(fig, { current = '', history = [], steps = [], all = 
     all, // bước cuối: mọi ô kết quả đã được giải thích xong
     on: new Set(tokens(current)),
     seen: new Set([...history, current].flatMap(tokens)),
-    reveal: new Set(steps.flatMap(tokens))
+    reveal: new Set(steps.flatMap(tokens)),
+    all_cuts: steps.flatMap(tokens).flatMap((k) => k.split(':')).filter(Boolean).map(Number).filter(Number.isFinite)
   };
   return DRAW[fig[0]](fig, ctx);
 }
@@ -180,6 +189,7 @@ export function mountExample(host, ex, { onStepChange = () => {}, onRegionSelect
           ${ex.deep ? `<details class="worked-box mt-3"><summary><strong>Đào sâu: điều kiện và giới hạn</strong></summary><p class="mt-2 mb-0">${esc(ex.deep)}</p></details>` : ''}
         </div>
         <div class="ex-right">
+          <button type="button" class="btn btn-soft btn-sm ex-expand" data-expand aria-expanded="false">Mở rộng hình</button>
           <div data-fig aria-live="polite"></div>
           <dl class="ex-guide">${[['Nhìn đâu', look], ['Hiểu gì', understand], ['Dùng thế nào', use]].filter(([, v]) => v)
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
@@ -204,6 +214,25 @@ export function mountExample(host, ex, { onStepChange = () => {}, onRegionSelect
   };
   host.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', () => go(at + Number(b.dataset.move))));
   host.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.go))));
+  const pair = host.querySelector('.ex-pair');
+  const expander = host.querySelector('[data-expand]');
+  const expand = (on) => {
+    pair.classList.toggle('is-expanded', on);
+    expander.setAttribute('aria-expanded', String(on));
+    expander.textContent = on ? 'Thu gọn hình' : 'Mở rộng hình';
+  };
+  expander.addEventListener('click', () => {
+    const on = !pair.classList.contains('is-expanded');
+    // Mỗi bài chỉ mở rộng một cặp; cặp cũ thu lại, không mất bước đang xem.
+    host.parentElement?.querySelectorAll('.ex-pair.is-expanded [data-expand]').forEach((b) => b !== expander && b.click());
+    expand(on);
+  });
+  pair.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !pair.classList.contains('is-expanded')) return;
+    event.stopPropagation();
+    expand(false);
+    expander.focus();
+  });
   // Chọn vùng trên hình → nhảy tới bước đang nói về vùng đó.
   fig.addEventListener('click', (event) => {
     const region = event.target.closest('[data-k]');

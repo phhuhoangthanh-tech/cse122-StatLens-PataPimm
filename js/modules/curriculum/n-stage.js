@@ -5,23 +5,23 @@ import { OUTCOMES, GUIDES } from './v10-atlas.js';
 import part1 from './n-data-1.js';
 import part2 from './n-data-2.js';
 import part3 from './n-data-3.js';
+import REPAIR from './n-guides.js';
 
 export const N_DATA = { ...part1, ...part2, ...part3 };
 
 /** Bốn ví dụ của một bài: ví dụ neo, hai ví dụ mẫu sẵn có, bài cùng làm. */
 export function lessonExamples(lesson) {
   const data = N_DATA[lesson.code];
-  const [, understand] = GUIDES[lesson.code];
   const worked = lesson.navigate.workedExamples || [lesson.navigate.workedExample];
   const [question, fig, steps, deep] = data.c;
   const anchor = { id: `${lesson.id}-vd1`, title: 'Ví dụ 1: từ tình huống thật', question, fig, steps, deep, guide: GUIDES[lesson.code], tryStep: 'E' };
   const samples = worked.map((w, i) => {
     const [sampleFig, hl, look] = data.w[i];
     const keys = hl.split('|');
-    return { id: `${lesson.id}-vd${i + 2}`, title: `Ví dụ ${i + 2}: ${w.title.replace(/^Bài mẫu \d+\s*/, '').replace(/^\((.*)\)$/, '$1')}`, fig: sampleFig, steps: w.steps.map((text, k) => [text, keys[k] || '']), guide: [look, understand] };
+    return { id: `${lesson.id}-vd${i + 2}`, title: `Ví dụ ${i + 2}: ${w.title.replace(/^(Bài mẫu|Ví dụ)( \d+)?( \(I do\))?\s*:?\s*/, '').replace(/^\((.*)\)$/, '$1')}`, fig: sampleFig, steps: w.steps.map((text, k) => [text, keys[k] || '']), guide: [look, ...REPAIR[lesson.code].g[i]] };
   });
   const [weFig, weLook] = data.g;
-  return [anchor, ...samples, { id: `${lesson.id}-we`, title: 'Cùng làm: bạn tính, hình chỉ cho dữ kiện', fig: weFig, steps: [], guide: [weLook] }];
+  return [anchor, ...samples, { id: `${lesson.id}-we`, title: 'Cùng làm: bạn tính, hình chỉ cho dữ kiện', fig: weFig, steps: [], guide: [weLook, ...REPAIR[lesson.code].g[2]] }];
 }
 
 export function outcomesHtml(lesson) {
@@ -36,7 +36,7 @@ export function outcomesHtml(lesson) {
 
 /**
  * hosts: phần tử đặt từng ví dụ theo thứ tự của lessonExamples.
- * renderGuided(slot, onWrong) dựng câu cùng làm; sai thì có nút quay về đúng hình của ví dụ 1.
+ * renderGuided(slot, onWrong) dựng câu cùng làm; sai thì có nút quay về đúng ví dụ và bước dùng kỹ năng đó.
  */
 export function mountNExamples(hosts, lesson, { renderGuided, storage = globalThis.sessionStorage }) {
   const controllers = lessonExamples(lesson).map((example, i) => {
@@ -50,17 +50,18 @@ export function mountNExamples(hosts, lesson, { renderGuided, storage = globalTh
     return controller;
   });
   const slot = controllers.at(-1).slot;
+  const [example, step] = REPAIR[lesson.code].r;
   renderGuided(slot, (ok) => {
     if (ok || slot.querySelector('[data-repair]')) return;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn btn-secondary btn-sm mt-2';
     button.dataset.repair = '';
-    button.textContent = 'Sai ở đâu? Xem lại Ví dụ 1 từng bước';
+    button.textContent = `Sai ở đâu? Xem lại Ví dụ ${example + 1}, bước ${step + 1}`;
     button.addEventListener('click', () => {
-      controllers[0].go(0);
-      hosts[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
-      hosts[0].querySelector('[data-go="0"]')?.focus({ preventScroll: true });
+      controllers[example].go(step);
+      hosts[example].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      hosts[example].querySelector(`[data-go="${step}"]`)?.focus({ preventScroll: true });
     });
     slot.appendChild(button);
   });

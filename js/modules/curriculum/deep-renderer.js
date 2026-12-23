@@ -12,6 +12,7 @@ import { escapeHtml, renderKatexIn, optionOrder } from '../../main.js';
 import { getMisconception } from '../lens-content.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
 import { mountNExamples, outcomesHtml } from './n-stage.js';
+import { mountLayoutTools } from './focus-mode.js';
 import { OUTCOMES } from './v10-atlas.js';
 import { conceptHtml, applyHtml, mountFormula, mountRecall } from '../visual-lens/roles.js';
 import { parseNumericAnswer } from '../visual-lens/core.js';
@@ -296,6 +297,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           <span class="badge badge-muted">${lesson.dataStatus === 'demo' ? 'Dữ liệu minh họa dự án' : 'Dữ liệu giả lập học tập'}</span>
         </div>
         <h3>${escapeHtml(lesson.title)}</h3>
+        <div class="flex wrap gap-2" data-layout-tools></div>
         <p class="sv-hint"><strong>Mục tiêu năng lực:</strong> ${escapeHtml(lesson.objectiveText)}</p>
       </div>
 
@@ -315,6 +317,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
     </div>`;
 
   const host = container.querySelector('#deep-stage-host');
+  mountLayoutTools(container.querySelector('[data-layout-tools]'));
 
   function go(nextStep) {
     step = nextStep;
@@ -408,6 +411,9 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <div class="lens-callout-box mb-3"><strong>Trực giác:</strong> ${escapeHtml(n.intuition)}</div>
 
             <div data-ex></div>
+            <div data-ex></div>
+            <div data-ex></div>
+            <div data-ex></div>
 
             <h4>Định nghĩa &amp; Mô hình toán học</h4>
             <p>${escapeHtml(n.definition)}</p>
@@ -428,10 +434,6 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <h4>Điều kiện áp dụng &amp; Phản ví dụ cần tránh</h4>
             <ul class="lens-list">${(n.assumptions || []).map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>
             <p class="lens-decision-q"><strong>Phản ví dụ / Lỗi hay gặp:</strong> ${escapeHtml(n.counterexample)}</p>
-
-            <div data-ex></div>
-            <div data-ex></div>
-            <div data-ex></div>
 
             ${plan?.aiConnection ? `
               <div class="lens-app-box mt-3">

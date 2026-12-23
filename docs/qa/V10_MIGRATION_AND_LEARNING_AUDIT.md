@@ -79,3 +79,5 @@ Loại hình: T bảng, B cột, R cây, D mật độ, P điểm–đường, I
 | 8.4 | ch08-transform | T P P P | 3/2/4/0 | ĐẠT (tự động) | CHƯA | có | có (chung) | một phần | PARTIAL |
 | 8.5 | ch08-coefficient-inference | I I I T | 3/2/4/0 | ĐẠT (tự động) | CHƯA | có | có (chung) | một phần | PARTIAL |
 | 8.6 | ch08-intervals | P I I F | 4/2/4/0 | ĐẠT (tự động) | CHƯA | có | có (chung) | một phần | PARTIAL |
+
+> Đợt sau: xem [V10_1_VISUAL_CLASSROOM_ACCEPTANCE.md](V10_1_VISUAL_CLASSROOM_ACCEPTANCE.md). Bảng trên mô tả trạng thái ở `020508a`.

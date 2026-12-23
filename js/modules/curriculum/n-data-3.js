@@ -60,11 +60,11 @@ export default {
   },
   '7.2': {
     c: ['H₀: μ ≥ 250 g, H₁: μ < 250 g, α = 0,05. 16 gói: x̄ = 246 g, s = 8 g. Máy có đóng thiếu? (dữ liệu giả lập)',
-      D('normal', [0, 1], 'thống kê t (xấp xỉ hình chuẩn)'),
-      [['Thiếu 4 g so với mốc 250.', ':0'], ['SE = 8/√16 = 2 g nên t = −2.', ':-2'], ['Đuôi trái với df = 15: p ≈ 0,032 < 0,05, bác bỏ H₀.', ':-2']],
+      D('t', [15], 'thống kê t, df = 15'),
+      [['Thiếu 4 g so với mốc 250.', ''], ['SE = 8/√16 = 2 g nên t = −2.', ':-2'], ['Đuôi trái với df = 15: p ≈ 0,032 < 0,05, bác bỏ H₀.', ':-2']],
       'Hướng đuôi chốt theo H₁ trước khi xem số liệu. Không bác bỏ cũng không chứng minh máy đạt. Thiếu 4 g có đáng sửa hay không là quyết định vận hành.'],
-    w: [[D('normal', [0, 1], 'thống kê t'), '|:-3.4|:-3.4', 't = −6,6 nằm rất xa bên trái, ngoài khung hình.'],
-      [D('normal', [0, 1], 'thống kê t, df = 24'), '0:2.4|2.4:|1.711:|2.4:', 'Vị trí 2,4 so với ngưỡng 1,711.']],
+    w: [[D('t', [15], 'thống kê t, df = 15'), '|:-6.615|:-6.615', 't = −6,6 nằm rất xa bên trái, đuôi gần như bằng 0.'],
+      [D('t', [24], 'thống kê t, df = 24'), '0:2.4|2.4:|1.711:|2.4:', 'Vị trí 2,4 so với ngưỡng 1,711.']],
     g: [T(['n', 'x̄', 's', 'μ₀'], [['16', '248,625', '0,8315', '248,5']]), 't đo khoảng cách theo số SE.']
   },
   '7.3': {
@@ -72,8 +72,8 @@ export default {
       T(['Ca', '1', '2', '3'], [['D = sau − trước', '−2', '−1', '−1']]),
       [['Cùng ca kiểm tra nên ghép cặp.', 'r0'], ['D̄ = −4/3, SE = 1/3, t = −4, df = 2.', 'r0'], ['p một phía ≈ 0,029; hai phía ≈ 0,057. Không đổi phía sau khi xem số liệu.', 'r0']],
       'Hai nhóm độc lập thì dùng Welch trừ khi có căn cứ phương sai bằng nhau. Nên kèm khoảng tin cậy và ngưỡng thực tiễn.'],
-    w: [[D('normal', [0, 1], 'thống kê t, df = 4 (xấp xỉ hình)'), '|:-3.5 3.5:', 'Hai phía: cả hai đuôi.'],
-      [D('normal', [0, 1], 'thống kê t, df = 8'), '0:2.4|0:2.4|0:2.4|1.86:', 'Ngưỡng 1,86 và giá trị 2,4.']],
+    w: [[D('t', [4], 'thống kê t, df = 4'), '|:-4.2426 4.2426:', 'Hai phía: cả hai đuôi ngoài ±4,24.'],
+      [D('t', [8], 'thống kê t, df = 8'), '0:2.4|0:2.4|0:2.4|1.86:', 'Ngưỡng 1,86 và giá trị 2,4.']],
     g: [T(['Lớp', 'Cỡ mẫu'], [['23CT1', '15'], ['23CT2', '15']]), 'Pooled t dùng tổng bậc tự do hai nhóm.']
   },
   '7.4': {
