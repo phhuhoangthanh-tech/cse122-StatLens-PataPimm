@@ -6,7 +6,7 @@ Nền: nhánh `dev`, đợt 1 là commit `9784050`; đợt 2 (nghiệm thu) là 
 
 ## Đợt "final fix V10.1" — FINAL-01…08
 
-Nền: nhánh `dev`, sửa trên commit `9c68a41`. Bản công khai: **PUBLIC_UNVERIFIED** cho đợt này; lúc kiểm, GitHub Pages vẫn còn lỗi Máy tính và chưa có mũi tên lộ trình vì chưa push.
+Nền: nhánh `dev`, commit `b093f54` (đã push). Bản công khai: đã kiểm ba tệp trên GitHub Pages là bản mới (trang máy tính, `lens.css`, tài liệu học); **chưa thao tác thử trên trình duyệt ở bản công khai**.
 
 **Máy tính: KEEP_FIXED** (ở bản cục bộ).
 
@@ -25,7 +25,7 @@ Nền: nhánh `dev`, sửa trên commit `9c68a41`. Bản công khai: **PUBLIC_UN
 
 | Gate | Kết quả | Bằng chứng / còn thiếu |
 |---|---|---|
-| FINAL-01 Máy tính | PASS cục bộ | Đối chiếu tính tay và bảng tra; public chưa cập nhật |
+| FINAL-01 Máy tính | PASS cục bộ | Đối chiếu tính tay và bảng tra; public chưa thao tác thử |
 | FINAL-02 Lộ trình | PARTIAL | 8 chương, chuột và phím, giữ trạng thái; chưa thử đủ mọi bề rộng, zoom 200% và trạng thái khóa sau khi sửa |
 | FINAL-03 Lỗi toàn hệ thống | PARTIAL | 40 lượt trang/vai trò ở 1280 và 375px; bấm 174 nút và form, không lỗi JS. Không phải mọi tổ hợp dữ liệu; điểm danh bằng camera NOT_RUN |
 | FINAL-04 42 bài | PARTIAL | 419 đẳng thức số tính lại đúng (`tests/arithmetic.test.mjs`); số liệu trong hình chưa có oracle riêng; S1 chưa chấm K/C/T; đề cương bổ sung NOT_RUN |
