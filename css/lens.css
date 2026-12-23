@@ -833,3 +833,38 @@
 .vl-map-list { display: none; margin: 0; padding-left: 18px; }
 @media (max-width: 700px) { .vl-map { display: none; } .vl-map-list { display: grid; gap: 8px; } }
 .vl-fig [hidden] { display: none !important; }
+
+/* V10 §4A.5 — ví dụ hai cột: chữ trái, hình phải */
+.ex-pair { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 14px 0; }
+.ex-pair h5 { margin: 0 0 8px; font-size: 1.05rem; }
+.ex-cols { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .ex-cols { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } .ex-right { position: sticky; top: 130px; } }
+@media (max-width: 899px) { .ex-right { order: -1; } .ex-question { margin-top: 0; } }
+.ex-left { display: grid; gap: 8px; align-content: start; }
+.ex-question { font-weight: 600; }
+.ex-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.ex-steps button { all: unset; cursor: pointer; display: block; width: 100%; padding: 6px 8px; border-radius: 8px; box-sizing: border-box; }
+.ex-steps button:focus-visible { outline: 2px solid var(--primary); }
+.ex-steps li.is-current button { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.ex-pair [hidden] { display: none !important; }
+.ex-right { display: grid; gap: 8px; min-width: 0; }
+.ex-guide { margin: 0; display: grid; gap: 4px; font-size: .9rem; }
+.ex-guide dt { display: inline; font-weight: 600; }
+.ex-guide dt::after { content: ': '; }
+.ex-guide dd { display: inline; margin: 0; }
+.ex-svg text { font-size: 15px; fill: var(--text); }
+.ex-svg text.vl-val { font-size: 14px; fill: var(--text); }
+.ex-thick { stroke-width: 5 !important; }
+.ex-dim { opacity: .7; }
+.lens-prose:has(.ex-pair), .lens-panel:has(.ex-pair) { max-width: none; }
+.ex-table td.ex-on { background: color-mix(in srgb, var(--primary) 18%, transparent); font-weight: 700; }
+.ex-svg g.ex-on text { font-weight: 700; }
+.ex-svg g.ex-on line { stroke: var(--primary); stroke-width: 3; }
+.ex-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ex-bars li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; gap: 8px; align-items: center; }
+.ex-track { height: 16px; background: color-mix(in srgb, var(--muted) 15%, transparent); border-radius: 4px; overflow: hidden; }
+.ex-track span { display: block; height: 100%; background: var(--primary); }
+.vl-box.ex-on { border-color: var(--primary); border-width: 2px; }
+.ex-outcomes { border: 2px solid var(--primary); border-radius: 12px; padding: 12px; margin: 16px 0; }
+.ex-outcomes .ex-three { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.ex-svg g line.vl-axis { stroke: var(--muted); }

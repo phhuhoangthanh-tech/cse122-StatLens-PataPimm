@@ -1,0 +1,220 @@
+/**
+ * V10 §4A — ví dụ hai cột: trái là đề và từng bước, phải là hình của đúng ví dụ đó.
+ * Hình là dữ liệu [loại, ...]; mỗi bước nêu khóa cần tô. Ô bắt đầu bằng '=' là kết quả:
+ * hiện '?' cho tới khi một bước tô tới nó.
+ */
+import { esc, num } from './svg.js';
+
+export const T = (head, rows) => ['T', head, rows];
+export const B = (items) => ['B', items];
+export const R = (branches) => ['R', branches];
+export const D = (kind, params, label) => ['D', kind, params, label];
+export const P = (points, lines = [], extra = {}) => ['P', points, lines, extra];
+export const I = (intervals, refs = [], label = '') => ['I', intervals, refs, label];
+export const F = (boxes) => ['F', boxes];
+
+const tokens = (text) => String(text || '').split(' ').filter(Boolean);
+const svg = (w, h, label, body) => `<svg class="vl-svg ex-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+const txt = (x, y, value, anchor = 'middle', cls = '') => `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${esc(value)}</text>`;
+
+/** ctx: { on: khóa đang tô, seen: khóa đã tô từ bước đầu, reveal: khóa mà bài giải có nhắc tới } */
+const mark = (ctx, ...keys) => {
+  if (!ctx.on.size) return '';
+  return keys.some((k) => ctx.on.has(k)) ? 'ex-on' : 'ex-dim';
+};
+const cell = (ctx, value, ...keys) => {
+  const raw = String(value);
+  if (!raw.startsWith('=')) return raw;
+  return ctx.all || keys.some((k) => ctx.seen.has(k)) ? raw.slice(1) : '?';
+};
+
+const DRAW = {
+  T: ([, head, rows], ctx) => `<div class="table-wrap"><table class="data-table font-mono ex-table">
+    <thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map((row, i) => `<tr>${row.map((value, j) => {
+    const keys = [`${i}.${j}`, `r${i}`, `c${j}`];
+    return `<td data-k="${keys.join(' ')}" class="${mark(ctx, ...keys)}">${esc(cell(ctx, value, ...keys))}</td>`;
+  }).join('')}</tr>`).join('')}</tbody></table></div>`,
+
+  B: ([, items], ctx) => {
+    const top = Math.max(...items.map(([, v]) => Math.abs(v)), 1e-9);
+    return `<ul class="ex-bars">${items.map(([label, value, result], i) => {
+      const hidden = result && !ctx.all && !ctx.seen.has(String(i));
+      return `<li data-k="${i}" class="${mark(ctx, String(i))}"><span>${esc(label)}</span>
+        <span class="ex-track"><span style="width:${hidden ? 0 : Math.max(1, (Math.abs(value) / top) * 100)}%"></span></span>
+        <b>${hidden ? '?' : num(value, 4)}</b></li>`;
+    }).join('')}</ul>`;
+  },
+
+  R: ([, branches], ctx) => {
+    const leaves = branches.flatMap(([, , kids], i) => kids.map((kid, j) => ({ kid, i, j })));
+    const H = leaves.length * 34 + 16;
+    const y = (n) => 24 + n * 34;
+    const mid = (i) => {
+      const own = leaves.map((leaf, n) => [leaf, n]).filter(([leaf]) => leaf.i === i).map(([, n]) => y(n));
+      return (own[0] + own.at(-1)) / 2;
+    };
+    const rootY = (y(0) + y(leaves.length - 1)) / 2;
+    return svg(480, H, `Sơ đồ cây: ${branches.map(([l, p]) => `${l} ${p}`).join(', ')}`,
+      branches.map(([label, p], i) => `<g data-k="${i}" class="${mark(ctx, String(i))}">
+        <line x1="8" y1="${rootY}" x2="110" y2="${mid(i)}" class="vl-axis"/>${txt(114, mid(i) - 6, `${label} (${p})`, 'start')}</g>`).join('')
+      + leaves.map(({ kid: [label, p, result], i, j }, n) => `<g data-k="${i}.${j}" class="${mark(ctx, `${i}.${j}`)}">
+        <line x1="250" y1="${mid(i)}" x2="310" y2="${y(n)}" class="vl-axis"/>${txt(316, y(n) + 4, `${label}  ${p}${result ? ` → ${cell(ctx, result, `${i}.${j}`)}` : ''}`, 'start', 'vl-val')}</g>`).join(''));
+  },
+
+  D: ([, kind, params, label], ctx) => {
+    if (kind === 'tri') {
+      const sx = (v) => 60 + v * 300; const sy = (v) => 320 - v * 300;
+      const slices = [...ctx.on].map((k) => k.split(':')).map(([axis, raw]) => {
+        const v = Number(raw);
+        if (axis === 'x') return `<line x1="${sx(v)}" y1="${sy(0)}" x2="${sx(v)}" y2="${sy(v)}" class="vl-line-c ex-thick"/>${txt(sx(v), sy(0) + 16, `x = ${num(v)}`)}`;
+        if (axis === 'y') return `<line x1="${sx(v)}" y1="${sy(v)}" x2="${sx(1)}" y2="${sy(v)}" class="vl-line-c ex-thick"/>${txt(sx(0) - 6, sy(v) + 4, `y = ${num(v)}`, 'end')}`;
+        return '';
+      }).join('');
+      return svg(420, 345, label, `<path d="M${sx(0)},${sy(0)}L${sx(1)},${sy(0)}L${sx(1)},${sy(1)}Z" class="vl-shade-a"/>
+        <path d="M${sx(0)},${sy(0)}L${sx(1)},${sy(0)}L${sx(1)},${sy(1)}Z" class="vl-line-a"/>${slices}${txt(sx(1) + 8, sy(0) + 4, 'x', 'start')}${txt(sx(0), 14, 'y')}${txt(sx(0.72), sy(0.25), label)}`);
+    }
+    const [f, lo, hi] = density(kind, params);
+    const top = Math.max(...Array.from({ length: 201 }, (_, i) => f(lo + ((hi - lo) * i) / 200)).filter(Number.isFinite));
+    const sx = (v) => 20 + ((v - lo) / (hi - lo)) * 520; const sy = (v) => 180 - (v / top) * 150;
+    const path = (a, b) => Array.from({ length: 161 }, (_, i) => a + ((b - a) * i) / 160)
+      .map((v, i) => `${i ? 'L' : 'M'}${sx(v).toFixed(1)},${sy(f(v)).toFixed(1)}`).join('');
+    const ranges = [...ctx.on].filter((k) => k.includes(':')).map((k) => k.split(':').map((v, i) => (v === '' ? [lo, hi][i] : Number(v))));
+    const marks = [...new Set([lo, hi, ...(kind === 'normal' ? [params[0]] : []), ...ranges.flat()])];
+    return svg(560, 215, `${label}. Đường mật độ${ranges.map(([a, b]) => `, tô từ ${num(a)} đến ${num(b)}`).join('')}`,
+      `${ranges.map(([a, b]) => `<path d="${path(a, b)}L${sx(b)},180L${sx(a)},180Z" class="vl-shade-c"/>`).join('')}
+      <path d="${path(lo, hi)}" class="vl-line-a"/><line x1="20" y1="180" x2="540" y2="180" class="vl-axis"/>
+      ${marks.map((v) => `<line x1="${sx(v)}" y1="180" x2="${sx(v)}" y2="185" class="vl-axis"/>${txt(sx(v), 198, num(v, 2))}`).join('')}${txt(280, 212, label, 'middle', 'vl-val')}`);
+  },
+
+  P: ([, points, lines, extra], ctx) => {
+    const xs = points.map(([x]) => x); const ys = points.map(([, y]) => y);
+    const pad = (a, b) => [a - (b - a || 1) * 0.12, b + (b - a || 1) * 0.12];
+    const [x0, x1] = pad(Math.min(...xs), Math.max(...xs));
+    const band = extra.band;
+    const wide = band ? [Math.min(...ys) - 1.2, Math.max(...ys) + 1.2] : pad(Math.min(...ys), Math.max(...ys));
+    const [y0, y1] = wide;
+    const sx = (v) => 50 + ((v - x0) / (x1 - x0)) * 490; const sy = (v) => 250 - ((v - y0) / (y1 - y0)) * 230;
+    const shown = lines.map((line, i) => ({ line, i })).filter(({ i }) => ctx.seen.has(`l${i}`) || !ctx.reveal.has(`l${i}`));
+    const curve = (fn) => Array.from({ length: 61 }, (_, i) => x0 + ((x1 - x0) * i) / 60).map((v, i) => `${i ? 'L' : 'M'}${sx(v).toFixed(1)},${sy(fn(v)).toFixed(1)}`).join('');
+    const bands = band ? ['ci', 'pi'].filter((k) => ctx.seen.has(k)).map((k) => {
+      const [a, b] = lines[0];
+      const half = (v) => band.t * band.s * Math.sqrt((k === 'pi' ? 1 : 0) + 1 / band.n + (v - band.xbar) ** 2 / band.sxx);
+      return [1, -1].map((sign) => `<path data-k="${k}" d="${curve((v) => a + b * v + sign * half(v))}" class="vl-line-${k === 'ci' ? 'c' : 'b'} ${mark(ctx, k)}"/>`).join('');
+    }).join('') : '';
+    const residuals = shown.filter(({ i }) => ctx.on.has(`e${i}`) || ctx.on.has(`q${i}`)).map(({ line: [a, b], i }) => points.map(([x, y]) => {
+      const fit = a + b * x; const side = Math.abs(sy(y) - sy(fit));
+      return `${ctx.on.has(`q${i}`) ? `<rect x="${sx(x)}" y="${Math.min(sy(y), sy(fit))}" width="${side}" height="${side}" class="vl-shade-c"/>` : ''}<line x1="${sx(x)}" y1="${sy(y)}" x2="${sx(x)}" y2="${sy(fit)}" class="vl-line-c"/>`;
+    }).join('')).join('');
+    return svg(560, 290, `Biểu đồ phân tán ${points.map(([x, y]) => `(${x}; ${y})`).join(', ')}`,
+      `<line x1="50" y1="250" x2="540" y2="250" class="vl-axis"/><line x1="50" y1="20" x2="50" y2="250" class="vl-axis"/>
+      ${residuals}${shown.map(({ line: [a, b, name], i }) => `<g data-k="l${i} e${i} q${i}" class="${mark(ctx, `l${i}`, `e${i}`, `q${i}`)}"><path d="${curve((v) => a + b * v)}" class="vl-line-a"/>${txt(62, 34 + i * 19, name || '', 'start', 'vl-val')}</g>`).join('')}${bands}
+      ${points.map(([x, y], i) => `<g data-k="p${i}" class="${mark(ctx, `p${i}`, 'pts')}"><circle cx="${sx(x)}" cy="${sy(y)}" r="6" class="vl-fill-b"/>${txt(sx(x), sy(y) - 10, `(${num(x)}; ${num(y)})`)}</g>`).join('')}
+      ${[...new Set(xs)].map((v) => txt(sx(v), 265, num(v))).join('')}${txt(295, 283, extra.x || 'x', 'middle', 'vl-val')}${txt(8, 14, extra.y || 'y', 'start', 'vl-val')}`);
+  },
+
+  I: ([, intervals, refs, label], ctx) => {
+    const all = [...intervals.flatMap(([a, b]) => [a, b]), ...refs.map(([v]) => v)];
+    const lo = Math.min(...all); const hi = Math.max(...all); const pad = (hi - lo || 1) * 0.14;
+    const sx = (v) => 30 + ((v - lo + pad) / (hi - lo + 2 * pad)) * 500;
+    const H = 40 + intervals.length * 46 + 26;
+    return svg(560, H, `${label}. ${intervals.map(([a, b, name]) => `${name}`).join('; ')}`,
+      refs.map(([v, name], i) => `<g data-k="v${i}" class="${mark(ctx, `v${i}`)}"><line x1="${sx(v)}" y1="18" x2="${sx(v)}" y2="${H - 26}" class="vl-line-d"/>${txt(sx(v), 13, name)}</g>`).join('')
+      + intervals.map(([a, b, name, mid], i) => {
+        const key = String(i);
+        if (ctx.reveal.has(key) && !ctx.seen.has(key)) return '';
+        const y = 46 + i * 46;
+        return `<g data-k="${key}" class="${mark(ctx, key)}"><line x1="${sx(a)}" y1="${y}" x2="${sx(b)}" y2="${y}" class="vl-line-${i % 2 ? 'b' : 'a'} ex-thick"/>
+          ${[a, b].map((v) => `<line x1="${sx(v)}" y1="${y - 7}" x2="${sx(v)}" y2="${y + 7}" class="vl-axis"/>${txt(sx(v), y + 20, num(v, 3))}`).join('')}
+          ${mid === undefined ? '' : `<circle cx="${sx(mid)}" cy="${y}" r="5" class="vl-fill-c"/>`}${txt(sx((a + b) / 2), y - 10, name, 'middle', 'vl-val')}</g>`;
+      }).join('') + txt(280, H - 6, label, 'middle', 'vl-val'));
+  },
+
+  F: ([, boxes], ctx) => `<ol class="vl-flow">${boxes.map(([title, body], i) =>
+    `<li data-k="${i}" class="vl-box ${mark(ctx, String(i))}"><span class="vl-box-title">${esc(title)}</span><span>${esc(cell(ctx, body, String(i)))}</span></li>`).join('')}</ol>`
+};
+
+function density(kind, p) {
+  if (kind === 'normal') {
+    const [mu, sd] = p;
+    return [(x) => Math.exp(-((x - mu) ** 2) / (2 * sd * sd)) / (sd * Math.sqrt(2 * Math.PI)), mu - 3.5 * sd, mu + 3.5 * sd];
+  }
+  if (kind === 'unif') return [(x) => (x >= p[0] && x <= p[1] ? 1 / (p[1] - p[0]) : 0), p[0], p[1]];
+  if (kind === 'pow') return [(x) => p[0] * x ** p[1], 0, p[2] || 1];
+  if (kind === 'exp') return [(x) => p[0] * Math.exp(-p[0] * x), 0, 4 / p[0]];
+  const df = p[0];
+  return [(x) => (x > 0 ? x ** (df / 2 - 1) * Math.exp(-x / 2) : 0), 0, df + 4 * Math.sqrt(2 * df)];
+}
+
+/** Vẽ hình ở trạng thái: đang tô `current`, đã tô qua `history`. `steps` là mọi khóa tô của bài giải. */
+export function drawFigure(fig, { current = '', history = [], steps = [], all = false } = {}) {
+  const ctx = {
+    all, // bước cuối: mọi ô kết quả đã được giải thích xong
+    on: new Set(tokens(current)),
+    seen: new Set([...history, current].flatMap(tokens)),
+    reveal: new Set(steps.flatMap(tokens))
+  };
+  return DRAW[fig[0]](fig, ctx);
+}
+
+/**
+ * Gắn một cặp ví dụ. ex: { title, question, steps: [[chữ, khóa]], fig, guide: [nhìn, hiểu, dùng], deep }
+ * onStepChange(i) khi đổi bước; onRegionSelect(khóa) khi chọn một vùng trên hình.
+ */
+export function mountExample(host, ex, { onStepChange = () => {}, onRegionSelect = () => {} } = {}) {
+  let at = -1;
+  const steps = ex.steps || [];
+  const keys = steps.map(([, hl]) => hl);
+  const [look, understand, use] = ex.guide || [];
+  host.innerHTML = `
+    <article class="ex-pair" data-anchor="${esc(ex.id)}">
+      <h5>${esc(ex.title)}</h5>
+      ${ex.question ? `<p class="ex-question">${esc(ex.question)}</p>` : ''}
+      <div class="ex-cols">
+        <div class="ex-left">
+          <ol class="ex-steps">${steps.map(([text], i) => `<li hidden><button type="button" data-go="${i}">${esc(text)}</button></li>`).join('')}</ol>
+          ${steps.length ? `<div class="flex wrap gap-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-move="-1">Bước trước</button>
+            <button type="button" class="btn btn-primary btn-sm" data-move="1">Bước tiếp</button></div>` : ''}
+          <div data-slot></div>
+          ${ex.deep ? `<details class="worked-box mt-3"><summary><strong>Đào sâu: điều kiện và giới hạn</strong></summary><p class="mt-2 mb-0">${esc(ex.deep)}</p></details>` : ''}
+        </div>
+        <div class="ex-right">
+          <div data-fig aria-live="polite"></div>
+          <dl class="ex-guide">${[['Nhìn đâu', look], ['Hiểu gì', understand], ['Dùng thế nào', use]].filter(([, v]) => v)
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+          ${ex.tryStep ? `<button type="button" class="btn btn-soft btn-sm" data-next="${esc(ex.tryStep)}">Thử thay đổi ở bước ${esc(ex.tryStep)}</button>` : ''}
+        </div>
+      </div>
+    </article>`;
+  const fig = host.querySelector('[data-fig]');
+  const draw = () => {
+    fig.innerHTML = drawFigure(ex.fig, { current: keys[at] || '', history: keys.slice(0, Math.max(at, 0)), steps: keys, all: steps.length > 0 && at === steps.length - 1 });
+    host.querySelectorAll('.ex-steps li').forEach((li, i) => {
+      li.hidden = i > Math.max(at, 0);
+      li.classList.toggle('is-current', i === at);
+    });
+    const [prev, next] = host.querySelectorAll('[data-move]');
+    if (prev) { prev.disabled = at <= 0; next.disabled = at >= steps.length - 1; }
+  };
+  const go = (i) => {
+    at = Math.min(steps.length - 1, Math.max(0, i));
+    draw();
+    onStepChange(at);
+  };
+  host.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', () => go(at + Number(b.dataset.move))));
+  host.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.go))));
+  // Chọn vùng trên hình → nhảy tới bước đang nói về vùng đó.
+  fig.addEventListener('click', (event) => {
+    const region = event.target.closest('[data-k]');
+    if (!region) return;
+    const own = tokens(region.getAttribute('data-k'));
+    const found = keys.findIndex((hl) => tokens(hl).some((k) => own.includes(k)));
+    if (found >= 0) go(found);
+    onRegionSelect(own[0]);
+  });
+  draw();
+  // Bước đầu hiện sẵn để người mới thấy ngay mối nối chữ–hình.
+  if (steps.length) go(0);
+  return { go, slot: host.querySelector('[data-slot]') };
+}

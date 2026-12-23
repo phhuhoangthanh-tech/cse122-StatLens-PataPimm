@@ -15,6 +15,7 @@ import { chapterStatus, nextChapter, CHAPTER_STATES } from './progress.js';
 import { createReader, readerHtml } from './pdf-reader.js';
 import { getChapterPlan, getMicroLesson, getFullCourseMockExam } from '../curriculum/registry.js';
 import { renderMicroLessonWorkspace, renderV4Question } from '../curriculum/deep-renderer.js';
+import { CHAPTER_OUTCOMES } from '../curriculum/v10-atlas.js';
 import { mapHtml } from '../visual-lens/roles.js';
 import { renderIntroView } from '../curriculum/ch00-intro.js';
 import { getChapterProjectMilestone } from '../curriculum/projects-tlu.js';
@@ -156,6 +157,7 @@ function renderDeepView(mount, { ctx, ch, plan, activeLessonId, initialStep }) {
   mount.innerHTML = `
     <details class="sv-sheet mb-3" data-map ${localStorage.getItem(mapKey) ? '' : 'open'}>
       <summary><strong>Bản đồ kiến thức chương ${ch.id}</strong></summary>
+      <p class="mt-2 mb-1"><strong>Sau chương này:</strong> ${escapeHtml(CHAPTER_OUTCOMES[ch.id])}</p>
       ${mapHtml(ch.id, {
     nodeInfo: (lid) => ({ ...lessons.find((l) => l.id === lid), status: nodeStatus(lid) }),
     href: (lid) => `#curriculum/${ch.id}/lens/${lid}/L`

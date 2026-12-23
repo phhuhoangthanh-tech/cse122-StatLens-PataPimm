@@ -11,6 +11,8 @@ import {
 import { escapeHtml, renderKatexIn, optionOrder } from '../../main.js';
 import { getMisconception } from '../lens-content.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
+import { mountNExamples, outcomesHtml } from './n-stage.js';
+import { OUTCOMES } from './v10-atlas.js';
 import { conceptHtml, applyHtml, mountFormula, mountRecall } from '../visual-lens/roles.js';
 import { parseNumericAnswer } from '../visual-lens/core.js';
 
@@ -397,15 +399,15 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       });
     } else if (step === 'N') {
       const n = lesson.navigate;
-      const workedList = Array.isArray(n.workedExamples) && n.workedExamples.length
-        ? n.workedExamples
-        : (n.workedExample ? [n.workedExample] : []);
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[2].full}</p>
+          <p class="lens-decision-q mb-3"><strong>Học bài này để:</strong> ${escapeHtml(OUTCOMES[lesson.code][2])}</p>
           <div class="lens-prose">
             ${n.whyItMatters ? `<div class="lens-decision-q mb-3"><strong>Tại sao cần học phần này?</strong> ${escapeHtml(n.whyItMatters)}</div>` : ''}
             <div class="lens-callout-box mb-3"><strong>Trực giác:</strong> ${escapeHtml(n.intuition)}</div>
+
+            <div data-ex></div>
 
             <h4>Định nghĩa &amp; Mô hình toán học</h4>
             <p>${escapeHtml(n.definition)}</p>
@@ -427,11 +429,9 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <ul class="lens-list">${(n.assumptions || []).map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>
             <p class="lens-decision-q"><strong>Phản ví dụ / Lỗi hay gặp:</strong> ${escapeHtml(n.counterexample)}</p>
 
-            ${workedList.map((wk, idx) => `
-              <details class="worked-box mt-3" ${idx === 0 ? 'open' : ''}>
-                <summary><strong>${escapeHtml(wk.title)}</strong></summary>
-                <ol class="lens-list mt-2">${(wk.steps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
-              </details>`).join('')}
+            <div data-ex></div>
+            <div data-ex></div>
+            <div data-ex></div>
 
             ${plan?.aiConnection ? `
               <div class="lens-app-box mt-3">
@@ -452,7 +452,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             </details>
           </div>
 
-          <div id="deep-n-guided" class="mt-3"></div>
+          ${outcomesHtml(lesson)}
           <div class="lens-nav-foot">
             <button type="button" class="btn btn-secondary" data-next="E">← Quay lại E</button>
             <button type="button" class="btn btn-primary" data-next="S">Sang bước S: Giải &amp; Chuyển giao →</button>
@@ -462,13 +462,22 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       mountFormula(host.querySelector('#deep-n-formula'), lesson.id, {
         onSubmit: ({ correct }) => markStepEvidence('N', { formulaStepCorrect: correct })
       });
-      renderV4Question(host.querySelector('#deep-n-guided'), {
-        item: { ...n.guidedCheck, objectiveId: lesson.objectiveId },
-        chapterId: lesson.chapterId,
-        lessonId: lesson.id,
-        user,
-        allowHints: true,
-        onAnswered: () => markStepEvidence('N', { guidedSubmitted: true })
+      mountNExamples([...host.querySelectorAll('[data-ex]')], lesson, {
+        renderGuided: (slot, onResult) => {
+          const box = document.createElement('div');
+          slot.appendChild(box);
+          renderV4Question(box, {
+            item: { ...n.guidedCheck, objectiveId: lesson.objectiveId },
+            chapterId: lesson.chapterId,
+            lessonId: lesson.id,
+            user,
+            allowHints: true,
+            onAnswered: ({ ok }) => {
+              markStepEvidence('N', { guidedSubmitted: true });
+              onResult(ok);
+            }
+          });
+        }
       });
     } else if (step === 'S') {
       let useFresh = false;
