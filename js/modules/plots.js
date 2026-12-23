@@ -64,9 +64,12 @@ export function renderDotPlot(container, { groups, reference = null, unit = '' }
   const raw = (xMax - xMin) / ticks;
   const mag = 10 ** Math.floor(Math.log10(raw));
   const step = mag * [1, 2, 5, 10].find((m) => m * mag >= raw);
-  for (let v = Math.ceil(xMin / step) * step; v <= xMax + step * 1e-6; v += step) {
+  const tickFrom = (v) => {
+    if (!(v <= xMax + step * 1e-6)) return;
     svg += text(toX(v), y + 12, fmt(v));
-  }
+    tickFrom(v + step);
+  };
+  tickFrom(Math.ceil(xMin / step) * step);
   if (reference) {
     const x = toX(reference.x);
     svg += `<line x1="${x.toFixed(1)}" y1="20" x2="${x.toFixed(1)}" y2="${y}" stroke="#D92D20" stroke-width="2" stroke-dasharray="5 4"/>`;

@@ -15,7 +15,7 @@ export function factorial(n) {
   if (!Number.isInteger(k) || k < 0) throw new Error('n phải là số nguyên không âm.');
   if (k > 170) throw new Error('n quá lớn để tính giai thừa số thực (tối đa 170).');
   let res = 1;
-  for (let i = 2; i <= k; i++) res *= i;
+  Array.from({ length: k - 1 }, (_, j) => j + 2).forEach((i) => { res *= i; });
   return res;
 }
 
@@ -27,7 +27,7 @@ export function permutations(n, k) {
   }
   if (K > N) return 0;
   let res = 1;
-  for (let i = 0; i < K; i++) res *= (N - i);
+  Array.from({ length: K }, (_, i) => i).forEach((i) => { res *= (N - i); });
   return res;
 }
 
@@ -40,9 +40,9 @@ export function combinations(n, k) {
   if (K > N) return 0;
   const r = Math.min(K, N - K);
   let res = 1;
-  for (let i = 1; i <= r; i++) {
+  Array.from({ length: r }, (_, j) => j + 1).forEach((i) => {
     res = (res * (N - r + i)) / i;
-  }
+  });
   return Math.round(res);
 }
 
@@ -57,7 +57,7 @@ export function multinomialPartition(n, groups) {
   }, 0);
   if (sum !== N) throw new Error(`Tổng kích thước các nhóm (${sum}) phải bằng n (${N}).`);
   let denom = 1;
-  for (const g of groups) denom *= factorial(g);
+  groups.forEach((g) => { denom *= factorial(g); });
   return Math.round(factorial(N) / denom);
 }
 
@@ -120,16 +120,16 @@ export function simulateWeightedTrials(outcomes, trials = 600, seed = 2026) {
   const rng = createSeededRng(seed);
   const cdf = [];
   let acc = 0;
-  for (const o of normalized) {
+  normalized.forEach((o) => {
     acc += o.prob;
     cdf.push(acc);
-  }
+  });
   const hits = new Array(normalized.length).fill(0);
-  for (let i = 0; i < count; i++) {
+  Array.from({ length: count }).forEach(() => {
     const u = rng();
     const idx = cdf.findIndex((c) => u <= c);
     hits[idx === -1 ? normalized.length - 1 : idx]++;
-  }
+  });
   return {
     trials: count,
     seed,
@@ -203,12 +203,12 @@ export function computeDiscreteExpectationVariance(pairs) {
     throw new Error('Cần ít nhất một cặp (x, p).');
   }
   let pSum = 0;
-  for (const pt of pairs) {
+  pairs.forEach((pt) => {
     if (!Number.isFinite(pt.x) || !Number.isFinite(pt.p) || pt.p < 0) {
       throw new Error('Giá trị x phải hữu hạn và xác suất p phải không âm.');
     }
     pSum += pt.p;
-  }
+  });
   if (Math.abs(pSum - 1) > 1e-6) {
     throw new Error(`Tổng xác suất PMF bằng ${pSum.toFixed(4)} ≠ 1.`);
   }
@@ -238,7 +238,7 @@ export function hypergeometricCDF(k, N, K, n) {
   const minK = Math.max(0, n - (N - K));
   const upper = Math.min(Math.floor(k), Math.min(n, K));
   let sum = 0;
-  for (let i = minK; i <= upper; i++) sum += hypergeometricPMF(i, N, K, n);
+  Array.from({ length: upper - minK + 1 }, (_, j) => minK + j).forEach((i) => { sum += hypergeometricPMF(i, N, K, n); });
   return Math.min(1, sum);
 }
 
@@ -270,16 +270,16 @@ export function simulateCLT({ n = 30, trials = 400, seed = 2026, lambda = 0.5, b
 
   const sampleMeans = new Array(numTrials);
   let sum = 0;
-  for (let t = 0; t < numTrials; t++) {
+  Array.from({ length: numTrials }, (_, t) => t).forEach((t) => {
     let s = 0;
-    for (let i = 0; i < sampleSize; i++) {
+    Array.from({ length: sampleSize }).forEach(() => {
       const u = Math.max(1e-12, 1 - rng());
       s += -Math.log(u) / rate;
-    }
+    });
     const m = s / sampleSize;
     sampleMeans[t] = m;
     sum += m;
-  }
+  });
 
   const empiricalMean = sum / numTrials;
   const varSum = sampleMeans.reduce((acc, v) => acc + (v - empiricalMean) ** 2, 0);
@@ -295,14 +295,14 @@ export function simulateCLT({ n = 30, trials = 400, seed = 2026, lambda = 0.5, b
   }));
 
   let overflow = 0;
-  for (const m of sampleMeans) {
+  sampleMeans.forEach((m) => {
     if (m >= domainMax) {
       overflow++;
     } else if (m >= domainMin) {
       const idx = Math.min(binCount - 1, Math.floor((m - domainMin) / step));
       bins[idx].count++;
     }
-  }
+  });
 
   return {
     n: sampleSize,
@@ -469,11 +469,11 @@ export function computeSimpleOLS(points) {
     throw new Error('Cần ít nhất 3 cặp dữ liệu (x, y) để khớp hồi quy tuyến tính đơn.');
   }
   const n = points.length;
-  for (const pt of points) {
+  points.forEach((pt) => {
     if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y)) {
       throw new Error('Tất cả tọa độ (x, y) phải là số hợp lệ.');
     }
-  }
+  });
 
   const meanX = points.reduce((s, p) => s + p.x, 0) / n;
   const meanY = points.reduce((s, p) => s + p.y, 0) / n;
@@ -483,7 +483,7 @@ export function computeSimpleOLS(points) {
   let sxy = 0;
   let minX = Infinity;
   let maxX = -Infinity;
-  for (const p of points) {
+  points.forEach((p) => {
     const dx = p.x - meanX;
     const dy = p.y - meanY;
     sxx += dx * dx;
@@ -491,7 +491,7 @@ export function computeSimpleOLS(points) {
     sxy += dx * dy;
     if (p.x < minX) minX = p.x;
     if (p.x > maxX) maxX = p.x;
-  }
+  });
 
   if (!(sxx > 0)) {
     throw new Error('Các giá trị x không đổi nên không xác định được hệ số góc hồi quy.');

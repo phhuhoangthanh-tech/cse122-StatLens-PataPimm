@@ -64,13 +64,13 @@ export function sanitizeUrl(url) {
  */
 export function optionOrder(id, count) {
   let seed = 2166136261;
-  for (const ch of String(id)) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619) >>> 0;
+  Array.from(String(id)).forEach((ch) => { seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619) >>> 0; });
   const order = Array.from({ length: count }, (_, i) => i);
-  for (let i = count - 1; i > 0; i--) {
+  Array.from({ length: count - 1 }, (_, k) => count - 1 - k).forEach((i) => {
     seed = (Math.imul(seed ^ (seed >>> 15), 2246822519) + 1) >>> 0;
     const j = (seed >>> 8) % (i + 1);
     [order[i], order[j]] = [order[j], order[i]];
-  }
+  });
   return order;
 }
 

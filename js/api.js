@@ -74,7 +74,7 @@ function isoDaysAgo(daysAgo) {
 
 function createEmptyChapterMap(chapters = []) {
   const map = {};
-  for (let i = 1; i <= 8; i++) {
+  Array.from({ length: 8 }, (_, n) => n + 1).forEach((i) => {
     const ch = chapters.find((c) => c.id === i);
     const pdfMat = ch?.materials?.find((m) => m.type === 'pdf' && m.pages > 0);
     map[String(i)] = {
@@ -86,7 +86,7 @@ function createEmptyChapterMap(chapters = []) {
       completedExercises: [],
       completed: false
     };
-  }
+  });
   return map;
 }
 
@@ -125,7 +125,7 @@ export function normalizeLensState(rawLens) {
 function hydrateSeedProgress(rawSeed, chapters = []) {
   const baseMap = createEmptyChapterMap(chapters);
   const cp = {};
-  for (let i = 1; i <= 8; i++) {
+  Array.from({ length: 8 }, (_, n) => n + 1).forEach((i) => {
     const k = String(i);
     const src = rawSeed?.chapterProgress?.[k] || {};
     cp[k] = {
@@ -137,7 +137,7 @@ function hydrateSeedProgress(rawSeed, chapters = []) {
       completedExercises: Array.isArray(src.completedExercises) ? [...src.completedExercises] : [],
       completed: Boolean(src.completed)
     };
-  }
+  });
   return {
     unlockedChapter: rawSeed?.unlockedChapter || 1,
     completedChapters: Array.isArray(rawSeed?.completedChapters) ? [...rawSeed.completedChapters] : [],

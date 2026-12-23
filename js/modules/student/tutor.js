@@ -325,24 +325,23 @@ export function diagnoseLearnerRationale({
     { re: /r2 cao|nhan qua|ngoai suy|extrapol|ci hay pi|du doan ca the|sxx/, ch: 8, obj: 'ch8.intervals', misc: 'mean-vs-prediction-interval', ref: '#curriculum/8/lens/ch08-intervals/N', q: 'Bạn đang ước lượng giá trị trung bình (CI) hay một quan sát mới đơn lẻ (PI, rộng hơn do +1 dưới căn), và x₀ có nằm trong miền dữ liệu không?' }
   ];
 
-  for (const r of rules) {
-    if (r.re.test(norm)) {
-      const miscObj = getMisconception(r.misc);
-      return {
-        schemaVersion: 'diagnosis.v1',
-        modelMode: 'local-verified',
-        kind: 'candidate',
-        objectiveId: r.obj,
-        candidateMisconceptionIds: [r.misc],
-        observedMismatch: miscObj ? miscObj.diagnosis : 'Có dấu hiệu nhầm điều kiện áp dụng hoặc cách diễn giải.',
-        publicRationale: miscObj ? miscObj.nextAction : 'Đối chiếu lại điều kiện áp dụng ở bước N.',
-        clarifyingQuestion: r.q,
-        conceptRefs: [r.obj],
-        suggestedRepairRef: r.ref,
-        verificationStatus: 'source_supported',
-        limitations: 'Gợi ý ứng viên theo quy tắc giáo trình (chưa kết nối LLM server).'
-      };
-    }
+  const r = rules.find((rule) => rule.re.test(norm));
+  if (r) {
+    const miscObj = getMisconception(r.misc);
+    return {
+      schemaVersion: 'diagnosis.v1',
+      modelMode: 'local-verified',
+      kind: 'candidate',
+      objectiveId: r.obj,
+      candidateMisconceptionIds: [r.misc],
+      observedMismatch: miscObj ? miscObj.diagnosis : 'Có dấu hiệu nhầm điều kiện áp dụng hoặc cách diễn giải.',
+      publicRationale: miscObj ? miscObj.nextAction : 'Đối chiếu lại điều kiện áp dụng ở bước N.',
+      clarifyingQuestion: r.q,
+      conceptRefs: [r.obj],
+      suggestedRepairRef: r.ref,
+      verificationStatus: 'source_supported',
+      limitations: 'Gợi ý ứng viên theo quy tắc giáo trình (chưa kết nối LLM server).'
+    };
   }
 
   return {

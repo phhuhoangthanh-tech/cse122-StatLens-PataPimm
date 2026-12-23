@@ -64,15 +64,17 @@ export function getChapterMicroLessons(chapterId) {
   return getChapterPlan(chapterId)?.lessons || [];
 }
 
-for (const plan of Object.values(CHAPTER_PLANS)) {
+Object.values(CHAPTER_PLANS).forEach((plan) => {
   plan.checkpoint.items = plan.checkpoint.items.map(({ options, neutralHints, ...old }) =>
     CHECKPOINT_TASKS[old.id] ? { ...old, ...CHECKPOINT_TASKS[old.id] } : { ...old, options, neutralHints });
-}
+});
+
+const CHAPTER_IDS = [1, 2, 3, 4, 5, 6, 7, 8];
 
 /** Đề ôn tập tích hợp toàn khóa (lấy mỗi chương 1 biến thể tươi độc lập từ checkpoint). */
 export function getFullCourseMockExam() {
   const items = [];
-  for (let ch = 1; ch <= 8; ch++) {
+  CHAPTER_IDS.forEach((ch) => {
     const plan = CHAPTER_PLANS[ch];
     if (plan?.checkpoint?.items?.[0]) {
       items.push({
@@ -83,7 +85,7 @@ export function getFullCourseMockExam() {
         chapterCode: plan.code
       });
     }
-  }
+  });
   return items;
 }
 
@@ -92,13 +94,13 @@ export function getCurriculumStats() {
   let lessons = 0;
   let checkpoints = 0;
   const perChapter = {};
-  for (let ch = 1; ch <= 8; ch++) {
+  CHAPTER_IDS.forEach((ch) => {
     const plan = CHAPTER_PLANS[ch];
     const lCount = plan?.lessons?.length || 0;
     const cCount = plan?.checkpoint ? 1 : 0;
     lessons += lCount;
     checkpoints += cCount;
     perChapter[ch] = { lessons: lCount, checkpoints: cCount, total: lCount + cCount };
-  }
+  });
   return { lessons, checkpoints, totalUnits: lessons + checkpoints, perChapter };
 }

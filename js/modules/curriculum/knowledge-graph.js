@@ -15,9 +15,9 @@ export function buildKnowledgeGraph(plans = CHAPTER_PLANS) {
   const edges = [];
   const orderedIds = [];
 
-  for (let ch = 1; ch <= 8; ch++) {
+  Array.from({ length: 8 }, (_, k) => k + 1).forEach((ch) => {
     const plan = plans[ch];
-    if (!plan) continue;
+    if (!plan) return;
     (plan.lessons || []).forEach((lesson) => {
       const id = lesson.objectiveId;
       if (!id) return;
@@ -34,7 +34,7 @@ export function buildKnowledgeGraph(plans = CHAPTER_PLANS) {
       });
       orderedIds.push(id);
     });
-  }
+  });
 
   nodes.forEach((node) => {
     node.prerequisiteIds.forEach((preId) => {
@@ -74,14 +74,17 @@ export function validateKnowledgeGraph(graph = buildKnowledgeGraph()) {
   const queue = [];
   inDeg.forEach((deg, id) => { if (deg === 0) queue.push(id); });
   const topoOrder = [];
-  while (queue.length) {
+  const drainQueue = () => {
+    if (!queue.length) return;
     const cur = queue.shift();
     topoOrder.push(cur);
     (adj.get(cur) || []).forEach((nxt) => {
       inDeg.set(nxt, inDeg.get(nxt) - 1);
       if (inDeg.get(nxt) === 0) queue.push(nxt);
     });
-  }
+    drainQueue();
+  };
+  drainQueue();
   if (topoOrder.length !== nodes.size) {
     errors.push(`Phát hiện chu trình trong Knowledge Graph (đã duyệt ${topoOrder.length}/${nodes.size} nodes).`);
   }
@@ -207,7 +210,7 @@ export function recommendNextActions({
   // 2. Nếu có contextObjectiveId mà tiên quyết gần nhất đang needsRepair -> đề xuất củng cố tiên quyết trước
   if (contextObjectiveId && graph.nodes.has(contextObjectiveId)) {
     const ctxNode = graph.nodes.get(contextObjectiveId);
-    for (const preId of ctxNode.prerequisiteIds) {
+    ctxNode.prerequisiteIds.some((preId) => {
       const preSt = statuses.get(preId);
       const preNode = graph.nodes.get(preId);
       if (preNode && preSt?.status === 'needsRepair') {
@@ -224,16 +227,17 @@ export function recommendNextActions({
           estimatedMinutes: 6,
           returnToObjectiveId: contextObjectiveId
         });
-        break;
+        return true;
       }
-    }
+      return false;
+    });
   }
 
   // 3. Tiếp tục bài kế tiếp chưa có minh chứng độc lập trong các chương đã mở
-  for (const objId of graph.orderedIds) {
+  graph.orderedIds.some((objId) => {
     const node = graph.nodes.get(objId);
     const st = statuses.get(objId);
-    if (!node || node.chapterId > unlockedChapter) continue;
+    if (!node || node.chapterId > unlockedChapter) return false;
     if (st.status === 'unassessed' || st.status === 'exposed' || st.status === 'guided') {
       pushUnique({
         actionId: `continue-${node.objectiveId}`,
@@ -249,20 +253,21 @@ export function recommendNextActions({
         href: `#curriculum/${node.chapterId}/lens/${node.lessonId}/${st.status === 'guided' ? 'S' : 'L'}`,
         estimatedMinutes: node.estimatedMinutes
       });
-      break;
+      return true;
     }
-  }
+    return false;
+  });
 
   // Lọc theo ngân sách thời gian (luôn giữ ít nhất 1 hành động đầu tiên khả thi)
   const cap = Math.max(5, Number(budgetMinutes) || 15);
   const selected = [];
   let used = 0;
-  for (const act of candidates) {
+  candidates.some((act) => {
     if (selected.length === 0 || used + act.estimatedMinutes <= cap) {
       selected.push(act);
       used += act.estimatedMinutes;
     }
-    if (selected.length >= 4) break;
-  }
+    return selected.length >= 4;
+  });
   return selected;
 }
