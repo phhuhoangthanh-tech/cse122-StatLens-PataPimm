@@ -4,6 +4,7 @@
 |---|---|---|
 | Hình tương tác bước E | Đã làm 42/42 | `js/modules/visual-lens/`, kiểm kê ở `CURRICULUM_VISUAL_AUDIT.md`. Chưa phải nghiệm thu sư phạm |
 | Lỗi lý thuyết A1–A11, mục D | Đã sửa | Theo `THEORY_REVIEW.md`; mục B (chủ đề thiếu) và C (chờ quyết định) chưa làm |
+| §6A sơ đồ (8 MAP, 42 bài × C/F/E/A/R) | PARTIAL | Chi tiết và phần chưa đạt ở `VISUAL_DIAGRAM_EVIDENCE.md` |
 | V9-A01 (nhãn mở khóa) | Đã sửa | |
 | V9-A02, A03 (cây 1.1, 100 biểu tượng 1.6) | Đã làm | |
 | V9-A06 (cây chọn mô hình 4.4) | Một phần | Mới có câu hỏi dẫn đường dạng chữ |

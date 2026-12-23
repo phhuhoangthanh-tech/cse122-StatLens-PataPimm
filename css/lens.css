@@ -804,3 +804,32 @@
 .vl-key { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 4px; color: #fff; font-size: 11px; font-weight: 700; }
 .vl-key.vl-cell-d { color: #0f172a; }
 @media (max-width: 900px) { .vl-grid-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* Sơ đồ khái niệm, công thức, ứng dụng và bản đồ chương */
+.vl-fig { margin: 0 0 14px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.vl-fig figcaption { font-weight: 600; }
+.vl-relations, .vl-flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.vl-relations li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vl-box { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; background: var(--surface); }
+.vl-flow .vl-box { display: grid; gap: 2px; }
+.vl-flow .vl-box + .vl-box::before { content: '↓'; color: var(--muted); }
+.vl-box-title { font-size: .85rem; color: var(--muted); }
+.vl-box.is-focus { border-color: var(--primary); border-width: 2px; }
+.vl-box.is-masked { border-style: dashed; opacity: .7; }
+.vl-arrow { color: var(--muted); font-size: .9rem; }
+.vl-map { overflow: auto; }
+.vl-map svg { display: block; width: 100%; height: auto; margin-inline: auto; }
+.vl-map text.vl-edge-label { font-size: 11px; fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+.vl-map text { font-size: 13px; fill: var(--text); }
+.vl-map text.vl-val { font-size: 11px; fill: var(--muted); }
+.vl-node { fill: var(--surface); stroke: var(--border); stroke-width: 2; }
+.vl-node.is-done { stroke: var(--success); }
+.vl-node.is-prog { stroke: var(--primary); }
+.vl-node.is-review { stroke: var(--warning); stroke-dasharray: 5 3; }
+.vl-map a:focus-visible .vl-node { stroke: var(--primary); stroke-width: 4; }
+.vl-edge-pre, .vl-edge-cmp { stroke: var(--muted); stroke-width: 1.5; }
+.vl-edge-cmp { stroke-dasharray: 6 4; }
+.vl-head { fill: var(--muted); }
+.vl-map-list { display: none; margin: 0; padding-left: 18px; }
+@media (max-width: 700px) { .vl-map { display: none; } .vl-map-list { display: grid; gap: 8px; } }
+.vl-fig [hidden] { display: none !important; }

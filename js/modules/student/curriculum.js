@@ -15,6 +15,7 @@ import { chapterStatus, nextChapter, CHAPTER_STATES } from './progress.js';
 import { createReader, readerHtml } from './pdf-reader.js';
 import { getChapterPlan, getMicroLesson, getFullCourseMockExam } from '../curriculum/registry.js';
 import { renderMicroLessonWorkspace, renderV4Question } from '../curriculum/deep-renderer.js';
+import { mapHtml } from '../visual-lens/roles.js';
 import { renderIntroView } from '../curriculum/ch00-intro.js';
 import { getChapterProjectMilestone } from '../curriculum/projects-tlu.js';
 
@@ -143,7 +144,23 @@ function renderDeepView(mount, { ctx, ch, plan, activeLessonId, initialStep }) {
     return { cls: '', text: 'Chưa học' };
   };
 
+  const nodeStatus = (lid) => {
+    const latest = (p.lens?.attempts || []).find((a) => a.lessonId === lid);
+    if (latest && !latest.isCorrect) return { cls: 'is-review', icon: '!', text: 'Cần ôn' };
+    if ((p.lens?.attempts || []).some((a) => a.lessonId === lid && a.isTransfer && a.isCorrect && a.wasIndependent)) return { cls: 'is-done', icon: '✓', text: 'Tự giải đúng' };
+    if (Object.keys(p.lens?.lessons?.[lid]?.steps || {}).length) return { cls: 'is-prog', icon: '◐', text: 'Đang học' };
+    return { cls: '', icon: '○', text: 'Chưa thử' };
+  };
+  const mapKey = `statlens_map_seen:${user.id}:${ch.id}`;
+
   mount.innerHTML = `
+    <details class="sv-sheet mb-3" data-map ${localStorage.getItem(mapKey) ? '' : 'open'}>
+      <summary><strong>Bản đồ kiến thức chương ${ch.id}</strong></summary>
+      ${mapHtml(ch.id, {
+    nodeInfo: (lid) => ({ ...lessons.find((l) => l.id === lid), status: nodeStatus(lid) }),
+    href: (lid) => `#curriculum/${ch.id}/lens/${lid}/L`
+  })}
+    </details>
     <div class="deep-workspace">
       <aside class="deep-rail" aria-label="Danh sách bài học trong chương">
         <div class="deep-rail-head">
@@ -199,6 +216,7 @@ function renderDeepView(mount, { ctx, ch, plan, activeLessonId, initialStep }) {
     </div>`;
 
   const stage = mount.querySelector('#deep-main-stage');
+  localStorage.setItem(mapKey, '1'); // §6A: mở mặc định lần đầu, sau đó thu gọn
 
   const drawSelected = (stepOverride) => {
     mount.querySelectorAll('[data-lid]').forEach((b) => {

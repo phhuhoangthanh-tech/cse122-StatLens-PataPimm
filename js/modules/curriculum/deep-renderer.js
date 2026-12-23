@@ -11,6 +11,7 @@ import {
 import { escapeHtml, renderKatexIn, optionOrder } from '../../main.js';
 import { getMisconception } from '../lens-content.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
+import { conceptHtml, applyHtml, mountFormula, mountRecall } from '../visual-lens/roles.js';
 import { parseNumericAnswer } from '../visual-lens/core.js';
 
 const STEPS = [
@@ -342,6 +343,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           <p class="lens-kicker">${STEPS[0].full}</p>
           <p>${escapeHtml(lesson.locate.scenario)}</p>
           <div class="lens-decision-q"><strong>Câu hỏi quyết định:</strong> ${escapeHtml(lesson.locate.decisionQuestion)}</div>
+          ${conceptHtml(lesson.id)}
           <div class="lens-predict-box">
             <p><strong>${escapeHtml(lesson.locate.predictionPrompt)}</strong></p>
             <p class="sv-hint">Dự đoán trước khi xem kết quả (không tính điểm phạt). Có thể chọn “Tôi chưa biết” để đi tiếp.</p>
@@ -419,6 +421,8 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
               ${(n.keyFormulas || []).map((f) => `<div class="side-formula" data-katex="${escapeHtml(f)}" data-display="true">${escapeHtml(f)}</div>`).join('')}
             </div>
 
+            <div id="deep-n-formula"></div>
+
             <h4>Điều kiện áp dụng &amp; Phản ví dụ cần tránh</h4>
             <ul class="lens-list">${(n.assumptions || []).map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>
             <p class="lens-decision-q"><strong>Phản ví dụ / Lỗi hay gặp:</strong> ${escapeHtml(n.counterexample)}</p>
@@ -455,6 +459,9 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           </div>
         </div>`;
       renderKatexIn(host);
+      mountFormula(host.querySelector('#deep-n-formula'), lesson.id, {
+        onSubmit: ({ correct }) => markStepEvidence('N', { formulaStepCorrect: correct })
+      });
       renderV4Question(host.querySelector('#deep-n-guided'), {
         item: { ...n.guidedCheck, objectiveId: lesson.objectiveId },
         chapterId: lesson.chapterId,
@@ -468,6 +475,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[3].full}</p>
+          ${applyHtml(lesson.id)}
           <div id="deep-s-case"></div>
           <div class="mt-3 flex justify-between items-center wrap gap-2">
             <h4 class="m-0">Bài chuyển giao độc lập (không gợi ý trước khi nộp)</h4>
@@ -483,6 +491,10 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
               <a class="btn btn-soft btn-sm" href="#errordna">Để hôm khác (Xem lịch ôn)</a>
             </div>
           </div>
+          <details class="worked-box mt-3" data-role="R">
+            <summary><strong>Truy hồi sau khi học: dựng lại sơ đồ với dữ kiện mới</strong></summary>
+            <div id="deep-s-recall" class="mt-2"></div>
+          </details>
           <div class="lens-nav-foot">
             <button type="button" class="btn btn-secondary" data-next="N">← Quay lại N</button>
             <a class="btn btn-primary" href="#curriculum/${lesson.chapterId}/exam">Sang chế độ Ôn thi &amp; Kiểm tra chương →</a>
@@ -527,6 +539,14 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
         if (btn) btn.textContent = useFresh ? (s3 ? 'Quay lại bài S2' : 'Quay lại biến thể v1') : (s3 ? 'Sang bài S3 (vận dụng xa)' : 'Đổi sang biến thể mới chưa thấy (v2)');
         mountTransfer();
       };
+      mountRecall(host.querySelector('#deep-s-recall'), lesson.id, {
+        // Lưu lần truy hồi nhưng không đổi trạng thái bước S: mở sơ đồ không phải là thành thạo.
+        onObservation: ({ observation, checks }) => {
+          if (!user) return;
+          const status = getStudentProgress(user.id).lens?.lessons?.[lesson.id]?.steps?.S?.status || 'attempted';
+          recordLensStep(lesson.id, 'S', { recall: { observation, checks, at: new Date().toISOString() }, status }, user.id);
+        }
+      });
       host.querySelector('#btn-fresh-variant')?.addEventListener('click', toggleFresh);
       host.querySelector('#btn-loop-fresh')?.addEventListener('click', toggleFresh);
       mountTransfer();

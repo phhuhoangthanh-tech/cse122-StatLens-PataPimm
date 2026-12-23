@@ -120,21 +120,21 @@ const joint = {
   title: 'Phân phối đồng thời và hình chiếu biên',
   intro: 'X = độ trễ cao (0/1), Y = có lỗi (0/1). Đổi các ô, rồi tự cộng để ra biên. Chế độ tam giác: lát cắt tại x cho cận tích phân.',
   controls: [
-    select('mode', 'Loại biến', [['table', 'Rời rạc: bảng 2×2'], ['triangle', 'Liên tục: f = 8xy trên 0<y<x<1']]),
+    select('mode', 'Loại biến', [['table', 'Rời rạc: bảng 2×2'], ['triangle', 'Liên tục: f = 2 trên 0<y<x<1']]),
     ...jointControls([0.4, 0.1, 0.2]),
     range('x', 'Lát cắt x (chế độ tam giác)', 0.05, 0.95, 0.05, 0.5)
   ],
   model: (p) => {
-    if (p.mode === 'triangle') return { mode: p.mode, x: p.x, fx: 4 * p.x ** 3, upper: p.x };
+    if (p.mode === 'triangle') return { mode: p.mode, x: p.x, fx: 2 * p.x, upper: p.x };
     const m = jointCells(p);
     return { mode: p.mode, m, mg: margins(m) };
   },
   view: (r, p, shown) => (r.mode === 'triangle'
     ? `${plot({ x: [0, 1], y: [0, 1], curves: [{ f: (v) => v, shade: [[0, 1]], cls: 'b' }], segments: [{ x1: r.x, y1: 0, x2: r.x, y2: r.x, cls: 'c' }], xlabel: 'x', ylabel: 'y', label: 'Miền tam giác 0<y<x<1 và lát cắt dọc' })}
-       ${note(`Tại x = ${num(r.x)}, biến y chạy từ 0 đến ${num(r.upper)}.${shown ? ` f_X(x) = ∫₀ˣ 8xy dy = 4x³ = ${num(r.fx, 4)}.` : ''}`)}`
+       ${note(`Tại x = ${num(r.x)}, biến y chạy từ 0 đến ${num(r.upper)}.${shown ? ` f_X(x) = ∫₀ˣ 2 dy = 2x = ${num(r.fx, 4)}.` : ''}`)}`
     : `${jointTable(r.m, r.mg, shown)}${bars([...r.mg.x.map((v, i) => ({ label: `X=${i}`, value: v, text: shown ? num(v) : '?' })), ...r.mg.y.map((v, i) => ({ label: `Y=${i}`, value: v, cls: 'c', text: shown ? num(v) : '?' }))], { label: 'Hai phân phối biên', max: 1 })}`),
   fields: [{ key: 'v', label: 'Bảng: P(X=1) = ? · Tam giác: f_X(x) tại lát cắt = ?', answer: (r) => (r.mode === 'triangle' ? r.fx : r.mg.x[1]) }],
-  explain: (r) => (r.mode === 'triangle' ? `Khử y bằng tích phân theo lát cắt: f_X = 4x³ = ${num(r.fx, 4)}.` : `Cộng theo hàng: P(X=1) = ${num(r.m[1][0])} + ${num(r.m[1][1])} = ${num(r.mg.x[1])}.`),
+  explain: (r) => (r.mode === 'triangle' ? `Khử y bằng tích phân theo lát cắt: f_X = 2x = ${num(r.fx, 4)}; cắt ngang tại y cho f_Y = 2(1 − y).` : `Cộng theo hàng: P(X=1) = ${num(r.m[1][0])} + ${num(r.m[1][1])} = ${num(r.mg.x[1])}.`),
   observe: 'Có thể đổi các ô mà vẫn giữ nguyên hai biên không? Điều đó nói gì về việc suy ngược từ biên?'
 };
 

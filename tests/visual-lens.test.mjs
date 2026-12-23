@@ -70,7 +70,7 @@ test('CH02: Bayes, rời rạc, liên tục, đồng thời, có điều kiện'
   assert.equal(run('ch02-continuous', { from: 40, to: 40 }).area, 0);
   assert.deepEqual(run('ch02-joint').mg.x.map((v) => +v.toFixed(2)), [0.5, 0.5]);
   assert.deepEqual(run('ch02-joint').mg.y.map((v) => +v.toFixed(2)), [0.6, 0.4]);
-  near(run('ch02-joint', { mode: 'triangle' }).fx, 0.5);
+  near(run('ch02-joint', { mode: 'triangle' }).fx, 1);
   near(run('ch02-conditional-rv').cond[1], 0.75);
   near(run('ch02-conditional-rv').mg.x[1], 0.5);
   assert.equal(run('ch02-conditional-rv', { p00: 0.4, p01: 0, p10: 0.6 }).cond, null);
