@@ -655,7 +655,10 @@ export function gradeConstructed(item, values) {
 function builtFormHtml(item) {
   const uid = escapeHtml(item.id);
   return `<form class="lens-built" data-vbuilt novalidate>
-    ${item.fields.map((f) => `<div class="lens-built-row">
+    ${item.fields.map((f) => f.options?.some((o) => o.length > 28) ? `<fieldset class="lens-built-row is-wide">
+      <legend>${escapeHtml(f.label)}</legend>
+      ${f.options.map((o) => `<label class="lens-radio"><input type="radio" name="${f.id}" value="${escapeHtml(o)}"> <span>${escapeHtml(o)}</span></label>`).join('')}
+    </fieldset>` : `<div class="lens-built-row">
       <label for="${uid}-${f.id}">${escapeHtml(f.label)}</label>
       ${f.options
         ? `<select id="${uid}-${f.id}" name="${f.id}" class="form-control"><option value="">— Chọn —</option>${f.options.map((o) => `<option>${escapeHtml(o)}</option>`).join('')}</select>`
@@ -787,7 +790,7 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
       const bad = answers.find((x) => x.value === null || x.value === '');
       if (bad) {
         fb.innerHTML = `<p class="form-error">Chưa hợp lệ ở ô “${escapeHtml(bad.f.label)}”. Hãy nhập một số (ví dụ 0,35 hoặc 7/20) hoặc chọn một phương án.</p>`;
-        form.elements[bad.f.id].focus();
+        form.querySelector(`[name="${bad.f.id}"]`).focus();
         return;
       }
       if (reason.length < 20) {

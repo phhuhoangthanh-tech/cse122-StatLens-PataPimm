@@ -748,3 +748,6 @@
 .lens-built > .is-wide, .lens-built > .sv-hint, .lens-built > button { grid-column: 1 / -1; }
 .lens-built > button { justify-self: start; min-height: 44px; }
 .lens-field-results { margin: 0 0 8px; padding-left: 18px; }
+.lens-built fieldset { border: 0; margin: 0; padding: 0; }
+.lens-built legend { font-weight: 600; margin-bottom: 4px; }
+.lens-built .lens-radio { display: flex; gap: 8px; align-items: center; min-height: 44px; font-weight: 400; cursor: pointer; }

@@ -1,13 +1,13 @@
 # Trạng thái triển khai MASTER PROMPT V8.1
 
-Cập nhật: 2026-12-23 · nhánh `dev` · nền trước thay đổi: `cea35c6`
+Cập nhật: 2026-12-23 · nhánh `dev` · nền trước đợt CH03–CH07: `1ccd51a`
 
 ## Tổng quan
 
 | Phạm vi | Trạng thái | Ghi chú |
 |---|---|---|
 | FULL_PRODUCT | chưa đạt | Còn nhiều cổng 12/12.1/12.2 chưa kiểm |
-| LOCAL_CURRICULUM (42 bài) | chưa đạt | S2/S3 tự dựng có ở 3/42 bài; kiểm toán N theo rubric 8 trục: 0/42 |
+| LOCAL_CURRICULUM (42 bài) | chưa đạt | S2/S3 tự dựng có ở 26/42 bài; kiểm toán N theo rubric 8 trục: 0/42 |
 | COMPETITION_RELEASE | NOT_RUN | |
 | REMOTE_AI + BENCHMARK | NOT_RUN | Chưa được cấp quyền dùng API trả phí |
 | HUMAN_PILOT | NOT_RUN | |
@@ -15,15 +15,22 @@ Cập nhật: 2026-12-23 · nhánh `dev` · nền trước thay đổi: `cea35c6
 
 ## Kiểm thử đã chạy
 
-- `node --test tests/`: 37/37 pass. Phần lớn là kiểm tra cấu trúc; không chứng minh chất lượng sư phạm của 42 bài.
-- `tests/constructed-tasks.test.mjs`: đáp án S2/S3 của 1.6, 2.1, 8.2 được tính lại độc lập từ dữ liệu đề.
-- Trình duyệt (local): 2.1 S2 (ô trống, thiếu lý do, một ô sai, ghi Error DNA); 8.2 S3 (đúng toàn bộ, 375px không tràn ngang, console sạch).
-- Chưa kiểm trên giao diện: 1.6 S2/S3, 2.1 S3, 8.2 S2, và 39 bài còn lại.
+- `node --test tests/`: 39/39 pass. Phần lớn test cũ kiểm tra cấu trúc; không chứng minh chất lượng sư phạm.
+- `tests/constructed-tasks.test.mjs` và `tests/constructed-ch03-ch07.test.mjs`: đáp án S2/S3 của 26 bài được tính lại từ dữ liệu đề (mô men, tổ hợp, tích phân số cho Φ). Giá trị tới hạn t và z lấy từ đề, không tính lại.
+- Trình duyệt (local, tự động): 52/52 nhiệm vụ của 26 bài hiển thị, nộp đúng và không tràn ngang ở 375px; console không lỗi. Lượt này dùng đáp án của đề nên chỉ kiểm hiển thị và chấm, không kiểm toán học.
+- Chưa kiểm: đường nộp sai của từng bài, thao tác bằng bàn phím, L/E/N.
 
-## Thay đổi nội dung trong đợt này
+## Thay đổi nội dung
 
-- 1.6, 2.1, 8.2: S2 và S3 thay bằng nhiệm vụ tự dựng nhiều ô, bắt buộc viết lý do (chưa chấm tự động).
+- 1.6, 2.1, 8.2 và toàn bộ CH03–CH07: S2 và S3 là nhiệm vụ tự dựng, bắt buộc viết lý do (chưa chấm tự động).
 - Test `v8-salc-ai.test.mjs` từng cố định đáp án đơn 0,36 / 0,2 của 1.6; cập nhật vì nội dung đổi có chủ đích.
+
+## Giới hạn đã biết
+
+- Nhiều ô chưa gắn mã ngộ nhận cụ thể, nên Error DNA chỉ ghi lỗi chung, chưa dẫn đến đúng khối bài cần học lại.
+- Mỗi bài chỉ có một đề S2 và một đề S3; chưa đủ họ đề cho ôn D+1/3/7/14/30.
+- Đề và đáp án nằm trong mã phía trình duyệt; không phải hệ thống thi bảo mật.
+- Chưa có giảng viên duyệt học thuật.
 
 ## 42 bài
 
@@ -44,29 +51,29 @@ Cập nhật: 2026-12-23 · nhánh `dev` · nền trước thay đổi: `cea35c6
 | NS81-2.3 | ch02-continuous | 2 | 2 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
 | NS81-2.4 | ch02-joint | 2 | 2 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
 | NS81-2.5 | ch02-conditional-rv | 2 | 2 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-3.1 | ch03-expectation | 2 | 2 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-3.2 | ch03-variance | 2 | 1 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-3.3 | ch03-linear-transform | 2 | 2 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-3.4 | ch03-correlation | 2 | 2 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-4.1 | ch04-binomial | 2 | 2 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-4.2 | ch04-hypergeometric | 2 | 2 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-4.3 | ch04-normal | 2 | 2 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-4.4 | ch04-select-model | 2 | 3 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-5.1 | ch05-sampling | 2 | 2 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-5.2 | ch05-descriptive | 2 | 2 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-5.3 | ch05-clt | 2 | 1 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-5.4 | ch05-difference | 2 | 1 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-5.5 | ch05-chi-square | 2 | 1 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-6.1 | ch06-point-estimate | 2 | 1 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-6.2 | ch06-mean-ci | 2 | 3 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-6.3 | ch06-proportion-ci | 2 | 2 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-6.4 | ch06-difference-ci | 2 | 1 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-6.5 | ch06-sample-size | 2 | 1 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-7.1 | ch07-hypothesis-logic | 2 | 2 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-7.2 | ch07-one-mean | 2 | 3 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-7.3 | ch07-two-means | 2 | 1 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-7.4 | ch07-one-proportion | 2 | 1 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
-| NS81-7.5 | ch07-ab | 2 | 1 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
+| NS81-3.1 | ch03-expectation | 2 | 2 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-3.2 | ch03-variance | 2 | 1 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-3.3 | ch03-linear-transform | 2 | 2 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-3.4 | ch03-correlation | 2 | 2 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-4.1 | ch04-binomial | 2 | 2 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-4.2 | ch04-hypergeometric | 2 | 2 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-4.3 | ch04-normal | 2 | 2 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-4.4 | ch04-select-model | 2 | 3 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-5.1 | ch05-sampling | 2 | 2 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-5.2 | ch05-descriptive | 2 | 2 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-5.3 | ch05-clt | 2 | 1 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-5.4 | ch05-difference | 2 | 1 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-5.5 | ch05-chi-square | 2 | 1 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-6.1 | ch06-point-estimate | 2 | 1 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-6.2 | ch06-mean-ci | 2 | 3 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-6.3 | ch06-proportion-ci | 2 | 2 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-6.4 | ch06-difference-ci | 2 | 1 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-6.5 | ch06-sample-size | 2 | 1 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-7.1 | ch07-hypothesis-logic | 2 | 2 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-7.2 | ch07-one-mean | 2 | 3 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-7.3 | ch07-two-means | 2 | 1 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-7.4 | ch07-one-proportion | 2 | 1 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
+| NS81-7.5 | ch07-ab | 2 | 1 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
 | NS81-8.1 | ch08-scatter | 2 | 1 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
 | NS81-8.2 | ch08-ols | 2 | 4 | tự dựng | tự dựng | PARTIAL | NOT_RUN |
 | NS81-8.3 | ch08-diagnostics | 2 | 1 | trắc nghiệm | trắc nghiệm | FAIL | NOT_RUN |
@@ -85,7 +92,8 @@ Cập nhật: 2026-12-23 · nhánh `dev` · nền trước thay đổi: `cea35c6
 
 ## Việc tiếp theo
 
-1. Tranche 2: S2/S3 tự dựng cho CH03–CH07 (23 bài), rồi 16 bài còn lại.
+1. S2/S3 tự dựng cho 16 bài còn lại (CH01: 7, CH02: 4, CH08: 5).
 2. Rà N từng bài theo rubric 8 trục (9.7) và đối chiếu PDF.
-3. Checkpoint 8 chương: thay câu trắc nghiệm lộ phép tính.
-4. Cần giảng viên duyệt học thuật.
+3. Checkpoint 8 chương và Ôn thi: thay câu trắc nghiệm lộ phép tính.
+4. Gắn mã ngộ nhận và đường học lại chính xác cho từng ô.
+5. Cần giảng viên duyệt học thuật.
