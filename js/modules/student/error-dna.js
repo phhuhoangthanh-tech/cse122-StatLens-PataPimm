@@ -90,10 +90,10 @@ export function renderErrorDNA(root, { user, db }) {
   root.innerHTML = `
     <section class="sv-sheet" aria-labelledby="dna-evidence">
       <div class="sv-sheet-head">
-        <h2 id="dna-evidence">Minh chứng năng lực LENS × Error DNA V3</h2>
+        <h2 id="dna-evidence">Hồ sơ lỗi sai &amp; Ôn tập cá nhân hóa (Error DNA 4.0)</h2>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-export-pilot-csv">Xuất CSV ẩn danh (Pilot)</button>
       </div>
-      <p class="sv-hint">Phân biệt rõ câu làm đúng độc lập, có gợi ý và duy trì qua mốc D+1/3/7/14/30 — không gán nhãn năng lực cố định và không phạt ngày bỏ lỡ.</p>
+      <p class="sv-hint">Từ lỗi sai của bài làm, tìm đúng phần N cần củng cố, kiểm chứng lại bằng bài mới chưa thấy và theo dõi lịch ôn D+1/3/7/14/30 — không chấm nhãn năng lực bẩm sinh.</p>
       <dl class="facts mt-2">
         <div><dt>Đúng độc lập</dt><dd class="font-mono">${lensEv.independentCorrect}</dd></div>
         <div><dt>Đúng có gợi ý</dt><dd class="font-mono">${lensEv.hintedCorrect}</dd></div>
@@ -133,7 +133,22 @@ export function renderErrorDNA(root, { user, db }) {
               </li>`;
           }).join('')}
         </ul>` : ''}
-      ${scheduledList.length > dueQueue.length ? `<p class="sv-hint mt-2 mb-0">Đang theo dõi tổng cộng ${scheduledList.length} mục tiêu trên lịch ôn cách quãng.</p>` : ''}
+      ${scheduledList.length ? `
+        <details class="worked-box mt-3" open>
+          <summary><strong>Timeline tiến bộ theo mục tiêu (${scheduledList.length} mục tiêu đang theo dõi)</strong></summary>
+          <ul class="dna-chapters mt-2">
+            ${scheduledList.map((s) => {
+              const lesson = s.lessonId ? getMicroLesson(s.lessonId) : null;
+              const label = lesson ? `Bài ${lesson.code}: ${lesson.title}` : s.objectiveId;
+              const stepsTxt = s.status === 'retained'
+                ? `Đã duy trì qua mốc D+30 (${s.retainedAt || ''})`
+                : (s.needsRepair
+                  ? `Có dấu hiệu nhầm → Cần ôn lại phần N → Làm bài mới`
+                  : `Đã làm đúng bài mới (${s.lastQualifiedSuccessAt || 'gần đây'}) → ${stageLabel(s)}`);
+              return `<li><strong>${escapeHtml(label)}</strong><span class="sv-hint">${escapeHtml(stepsTxt)}</span></li>`;
+            }).join('')}
+          </ul>
+        </details>` : ''}
     </section>
 
     ${specificMiscIds.length ? `
@@ -144,6 +159,10 @@ export function renderErrorDNA(root, { user, db }) {
             const m = getMisconception(mid);
             if (!m) return '';
             const canOpen = m.chapterId <= p.unlockedChapter;
+            const targetLesson = getMicroLesson(m.lessonId);
+            const repairHref = targetLesson
+              ? `#curriculum/${targetLesson.chapterId}/lens/${targetLesson.id}/N`
+              : `#curriculum/${m.chapterId}/lens`;
             return `
               <article>
                 <h3>${escapeHtml(m.label)}</h3>
@@ -151,7 +170,7 @@ export function renderErrorDNA(root, { user, db }) {
                 <p><strong>Bước tiếp theo:</strong> ${escapeHtml(m.nextAction)}</p>
                 <div class="flex wrap gap-2 mt-2">
                   <a class="btn btn-soft btn-sm" href="#aitutor/context/${m.chapterId}/${escapeHtml(m.id)}">Hỏi LENS Mentor</a>
-                  ${canOpen ? `<a class="btn btn-secondary btn-sm" href="#curriculum/${m.chapterId}/lens">Học lại bằng câu hỏi khác (CH0${m.chapterId})</a>` : ''}
+                  ${canOpen ? `<a class="btn btn-secondary btn-sm" href="${repairHref}">Ôn đúng phần N (${targetLesson ? `Bài ${escapeHtml(targetLesson.code)}` : `CH0${m.chapterId}`})</a>` : ''}
                 </div>
               </article>`;
           }).join('')}

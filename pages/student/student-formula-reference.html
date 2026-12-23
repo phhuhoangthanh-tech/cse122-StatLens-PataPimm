@@ -17,6 +17,27 @@
 <body>
   <div id="app-shell">
     <div id="page-content">
+      <section class="sv-sheet mb-4" aria-labelledby="fc-quick-title">
+        <div class="flex justify-between items-center wrap gap-2 mb-2">
+          <div>
+            <h2 id="fc-quick-title">Ôn nhanh công thức bằng Flashcard</h2>
+            <p class="sv-hint m-0">Bấm lật thẻ để tự kiểm tra trước khi xem công thức — lọc theo từng chương.</p>
+          </div>
+          <select id="fc-chapter-filter" class="form-control" style="width:auto; min-width:170px;" aria-label="Lọc flashcard theo chương">
+            <option value="all">Tất cả 8 chương</option>
+          </select>
+        </div>
+        <div id="fc-stage" class="lens-callout-box" style="cursor:pointer;" tabindex="0" role="button" aria-label="Bấm để lật thẻ flashcard"></div>
+        <div class="flex justify-between items-center wrap gap-2 mt-3">
+          <span class="sv-hint font-mono" id="fc-counter"></span>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-secondary btn-sm" id="fc-flip-btn">Lật mặt sau</button>
+            <button type="button" class="btn btn-soft btn-sm" id="fc-prev-btn">← Thẻ trước</button>
+            <button type="button" class="btn btn-primary btn-sm" id="fc-next-btn">Thẻ tiếp →</button>
+          </div>
+        </div>
+      </section>
+
       <div class="formula-grid" id="formula-cards">
         <div class="state-box is-loading" role="status" aria-live="polite">
           <span class="state-spinner" aria-hidden="true"></span>
@@ -56,6 +77,47 @@
             </section>`).join('')
           : stateBoxHtml('empty', 'Chưa có công thức nào được cập nhật.');
         renderKatexIn(cards);
+
+        const allCards = db.flashcards || [];
+        const sel = document.getElementById('fc-chapter-filter');
+        chapters.forEach((ch) => sel.add(new Option(`Chương ${ch.id}: ${ch.title}`, String(ch.id))));
+        let filtered = allCards;
+        let idx = 0;
+        let flipped = false;
+        const stage = document.getElementById('fc-stage');
+        const counter = document.getElementById('fc-counter');
+        const flipBtn = document.getElementById('fc-flip-btn');
+
+        const drawCard = () => {
+          if (!filtered.length) {
+            stage.innerHTML = '<p class="m-0 text-muted">Không có thẻ flashcard cho chương này.</p>';
+            counter.textContent = '0 / 0';
+            return;
+          }
+          const c = filtered[idx % filtered.length];
+          stage.innerHTML = flipped
+            ? `<div class="badge badge-success mb-1">Mặt sau · Đáp án &amp; Công thức (CH0${c.chapterId})</div>
+               <p class="mb-1"><strong>${escapeHtml(c.back)}</strong></p>
+               ${c.formula ? `<div class="side-formula" data-katex="${escapeHtml(c.formula)}" data-display="true">${escapeHtml(c.formula)}</div>` : ''}`
+            : `<div class="badge badge-primary mb-1">Mặt trước · Câu hỏi (CH0${c.chapterId})</div>
+               <p class="mb-1"><strong>${escapeHtml(c.front)}</strong></p>
+               ${c.hint ? `<p class="sv-hint m-0">Gợi ý: ${escapeHtml(c.hint)}</p>` : ''}`;
+          counter.textContent = `Thẻ ${(idx % filtered.length) + 1} / ${filtered.length}`;
+          flipBtn.textContent = flipped ? 'Xem mặt trước' : 'Lật mặt sau';
+          renderKatexIn(stage);
+        };
+
+        const toggleFlip = () => { flipped = !flipped; drawCard(); };
+        stage.addEventListener('click', toggleFlip);
+        stage.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleFlip(); } });
+        flipBtn.addEventListener('click', toggleFlip);
+        document.getElementById('fc-prev-btn').addEventListener('click', () => { idx = (idx - 1 + filtered.length) % Math.max(1, filtered.length); flipped = false; drawCard(); });
+        document.getElementById('fc-next-btn').addEventListener('click', () => { idx = (idx + 1) % Math.max(1, filtered.length); flipped = false; drawCard(); });
+        sel.addEventListener('change', () => {
+          filtered = sel.value === 'all' ? allCards : allCards.filter((c) => String(c.chapterId) === sel.value);
+          idx = 0; flipped = false; drawCard();
+        });
+        drawCard();
       } catch {
         cards.innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu công thức. Vui lòng thử tải lại trang.');
       }

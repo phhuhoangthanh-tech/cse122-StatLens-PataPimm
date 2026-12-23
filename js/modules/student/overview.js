@@ -5,6 +5,7 @@ import { getStudentProgress, getNotificationsForUser, getLensEvidenceSummary } f
 import { escapeHtml, icon } from '../../main.js';
 import { renderDistributionSVG, normalQuantile } from '../distribution.js';
 import { chapterStatus, nextChapter, countErrors, checkedInToday } from './progress.js';
+import { recommendNextActions } from '../curriculum/knowledge-graph.js';
 
 function buildTasks(progress, db, next) {
   const tasks = [];
@@ -51,6 +52,8 @@ export function renderOverview(root, { user, db }) {
   const lastExam = p.quizHistory?.[0];
   const lensSummary = getLensEvidenceSummary(p);
   const firstName = user.name.trim().split(/\s+/).pop();
+  const salcActions = recommendNextActions({ progress: p, budgetMinutes: 15 });
+  const topSalc = salcActions[0] || null;
 
   root.innerHTML = `
     ${notifs.length ? `
@@ -76,6 +79,12 @@ export function renderOverview(root, { user, db }) {
             <a class="btn btn-soft btn-lg" href="#curriculum/intro">Bắt đầu từ đây (CH00)</a>
           </div>
           ${lensSummary.evaluatedQuestions > 0 ? `<p class="sv-hint mt-2">Minh chứng LENS: <strong>${lensSummary.independentCorrect}</strong> đúng độc lập, <strong>${lensSummary.hintedCorrect}</strong> đúng có gợi ý, <strong>${lensSummary.transferPassed}</strong> bài chuyển giao đạt.</p>` : '<p class="sv-hint mt-2">Mới học lần đầu? Xem <a href="#curriculum/intro">CH00 Khởi động 5 phút</a> hoặc vào thẳng Chương 1 theo 4 bước L → E → N → S.</p>'}
+          ${topSalc && topSalc.href ? `
+            <div class="lens-callout-box mt-2">
+              <strong>Đề xuất SALC tiếp theo (~${topSalc.estimatedMinutes} phút):</strong>
+              <a href="${escapeHtml(topSalc.href)}">${escapeHtml(topSalc.title)}</a>
+              <p class="sv-hint mb-0 mt-1"><em>Vì sao gợi ý?</em> ${escapeHtml(topSalc.reasonText)} (dựa trên Knowledge Graph &amp; bằng chứng thực, không khóa lộ trình của bạn).</p>
+            </div>` : ''}
           ${last && last.id !== next.id ? `<p class="sv-hint">Bài mở gần nhất: <a href="#curriculum/${last.id}">Chương ${last.id}, ${escapeHtml(last.shortTitle)}</a></p>` : ''}
         ` : `
           <p class="sv-lead">Chào ${escapeHtml(firstName)}, bạn đã đi hết giáo trình.</p>

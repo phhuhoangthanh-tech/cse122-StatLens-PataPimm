@@ -740,3 +740,11 @@
     transition: none;
   }
 }
+
+.lens-built { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.lens-built-row { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; }
+.lens-built-row label { font-weight: 600; }
+.lens-built .form-control { min-height: 44px; }
+.lens-built > .is-wide, .lens-built > .sv-hint, .lens-built > button { grid-column: 1 / -1; }
+.lens-built > button { justify-self: start; min-height: 44px; }
+.lens-field-results { margin: 0 0 8px; padding-left: 18px; }

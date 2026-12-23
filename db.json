@@ -1360,5 +1360,84 @@
   ],
   "guestFeedback": [
     { "id": "fb-1", "author": "Bạn đọc ẩn danh", "topic": "Hồi quy tuyến tính đơn", "message": "Mong có thêm ví dụ trực quan về đường hồi quy bình phương tối thiểu.", "createdAt": "2026-11-29" }
+  ],
+  "courses": [
+    { "id": "course-xstk-101", "code": "XSTK-101", "title": "Xác suất thống kê ứng dụng (Đại học)", "credits": 3, "chaptersCount": 8, "status": "active", "updatedAt": "2026-12-21" },
+    { "id": "course-xstk-lab", "code": "XSTK-LAB", "title": "Thực hành phân tích dữ liệu & Kiểm định giả thuyết", "credits": 1, "chaptersCount": 4, "status": "active", "updatedAt": "2026-12-21" }
+  ],
+  "lessons": [
+    { "id": "ch01-conditional", "chapterId": 1, "code": "1.6", "title": "Xác suất có điều kiện P(A|B) qua bảng tần số tự nhiên", "durationMin": 9, "status": "published" },
+    { "id": "ch02-bayes", "chapterId": 2, "code": "2.1", "title": "Định lý Bayes và nghịch lý tỷ lệ nền trong AI", "durationMin": 10, "status": "published" },
+    { "id": "ch03-variance", "chapterId": 3, "code": "3.2", "title": "Phương sai Var(X) và độ lệch chuẩn σ", "durationMin": 8, "status": "published" },
+    { "id": "ch04-normal", "chapterId": 4, "code": "4.3", "title": "Phân phối Chuẩn N(μ, σ²), chuẩn hóa Z và bài toán cà phê 250g", "durationMin": 10, "status": "published" },
+    { "id": "ch05-clt", "chapterId": 5, "code": "5.3", "title": "Phân phối lấy mẫu của X̄, Sai số chuẩn SE và Định lý CLT", "durationMin": 10, "status": "published" },
+    { "id": "ch06-mean-ci", "chapterId": 6, "code": "6.2", "title": "Khoảng tin cậy cho trung bình μ (chọn Z vs Student t)", "durationMin": 10, "status": "published" },
+    { "id": "ch07-one-mean", "chapterId": 7, "code": "7.2", "title": "Kiểm định một trung bình (Z/t) & quyết định 16 gói cà phê", "durationMin": 10, "status": "published" },
+    { "id": "ch08-ols", "chapterId": 8, "code": "8.2", "title": "Phương pháp bình phương tối thiểu (OLS) từ Giải tích đến công thức", "durationMin": 10, "status": "published" }
+  ],
+  "distributions": [
+    { "id": 1, "key": "normal", "name": "Phân phối Chuẩn N(μ, σ²)", "params": ["mu", "sigma"], "default": { "mu": 0, "sigma": 1 }, "enabled": true },
+    { "id": 2, "key": "binomial", "name": "Phân phối Nhị thức B(n, p)", "params": ["n", "p"], "default": { "n": 10, "p": 0.5 }, "enabled": true },
+    { "id": 3, "key": "poisson", "name": "Phân phối Poisson P(λ)", "params": ["lambda"], "default": { "lambda": 3 }, "enabled": true },
+    { "id": 4, "key": "t", "name": "Phân phối Student's t(df)", "params": ["df"], "default": { "df": 15 }, "enabled": true },
+    { "id": 5, "key": "chisquare", "name": "Phân phối Chi-square χ²(df)", "params": ["df"], "default": { "df": 10 }, "enabled": true }
+  ],
+  "calculations": [
+    {
+      "id": "calc-demo-1",
+      "userId": "sv-01",
+      "label": "Điểm kiểm tra mẫu (n = 10)",
+      "valuesText": "7.5, 8.0, 6.5, 9.0, 7.0, 8.5, 7.5, 6.0, 8.0, 7.5",
+      "confidence": 0.95,
+      "knownSigma": null,
+      "mean": 7.55,
+      "ciText": "[6.915; 8.185]",
+      "createdAt": "2026-12-20"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ex-1",
+      "chapterId": 6,
+      "title": "Ước lượng khoảng tin cậy 95% cho khối lượng 16 gói cà phê",
+      "type": "estimation",
+      "datasetId": "ds-quality",
+      "sigmaKnown": false,
+      "answerSteps": ["Tính x̄ = 248,625 g và s ≈ 0,831 g", "Tính SE = s/√16 ≈ 0,208 g", "Tra t_{0,025; 15} ≈ 2,131 ⇒ CI 95% = [248,18; 249,07] g"],
+      "status": "active"
+    },
+    {
+      "id": "ex-2",
+      "chapterId": 7,
+      "title": "Kiểm định một trung bình khối lượng đóng gói cà phê (H₀: μ = 250g)",
+      "type": "hypothesis",
+      "hypothesis": "H0: mu = 250, H1: mu < 250",
+      "datasetId": "ds-quality",
+      "sigmaKnown": false,
+      "answerSteps": ["Tính thống kê t = (248,625 − 250) / 0,208 ≈ −6,615 (df = 15)", "Tính p-value 1 phía trái < 0,0001", "So sánh p-value với α = 0,05 ⇒ Bác bỏ H₀"],
+      "status": "active"
+    },
+    {
+      "id": "ex-3",
+      "chapterId": 7,
+      "title": "Kiểm định hai tỷ lệ A/B trực tuyến (40/200 vs 54/200)",
+      "type": "ab-test",
+      "hypothesis": "H0: p1 = p2, H1: p1 != p2",
+      "sigmaKnown": true,
+      "answerSteps": ["Tính tỷ lệ gộp p_pool = 94/400 = 0,235", "Tính Z gộp và p-value 2 phía", "So sánh p-value với α = 0,05 để kết luận"],
+      "status": "active"
+    }
+  ],
+  "aiTutorLogs": [
+    {
+      "id": "ai-log-1",
+      "userId": "sv-01",
+      "mode": "diagnose",
+      "question": "1000 email, 200 spam, 150 link, 120 cả hai. Tôi tính 120/200 cho P(spam|link). Vì sao tôi sai?",
+      "diagnosisKind": "candidate",
+      "misconceptionId": "bayes-inversion",
+      "verificationStatus": "verified",
+      "createdAt": "2026-12-20"
+    }
   ]
 }

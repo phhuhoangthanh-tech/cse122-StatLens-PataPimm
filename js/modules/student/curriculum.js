@@ -16,6 +16,7 @@ import { createReader, readerHtml } from './pdf-reader.js';
 import { getChapterPlan, getMicroLesson, getFullCourseMockExam } from '../curriculum/registry.js';
 import { renderMicroLessonWorkspace, renderV4Question } from '../curriculum/deep-renderer.js';
 import { renderIntroView } from '../curriculum/ch00-intro.js';
+import { getChapterProjectMilestone } from '../curriculum/projects-tlu.js';
 
 let openId = null;
 let reader = null;
@@ -181,6 +182,17 @@ function renderDeepView(mount, { ctx, ch, plan, activeLessonId, initialStep }) {
           <p><strong>Công cụ toán:</strong> ${escapeHtml(plan.aiConnection.mathObject)}</p>
           <p class="sv-hint mb-0"><strong>Giới hạn:</strong> ${escapeHtml(plan.aiConnection.limit)}</p>
         </section>
+
+        ${(() => {
+          const ms = getChapterProjectMilestone(ch.id);
+          if (!ms) return '';
+          return `
+            <section class="deep-ai-card" aria-label="Dự án và TLU Signature Case">
+              <h4>${escapeHtml(ms.title)}</h4>
+              <p class="mb-1"><strong>TLU Case (${escapeHtml(ms.tluRef)} · Giả lập học tập):</strong> ${escapeHtml(ms.task)}</p>
+              <p class="sv-hint mb-0">${escapeHtml(ms.disclaimer)}</p>
+            </section>`;
+        })()}
       </aside>
 
       <div class="deep-main" id="deep-main-stage"></div>
@@ -502,7 +514,14 @@ function renderChapter(ctx, { sectionArg, lessonArg, stepArg }) {
 
   const outlet = document.getElementById('cur-mode-outlet');
   const p = getStudentProgress(user.id);
-  document.getElementById('chap-state').textContent = CHAPTER_STATES[chapterStatus(p, ch).state];
+  const stChap = chapterStatus(p, ch);
+  const chapEvCount = (plan.lessons || []).filter((l) => {
+    const st = p.lens?.lessons?.[l.id]?.steps || {};
+    return Object.values(st).some((v) => v?.status === 'evidence_submitted' || v?.status === 'verified');
+  }).length;
+  document.getElementById('chap-state').textContent = stChap.state === 'completed'
+    ? (chapEvCount > 0 ? `Đã mở khóa · ${chapEvCount}/${plan.lessons.length} bài LENS có bằng chứng` : 'Đã vượt mở khóa (2/3 gốc)')
+    : CHAPTER_STATES[stChap.state];
 
   const mountView = (view, scrollToQa = false) => {
     activeView = view;

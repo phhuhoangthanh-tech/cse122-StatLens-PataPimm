@@ -23,7 +23,9 @@ import { parseNumericAnswer } from '../js/modules/curriculum/deep-renderer.js';
 import { simulateCoinFlips, CH00_CHAPTER_MAP, CH00_REFRESHER } from '../js/modules/curriculum/ch00-intro.js';
 
 const hasValidQuestion = (q) => (
-  q && (q.kind === 'numeric' ? Number.isFinite(q.answer) : (Array.isArray(q.options) && q.options.some((o) => o.isCorrect)))
+  q && (q.kind === 'constructed'
+    ? q.fields?.length > 0 && q.fields.every((f) => (f.options ? f.options.includes(f.answer) : Number.isFinite(f.answer)))
+    : q.kind === 'numeric' ? Number.isFinite(q.answer) : (Array.isArray(q.options) && q.options.some((o) => o.isCorrect)))
 );
 
 const db = JSON.parse(readFileSync(new URL('../db.json', import.meta.url), 'utf8'));

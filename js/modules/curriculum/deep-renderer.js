@@ -516,20 +516,109 @@ function mountSimpleWidget(host, lesson, db) {
   if (w === 'ols-lab') {
     const pts = preset.points || [{ x: 1, y: 2 }, { x: 2, y: 4 }, { x: 3, y: 5 }, { x: 4, y: 7 }];
     const fit = computeSimpleOLS(pts);
+    let userA = Number((fit.intercept + 1.0).toFixed(2));
+    let userB = Number(Math.max(0.2, fit.slope - 0.5).toFixed(2));
+    let showOptimal = false;
+
+    const minX = Math.min(...pts.map((p) => p.x)) - 0.5;
+    const maxX = Math.max(...pts.map((p) => p.x)) + 0.5;
+    const minY = Math.min(0, ...pts.map((p) => p.y)) - 1;
+    const maxY = Math.max(...pts.map((p) => p.y)) + 2;
+    const sx = (x) => 42 + ((x - minX) / (maxX - minX || 1)) * 436;
+    const sy = (y) => 185 - ((y - minY) / (maxY - minY || 1)) * 155;
+
     host.innerHTML = `
       <div class="lens-widget">
-        <h4>OLS Interactive — ŷ = ${fmtNum(fit.intercept, 2)} + ${fmtNum(fit.slope, 3)}x (R² = ${fmtNum(fit.r2, 4)}, df = ${fit.df})</h4>
-        <dl class="facts mt-2">
-          <div><dt>SSE / s²</dt><dd class="font-mono">${fmtNum(fit.sse, 3)} / ${fmtNum(fit.s2, 3)}</dd></div>
-          <div><dt>SE(b) / t_slope</dt><dd class="font-mono">${fmtNum(fit.seSlope, 4)} / ${fit.tSlope === null ? 'Exact fit' : fmtNum(fit.tSlope, 3)}</dd></div>
-          <div><dt>Miền dữ liệu x</dt><dd class="font-mono">[${fit.domain[0]}; ${fit.domain[1]}]</dd></div>
-        </dl>
-        <div class="ols-predict mt-3">
-          <label for="d-ols-x">Dự đoán tại x₀:</label>
-          <input type="number" id="d-ols-x" class="form-control font-mono" value="${fit.meanX}" step="any" />
-          <div id="d-ols-out" aria-live="polite"></div>
+        <div class="lens-widget-head">
+          <div>
+            <h4>OLS Interactive — Tự kéo a, b để tối thiểu hóa SSE = Σeᵢ²</h4>
+            <p class="sv-hint">Kéo hệ số chặn a và độ dốc b để so sánh tổng phần dư có dấu Σeᵢ với tổng bình phương SSE trước khi mở nghiệm OLS tối ưu (duy nhất khi S_{xx} > 0).</p>
+          </div>
+          <div class="lens-presets">
+            <button type="button" class="btn btn-primary btn-sm" id="ols-reveal-btn">So sánh với nghiệm OLS tối ưu</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="ols-snap-btn">Đặt về đường ngang ŷ = ȳ</button>
+          </div>
+        </div>
+        <div class="ab-inputs mt-2">
+          <label>Chặn trục tung a = <output id="ols-a-out" class="font-mono">${userA}</output>
+            <input type="range" id="ols-a-slider" class="slider" min="${(fit.intercept - 3).toFixed(1)}" max="${(fit.intercept + 3).toFixed(1)}" step="0.1" value="${userA}" />
+          </label>
+          <label>Hệ số góc b = <output id="ols-b-out" class="font-mono">${userB}</output>
+            <input type="range" id="ols-b-slider" class="slider" min="${(fit.slope - 2).toFixed(1)}" max="${(fit.slope + 2).toFixed(1)}" step="0.1" value="${userB}" />
+          </label>
+        </div>
+        <div id="ols-svg-wrap" class="mt-2"></div>
+        <dl class="facts mt-2" id="ols-live-facts" aria-live="polite"></dl>
+        <div id="ols-optimal-box" class="lens-callout-box mt-3" hidden>
+          <strong>Nghiệm OLS tối ưu (duy nhất vì S_{xx} &gt; 0):</strong>
+          <span class="font-mono">ŷ = ${fmtNum(fit.intercept, 2)} + ${fmtNum(fit.slope, 3)}x</span>
+          (SSE = <span class="font-mono">${fmtNum(fit.sse, 3)}</span>, R² = <span class="font-mono">${fmtNum(fit.r2, 4)}</span>, s² = <span class="font-mono">${fmtNum(fit.s2, 3)}</span>, df = ${fit.df}, SE(b) = <span class="font-mono">${fmtNum(fit.seSlope, 4)}</span>).
+          <div class="ols-predict mt-2">
+            <label for="d-ols-x">Dự đoán tại x₀ (miền [${fit.domain[0]}; ${fit.domain[1]}]):</label>
+            <input type="number" id="d-ols-x" class="form-control font-mono" value="${fit.meanX}" step="any" />
+            <div id="d-ols-out" aria-live="polite"></div>
+          </div>
         </div>
       </div>`;
+
+    const aSlider = host.querySelector('#ols-a-slider');
+    const bSlider = host.querySelector('#ols-b-slider');
+    const aOut = host.querySelector('#ols-a-out');
+    const bOut = host.querySelector('#ols-b-out');
+    const svgWrap = host.querySelector('#ols-svg-wrap');
+    const liveFacts = host.querySelector('#ols-live-facts');
+    const optBox = host.querySelector('#ols-optimal-box');
+    const revealBtn = host.querySelector('#ols-reveal-btn');
+
+    const drawOls = () => {
+      aOut.textContent = fmtNum(userA, 2);
+      bOut.textContent = fmtNum(userB, 2);
+      let sumE = 0;
+      let sse = 0;
+      const residLines = pts.map((p) => {
+        const yHat = userA + userB * p.x;
+        const e = p.y - yHat;
+        sumE += e;
+        sse += e * e;
+        return `<line x1="${sx(p.x).toFixed(1)}" y1="${sy(p.y).toFixed(1)}" x2="${sx(p.x).toFixed(1)}" y2="${sy(yHat).toFixed(1)}" stroke="#D92D20" stroke-width="2" stroke-dasharray="3 2" />`;
+      }).join('');
+      const y1User = userA + userB * minX;
+      const y2User = userA + userB * maxX;
+      const optLine = showOptimal
+        ? `<line x1="${sx(minX).toFixed(1)}" y1="${sy(fit.intercept + fit.slope * minX).toFixed(1)}" x2="${sx(maxX).toFixed(1)}" y2="${sy(fit.intercept + fit.slope * maxX).toFixed(1)}" stroke="#16A34A" stroke-width="2.5" stroke-dasharray="6 4" />`
+        : '';
+      svgWrap.innerHTML = `
+        <svg viewBox="0 0 510 210" class="clt-svg" role="img" aria-label="Biểu đồ đường hồi quy và phần dư dọc">
+          <line x1="42" y1="185" x2="480" y2="185" stroke="#94A3B8" stroke-width="1" />
+          <line x1="42" y1="20" x2="42" y2="185" stroke="#94A3B8" stroke-width="1" />
+          ${residLines}
+          ${optLine}
+          <line x1="${sx(minX).toFixed(1)}" y1="${sy(y1User).toFixed(1)}" x2="${sx(maxX).toFixed(1)}" y2="${sy(y2User).toFixed(1)}" stroke="#1D4ED8" stroke-width="2.5" />
+          ${pts.map((p) => `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="5" fill="#0F172A" />`).join('')}
+        </svg>`;
+      liveFacts.innerHTML = [
+        ['Đường của bạn', `ŷ = ${fmtNum(userA, 2)} + ${fmtNum(userB, 2)}x`],
+        ['Tổng phần dư có dấu Σeᵢ', fmtNum(sumE, 3)],
+        ['SSE của bạn (Σeᵢ²)', `${fmtNum(sse, 3)}${showOptimal ? ` (OLS tối ưu: ${fmtNum(fit.sse, 3)})` : ''}`]
+      ].map(([k, v]) => `<div><dt>${k}</dt><dd class="font-mono">${v}</dd></div>`).join('');
+    };
+
+    aSlider.addEventListener('input', () => { userA = parseFloat(aSlider.value); drawOls(); });
+    bSlider.addEventListener('input', () => { userB = parseFloat(bSlider.value); drawOls(); });
+    host.querySelector('#ols-snap-btn').addEventListener('click', () => {
+      userA = Number(fit.meanY.toFixed(2));
+      userB = 0;
+      aSlider.value = userA;
+      bSlider.value = userB;
+      drawOls();
+    });
+    revealBtn.addEventListener('click', () => {
+      showOptimal = !showOptimal;
+      optBox.hidden = !showOptimal;
+      revealBtn.textContent = showOptimal ? 'Ẩn nghiệm OLS tối ưu' : 'So sánh với nghiệm OLS tối ưu';
+      drawOls();
+    });
+
     const inp = host.querySelector('#d-ols-x');
     const out = host.querySelector('#d-ols-out');
     const drawP = () => {
@@ -540,6 +629,7 @@ function mountSimpleWidget(host, lesson, db) {
     };
     inp.addEventListener('input', drawP);
     drawP();
+    drawOls();
     return;
   }
 
@@ -553,12 +643,40 @@ function mountSimpleWidget(host, lesson, db) {
   }
 }
 
+/* ---------- Constructed (multi-field) tasks ---------- */
+
+export function gradeConstructed(item, values) {
+  return item.fields.map((field, i) => ({
+    field,
+    ok: field.options ? values[i] === field.answer : Math.abs(values[i] - field.answer) <= field.tolerance + 1e-9
+  }));
+}
+
+function builtFormHtml(item) {
+  const uid = escapeHtml(item.id);
+  return `<form class="lens-built" data-vbuilt novalidate>
+    ${item.fields.map((f) => `<div class="lens-built-row">
+      <label for="${uid}-${f.id}">${escapeHtml(f.label)}</label>
+      ${f.options
+        ? `<select id="${uid}-${f.id}" name="${f.id}" class="form-control"><option value="">— Chọn —</option>${f.options.map((o) => `<option>${escapeHtml(o)}</option>`).join('')}</select>`
+        : `<input id="${uid}-${f.id}" name="${f.id}" type="text" inputmode="decimal" autocomplete="off" class="form-control font-mono">`}
+    </div>`).join('')}
+    <div class="lens-built-row is-wide">
+      <label for="${uid}-reason">Giải thích cách làm: nhóm nào, công thức nào, kết quả nghĩa là gì</label>
+      <textarea id="${uid}-reason" name="reason" rows="3" class="form-control"></textarea>
+    </div>
+    <p class="sv-hint">Số thập phân (dấu phẩy hoặc chấm), phân số (a/b) hoặc %. Không viết dấu phân cách hàng nghìn.</p>
+    <button type="submit" class="btn btn-primary btn-sm">Nộp lời giải</button>
+  </form>`;
+}
+
 /* ---------- V4 Evidence-Aware Question Block ---------- */
 
 export function renderV4Question(container, { item, chapterId, lessonId, user, allowHints = false, mode = 'deep', onAnswered = null }) {
   const variantId = item.variantId || 'v1';
   const isNumeric = item.kind === 'numeric';
-  const order = isNumeric ? [] : optionOrder(`${item.id}-${variantId}`, item.options.length);
+  const isBuilt = item.kind === 'constructed';
+  const order = isNumeric || isBuilt ? [] : optionOrder(`${item.id}-${variantId}`, item.options.length);
   const priorExp = user ? getItemExposure(item.id, variantId, user.id) : null;
   let hintLevel = 0;
   let locked = false;
@@ -568,14 +686,14 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
   container.innerHTML = `
     <article class="lens-q-card ${item.isTransfer ? 'is-transfer' : ''}">
       <div class="lens-q-head">
-        <h4>${item.isTransfer ? 'Đánh giá chuyển giao độc lập' : (isNumeric ? 'Tự tính & kiểm tra số liệu' : 'Câu hỏi kiểm tra hiểu')}</h4>
+        <h4>${item.level === 'S3' ? 'S3 · Vận dụng bối cảnh mới' : (item.level === 'S2' ? 'S2 · Tự dựng lời giải' : (item.isTransfer ? 'Đánh giá chuyển giao độc lập' : (isNumeric ? 'Tự tính & kiểm tra số liệu' : 'Câu hỏi kiểm tra hiểu')))}</h4>
         <span class="badge ${item.isTransfer ? 'badge-violet' : 'badge-primary'}">
           ${item.isTransfer ? `Biến thể ${escapeHtml(variantId)} · Tắt gợi ý trước khi nộp` : (isNumeric ? 'Nhập kết quả số' : 'Gợi ý trung lập theo tầng')}
         </span>
       </div>
       ${priorExp ? '<p class="sv-hint">Lưu ý minh chứng: bạn đã mở gợi ý hoặc nộp biến thể này trước đó, nên lần thử lại được tính là luyện tập (không ghi nhận là lần đầu độc lập).</p>' : ''}
       <p class="exercise-q">${escapeHtml(item.prompt)}</p>
-      ${isNumeric ? `
+      ${isBuilt ? builtFormHtml(item) : isNumeric ? `
         <form class="lens-numeric-row" data-vnum-form>
           <label class="sr-only" for="num-${escapeHtml(item.id)}">Nhập kết quả số</label>
           <input id="num-${escapeHtml(item.id)}" type="text" inputmode="decimal" class="form-control font-mono"
@@ -655,6 +773,47 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
     }
     if (onAnswered) onAnswered({ ok, att });
   };
+
+  if (isBuilt) {
+    const form = container.querySelector('[data-vbuilt]');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (locked) return;
+      const reason = form.elements.reason.value.trim();
+      const answers = item.fields.map((f) => {
+        const raw = form.elements[f.id].value.trim();
+        return { f, raw, value: f.options ? raw : parseNumericAnswer(raw) };
+      });
+      const bad = answers.find((x) => x.value === null || x.value === '');
+      if (bad) {
+        fb.innerHTML = `<p class="form-error">Chưa hợp lệ ở ô “${escapeHtml(bad.f.label)}”. Hãy nhập một số (ví dụ 0,35 hoặc 7/20) hoặc chọn một phương án.</p>`;
+        form.elements[bad.f.id].focus();
+        return;
+      }
+      if (reason.length < 20) {
+        fb.innerHTML = '<p class="form-error">Hãy viết 1–2 câu giải thích cách làm (ít nhất 20 ký tự) trước khi nộp.</p>';
+        form.elements.reason.focus();
+        return;
+      }
+      const results = gradeConstructed(item, answers.map((x) => x.value));
+      const wrong = results.filter((r) => !r.ok);
+      locked = true;
+      form.querySelectorAll('input,select,textarea,button').forEach((el) => { el.disabled = true; });
+      handleResult({
+        ok: wrong.length === 0,
+        choiceId: answers.map((x) => `${x.f.id}=${x.raw}`).join(';'),
+        detailLabel: `Nhập: ${answers.map((x) => x.raw).join(', ')} · Lý do (chưa chấm tự động): ${reason.slice(0, 200)}`,
+        misconceptionId: wrong[0]?.field.misconceptionId || '',
+        resetInputs: () => {
+          form.reset();
+          form.querySelectorAll('input,select,textarea,button').forEach((el) => { el.disabled = false; });
+        }
+      });
+      fb.insertAdjacentHTML('afterbegin', `<ul class="lens-field-results">${results.map((r) => `<li class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓ Đúng' : '✗ Chưa đúng'}: ${escapeHtml(r.field.label)}</li>`).join('')}</ul>
+        <p class="sv-hint">Phần giải thích bằng lời chưa được chấm tự động — hãy tự đối chiếu với phần giải thích bên dưới.</p>`);
+    });
+    return;
+  }
 
   if (isNumeric) {
     const form = container.querySelector('[data-vnum-form]');
@@ -879,7 +1038,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
 
             <details class="worked-box mt-3">
               <summary><strong>Dạy lại bằng lời (Teach-back 2–3 câu · Tự kiểm tra D0)</strong></summary>
-              <p class="sv-hint mt-2 mb-2">Hãy tự giải thích khái niệm bài này cho một bạn chưa học môn XSTK (chỉ tự đối chiếu rubric, không tự tính là bằng chứng máy chấm):</p>
+              <p class="sv-hint mt-2 mb-2">${escapeHtml(n.teachBackPrompt || 'Hãy tự giải thích khái niệm bài này cho một bạn chưa học môn XSTK (chỉ tự đối chiếu rubric, không tự tính là bằng chứng máy chấm):')}</p>
               <textarea class="form-control" rows="2" placeholder="Viết 2–3 câu giải thích bằng lời của bạn trước khi xem tiêu chí đối chiếu..."></textarea>
               <p class="sv-hint mt-2 mb-0"><strong>Tiêu chí tự đối chiếu:</strong> (1) Nêu đúng câu hỏi thực tế cần giải quyết; (2) Giải thích ý nghĩa công thức/mẫu số bằng lời; (3) Nêu ít nhất 1 điều kiện hoặc giới hạn áp dụng.</p>
             </details>
@@ -908,7 +1067,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           <div id="deep-s-case"></div>
           <div class="mt-3 flex justify-between items-center wrap gap-2">
             <h4 class="m-0">Bài chuyển giao độc lập (không gợi ý trước khi nộp)</h4>
-            ${lesson.solve.freshVariant ? '<button type="button" class="btn btn-secondary btn-sm" id="btn-fresh-variant">Đổi sang biến thể mới chưa thấy (v2)</button>' : ''}
+            ${lesson.solve.freshVariant ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-fresh-variant">${lesson.solve.freshVariant.level ? 'Sang bài S3 (vận dụng xa)' : 'Đổi sang biến thể mới chưa thấy (v2)'}</button>` : ''}
           </div>
           <div id="deep-s-transfer" class="mt-2"></div>
           <div id="deep-s-loop" class="lens-callout-box mt-3" hidden>
@@ -960,7 +1119,8 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       const toggleFresh = () => {
         useFresh = !useFresh;
         const btn = host.querySelector('#btn-fresh-variant');
-        if (btn) btn.textContent = useFresh ? 'Quay lại biến thể v1' : 'Đổi sang biến thể mới chưa thấy (v2)';
+        const s3 = Boolean(lesson.solve.freshVariant.level);
+        if (btn) btn.textContent = useFresh ? (s3 ? 'Quay lại bài S2' : 'Quay lại biến thể v1') : (s3 ? 'Sang bài S3 (vận dụng xa)' : 'Đổi sang biến thể mới chưa thấy (v2)');
         mountTransfer();
       };
       host.querySelector('#btn-fresh-variant')?.addEventListener('click', toggleFresh);

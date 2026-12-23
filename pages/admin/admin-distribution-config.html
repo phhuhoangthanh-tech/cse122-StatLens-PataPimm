@@ -19,6 +19,17 @@
               <span>Đang tải danh mục phân phối...</span>
             </div>
           </div>
+          <form id="dist-add-form" class="mt-4 pt-3 border-t flex wrap gap-2 items-end">
+            <div class="form-group m-0" style="flex:1; min-width:180px;">
+              <label class="form-label" for="dist-new-name">Thêm phân phối mới</label>
+              <input id="dist-new-name" class="form-control" placeholder="VD: Phân phối Mũ Exp(λ)" required />
+            </div>
+            <div class="form-group m-0" style="width:140px;">
+              <label class="form-label" for="dist-new-params">Tham số</label>
+              <input id="dist-new-params" class="form-control font-mono" placeholder="lambda" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Thêm</button>
+          </form>
         </section>
         <section class="card" aria-labelledby="chap-cfg-title">
           <h2 class="card-title mb-3" id="chap-cfg-title">Quản lý 8 chương giáo trình</h2>
@@ -33,7 +44,7 @@
     </div>
   </div>
   <script type="module">
-    import { requireRole, ensureDB } from '../../js/api.js';
+    import { requireRole, ensureDB, saveDB } from '../../js/api.js';
     import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from '../../js/main.js';
 
     const user = requireRole(['admin']);
@@ -42,32 +53,66 @@
       const distListEl = document.getElementById('dist-config-list');
       const chapListEl = document.getElementById('chap-config-list');
 
-      const dists = [
-        { name: 'Phân phối Chuẩn N(μ, σ²)', key: 'normal', enabled: true },
-        { name: 'Phân phối Nhị thức B(n, p)', key: 'binomial', enabled: true },
-        { name: 'Phân phối Poisson P(λ)', key: 'poisson', enabled: true },
-        { name: "Phân phối Student's t(df)", key: 't', enabled: true },
-        { name: 'Phân phối Chi-square χ²(df)', key: 'chisquare', enabled: true }
-      ];
-      distListEl.innerHTML = dists.length
-        ? dists.map((d) => `
-          <div class="flex justify-between items-center list-row-item">
-            <span><strong>${escapeHtml(d.name)}</strong></span>
-            <label class="flex items-center gap-1 text-sm">
-              <input type="checkbox" class="dist-toggle" data-key="${escapeHtml(d.key)}" ${d.enabled ? 'checked' : ''} /> Bật
-            </label>
-          </div>
-        `).join('')
-        : stateBoxHtml('empty', 'Chưa có phân phối nào được cấu hình.');
-
-      distListEl.querySelectorAll('.dist-toggle').forEach((chk) => {
-        chk.addEventListener('change', () => {
-          showToast('Đã lưu cấu hình danh mục phân phối (Demo).', 'success');
-        });
-      });
-
       try {
         const db = await ensureDB();
+        if (!Array.isArray(db.distributions)) {
+          db.distributions = [
+            { id: 1, key: 'normal', name: 'Phân phối Chuẩn N(μ, σ²)', params: ['mu', 'sigma'], enabled: true },
+            { id: 2, key: 'binomial', name: 'Phân phối Nhị thức B(n, p)', params: ['n', 'p'], enabled: true },
+            { id: 3, key: 'poisson', name: 'Phân phối Poisson P(λ)', params: ['lambda'], enabled: true },
+            { id: 4, key: 't', name: "Phân phối Student's t(df)", params: ['df'], enabled: true },
+            { id: 5, key: 'chisquare', name: 'Phân phối Chi-square χ²(df)', params: ['df'], enabled: true }
+          ];
+        }
+
+        const renderDists = () => {
+          distListEl.innerHTML = db.distributions.length
+            ? db.distributions.map((d) => `
+              <div class="flex justify-between items-center list-row-item">
+                <div>
+                  <strong>${escapeHtml(d.name)}</strong>
+                  <div class="text-xs text-muted font-mono">Tham số: ${(d.params || []).join(', ')}</div>
+                </div>
+                <label class="flex items-center gap-1 text-sm">
+                  <input type="checkbox" class="dist-toggle" data-id="${escapeHtml(String(d.id))}" ${d.enabled !== false ? 'checked' : ''} /> ${d.enabled !== false ? 'Đang bật' : 'Vô hiệu hóa'}
+                </label>
+              </div>
+            `).join('')
+            : stateBoxHtml('empty', 'Chưa có phân phối nào được cấu hình.');
+
+          distListEl.querySelectorAll('.dist-toggle').forEach((chk) => {
+            chk.addEventListener('change', () => {
+              const target = db.distributions.find((x) => String(x.id) === chk.dataset.id);
+              if (target) {
+                target.enabled = chk.checked;
+                saveDB(db);
+                renderDists();
+                showToast(`Đã ${chk.checked ? 'bật' : 'vô hiệu hóa'} ${target.name}.`, 'success');
+              }
+            });
+          });
+        };
+
+        document.getElementById('dist-add-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('dist-new-name').value.trim();
+          const params = document.getElementById('dist-new-params').value.split(',').map((s) => s.trim()).filter(Boolean);
+          if (!name || !params.length) return;
+          db.distributions.push({
+            id: Date.now(),
+            key: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            name,
+            params,
+            enabled: true
+          });
+          saveDB(db);
+          e.target.reset();
+          renderDists();
+          showToast(`Đã thêm phân phối "${name}".`, 'success');
+        });
+
+        renderDists();
+
         const chapters = db.chapters || [];
         chapListEl.innerHTML = chapters.length
           ? chapters.map((c) => `
@@ -78,8 +123,9 @@
           `).join('')
           : stateBoxHtml('empty', 'Chưa có chương giáo trình nào.');
       } catch {
+        distListEl.innerHTML = stateBoxHtml('error', 'Không tải được danh mục phân phối.');
         chapListEl.innerHTML = stateBoxHtml('error', 'Không tải được danh sách chương giáo trình.');
-        showToast('Lỗi tải dữ liệu giáo trình.', 'danger');
+        showToast('Lỗi tải dữ liệu cấu hình.', 'danger');
       }
     }
   </script>

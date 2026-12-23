@@ -1,0 +1,7 @@
+# Liên kết Thiết kế Figma / Canva — StatLens (BTL-25 CSE122)
+
+> Lưu ý: Nhóm cần dán đường dẫn thật tới file Figma/Canva (sơ đồ trang, wireframe, mockup desktop/mobile cho Distribution Explorer, Stats Calculator và các màn hình chính) vào bên dưới trước khi nộp bài. Không điền link giả.
+
+- Figma / Canva URL: [TODO — Dán link Figma/Canva thật của nhóm tại đây]
+- Trello / Jira / Notion Board URL: [TODO — Dán link bảng công việc nhóm tại đây]
+- Thư mục ảnh chụp mockup xuất ra: `design/mockups/`

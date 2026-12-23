@@ -45,7 +45,14 @@
             <span class="form-hint" id="calc-sigma-hint">Để trống nếu đề không cho σ. Khi đó dùng Student t với s tính từ mẫu.</span>
           </div>
           <p class="form-error" id="calc-error" role="alert"></p>
-          <button type="submit" class="btn btn-primary w-full">Tính lại</button>
+          <div class="flex gap-2">
+            <button type="submit" class="btn btn-primary" style="flex:1;">Tính lại</button>
+            <button type="button" id="calc-save-btn" class="btn btn-secondary">Lưu kết quả</button>
+          </div>
+          <div class="mt-4 pt-3 border-t">
+            <h3 class="text-sm font-semibold mb-2">Lịch sử phép tính đã lưu</h3>
+            <ul id="calc-history" class="flex-col gap-2" style="list-style:none; padding:0; margin:0;"></ul>
+          </div>
         </form>
 
         <div>
@@ -75,8 +82,8 @@
   </div>
 
   <script type="module">
-    import { requireRole, ensureDB, resolvePath } from './js/api.js';
-    import { renderAppShell, renderKatexIn, escapeHtml } from './js/main.js';
+    import { requireRole, ensureDB, saveDB, resolvePath } from './js/api.js';
+    import { renderAppShell, renderKatexIn, escapeHtml, showToast } from './js/main.js';
     import { parseDatasetInput, computeConfidenceInterval } from './js/modules/calculator.js';
     import { renderDotPlot } from './js/modules/plots.js';
     import { getMicroLesson } from './js/modules/curriculum/registry.js';
@@ -89,6 +96,45 @@
       const sample = $('calc-sample');
       (db.datasets || []).forEach((ds) => sample.add(new Option(`${ds.name}, n = ${ds.values.length}`, ds.id)));
       let redrawPlot = () => {};
+      let lastCalcSnapshot = null;
+      if (!Array.isArray(db.calculations)) db.calculations = [];
+
+      const renderHistory = () => {
+        const list = $('calc-history');
+        const items = db.calculations.filter((c) => !c.archived);
+        if (!items.length) {
+          list.innerHTML = '<li class="text-xs text-muted">Chưa có phép tính nào được lưu.</li>';
+          return;
+        }
+        list.innerHTML = items.slice(0, 8).map((c) => `
+          <li class="list-row-item flex justify-between items-center gap-2">
+            <div>
+              <strong class="text-xs">${escapeHtml(c.label)}</strong>
+              <div class="text-xs text-muted font-mono">x̄=${c.mean} · CI ${Math.round((c.confidence || 0.95) * 100)}%: ${escapeHtml(c.ciText)}</div>
+            </div>
+            <div class="flex gap-1">
+              <button type="button" class="btn btn-soft btn-sm" data-load-calc="${escapeHtml(c.id)}">Nạp</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-del-calc="${escapeHtml(c.id)}">Lưu trữ</button>
+            </div>
+          </li>`).join('');
+        list.querySelectorAll('[data-load-calc]').forEach((b) => b.addEventListener('click', () => {
+          const item = db.calculations.find((x) => x.id === b.dataset.loadCalc);
+          if (!item) return;
+          $('calc-data').value = item.valuesText;
+          $('calc-conf').value = String(item.confidence || 0.95);
+          $('calc-sigma').value = item.knownSigma != null ? String(item.knownSigma) : '';
+          sample.value = '';
+          run();
+        }));
+        list.querySelectorAll('[data-del-calc]').forEach((b) => b.addEventListener('click', () => {
+          const item = db.calculations.find((x) => x.id === b.dataset.delCalc);
+          if (!item) return;
+          item.archived = true;
+          saveDB(db);
+          renderHistory();
+          showToast('Đã lưu trữ phép tính.', 'info');
+        }));
+      };
 
       const num = (v, d = 4) => String(Number(v.toFixed(d))).replace('-', '−');
       const tex = (v, d = 4) => String(Number(v.toFixed(d)));
@@ -177,7 +223,31 @@
         $('calc-steps').innerHTML = res.steps.map((st) => `
           <li><strong>${escapeHtml(st.title)}</strong>${formulas[st.step] ? formula(formulas[st.step]) : `<p>${escapeHtml(st.content)}</p>`}</li>`).join('');
         renderKatexIn($('calc-steps'));
+        lastCalcSnapshot = {
+          valuesText: raw,
+          confidence: parseFloat($('calc-conf').value),
+          knownSigma: sigmaRaw ? parseFloat(sigmaRaw) : null,
+          mean: Number(s.mean.toFixed(3)),
+          ciText: `[${num(res.lower, 3)}; ${num(res.upper, 3)}]`,
+          label: ds ? ds.name : `Dãy tự nhập (n = ${s.n})`
+        };
       }
+
+      $('calc-save-btn').addEventListener('click', () => {
+        if (!lastCalcSnapshot) {
+          showToast('Hãy nhập dữ liệu hợp lệ trước khi lưu.', 'warning');
+          return;
+        }
+        db.calculations.unshift({
+          id: `calc-${Date.now()}`,
+          userId: user.id,
+          ...lastCalcSnapshot,
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+        saveDB(db);
+        renderHistory();
+        showToast('Đã lưu phép tính vào lịch sử.', 'success');
+      });
 
       const useSample = (id) => {
         const ds = db.datasets.find((d) => d.id === id);
@@ -190,7 +260,8 @@
       $('calc-form').addEventListener('change', run);
       $('calc-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        run();
+        renderHistory();
+      run();
       });
       let resizeTimer;
       window.addEventListener('resize', () => {
@@ -209,6 +280,7 @@
           <div><strong>Đang thực hành bước E cho:</strong> Bài ${escapeHtml(matchedLesson.code)} — ${escapeHtml(matchedLesson.title)}</div>
           <a class="btn btn-primary btn-sm" href="${escapeHtml(resolvePath(`student-dashboard.html#curriculum/${matchedLesson.chapterId}/lens/${matchedLesson.id}/E`))}">← Quay lại đúng bước E</a>`;
       }
+      renderHistory();
       run();
     }
   </script>

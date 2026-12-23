@@ -620,15 +620,11 @@ export const CH01_TO_CH04 = {
             ]
           },
           guidedCheck: {
-            id: 'n16-guided',
-            prompt: 'Bài cùng làm (We do): Biết P(A) = 0,83; P(B) = 0,82; P(AB) = 0,78. Tính chiều ngược P(A|B):',
-            neutralHints: ['Vế sau dấu gạch đứng là B nên mẫu số là P(B) = 0,82.'],
-            options: [
-              { id: 'n16-1', label: '0,78 / 0,82 ≈ 0,9512', isCorrect: true },
-              { id: 'n16-2', label: '0,78 / 0,83 ≈ 0,9398', isCorrect: false, misconceptionId: 'conditional-denominator' },
-              { id: 'n16-3', label: '0,78', isCorrect: false, misconceptionId: 'conditional-denominator' }
-            ],
-            explanation: 'P(A|B) = P(AB)/P(B) = 0,78 / 0,82 ≈ 0,9512.'
+            id: 'n16-guided', kind: 'numeric',
+            prompt: 'Bài cùng làm (We do — tự tính số): Bảng 400 cảnh báo có 100 cảnh báo gắn tag ưu tiên, 80 lỗi thật, và 40 trường hợp vừa gắn tag vừa là lỗi thật. Tính xác suất một cảnh báo ĐÃ GẮN TAG là lỗi thật P(lỗi thật | gắn tag):',
+            answer: 0.4, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'conditional-denominator',
+            neutralHints: ['Nhóm điều kiện đứng sau dấu gạch đứng là “gắn tag” (100 cảnh báo), không phải 400 hay 80.', 'Chia số giao (40) cho kích thước nhóm điều kiện (100).'],
+            explanation: 'P(lỗi thật | gắn tag) = 40 / 100 = 0,40 (40%). Chú ý chiều ngược P(gắn tag | lỗi thật) = 40 / 80 = 50%.'
           }
         },
         solve: {
@@ -644,20 +640,16 @@ export const CH01_TO_CH04 = {
             explanation: 'P(spam|link) = 120/150 = 80%; 30/150 = 20% thư thường có link sẽ bị xóa nhầm nếu không có bước xác nhận.'
           },
           transferQuestion: {
-            id: 's16-transfer', variantId: 'v1', isTransfer: true,
-            prompt: 'Chuyển giao độc lập: Hệ thống kiểm thử tự động báo lỗi ở 12% bản build, và 3% tổng bản build vừa có lỗi thật vừa bị báo. Xác suất một bản build bị báo có lỗi thật là bao nhiêu? Và có tính được P(bị báo | lỗi thật) không?',
-            options: [
-              { id: 's16t-1', label: '25% (= 3%/12%); KHÔNG tính được chiều ngược vì chưa biết tổng tỷ lệ lỗi thật', isCorrect: true },
-              { id: 's16t-2', label: '3%; và chiều ngược cũng là 25%', isCorrect: false, misconceptionId: 'conditional-denominator' },
-              { id: 's16t-3', label: '25%; và chiều ngược bằng 12%', isCorrect: false, misconceptionId: 'bayes-inversion' }
-            ],
-            explanation: 'P(lỗi thật | báo) = 0,03 / 0,12 = 0,25 (25%). Muốn tính P(báo | lỗi thật) bắt buộc phải biết mẫu số P(lỗi thật).'
+            id: 's16-transfer', variantId: 'v1', isTransfer: true, kind: 'numeric',
+            prompt: 'Chuyển giao độc lập (tự tính số): Hệ thống kiểm thử 500 bản build có 50 bản bị gắn cờ cảnh báo, 80 bản có lỗi thật, và 18 bản vừa bị gắn cờ vừa có lỗi thật. Nếu mở ngẫu nhiên 1 bản build BỊ GẮN CỜ, xác suất nó có lỗi thật bằng bao nhiêu?',
+            answer: 0.36, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'conditional-denominator',
+            explanation: 'Mẫu số là nhóm bị gắn cờ (50 bản build), tử số là phần giao (18) ⇒ 18 / 50 = 0,36 (36%). Còn chiều ngược P(gắn cờ | lỗi thật) = 18 / 80 = 22,5%.'
           },
           freshVariant: {
             id: 's16-transfer', variantId: 'v2', isTransfer: true, kind: 'numeric',
-            prompt: 'Biến thể mới độc lập (tự tính số): Trong 200 giao dịch bị chặn cảnh báo có 50 giao dịch gian lận thật (trên tổng 5.000 giao dịch). Tính xác suất P(gian lận thật | bị chặn):',
-            answer: 0.25, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'conditional-denominator',
-            explanation: 'Điều kiện “bị chặn” thu hẹp mẫu số về 200 ⇒ 50/200 = 0,25 (25%).'
+            prompt: 'Biến thể mới độc lập (tự tính số): Trong 300 lượt kiểm hàng có 45 lượt bị cảnh báo, 60 lượt có lỗi thật và 9 lượt vừa bị cảnh báo vừa có lỗi thật. Tính xác suất một lượt BỊ CẢNH BÁO thực sự có lỗi:',
+            answer: 0.20, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'conditional-denominator',
+            explanation: 'Điều kiện “bị cảnh báo” thu hẹp mẫu số về 45 ⇒ 9 / 45 = 0,20 (20%).'
           }
         }
       },
@@ -2373,15 +2365,22 @@ export const CH01_TO_CH04 = {
         },
         navigate: {
           intuition: 'Chọn sai mô hình thì tính chính xác tới 6 chữ số thập phân vẫn cho kết quả vô nghĩa.',
-          definition: 'Bảng phân loại: Rời rạc đếm thành công độc lập → B(n,p); không hoàn lại tổng thể nhỏ → H(N,K,n); liên tục đối xứng hình chuông → N(μ,σ²).',
-          symbols: ['B(n,p)', 'H(N,K,n)', 'N(μ, σ²)'],
-          assumptions: ['Luôn kiểm tra: rời rạc hay liên tục? Có hoàn lại hay không? Độc lập và p cố định hay không?'],
-          derivationSteps: [
-            'Bước 1: Xác định biến X đếm (rời rạc) hay đo (liên tục).',
-            'Bước 2: Nếu đếm trong n lượt, kiểm tra lấy có hoàn lại/độc lập (Nhị thức) hay không hoàn lại lô nhỏ (Siêu bội).'
+          definition: 'Chọn phân phối theo cơ chế sinh dữ liệu và giả định — KHÔNG dùng mẹo “rời rạc độc lập = Nhị thức” hay “liên tục = Chuẩn”. Rời rạc: Nhị thức B(n,p) (n cố định, độc lập, p không đổi), Siêu bội H(N,K,n) (không hoàn lại từ lô hữu hạn), Poisson P(X=k)=e^{-λ}λ^k/k! (đếm sự kiện độc lập tốc độ λ không đổi trên khoảng cố định). Liên tục: Đều Uniform(a,b) (mật độ phẳng trên [a,b]), Mũ Exp(λ) (P(T>t)=e^{-λt}, thời gian chờ giữa hai sự kiện của quá trình Poisson thuần nhất — KHÔNG phải mọi thời gian chờ), Chuẩn N(μ,σ²) (đối xứng hình chuông, tổng hợp nhiều yếu tố độc lập nhỏ).',
+          symbols: ['B(n,p)', 'H(N,K,n)', 'Poisson(λ)', 'Uniform(a,b)', 'Exp(λ)', 'N(μ, σ²)'],
+          assumptions: [
+            'Luôn đối chiếu giả định thực tế: rời rạc hay liên tục? Có cận trên n cố định hay không? Độc lập, p hay λ có không đổi không?',
+            'Biến liên tục KHÔNG tự động là Chuẩn (ví dụ thời gian chờ thang máy là Đều, thời gian chờ giữa 2 yêu cầu Poisson là Mũ).'
           ],
-          counterexample: 'Biến đếm số khách đến quán mỗi 10 phút không có cận trên n cố định → không dùng Nhị thức, mà dùng Poisson (mở rộng).',
-          keyFormulas: ['\\text{Rời rạc độc lập} \\to B(n,p);\\quad \\text{Không hoàn lại} \\to H(N,K,n);\\quad \\text{Liên tục} \\to N(\\mu,\\sigma^2)'],
+          derivationSteps: [
+            'Bước 1: Xác định biến X đếm (rời rạc) hay đo trên khoảng thực (liên tục).',
+            'Bước 2 (Rời rạc): Có số phép thử n cố định không? Nếu có: độc lập & p cố định → B(n,p); không hoàn lại lô hữu hạn → H(N,K,n). Nếu đếm trong khoảng cố định với tốc độ λ không đổi & gia số độc lập → Poisson(λ).',
+            'Bước 3 (Liên tục): Mật độ đều trên [a,b] → Uniform(a,b); thời gian chờ không nhớ giữa 2 sự kiện Poisson tốc độ λ → Exp(λ); đối xứng hình chuông quanh μ → N(μ,σ²).'
+          ],
+          counterexample: 'Dùng Nhị thức cho số khách đến quán mỗi 10 phút là sai vì không có cận trên n cố định (dùng Poisson(λ)). Dùng phân phối Mũ cho mọi thời gian chờ cũng sai nếu tốc độ đến thay đổi theo giờ cao điểm hoặc có thời gian chờ tối thiểu cố định.',
+          keyFormulas: [
+            '\\text{Poisson}(\\lambda): P(X=k)=\\frac{e^{-\\lambda}\\lambda^k}{k!};\\qquad \\text{Exp}(\\lambda): P(T>t)=e^{-\\lambda t}',
+            'B(n,p)\\;(\\text{cố định }n,\\text{ độc lập}) \\neq H(N,K,n)\\;(\\text{không hoàn lại});\\quad \\text{Uniform}(a,b) \\neq N(\\mu,\\sigma^2)'
+          ],
           workedExample: {
             title: 'Bài mẫu (I do): Chẩn đoán mô hình cho 2 tình huống',
             steps: [
