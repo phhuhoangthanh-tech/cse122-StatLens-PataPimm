@@ -19,9 +19,13 @@
   <div id="app-shell">
     <div id="page-content">
       <div id="lens-context-banner" hidden></div>
+      <section class="sv-sheet calc-page" aria-labelledby="sci-title">
+        <h2 id="sci-title">Máy tính khoa học</h2>
+        <div id="sci-calc"></div>
+      </section>
       <div class="tool">
         <form class="sv-sheet" id="calc-form" novalidate aria-labelledby="calc-in-title">
-          <h2 id="calc-in-title">Dữ liệu</h2>
+          <h2 id="calc-in-title">Mô tả mẫu và khoảng tin cậy</h2>
           <div class="form-group">
             <label class="form-label" for="calc-sample">Bộ dữ liệu mẫu</label>
             <select id="calc-sample" class="form-control"><option value="">Tự nhập hoặc dán số liệu</option></select>
@@ -87,6 +91,9 @@
     import { parseDatasetInput, computeConfidenceInterval } from './js/modules/calculator.js';
     import { renderDotPlot } from './js/modules/plots.js';
     import { getMicroLesson } from './js/modules/curriculum/registry.js';
+    import { mountCalculator } from './js/modules/calc/panel.js';
+    import { createCalcSession } from './js/modules/calc/session.js';
+    import { CHAPTER_KEYS } from './js/modules/calc/keys.js';
 
     const user = requireRole(['student', 'lecturer', 'admin']);
     if (user) {
@@ -281,6 +288,10 @@
       const qs = new URLSearchParams(location.search);
       useSample(qs.get('ds'));
       const matchedLesson = getMicroLesson(qs.get('lesson'));
+      mountCalculator($('sci-calc'), {
+        session: createCalcSession({ owner: user.id, context: 'trang-may-tinh' }),
+        related: CHAPTER_KEYS[matchedLesson?.chapterId]
+      });
       if (matchedLesson) {
         const banner = $('lens-context-banner');
         banner.hidden = false;

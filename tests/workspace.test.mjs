@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateExpression } from '../js/modules/curriculum/quick-calc.js';
+import { evaluate } from '../js/modules/calc/engine.js';
 import { createTabs } from '../js/modules/curriculum/workspace.js';
 
 test('máy tính nhanh: oracle tính tay và từ chối đầu vào lạ', () => {
-  const near = (text, expected, eps = 1e-6) => assert.ok(Math.abs(evaluateExpression(text) - expected) < eps, `${text}`);
+  const near = (text, expected, eps = 1e-6) => assert.ok(Math.abs(evaluate(text).v - expected) < eps, `${text}`);
   near('C(8;3)', 56);
   near('A(8;3)', 336);
   near('0,7*0,1 + 0,3×0,25', 0.145);
@@ -13,7 +13,7 @@ test('máy tính nhanh: oracle tính tay và từ chối đầu vào lạ', () =
   near('-2^2', -4);
   near('2^3^2', 512);
   near('(1+2)/4', 0.75);
-  ['', '1+', 'alert(1)', 'constructor(1)', '1/0', 'C(2;', '1 2', 'x'.repeat(300)].forEach((bad) => assert.throws(() => evaluateExpression(bad), undefined, bad));
+  ['', '1+', 'alert(1)', 'constructor(1)', '1/0', 'C(2;', '1 2', 'x'.repeat(300)].forEach((bad) => assert.throws(() => evaluate(bad), undefined, bad));
 });
 
 test('thẻ: chỉ một panel hiện, phím mũi tên đổi thẻ, xem toàn bài không mất vị trí', () => {

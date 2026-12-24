@@ -111,6 +111,34 @@ Một ví dụ khác: test cũ hỏi Mentor bằng câu viết sẵn cho bộ qu
 
 Tự làm: (1) xóa `(?<!mo )` trong `LESSON_INTENTS`, chạy test, đọc thông báo, sửa lại; (2) thêm bước 4 khác cho bài 1.1 và viết oracle; (3) giải thích vì sao khóa phần tính không phải là bảo mật (ai mở DevTools cũng đọc được đáp án).
 
+## 2e. Đợt 01B: luyện từng câu theo lỗi và máy tính khoa học
+
+Đường đi của một câu trả lời: `adaptive/panel.js` (nút, ô nhập) → `engine.js` → chấm → chẩn đoán → chọn đề kế tiếp → lưu → vẽ lại. Lõi không chạm DOM hay LocalStorage nên test chạy được bằng Node.
+
+| Phần | Tệp | Nhận callback nào |
+|---|---|---|
+| Chấm | `adaptive/grade.js` → `createGrader(compare)` | `compare`: thế nào là “khớp” |
+| Chẩn đoán | `adaptive/diagnose.js` → `createDiagnoser(compare)` | Cùng `compare`; chỉ gán lỗi khi khớp đúng một cách sai đã biết |
+| Chọn đề | `adaptive/select.js` → `makeSelector(filter, rank)` | `filter` loại đề đã gặp, `rank` xếp ưu tiên |
+| Lời giải | `adaptive/solution.js` → `buildSteps(renderFigure)` | `renderFigure`: vẽ hình của từng bước |
+| Lịch | `adaptive/schedule.js` → `createScheduler(clock)` | `clock`: đồng hồ giả trong test |
+| Ghép lại | `adaptive/engine.js` → `createAdaptive({...})` | `load`, `onChange`, `onAttempt`, `isSeen` |
+
+Bốn luồng callback thật: `onAttempt` ghi lượt làm và trạng thái trong một lần lưu; `goRepair` mở đúng cặp N; `onRender` ẩn hoặc hiện phần chỉ dành cho lúc đã nộp; `defer(run)` của đề kiểm tra giữ việc chấm tới khi nộp.
+
+**API của lõi.** `open(slot)`, `view(slot)`, `answer(slot, attemptId, stepId, raw)`, `probe`, `advance`, `hint`, `peek`, `theorySeen`, `next`. `slot` là `S1`, `S2`, `S3`, `review` hoặc `any`. Trạng thái nằm ở `lens.adaptive[lessonId]` của từng người học (`getAdaptive`, `saveAdaptive` trong `api.js`); mã người học là khóa lưu trữ, hạn ôn ở `mastery.due` và `lens.schedules`.
+
+**Thêm mẫu cho một bài (đợt 02–05).**
+
+1. Tạo `adaptive/templates/<id>.js` theo `ch01-conditional.js`: xuất mặc định mảng mẫu, kèm `errors` và `contrasts`.
+2. Mỗi mẫu có `level`, `context`, `structure`, `skills`, `sample`, `draw(rng)`, `valid(p)`, `build(p)`. `build` trả `prompt`, `fig`, `steps`; mỗi bước có đáp án tính ra, `wrongs` hoặc `options` kèm lý do sai, và `explain`.
+3. Thêm một dòng vào `AUTHORED` trong `adaptive/catalog.js`.
+4. Thêm kỳ vọng tính bằng cách khác vào `ORACLE` trong `tests/v11b-templates.test.mjs`, và mã bài vào `AUTHORED` của hai tệp test.
+
+**Máy tính.** `calc/engine.js` tách ký hiệu, dựng cây theo ưu tiên rồi mới tính; không dùng `eval`. `calc/session.js` giữ trạng thái, `calc/panel.js` là giao diện dùng chung cho bài học, trang riêng và đề kiểm tra (`persist: false`).
+
+Tự làm: (1) đổi `compare` để chấp nhận lệch 10%, đoán test nào đỏ rồi chạy; (2) đặt `LADDERS` cho một mã lỗi về `{ contrast: 1 }` và giải thích màn hình đổi ra sao; (3) thêm một mẫu S1 cho bài 1.7 theo bốn bước trên.
+
 ## 3. Khái niệm: hỏi – đáp – tự làm
 
 | Chủ đề | Xem ở | Thầy có thể hỏi | Gợi ý ý chính (tự diễn đạt lại) | Tự làm | Đúng khi | Phản biện |

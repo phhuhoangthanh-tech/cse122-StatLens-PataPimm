@@ -1,3 +1,50 @@
+# V11 đợt 01B: luyện từng câu theo lỗi và máy tính khoa học (24/12/2026)
+
+Nhánh `dev`, làm trên `e36c93f`. Kết luận: **PASS phạm vi 01B ở mức máy kiểm, tại máy cục bộ**: lõi cho 42 ID, máy tính, hai bài 1.6 và 8.6. **40 bài còn lại chưa có bộ 9 mẫu** nên không được tính là đạt; chúng chạy lõi bằng 5–7 đề đã kiểm sẵn mỗi bài. Từng bài: trường `v11b` trong [lw_lesson_matrix.json](lw_lesson_matrix.json).
+
+| Hạng mục | Đạt/tổng | Trạng thái | Bằng chứng |
+|---|---|---|---|
+| Kế thừa đợt 01 | 141/141 lúc bắt đầu | PASS | Chạy lại trước khi sửa; không thấy lỗi mở |
+| Lõi thích ứng, hợp đồng 42 ID | 42/42 | PASS | `tests/v11b-adaptive.test.mjs`; trình duyệt 360px: 42 bài mở được, không tràn, không lỗi JS |
+| Bộ mẫu 1.6 và 8.6 | 18/18, thêm 6 bài nền | PASS | `tests/v11b-templates.test.mjs`: 12 bộ số × 2 mức hỗ trợ, đáp số tính lại bằng cách khác |
+| Mẫu soạn riêng cho giáo trình | 18/378 | PARTIAL | 360 mẫu còn lại thuộc đợt 02–05 |
+| Máy tính khoa học | 13/13 test | PASS | `tests/v11b-calculator.test.mjs`; trang riêng và ngăn trong bài dùng chung lõi |
+| Đề kiểm tra hoãn lời giải | chương 1 và 3 | PASS | Trình duyệt; các chương khác dùng chung mã, chưa thử tay |
+| Toàn bộ test | 178/178 | PASS | `node --test tests/` |
+
+## Ca thử chính
+
+| Ca | Kỳ vọng độc lập | Thực tế |
+|---|---|---|
+| 1.6: 30 trong 40 trên tổng 100; 12 trong 80 trên 200; 45 trong 50 trên 300 | 75%, 15%, 90% (đếm lại từng người) | Khớp |
+| 8.6: h = 0,25, s = 2 | 1 và √5 (tổng phương sai hai nguồn, ma trận (XᵀX)⁻¹) | Khớp |
+| Sai 5 lần liên tiếp cùng lỗi, 1.6 và 8.6 | 5 đề khác nội dung; ngang sức → đối chiếu → chia nhỏ → về N → bài nền | Khớp; 1.6 thử cả trên trình duyệt |
+| Sai ở câu nhỏ của bài chia bước | Đổi cách luyện, không thêm lỗi vào Error DNA | 5 lần sai, 4 bản ghi |
+| Sai không rõ nguyên nhân | Hỏi một câu phân biệt, chỉ lưu giả thuyết | Khớp |
+| Nhấn đúp, hai thẻ, tải lại | Ghi một lượt; đúng đề đang làm và đề đang chờ | Khớp |
+| Đúng độc lập 2 lượt, hai bối cảnh, có S3 | Tạm đạt, nhớ lại sau 1, 3, 7 ngày | Khớp; 8.6 trên trình duyệt, đồng hồ giả +1 ngày đẩy lịch sang mốc 3 ngày |
+| Ôn sai | Mở lại lỗi, chỉ xếp lịch mới sau khi đạt lại | Khớp |
+| Cạn đề | Báo đã hết, không lặp | Khớp ở cả 42 bài |
+| Hai hồ sơ trên một máy | Không thấy bài làm và lịch sử tính của nhau | Khớp |
+| Bản nháp S2 viết trước đợt này | Mở lại đúng đề cũ | Khớp |
+
+## Lỗi tìm thấy và đã sửa
+
+| Lỗi | Sau |
+|---|---|
+| Hồi quy với x là hằng 0,1 ra phương sai giả do làm tròn | Trừ tâm chính xác, báo lỗi x không đổi |
+| Sai số của hàm phân phối cũ lớn hơn 1e−9 | Φ, t, χ² đạt độ chính xác máy |
+| Đề kiểm tra hiện lời giải ngay từng câu | Chỉ mở sau khi nộp cả đề; câu bỏ trống bị khóa và không ghi lỗi; luyện lại ở bài riêng |
+| Hình của câu trước ghi sẵn cận trên của câu sau (8.6) | Phần đó chỉ hiện khi đã trả lời |
+| Bộ số có hai cách sai cho cùng một đáp số | Loại khi sinh đề, để chẩn đoán không mơ hồ |
+
+## Còn lại
+
+- NOT_RUN: trình đọc màn hình, zoom 200% bằng nút của trình duyệt (chỉ thử bề rộng tương đương 640px), điện thoại thật, giảng viên duyệt, người học thử.
+- Ở 40 bài chưa có mẫu riêng, S1–S3 giữ cách nộp cũ; thẻ “Luyện từng câu” mới có vòng phản hồi mới, và chẩn đoán dừng ở mức K/C/T.
+- Lời giải thích nằm trong mã chạy ở trình duyệt, người mở DevTools vẫn đọc được.
+- Không deploy; bản công khai chưa có đợt này.
+
 # V11 đợt 1/8: đánh giá, Error DNA, điều hướng (24/12/2026)
 
 Nhánh `dev`, làm trên `c73bd0b`. Kết luận: **đạt chốt đợt ở mức máy kiểm, tại máy cục bộ**. Đợt này không ghi công cho chiều sâu N và không phải là hoàn thành V11. Từng bài: trường `v11p0` trong [lw_lesson_matrix.json](lw_lesson_matrix.json).

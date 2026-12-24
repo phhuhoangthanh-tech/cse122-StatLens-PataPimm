@@ -9,7 +9,7 @@ import { lessonExamples } from '../js/modules/curriculum/n-stage.js';
 import { runCase } from '../js/modules/curriculum/cases/index.js';
 import { drawFigure } from '../js/modules/visual-lens/examples.js';
 import { answerForLesson, evaluateMentorRequest } from '../js/modules/student/tutor.js';
-import { evaluateExpression } from '../js/modules/curriculum/quick-calc.js';
+import { evaluate } from '../js/modules/calc/engine.js';
 
 const lessons = Object.keys(CONSTRUCTED_TASKS).map(getMicroLesson);
 const numbers = (s) => String(s).match(/\d+(?:[.,]\d+)?/g) || [];
@@ -115,8 +115,8 @@ test('1.3: hai cách đếm, được lặp, biên n<k và k=0, hình gom hoán 
   assert.doesNotMatch(drawFigure(fig, { current: '0', history: [], steps: ['0', 'c0', '0 1', 'c1'], all: false }), /= 56/);
 });
 
-test('Q-ASSESS-01: trong bài độc lập máy tính chỉ làm số học', () => {
-  assert.equal(evaluateExpression('sqrt(16)+2', { arithmeticOnly: true }), 6);
-  assert.throws(() => evaluateExpression('C(8;3)', { arithmeticOnly: true }));
-  assert.equal(evaluateExpression('C(8;3)'), 56);
+// Đợt 01B thay quy tắc cũ “chỉ số học ở bước S”: máy có đủ chức năng ở mọi bài, nhưng không tự lập công thức.
+test('Q-ASSESS-01: máy tính trong bài có đủ chức năng', () => {
+  assert.equal(evaluate('sqrt(16)+2').v, 6);
+  assert.equal(evaluate('C(8;3)').v, 56);
 });

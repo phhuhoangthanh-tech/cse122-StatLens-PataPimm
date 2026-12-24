@@ -22,12 +22,11 @@ export function logGamma(z) {
 }
 
 export function erf(x) {
-  const sign = x >= 0 ? 1 : -1;
-  const ax = Math.abs(x);
-  const t = 1 / (1 + 0.3275911 * ax);
-  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
-  return sign * y;
+  return Math.sign(x) * (1 - normalTail(Math.abs(x) * Math.SQRT2));
 }
+
+/** P(|Z| > z) với z ≥ 0: chính là đuôi phải của χ² một bậc tự do tại z². */
+const normalTail = (z) => (z > 0 ? gammaParts(0.5, (z * z) / 2)[1] : 1);
 
 /* ---------- 1. Normal Distribution N(mu, sigma^2) ---------- */
 export function normalPDF(x, mu = 0, sigma = 1) {
@@ -38,12 +37,20 @@ export function normalPDF(x, mu = 0, sigma = 1) {
 
 export function normalCDF(x, mu = 0, sigma = 1) {
   if (sigma <= 0) return x >= mu ? 1 : 0;
-  return 0.5 * (1 + erf((x - mu) / (sigma * Math.SQRT2)));
+  const z = (x - mu) / sigma;
+  const tail = normalTail(Math.abs(z)) / 2;
+  return z > 0 ? 1 - tail : tail;
 }
 
 export function normalQuantile(p) {
   if (p <= 0) return -Infinity;
   if (p >= 1) return Infinity;
+  // Công thức gần đúng chỉ tới 1e−9 tương đối; một bước Newton đưa về độ chính xác máy.
+  const x = roughQuantile(p);
+  return x - (normalCDF(x) - p) / normalPDF(x);
+}
+
+function roughQuantile(p) {
   // Acklam's inverse normal approximation
   const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
   const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
@@ -114,19 +121,15 @@ export function studentTPDF(x, df) {
   return c * Math.pow(1 + (x * x) / df, -(df + 1) / 2);
 }
 
-// Numerical Simpson integration from 0 to |x| for Student's t CDF
+// Đổi biến x = √ν·tan θ: miền tích phân hữu hạn nên |x| lớn vẫn đúng.
 export function studentTCDF(x, df) {
   if (x === 0) return 0.5;
-  const absX = Math.abs(x);
   const steps = 400;
-  const h = absX / steps;
-  let sum = studentTPDF(0, df) + studentTPDF(absX, df);
-  sum = Array.from({ length: steps - 1 }, (_, k) => k + 1).reduce((acc, i) => {
-    const t = i * h;
-    return acc + (i % 2 === 0 ? 2 : 4) * studentTPDF(t, df);
-  }, sum);
-  const integral = (h / 3) * sum;
-  return x > 0 ? Math.min(1, 0.5 + integral) : Math.max(0, 0.5 - integral);
+  const h = Math.atan(Math.abs(x) / Math.sqrt(df)) / steps;
+  const f = (i) => Math.cos(i * h) ** (df - 1);
+  const sum = Array.from({ length: steps + 1 }, (_, i) => (i === 0 || i === steps ? 1 : i % 2 ? 4 : 2) * f(i)).reduce((a, b) => a + b, 0);
+  const area = studentTPDF(0, df) * Math.sqrt(df) * (h / 3) * sum;
+  return x > 0 ? Math.min(1, 0.5 + area) : Math.max(0, 0.5 - area);
 }
 
 // Mỗi phân vị tốn hàng chục lần tích phân; hình vẽ cả dải hỏi cùng một giá trị hàng trăm lần nên nhớ lại.
@@ -148,23 +151,20 @@ export function chiSquarePDF(x, df) {
   return Math.exp((k - 1) * Math.log(x) - x / 2 - k * Math.log(2) - logGamma(k));
 }
 
-// Hàm gamma không đầy đủ chuẩn hóa P(df/2, x/2): chuỗi khi x nhỏ, liên phân số khi x lớn.
-export function chiSquareCDF(x, df) {
-  if (x <= 0 || df <= 0) return 0;
-  const a = df / 2;
-  const t = x / 2;
+/** [P, Q] của hàm gamma không đầy đủ chuẩn hóa: chuỗi khi t nhỏ, liên phân số khi t lớn. */
+function gammaParts(a, t) {
   const front = Math.exp(-t + a * Math.log(t) - logGamma(a));
   if (t < a + 1) {
     let term = 1 / a;
     let sum = term;
     const addTerm = (n) => {
-      if (n >= 500 || !(term > sum * 1e-14)) return;
+      if (n >= 500 || !(term > sum * 1e-16)) return;
       term *= t / (a + n);
       sum += term;
       addTerm(n + 1);
     };
     addTerm(1);
-    return front * sum;
+    return [front * sum, 1 - front * sum];
   }
   let b = t + 1 - a;
   let c = 1e300;
@@ -177,10 +177,14 @@ export function chiSquareCDF(x, df) {
     d = 1 / (an * d + b);
     c = b + an / c;
     h *= d * c;
-    if (Math.abs(d * c - 1) >= 1e-14) refine(i + 1);
+    if (Math.abs(d * c - 1) >= 1e-15) refine(i + 1);
   };
   refine(1);
-  return 1 - front * h;
+  return [1 - front * h, front * h];
+}
+
+export function chiSquareCDF(x, df) {
+  return x <= 0 || df <= 0 ? 0 : gammaParts(df / 2, x / 2)[0];
 }
 
 export function chiSquareQuantile(p, df) {

@@ -5,9 +5,10 @@
 import { escapeHtml, renderKatexIn } from '../../main.js';
 import { getStudentProgress } from '../../api.js';
 import { evaluateMentorRequest } from '../student/tutor.js';
-import { computeDescriptiveStats, parseDatasetInput } from '../calculator.js';
+import { mountCalculator } from '../calc/panel.js';
+import { createCalcSession } from '../calc/session.js';
+import { CHAPTER_KEYS } from '../calc/keys.js';
 import { repairTarget, failedDimensions, DIMENSIONS } from './s-rubric.js';
-import { evaluateExpression } from './quick-calc.js';
 
 /**
  * Thẻ: buttons và panels cùng thứ tự. `all` hiện mọi panel để đọc liền mạch.
@@ -64,32 +65,15 @@ const TOOLS = {
     }
   },
   calc: {
-    label: 'Máy tính nhanh',
-    render(body, { step }) {
-      const solving = step === 'S';
-      body.innerHTML = `
-        ${solving ? '<p class="sv-hint">Bước S: được dùng máy tính cho phép số học (+ − × ÷ ^, sqrt, exp, ln). Công thức và thống kê dữ liệu do bạn tự làm.</p>' : ''}
-        <form data-expr novalidate><label for="qc-expr">Biểu thức (vd: ${solving ? '8*7*6/6 · 0,7*0,1 · sqrt(12,5)' : 'C(8;3) · 0,7*0,1 · sqrt(12,5) · phi(-1,5)'})</label>
-          <input id="qc-expr" class="form-control font-mono" autocomplete="off">
-          <button class="btn btn-primary btn-sm mt-2">Tính</button></form>
-        <p class="font-mono" data-expr-out aria-live="polite"></p>
-        <form data-set novalidate ${solving ? 'hidden' : ''}><label for="qc-data">Dãy số liệu (cách nhau bằng dấu phẩy, chấm phẩy hoặc khoảng trắng)</label>
-          <input id="qc-data" class="form-control font-mono" autocomplete="off">
-          <button class="btn btn-secondary btn-sm mt-2">n, trung bình, s², s</button></form>
-        <p class="font-mono" data-set-out aria-live="polite"></p>`;
-      const answer = (form, out, run) => body.querySelector(form).addEventListener('submit', (e) => {
-        e.preventDefault();
-        const target = body.querySelector(out);
-        try { target.textContent = run(e.currentTarget.querySelector('input').value); } catch (error) { target.textContent = error.message; }
+    label: 'Tính nhanh',
+    render: (body, { lesson, user, facts, targets, prompt }) => {
+      const panel = mountCalculator(body, {
+        session: createCalcSession({ owner: user?.id, context: lesson.id }),
+        related: CHAPTER_KEYS[lesson.chapterId],
+        facts, targets, prompt
       });
-      answer('[data-expr]', '[data-expr-out]', (text) => `= ${Number(evaluateExpression(text, { arithmeticOnly: solving }).toPrecision(8))}`);
-      answer('[data-set]', '[data-set-out]', (text) => {
-        const { values, error } = parseDatasetInput(text);
-        if (error) return error;
-        const r = computeDescriptiveStats(values);
-        const f = (v) => Number(v.toPrecision(7));
-        return `n = ${r.n} · x̄ = ${f(r.mean)} · ${r.n > 1 ? `s² = ${f(r.sampleVariance)} · s = ${f(r.sampleSD)}` : 's² và s cần n ≥ 2'}`;
-      });
+      panel.focus();
+      return panel;
     }
   },
   dna: {
@@ -131,43 +115,79 @@ const TOOLS = {
   }
 };
 
+/** Alt+K: một listener cho cả trang, luôn trỏ tới thanh công cụ đang dùng. */
+let activeTools = null;
+const onShortcut = (e) => {
+  if (!e.altKey || e.code !== 'KeyK' || !activeTools?.connected()) return;
+  e.preventDefault();
+  activeTools.toggle('calc');
+};
+
 /** Gắn thanh công cụ; `context()` trả dữ liệu tại lúc mở nên luôn đúng bài và bước. */
 export function mountTools(bar, panel, context) {
   let openKey = '';
+  let opener = null;
+  let live = null;
   const buttons = Object.entries(TOOLS).map(([key, tool]) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn btn-soft btn-sm';
     button.textContent = tool.label;
     button.setAttribute('aria-expanded', 'false');
-    button.addEventListener('click', () => (openKey === key ? close() : open(key)));
+    if (key === 'calc') button.setAttribute('aria-keyshortcuts', 'Alt+K');
+    button.addEventListener('click', () => toggle(key));
     bar.appendChild(button);
     return [key, button];
   });
   function close({ focus = true } = {}) {
     if (!openKey) return;
-    const [, opener] = buttons.find(([k]) => k === openKey);
+    const [, own] = buttons.find(([k]) => k === openKey);
     openKey = '';
+    live = null;
     panel.hidden = true;
     panel.innerHTML = '';
-    opener.setAttribute('aria-expanded', 'false');
-    if (focus) opener.focus();
+    own.setAttribute('aria-expanded', 'false');
+    if (focus) (opener?.isConnected ? opener : own).focus();
+    opener = null;
   }
-  function open(key) {
+  /** `from`: nút khác đã mở công cụ này, để trả focus về đúng chỗ khi đóng. */
+  function open(key, from = null) {
     close({ focus: false });
     openKey = key;
+    opener = from;
     buttons.forEach(([k, b]) => b.setAttribute('aria-expanded', String(k === key)));
     panel.hidden = false;
     panel.innerHTML = `<div class="ws-drawer-head"><h4 class="m-0">${TOOLS[key].label}</h4>
       <button type="button" class="btn btn-secondary btn-sm" data-close>Đóng</button></div><div data-body></div>`;
     panel.querySelector('[data-close]').addEventListener('click', () => close());
-    TOOLS[key].render(panel.querySelector('[data-body]'), { ...context(), close: () => close({ focus: false }) });
-    panel.querySelector('input, textarea, button')?.focus();
+    live = TOOLS[key].render(panel.querySelector('[data-body]'), { ...context(), close: () => close({ focus: false }) }) || null;
+    if (!live) panel.querySelector('input, textarea, button')?.focus();
+    panel.scrollIntoView?.({ block: 'nearest' });
   }
+  const toggle = (key, from) => (openKey === key ? close() : open(key, from));
   panel.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     e.stopPropagation();
     close();
   });
-  return { open, close };
+  const api = { open, close, toggle, refresh: () => live?.refresh?.(), connected: () => bar.isConnected };
+  if (!activeTools) document.addEventListener('keydown', onShortcut);
+  activeTools = api;
+  return api;
+}
+
+/** Máy tính trong đề kiểm tra: bắt đầu trống, không đọc và không ghi lịch sử học, đóng trang là mất. */
+export function mountExamCalculator(host) {
+  host.innerHTML = '<button type="button" class="btn btn-secondary btn-sm" aria-expanded="false">Tính nhanh</button><div class="ws-exam-calc" hidden></div>';
+  const [button, box] = host.children;
+  const session = createCalcSession({ context: 'thi', persist: false });
+  let panel = null;
+  button.addEventListener('click', () => {
+    box.hidden = !box.hidden;
+    button.setAttribute('aria-expanded', String(!box.hidden));
+    button.textContent = box.hidden ? 'Tính nhanh' : 'Đóng máy tính';
+    if (box.hidden) return;
+    panel ||= mountCalculator(box, { session });
+    panel.focus();
+  });
 }

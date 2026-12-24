@@ -112,6 +112,10 @@ export function normalizeLensState(rawLens) {
   const lastLocation = src.lastLocation && typeof src.lastLocation === 'object' && !Array.isArray(src.lastLocation)
     ? { ...src.lastLocation }
     : {};
+  // Adaptive Solve: trạng thái luyện từng câu theo bài. Hồ sơ cũ chưa có thì là đối tượng rỗng.
+  const adaptive = src.adaptive && typeof src.adaptive === 'object' && !Array.isArray(src.adaptive)
+    ? { ...src.adaptive }
+    : {};
   const schedules = src.schedules && typeof src.schedules === 'object' && !Array.isArray(src.schedules)
     ? { ...src.schedules }
     : {};
@@ -131,6 +135,7 @@ export function normalizeLensState(rawLens) {
     chapterModes,
     lastLocation,
     reviews,
+    adaptive,
     schedules
   };
 }
@@ -833,6 +838,12 @@ export function recordLensAttempt({
   topic = '',
   rubric = null,
   reasoning = null,
+  /** Mã lỗi của Adaptive Solve; trống khi chưa đủ căn cứ. */
+  errorCode = '',
+  /** Đúng nhưng chưa tạm đạt: ghi lượt làm, chưa đưa vào lịch nhớ lại. */
+  holdSchedule = false,
+  /** Trạng thái Adaptive Solve của bài, ghi cùng một lần với lượt làm để không lệch nhau. */
+  adaptive = null,
   nowOverride = null
 }, studentId, { allowGuestPersist = false } = {}) {
   const sid = resolveTargetStudentId(studentId);
@@ -880,6 +891,7 @@ export function recordLensAttempt({
     wasIndependent: independent,
     isTransfer: Boolean(isTransfer),
     ...(rubric ? { rubric } : {}),
+    ...(errorCode ? { errorCode: String(errorCode) } : {}),
     // Lời giải thích tự do chưa được ai chấm: lưu riêng, không tham gia tính độc lập hay mastery.
     ...(reasoning ? { reasoning: { status: reasoning.status, text: String(reasoning.text || '').slice(0, 600) } } : {}),
     timestamp: nowIso
@@ -947,7 +959,8 @@ export function recordLensAttempt({
     }
   }
 
-  if (attempt.objectiveId) {
+  if (adaptive) p.lens.adaptive[attempt.lessonId] = adaptive;
+  if (attempt.objectiveId && !holdSchedule) {
     p.lens.schedules[attempt.objectiveId] = updateObjectiveSchedule(p.lens.schedules[attempt.objectiveId], {
       isCorrect: attempt.isCorrect,
       wasIndependent: attempt.wasIndependent,
@@ -961,6 +974,21 @@ export function recordLensAttempt({
 
   p.lastStudiedAt = nowIso;
   return saveStudentProgress(sid, p) ? attempt : null;
+}
+
+/** Trạng thái luyện từng câu của một bài; null khi chưa có. */
+export function getAdaptive(lessonId, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  return sid === 'guest' ? null : getStudentProgress(sid)?.lens?.adaptive?.[lessonId] || null;
+}
+
+export function saveAdaptive(lessonId, state, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest') return false;
+  const p = getStudentProgress(sid);
+  p.lens = normalizeLensState(p.lens);
+  p.lens.adaptive[lessonId] = state;
+  return saveStudentProgress(sid, p);
 }
 
 /** Đề đã gán cho một lượt ôn; lần đầu gọi thì gán bằng `choose()` rồi giữ nguyên. */

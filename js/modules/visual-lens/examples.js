@@ -3,7 +3,7 @@
  * Hình là dữ liệu [loại, ...]; mỗi bước nêu khóa cần tô. Ô bắt đầu bằng '=' là kết quả:
  * hiện '?' cho tới khi một bước tô tới nó.
  */
-import { esc, num } from './svg.js';
+import { esc, num, cells } from './svg.js';
 import { studentTPDF } from '../distribution.js';
 
 export const T = (head, rows) => ['T', head, rows];
@@ -13,6 +13,8 @@ export const D = (kind, params, label) => ['D', kind, params, label];
 export const P = (points, lines = [], extra = {}) => ['P', points, lines, extra];
 export const I = (intervals, refs = [], label = '') => ['I', intervals, refs, label];
 export const F = (boxes) => ['F', boxes];
+/** Lưới người/vật: groups [[nhãn, số lượng, màu]]; nhóm không được tô sẽ mờ đi. */
+export const C = (groups, unit) => ['C', groups, unit];
 /** Gom hoán vị: mỗi nhóm thành viên sinh ra mọi cách phân vai; `count` là hai ô tổng, '=' thì che. */
 export const G = (roles, groups, count) => ['G', roles, groups, count];
 
@@ -148,7 +150,7 @@ const DRAW = {
         const y = 46 + i * 46;
         return `<g data-k="${key}" class="${mark(ctx, key)}"><line x1="${sx(a)}" y1="${y}" x2="${sx(b)}" y2="${y}" class="vl-line-${i % 2 ? 'b' : 'a'} ex-thick"/>
           ${[a, b].map((v) => `<line x1="${sx(v)}" y1="${y - 7}" x2="${sx(v)}" y2="${y + 7}" class="vl-axis"/>${txt(sx(v), y + 20, num(v, 3))}`).join('')}
-          ${mid === undefined ? '' : `<circle cx="${sx(mid)}" cy="${y}" r="5" class="vl-fill-c"/>`}${txt(sx((a + b) / 2), y - 10, name, 'middle', 'vl-val')}</g>`;
+          ${mid === undefined ? '' : `<circle cx="${sx(mid)}" cy="${y}" r="5" class="vl-fill-c"/>`}${txt(sx((a + b) / 2), y - 10, name, 'middle', 'vl-val vl-halo')}</g>`;
       }).join('') + txt(280, H - 6, label, 'middle', 'vl-val'));
   },
 
@@ -160,6 +162,15 @@ const DRAW = {
       <p class="m-0">Bỏ vai: ${orders(members).length} dòng trên chỉ là <strong>một</strong> nhóm.</p></section>`).join('')}
     <dl class="facts">${count.map(([label, value], i) => `<div data-k="c${i}" class="${mark(ctx, `c${i}`)}"><dt>${esc(label)}</dt><dd>${esc(cell(ctx, value, `c${i}`))}</dd></div>`).join('')}</dl>
   </div>`,
+
+  C: ([, groups, unit], ctx) => {
+    // Quá 100 ô thì mỗi ô đại diện cho nhiều đối tượng, có ghi chú.
+    const total = groups.reduce((s, [, n]) => s + n, 0);
+    const per = [1, 2, 5, 10, 20, 50].find((k) => total / k <= 100 && groups.every(([, n]) => n % k === 0)) || 1;
+    return `<div data-k="${groups.map((_, i) => i).join(' ')}">${cells(groups.map(([label, n, cls], i) => ({
+      count: n / per, cls, mark: String(i + 1), label: per === 1 ? label : `${label}: ${n} ${unit}, số ô`, dim: ctx.on.size > 0 && !ctx.on.has(String(i))
+    })), { label: 'Lưới đối tượng', unit: per === 1 ? unit : `(mỗi ô là ${per} ${unit})` })}</div>`;
+  },
 
   F: ([, boxes], ctx) => `<ol class="vl-flow">${boxes.map(([title, body], i) =>
     `<li data-k="${i}" class="vl-box ${mark(ctx, String(i))}"><span class="vl-box-title">${esc(title)}</span><span>${esc(cell(ctx, body, String(i)))}</span></li>`).join('')}</ol>`

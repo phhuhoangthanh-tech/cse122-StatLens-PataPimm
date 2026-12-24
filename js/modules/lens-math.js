@@ -475,8 +475,10 @@ export function computeSimpleOLS(points) {
     }
   });
 
-  const meanX = points.reduce((s, p) => s + p.x, 0) / n;
-  const meanY = points.reduce((s, p) => s + p.y, 0) / n;
+  // Cột hằng: lấy thẳng giá trị đó, nếu không 0,1 + 0,1 + 0,1 tạo ra độ phân tán giả.
+  const center = (key) => (points.every((p) => p[key] === points[0][key]) ? points[0][key] : points.reduce((s, p) => s + p[key], 0) / n);
+  const meanX = center('x');
+  const meanY = center('y');
 
   let sxx = 0;
   let syy = 0;

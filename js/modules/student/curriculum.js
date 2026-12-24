@@ -15,6 +15,7 @@ import { chapterStatus, nextChapter, CHAPTER_STATES } from './progress.js';
 import { createReader, readerHtml } from './pdf-reader.js';
 import { getChapterPlan, getMicroLesson, getFullCourseMockExam } from '../curriculum/registry.js';
 import { renderMicroLessonWorkspace, renderV4Question } from '../curriculum/deep-renderer.js';
+import { mountExamCalculator } from '../curriculum/workspace.js';
 import { CHAPTER_OUTCOMES } from '../curriculum/v10-atlas.js';
 import { mapHtml } from '../visual-lens/roles.js';
 import { renderIntroView } from '../curriculum/ch00-intro.js';
@@ -354,6 +355,7 @@ function renderExamView(mount, { ctx, ch, plan, isLast }) {
             <button type="button" class="sc-chip" data-mock="full">Đề tích hợp 8 chương (${fullMock.length} câu)</button>
           </div>
         </div>
+        <div id="exam-calc" class="mt-2"></div>
         <div id="exam-mock-host" class="flex-col gap-3 mt-3"></div>
       </section>
     </div>`;
@@ -398,22 +400,70 @@ function renderExamView(mount, { ctx, ch, plan, isLast }) {
     }
   });
 
+  mountExamCalculator(mount.querySelector('#exam-calc'));
   const mockHost = mount.querySelector('#exam-mock-host');
+  /** Đề kiểm tra: giữ câu trả lời, chỉ chấm và mở lời giải khi nộp cả đề. */
   const drawMock = (scope) => {
-    mockHost.innerHTML = '';
     const items = scope === 'full' ? fullMock : plan.checkpoint.items;
+    const key = `statlens_mock:${user.id}:${scope === 'full' ? 'full' : ch.id}`;
+    const picks = JSON.parse(sessionStorage.getItem(key) || '{}');
+    const held = new Map();
+    let submitted = false;
+    let right = 0;
+    mockHost.innerHTML = `<div data-mock-items class="flex-col gap-3"></div>
+      <div class="lens-callout-box" data-mock-bar><p class="m-0" data-mock-status role="status" tabindex="-1"></p>
+        <button type="button" class="btn btn-primary mt-2" data-mock-submit>Nộp cả đề</button></div>`;
+    const status = mockHost.querySelector('[data-mock-status]');
+    const keep = () => {
+      sessionStorage.setItem(key, JSON.stringify(picks));
+      status.textContent = `Đã ghi ${held.size}/${items.length} câu. Kết quả và lời giải mở sau khi nộp.`;
+    };
+    const holdFor = (item) => (run, choiceId) => {
+      if (submitted) return false;
+      if (run) { held.set(item.id, run); picks[item.id] = choiceId; } else { held.delete(item.id); delete picks[item.id]; }
+      keep();
+      return true;
+    };
+    mockHost.querySelector('[data-mock-submit]').addEventListener('click', (e) => {
+      const left = items.length - held.size;
+      if (left && !e.currentTarget.dataset.sure) {
+        e.currentTarget.dataset.sure = '1';
+        e.currentTarget.textContent = `Vẫn nộp, bỏ trống ${left} câu`;
+        status.textContent = `Còn ${left} câu chưa ghi câu trả lời. Câu bỏ trống không tính là làm sai trong Error DNA.`;
+        return;
+      }
+      submitted = true;
+      sessionStorage.removeItem(key);
+      [...mockHost.querySelectorAll('[data-mock-items] > div')].filter((_, i) => !held.has(items[i].id)).forEach((box) => {
+        box.querySelectorAll('input, select, textarea, button').forEach((el) => { el.disabled = true; });
+        box.querySelector('[data-vfb]').innerHTML = '<p class="sv-hint">Câu này bỏ trống nên không chấm và không ghi lỗi.</p>';
+      });
+      held.forEach((run) => run());
+      e.currentTarget.remove();
+      status.innerHTML = `<strong>Đúng ${right}/${items.length} câu${left ? `, bỏ trống ${left}` : ''}.</strong> Lời giải đã mở ở từng câu. Muốn luyện lại, hãy sang <a href="#curriculum/${ch.id}/lens">bài học của chương</a>: phần đó tính riêng, không đổi điểm đề này.`;
+      status.focus();
+    });
     items.forEach((item) => {
       const box = document.createElement('div');
-      mockHost.appendChild(box);
+      mockHost.querySelector('[data-mock-items]').appendChild(box);
       renderV4Question(box, {
         item,
         chapterId: item.chapterId || ch.id,
         lessonId: scope === 'full' ? 'full-course-mock' : plan.checkpoint.id,
         user,
         allowHints: false,
-        mode: 'exam'
+        mode: 'exam',
+        defer: holdFor(item),
+        // Luyện lại sau khi nộp không cộng vào điểm.
+        onAnswered: ({ ok }) => { if (held.delete(item.id) && ok) right += 1; }
       });
+      // Tải lại hoặc quay lại trang: điền lại câu đã ghi.
+      if (!(item.id in picks)) return;
+      const input = box.querySelector('[data-vnum-form] input');
+      if (input) input.value = picks[item.id];
+      (box.querySelector('form') ? () => box.querySelector('form').requestSubmit() : () => box.querySelector(`[data-oi="${item.options.findIndex((o) => o.id === picks[item.id])}"]`)?.click())();
     });
+    keep();
   };
   mount.querySelectorAll('[data-mock]').forEach((b) => b.addEventListener('click', () => {
     mount.querySelectorAll('[data-mock]').forEach((x) => x.classList.toggle('is-active', x === b));
@@ -687,7 +737,7 @@ export function renderCurriculum(root, ctx, [idArg, sectionArg, lessonArg, stepA
     return;
   }
 
-  renderChapter(ctx, { sectionArg, lessonArg, stepArg, task: taskArg === 'on' ? { review: reviewArg || 'tu-do' } : { tab: Number(taskArg) || 0 } });
+  renderChapter(ctx, { sectionArg, lessonArg, stepArg, task: taskArg === 'on' ? { review: reviewArg || 'tu-do' } : { tab: taskArg === 'luyen' ? taskArg : Number(taskArg) || 0 } });
   if (wanted && !locked) {
     document.getElementById('chap-title')?.focus({ preventScroll: true });
   }
