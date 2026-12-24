@@ -1,6 +1,6 @@
 /** V10.1 — ẩn/hiện lộ trình và chế độ tập trung. Chỉ đổi lớp trên body: không đổi route, bài làm hay tiến độ. */
 const TOOLS = [
-  { key: 'lens-norail', off: 'Ẩn lộ trình', on: 'Hiện lộ trình' },
+  { key: 'lens-norail', off: 'Ẩn danh sách bài', on: 'Hiện danh sách bài' },
   { key: 'lens-focus', off: 'Tập trung học', on: 'Thoát tập trung' }
 ];
 

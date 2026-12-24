@@ -628,16 +628,22 @@ export function renderCurriculum(root, ctx, [idArg, sectionArg, lessonArg, stepA
   openId = isIntro ? null : (wanted && !locked ? wanted.id : fallback.id);
 
   root.innerHTML = `
+    <details class="sv-sheet roadmap-collapse cur-road" ${(sessionStorage.getItem(ROADMAP_PREF) ?? (wanted || isIntro ? '0' : '1')) === '1' ? 'open' : ''}>
+      <summary class="roadmap-summary">
+        <strong id="cur-title">Lộ trình 8 chương giáo trình số</strong>
+        <span class="sv-hint" id="cur-summary"></span>
+        <span class="road-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="flex wrap items-center justify-between gap-2 mt-3">
+        <span class="sv-hint">Mới làm quen môn học? Xem phần nhập môn 5 phút trước khi vào Chương 1.</span>
+        <a class="btn btn-soft btn-sm" href="#curriculum/intro">Bắt đầu từ đây (CH00) →</a>
+      </div>
+      <ol class="roadmap mt-3" id="cur-roadmap"></ol>
+    </details>
     <div class="ws">
-      <button type="button" class="btn btn-secondary ws-open" id="ws-open" aria-expanded="false" aria-controls="ws-side">☰ Lộ trình và bài học</button>
-      <aside class="ws-side" id="ws-side" aria-label="Lộ trình học">
+      <button type="button" class="btn btn-secondary ws-open" id="ws-open" aria-expanded="false" aria-controls="ws-side">☰ Danh sách bài</button>
+      <aside class="ws-side" id="ws-side" aria-label="Danh sách bài trong chương">
         <button type="button" class="btn btn-soft btn-sm ws-close" id="ws-close">Đóng</button>
-        <details class="roadmap-collapse" ${(sessionStorage.getItem(ROADMAP_PREF) ?? (wanted || isIntro ? '0' : '1')) === '1' ? 'open' : ''}>
-          <summary class="roadmap-summary"><strong id="cur-title">Lộ trình 8 chương</strong></summary>
-          <p class="sv-hint mb-1" id="cur-summary"></p>
-          <a class="btn btn-soft btn-sm" href="#curriculum/intro">Bắt đầu từ đây (CH00) →</a>
-          <ol class="roadmap mt-2" id="cur-roadmap"></ol>
-        </details>
         <div id="ws-lessons"></div>
       </aside>
       <div id="cur-chapter"></div>

@@ -38,4 +38,4 @@ Tổng cộng mã nguồn hiện có **29 màn hình HTML**, được phân nhó
 
 ## Ghi chú đợt Learning Workspace
 
-Màn giáo trình nay là một không gian học: sidebar lộ trình và bài; khung L/E/N/S; thẻ cặp ví dụ (N) và S1/S2/S3; drawer Công thức, Máy tính nhanh, Error DNA, LENS Mentor. Không thêm route mới.
+Màn giáo trình nay là một không gian học: lộ trình 8 chương ở đầu trang (Ẩn/Hiện); sidebar danh sách bài; khung L/E/N/S; thẻ cặp ví dụ (N) và S1/S2/S3; drawer Công thức, Máy tính nhanh, Error DNA, LENS Mentor. Không thêm route mới.

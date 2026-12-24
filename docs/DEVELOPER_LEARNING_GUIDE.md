@@ -47,7 +47,7 @@ Bấm "Bước tiếp" → `go(i)` (`js/modules/visual-lens/examples.js:219`) �
 
 **Vì sao không tải lại trang:** mọi bài nằm sau hash. `student-dashboard.html:70` nghe `hashchange` rồi dựng lại phần thân. Chọn bài ở sidebar gọi `history.pushState` (thêm mục lịch sử, không phát `hashchange`) rồi tự dựng bài; đổi bước L/E/N/S dùng `history.replaceState`. Back/Forward phát `hashchange` nên trang dựng đúng bài cũ; tải lại đọc bài và bước từ URL.
 
-**Bố cục:** `css/lens.css`, khối “Không gian học một trang”: `.ws` là lưới `216px minmax(0, 1fr)`; `.ws-side` dính trên cùng và có thanh cuộn riêng; dưới 900px thành ngăn kéo (`bindDrawer`, `curriculum.js:594`: mở, Đóng, Escape, trả focus). `minmax(0, …)` cho cột con co lại thay vì đẩy trang rộng ra.
+**Bố cục:** lộ trình 8 chương là `<details class="cur-road">` nằm trên cùng, có Ẩn/Hiện. Bên dưới, `css/lens.css`, khối “Không gian học một trang”: `.ws` là lưới `216px minmax(0, 1fr)`; `.ws-side` dính trên cùng và có thanh cuộn riêng; dưới 900px thành ngăn kéo (`bindDrawer`, `curriculum.js:594`: mở, Đóng, Escape, trả focus). `minmax(0, …)` cho cột con co lại thay vì đẩy trang rộng ra.
 
 **Một case cho L, E, N, S1:** `js/modules/curriculum/cases/` giữ 42 case. Mỗi case có `in` (thanh trượt), `run(p)` (mô hình: số, hình, đáp án), `steps`, câu C và T. `withCase()` (`cases/index.js:18`) gắn case vào `locate` và `solve.caseQuestion` trong `registry.js`.
 

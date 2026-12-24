@@ -906,6 +906,14 @@ body.lens-focus:has(.deep-workspace) :is(.student-topnav-wrap, [data-map]) { dis
 .roadmap-collapse summary:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 4px; }
 
 .roadmap .road-top { flex-wrap: wrap; }
+/* Lộ trình nằm trên cùng, có chữ Ẩn/Hiện cạnh mũi tên. */
+.cur-road { margin-bottom: 14px; }
+.road-toggle { margin-left: auto; font-weight: 600; font-size: .9rem; color: #1d4ed8; }
+.road-toggle::before { content: "Hiện"; }
+.roadmap-collapse[open] .road-toggle::before { content: "Ẩn"; }
+/* Đề thi và phần nhập môn không có danh sách bài: không chừa cột trống. */
+.ws:has(#ws-lessons:empty) { grid-template-columns: minmax(0, 1fr); }
+.ws:has(#ws-lessons:empty) > :is(.ws-side, .ws-open) { display: none; }
 
 /* Không gian học một trang: sidebar chung + nội dung bài. */
 .app-content:has(.ws) { max-width: 1480px; padding-inline: clamp(12px, 1.6vw, 24px); }
@@ -913,11 +921,6 @@ body.lens-focus:has(.deep-workspace) :is(.student-topnav-wrap, [data-map]) { dis
 .ws > #cur-chapter { min-width: 0; }
 .ws-side { position: sticky; top: 8px; max-height: calc(100dvh - 16px); overflow-y: auto; display: grid; gap: 10px; align-content: start; }
 .ws-open, .ws-close { display: none; }
-.ws .roadmap-collapse { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 10px; }
-.ws .roadmap { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-/* Bỏ cách xếp hình rắn 4 cột và đường nối của student.css: sidebar chỉ có một cột. */
-.ws .roadmap li:nth-child(n) { grid-area: auto; }
-.ws .roadmap li:nth-child(n)::after { display: none; }
 .ws .deep-rail { padding: 8px; gap: 8px; }
 .ws .deep-rail h3 { font-size: .95rem; margin: 0 0 6px; }
 .ws .deep-lesson-btn { padding: 6px 8px; }
@@ -960,7 +963,7 @@ body.lens-focus:has(.deep-workspace) :is(.student-topnav-wrap, [data-map]) { dis
 }
 body.lens-norail .ws, body.lens-focus .ws { grid-template-columns: minmax(0, 1fr); }
 body.lens-norail .ws-side, body.lens-focus .ws-side { display: none; }
-body.lens-focus :is([data-map], .cur-ref-bar, .deep-chap-head) { display: none; }
+body.lens-focus :is([data-map], .cur-ref-bar, .deep-chap-head, .cur-road) { display: none; }
 body.lens-focus:has(.ws) .student-topnav-wrap { display: none; }
 @media print { .lens-panel [data-n-panel][hidden] { display: block !important; } .ws-side, .ws-drawer, .n-tabs { display: none !important; } .ws { display: block; } }
 .lab-row { display: grid; gap: 4px; margin-bottom: 6px; }

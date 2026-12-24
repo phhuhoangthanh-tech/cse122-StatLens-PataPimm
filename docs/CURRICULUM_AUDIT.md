@@ -65,6 +65,8 @@ Sau thay đổi, ở 1440×900 trang cao 1094–1233px và ở 1920×1080 là 10
 
 Chủ dự án báo thẻ chương 5–8 chồng lên nhau khi mở lộ trình: cách xếp hình rắn 4 cột của `student.css` vẫn áp dụng trong sidebar một cột. Lượt kiểm trước không mở lộ trình nên bỏ sót. Đã sửa trong `lens.css`; 8 thẻ không chồng ở 1920, 1280, 1024 và 375px.
 
+Sau đó chủ dự án yêu cầu đưa lộ trình về đầu trang như giao diện cũ: lộ trình nay là khối riêng có nút Ẩn/Hiện, sidebar chỉ còn danh sách bài (thay cho mục “một sidebar” ở trên). Kiểm ở 1920, 1280, 768, 375px: không chồng, không tràn ngang.
+
 ## Việc còn lại
 
 1. Soạn bước riêng cho bài cùng làm 4.2, 6.1, 7.3, 8.1.
