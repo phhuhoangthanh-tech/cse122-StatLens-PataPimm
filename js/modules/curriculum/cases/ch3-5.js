@@ -43,7 +43,7 @@ export default {
         out: [['s² của A (ms²)', variance(A, true)], ['s² của B (ms²)', variance(Bs, true)], ['Var A nếu coi là phân phối 3 điểm', variance(A, false)]]
       };
     },
-    steps: [['Cả hai có trung bình 100 ms nên trung bình không phân biệt được.', 'c2'], ['Bình phương độ lệch: A có 4, 0, 4; B có 400, 0, 400.', 'c1'], ['Coi là mẫu: chia cho n − 1 = 2 được s² = 4 và 400 ms².', 'c4'], ['Coi là cả phân phối 3 điểm thì chia 3: 8/3 và 800/3. Phải ghi rõ đang dùng công thức nào.', 'c3']],
+    steps: [['Cả hai có trung bình 100 ms nên trung bình không phân biệt được.', 'c2'], ['Bình phương độ lệch: A có 4, 0, 4; B có 400, 0, 400.', 'c1'], ['Coi là mẫu: chia cho n − 1 = 2 được s² = 4 và 400 ms². Chia n − 1 vì độ lệch tính quanh trung bình mẫu nên chỉ còn n − 1 bậc tự do.', 'c4'], ['Coi là cả phân phối 3 điểm thì chia 3: 8/3 và 800/3. Phải ghi rõ đang dùng công thức nào. Ba số đo quá ít để chọn cho hệ thật: cần mẫu lớn hơn và xem đuôi trễ.', 'c3']],
     guide: ['Cột phương sai', 'Đơn vị phương sai là ms², lấy căn mới về ms', 'Chọn A khi ưu tiên ổn định, đo thêm trước khi chốt'],
     k: [0, 1],
     c: ['Vì sao phương sai mẫu chia n − 1?', 'Độ lệch tính quanh trung bình mẫu nên còn n − 1 bậc tự do', 'Vì bỏ một lần đo lỗi', 'Để kết quả nhỏ hơn'],
@@ -77,7 +77,7 @@ export default {
       const xs = [1, 2, 3, 4]; const ys = [2, 3, 5, y]; const c = corr(xs, ys);
       return { fig: P(xs.map((x, i) => [x, ys[i]]), [[c.my, 0, 'ȳ']], { x: 'tải', y: 'độ trễ' }), out: [['Sxy', c.sxy], ['Sxx', c.sxx], ['Syy', c.syy], ['r', c.r]] };
     },
-    steps: [['Tâm dữ liệu: x̄ = 2,5; ȳ = 4.', 'l0'], ['Điểm cùng phía tâm theo cả hai trục góp tích dương: Sxy = 7.', 'p0 p3'], ['Sxx = 5 và Syy = 10 đo độ trải của từng biến.', 'p1 p2'], ['r = 7/√(5·10) ≈ 0,9899: tuyến tính mạnh, chưa phải nhân quả.', 'pts']],
+    steps: [['Tâm dữ liệu: x̄ = 2,5; ȳ = 4.', 'l0'], ['Điểm cùng phía tâm theo cả hai trục góp tích dương: Sxy = 7.', 'p0 p3'], ['Sxx = 5 và Syy = 10 đo độ trải của từng biến.', 'p1 p2'], ['r = 7/√(5·10) ≈ 0,9899: tuyến tính mạnh, chưa phải nhân quả. Còn r gần 0 chỉ nói không có xu hướng tuyến tính, vẫn có thể liên hệ cong.', 'pts']],
     guide: ['Vị trí điểm so với đường ȳ', 'r đo mức thẳng hàng, không đo độ dốc', 'Đo thêm và tìm biến gây nhiễu trước khi kết luận'],
     k: [0, 3],
     c: ['r gần 0 có nghĩa gì?', 'Không có xu hướng tuyến tính, vẫn có thể liên hệ cong', 'Chắc chắn không liên hệ', 'Dữ liệu sai'],
@@ -97,7 +97,7 @@ export default {
         out: [['P(X = 0)', pmf(0)], ['P(X ≥ 1)', 1 - pmf(0)], ['E(X)', n * p], ['Var(X)', n * p * (1 - p)]]
       };
     },
-    steps: [['Cố định n = 10 lần thử, mỗi lần lỗi/không, cùng p và độc lập.', ''], ['P(X = 0) = 0,9¹⁰ ≈ 0,3487.', '0'], ['P(X = 1) = C(10,1)·0,1·0,9⁹: có 10 vị trí cho lỗi duy nhất.', '1'], ['P(X ≥ 1) = 1 − P(X = 0) ≈ 0,6513; E = 1, Var = 0,9.', '1 2 3 4 5']],
+    steps: [['Cố định n = 10 lần thử, mỗi lần lỗi/không, cùng p và độc lập. Nếu một server hỏng làm nhiều request cùng lỗi thì mất độc lập, mô hình này không còn hợp.', ''], ['P(X = 0) = 0,9¹⁰ ≈ 0,3487.', '0'], ['P(X = 1) = C(10,1)·0,1·0,9⁹: có 10 vị trí cho lỗi duy nhất.', '1'], ['P(X ≥ 1) = 1 − P(X = 0) ≈ 0,6513; E = 1, Var = 0,9.', '1 2 3 4 5']],
     guide: ['Cột k = 0 và phần còn lại', 'C(n,k) đếm vị trí xảy ra lỗi', 'Quyết định có cần thêm vòng kiểm cho lô'],
     k: [1, 3],
     c: ['Mô hình nhị thức cần điều kiện gì?', 'n cố định, hai kết quả, cùng p, độc lập', 'Rút không hoàn lại từ lô nhỏ', 'Đếm sự kiện theo thời gian'],
@@ -117,7 +117,7 @@ export default {
         out: [['P(không lỗi)', pmf(0)], ['P(ít nhất một lỗi)', 1 - pmf(0)], ['Nhị thức xấp xỉ P(0)', (1 - K / 20) ** n]]
       };
     },
-    steps: [['Đếm mọi mẫu 4 cái: C(20,4) = 4845.', ''], ['Mẫu không lỗi chỉ rút từ 15 cái tốt: C(15,4) = 1365.', '0'], ['P(X = 0) = 1365/4845 ≈ 0,2817.', '0'], ['P(ít nhất một lỗi) ≈ 0,7183. Mỗi lần rút làm tỷ lệ còn lại thay đổi.', '1 2 3 4']],
+    steps: [['Đếm mọi mẫu 4 cái: C(20,4) = 4845.', ''], ['Mẫu không lỗi chỉ rút từ 15 cái tốt: C(15,4) = 1365.', '0'], ['P(X = 0) = 1365/4845 ≈ 0,2817.', '0'], ['P(ít nhất một lỗi) ≈ 0,7183. Mỗi lần rút làm tỷ lệ còn lại thay đổi. Muốn khó bỏ lọt lô lỗi hơn thì rút nhiều linh kiện hơn.', '1 2 3 4']],
     guide: ['Cột không lỗi', 'Không hoàn lại nên các lần rút phụ thuộc', 'Thiết kế cỡ mẫu kiểm lô'],
     k: [0, 1],
     c: ['Vì sao không dùng nhị thức ở đây?', 'Rút không hoàn lại từ lô nhỏ làm p đổi sau mỗi lần', 'Vì có nhiều hơn hai kết quả', 'Vì n quá lớn'],
@@ -135,7 +135,7 @@ export default {
       cut: `:${c}`,
       out: [['z', (c - m) / s], [`P(X < ${c})`, Phi((c - m) / s)], ['Phương sai (g²)', s * s]]
     }),
-    steps: [['X ~ N(250; 4²): độ lệch chuẩn 4 g, phương sai 16 g².', ''], ['Chuẩn hóa: z = (246 − 250)/4 = −1.', '246:250'], ['Xác suất là diện tích bên trái 246 g.', ':246'], ['Φ(−1) ≈ 0,1587.', ':246']],
+    steps: [['X ~ N(250; 4²): độ lệch chuẩn 4 g, phương sai 16 g².', ''], ['Chuẩn hóa: z = (246 − 250)/4 = −1.', '246:250'], ['Xác suất là diện tích bên trái 246 g.', ':246'], ['Φ(−1) ≈ 0,1587. Đây là ước tính theo mô hình, cần kiểm bằng dữ liệu thật.', ':246']],
     guide: ['Vùng tô bên trái ngưỡng', 'z đếm số độ lệch chuẩn so với trung bình', 'Kiểm độ khớp dữ liệu trước khi đổi quy trình đóng gói'],
     k: [0, 1],
     c: ['f(246) có phải là P(X < 246) không?', 'Không, xác suất là diện tích dưới đường cong', 'Đúng', 'Đúng khi σ = 4'],
@@ -153,7 +153,7 @@ export default {
       cut: `${t}:`,
       out: [['P(N(t) = 0)', Math.exp(-l * t)], ['P(T > t)', Math.exp(-l * t)], ['Số request kỳ vọng λt', l * t]]
     }),
-    steps: [['Đếm số sự kiện trong khoảng cố định: dùng Poisson với λt = 3.', ''], ['P(N(1) = 0) = e⁻³ ≈ 0,0498.', '1:'], ['Hỏi thời gian chờ sự kiện đầu: T mũ với cùng tốc độ.', ''], ['T > 1 phút đúng khi phút đầu không có sự kiện nên cùng xác suất 0,0498.', '1:']],
+    steps: [['Đếm số sự kiện trong khoảng cố định: dùng Poisson với λt = 3. Giờ cao điểm làm tốc độ đổi thì phải chia khung giờ hoặc đổi mô hình.', ''], ['P(N(1) = 0) = e⁻³ ≈ 0,0498.', '1:'], ['Hỏi thời gian chờ sự kiện đầu: T mũ với cùng tốc độ.', ''], ['T > 1 phút đúng khi phút đầu không có sự kiện nên cùng xác suất 0,0498.', '1:']],
     guide: ['Diện tích đuôi từ t trở đi', 'Đếm và chờ là hai cách nhìn cùng một tiến trình', 'Xem giả định tốc độ không đổi trước khi đặt SLA'],
     k: [0, 2],
     c: ['Câu “bao nhiêu request trong một phút” dùng mô hình nào?', 'Poisson', 'Mũ', 'Siêu bội'],
@@ -193,7 +193,7 @@ export default {
         out: [['Trung bình', m], ['Trung vị', 3], ['s² (chia n − 1)', variance(xs, true)], ['σ² nếu coi là cả tổng thể', variance(xs, false)]]
       };
     },
-    steps: [['Sắp xếp 1, 2, 3, 4, 10: trung vị là 3.', 'c0'], ['Trung bình (20)/5 = 4, bị kéo về phía 10.', 'c1'], ['Tổng bình phương độ lệch = 50.', 'c2'], ['s² = 50/4 = 12,5 khi đây là mẫu; 50/5 = 10 nếu là cả tổng thể.', 'r4']],
+    steps: [['Sắp xếp 1, 2, 3, 4, 10: trung vị là 3.', 'c0'], ['Trung bình (20)/5 = 4, bị kéo về phía 10. Trung vị chỉ phụ thuộc thứ tự nên ít bị kéo; gặp giá trị lạ thì kiểm nguyên nhân rồi báo cáo minh bạch.', 'c1'], ['Tổng bình phương độ lệch = 50.', 'c2'], ['s² = 50/4 = 12,5 khi đây là mẫu; 50/5 = 10 nếu là cả tổng thể.', 'r4']],
     guide: ['Hàng của giá trị lớn nhất', 'Trung vị ít đổi còn trung bình đổi mạnh', 'Báo cáo cả hai và điều tra giá trị 10'],
     k: [0, 2],
     c: ['Vì sao trung vị ít bị ảnh hưởng bởi giá trị 10?', 'Nó chỉ phụ thuộc thứ tự ở giữa', 'Nó bỏ số lớn nhất', 'Nó luôn nhỏ hơn trung bình'],
@@ -232,7 +232,7 @@ export default {
         out: [['D̄ (s)', mean(d)], ['s_D (s)', sd], ['SE của D̄ (s)', sd / 2]]
       };
     },
-    steps: [['Mỗi thiết bị đo hai lần nên dữ liệu ghép cặp.', 'c0'], ['Lập hiệu D = sau − trước: −2, −1, −2, 0.', 'c3'], ['D̄ = −1,25 s; s_D ≈ 0,9574.', 'c3'], ['SE = s_D/√4 ≈ 0,4787; n nhỏ nên chưa tự kết luận.', 'c3']],
+    steps: [['Mỗi thiết bị đo hai lần nên dữ liệu ghép cặp.', 'c0'], ['Lập hiệu D = sau − trước: −2, −1, −2, 0.', 'c3'], ['D̄ = −1,25 s; s_D ≈ 0,9574.', 'c3'], ['SE = s_D/√4 ≈ 0,4787; n nhỏ nên chưa tự kết luận. Trung bình giảm cũng chưa chứng minh bản cập nhật gây ra, vì còn yếu tố đổi theo thời gian.', 'c3']],
     guide: ['Cột hiệu D', 'Ghép cặp loại bỏ khác biệt giữa các thiết bị', 'Giữ thiết kế đo cùng thiết bị, thêm thiết bị trước khi chốt'],
     k: [0, 2],
     c: ['Vì sao không coi là hai mẫu độc lập?', 'Hai số đo đến từ cùng một thiết bị', 'Vì n bằng nhau', 'Vì đơn vị là giây'],
@@ -249,7 +249,7 @@ export default {
       const stat = (n - 1) * v / v0;
       return { fig: D('chi', [n - 1], `Phân phối χ² với df = ${n - 1}`), cut: `${Number(stat.toFixed(3))}:`, out: [['Thống kê χ²', stat], ['Bậc tự do', n - 1], ['Trung bình của χ²', n - 1]] };
     },
-    steps: [['Kiểm giả định: mẫu độc lập từ tổng thể chuẩn.', ''], ['Thống kê (n − 1)s²/σ₀² = 9·4/3 = 12.', '12:'], ['Bậc tự do df = n − 1 = 9, giá trị trung tâm khoảng 9.', ''], ['12 nằm bên phải trung tâm nhưng chưa hẳn ở đuôi hiếm; cần tiêu chuẩn kiểm định mới kết luận.', '12:']],
+    steps: [['Kiểm giả định: mẫu độc lập từ tổng thể chuẩn. Dữ liệu lệch mạnh hoặc có ngoại lai thì suy luận χ² về phương sai không còn tin cậy.', ''], ['Thống kê (n − 1)s²/σ₀² = 9·4/3 = 12.', '12:'], ['Bậc tự do df = n − 1 = 9, giá trị trung tâm khoảng 9.', ''], ['12 nằm bên phải trung tâm nhưng chưa hẳn ở đuôi hiếm; cần tiêu chuẩn kiểm định mới kết luận.', '12:']],
     guide: ['Vị trí thống kê trên đường χ²', 's² dao động quanh σ² theo χ²', 'Kiểm tính chuẩn trước khi suy luận về phương sai'],
     k: [0, 1],
     c: ['Vì sao df là n − 1?', 'Độ lệch quanh trung bình mẫu có một ràng buộc', 'Vì bỏ một quan sát', 'Vì σ₀² = 3'],

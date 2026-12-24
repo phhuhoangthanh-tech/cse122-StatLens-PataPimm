@@ -1,6 +1,6 @@
 {
  "date": "2026-12-24",
- "head": "078ddc1 + working tree",
+ "head": "sau 69154a8",
  "lessons": [
   {
    "lessonId": "ch01-sample-space",
@@ -30,15 +30,15 @@
    "s2": "s11-s2",
    "s3": "s11-s3",
    "repair": {
-    "K": "ví dụ 3, bước 3",
-    "C": "ví dụ 1, bước 4",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -71,15 +71,15 @@
    "s2": "s12-s2",
    "s3": "s12-s3",
    "repair": {
-    "K": "ví dụ 1, bước 4",
-    "C": "ví dụ 1, bước 4",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 3"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -110,15 +110,15 @@
    "s2": "s13-s2",
    "s3": "s13-s3",
    "repair": {
-    "K": "ví dụ 1, bước 1",
-    "C": "ví dụ 1, bước 3",
-    "T": "ví dụ 1, bước 2"
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 3",
+    "T": "case mở đầu, bước 2"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -150,15 +150,15 @@
    "s2": "s14-s2",
    "s3": "s14-s3",
    "repair": {
-    "K": "ví dụ 3, bước 2",
-    "C": "ví dụ 1, bước 2",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 2",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -189,15 +189,15 @@
    "s2": "s15-s2",
    "s3": "s15-s3",
    "repair": {
-    "K": "ví dụ 3, bước 4",
-    "C": "ví dụ 1, bước 1",
-    "T": "ví dụ 1, bước 4"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -228,15 +228,15 @@
    "s2": "s16-s2",
    "s3": "s16-s3",
    "repair": {
-    "K": "ví dụ 1, bước 3",
-    "C": "ví dụ 1, bước 4",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 1",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 1"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -266,15 +266,15 @@
    "s2": "s17-s2",
    "s3": "s17-s3",
    "repair": {
-    "K": "ví dụ 1, bước 4",
-    "C": "ví dụ 1, bước 4",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -305,15 +305,15 @@
    "s2": "s18-s2",
    "s3": "s18-s3",
    "repair": {
-    "K": "ví dụ 3, bước 3",
-    "C": "ví dụ 1, bước 4",
-    "T": "ví dụ 1, bước 2"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 2"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -346,15 +346,15 @@
    "s2": "s21-s2",
    "s3": "s21-s3",
    "repair": {
-    "K": "ví dụ 1, bước 4",
-    "C": "ví dụ 1, bước 4",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -383,15 +383,15 @@
    "s2": "s22-s2",
    "s3": "s22-s3",
    "repair": {
-    "K": "ví dụ 3, bước 3",
-    "C": "ví dụ 1, bước 3",
-    "T": "ví dụ 1, bước 4"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 3"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -421,15 +421,15 @@
    "s2": "s23-s2",
    "s3": "s23-s3",
    "repair": {
-    "K": "ví dụ 3, bước 2",
-    "C": "ví dụ 1, bước 3",
-    "T": "ví dụ 1, bước 4"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 1"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -459,15 +459,15 @@
    "s2": "s24-s2",
    "s3": "s24-s3",
    "repair": {
-    "K": "ví dụ 2, bước 2",
-    "C": "ví dụ 1, bước 4",
-    "T": "ví dụ 1, bước 2"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -499,15 +499,15 @@
    "s2": "s25-s2",
    "s3": "s25-s3",
    "repair": {
-    "K": "ví dụ 2, bước 2",
-    "C": "ví dụ 1, bước 4",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 1",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -538,15 +538,15 @@
    "s2": "s31-s2",
    "s3": "s31-s3",
    "repair": {
-    "K": "ví dụ 1, bước 3",
-    "C": "ví dụ 1, bước 4",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -577,15 +577,15 @@
    "s2": "s32-s2",
    "s3": "s32-s3",
    "repair": {
-    "K": "ví dụ 3, bước 3",
-    "C": "ví dụ 1, bước 2",
-    "T": "ví dụ 1, bước 4"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 3",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -617,15 +617,15 @@
    "s2": "s33-s2",
    "s3": "s33-s3",
    "repair": {
-    "K": "ví dụ 3, bước 3",
-    "C": "ví dụ 1, bước 2",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -656,15 +656,15 @@
    "s2": "s34-s2",
    "s3": "s34-s3",
    "repair": {
-    "K": "ví dụ 3, bước 2",
-    "C": "ví dụ 1, bước 4",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -696,15 +696,15 @@
    "s2": "s41-s2",
    "s3": "s41-s3",
    "repair": {
-    "K": "ví dụ 3, bước 2",
-    "C": "ví dụ 1, bước 3",
-    "T": "ví dụ 1, bước 1"
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 1"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -735,15 +735,15 @@
    "s2": "s42-s2",
    "s3": "s42-s3",
    "repair": {
-    "K": "ví dụ 1, bước 1",
-    "C": "ví dụ 1, bước 2",
-    "T": "ví dụ 1, bước 4"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -775,15 +775,15 @@
    "s2": "s43-s2",
    "s3": "s43-s3",
    "repair": {
-    "K": "ví dụ 1, bước 2",
-    "C": "ví dụ 1, bước 2",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 3",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -814,15 +814,15 @@
    "s2": "s44-s2",
    "s3": "s44-s3",
    "repair": {
-    "K": "ví dụ 1, bước 2",
-    "C": "ví dụ 1, bước 4",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 2",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 1"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -852,15 +852,15 @@
    "s2": "s51-s2",
    "s3": "s51-s3",
    "repair": {
-    "K": "ví dụ 3, bước 3",
-    "C": "ví dụ 1, bước 3",
-    "T": "ví dụ 1, bước 2"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 3",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -891,15 +891,15 @@
    "s2": "s52-s2",
    "s3": "s52-s3",
    "repair": {
-    "K": "ví dụ 3, bước 3",
-    "C": "ví dụ 1, bước 4",
-    "T": "ví dụ 1, bước 1"
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 2"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -930,15 +930,15 @@
    "s2": "s53-s2",
    "s3": "s53-s3",
    "repair": {
-    "K": "ví dụ 2, bước 1",
-    "C": "ví dụ 1, bước 2",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 2",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -968,15 +968,15 @@
    "s2": "s54-s2",
    "s3": "s54-s3",
    "repair": {
-    "K": "ví dụ 1, bước 3",
-    "C": "ví dụ 1, bước 1",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1008,15 +1008,15 @@
    "s2": "s55-s2",
    "s3": "s55-s3",
    "repair": {
-    "K": "ví dụ 3, bước 4",
-    "C": "ví dụ 1, bước 2",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 2",
+    "C": "case mở đầu, bước 3",
+    "T": "case mở đầu, bước 1"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1047,15 +1047,15 @@
    "s2": "s61-s2",
    "s3": "s61-s3",
    "repair": {
-    "K": "ví dụ 1, bước 1",
-    "C": "ví dụ 1, bước 4",
-    "T": "ví dụ 1, bước 2"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1087,15 +1087,15 @@
    "s2": "s62-s2",
    "s3": "s62-s3",
    "repair": {
-    "K": "ví dụ 1, bước 3",
-    "C": "ví dụ 1, bước 2",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1127,15 +1127,15 @@
    "s2": "s63-s2",
    "s3": "s63-s3",
    "repair": {
-    "K": "ví dụ 2, bước 2",
-    "C": "ví dụ 1, bước 3",
-    "T": "ví dụ 1, bước 2"
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1168,15 +1168,15 @@
    "s2": "s64-s2",
    "s3": "s64-s3",
    "repair": {
-    "K": "ví dụ 3, bước 4",
-    "C": "ví dụ 1, bước 3",
-    "T": "ví dụ 1, bước 1"
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 1"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1206,15 +1206,15 @@
    "s2": "s65-s2",
    "s3": "s65-s3",
    "repair": {
-    "K": "ví dụ 2, bước 1",
-    "C": "ví dụ 1, bước 3",
-    "T": "ví dụ 1, bước 2"
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1242,15 +1242,15 @@
    "s2": "s71-s2",
    "s3": "s71-s3",
    "repair": {
-    "K": "ví dụ 3, bước 2",
-    "C": "ví dụ 1, bước 3",
-    "T": "ví dụ 1, bước 4"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 3",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1283,15 +1283,15 @@
    "s2": "s72-s2",
    "s3": "s72-s3",
    "repair": {
-    "K": "ví dụ 1, bước 2",
-    "C": "ví dụ 1, bước 3",
-    "T": "ví dụ 1, bước 1"
+    "K": "case mở đầu, bước 2",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1324,15 +1324,15 @@
    "s2": "s73-s2",
    "s3": "s73-s3",
    "repair": {
-    "K": "ví dụ 1, bước 1",
-    "C": "ví dụ 1, bước 1",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1364,15 +1364,15 @@
    "s2": "s74-s2",
    "s3": "s74-s3",
    "repair": {
-    "K": "ví dụ 3, bước 4",
-    "C": "ví dụ 1, bước 2",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 1"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1404,15 +1404,15 @@
    "s2": "s75-s2",
    "s3": "s75-s3",
    "repair": {
-    "K": "ví dụ 3, bước 2",
-    "C": "ví dụ 1, bước 2",
-    "T": "ví dụ 1, bước 4"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 1"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1442,15 +1442,15 @@
    "s2": "s81-s2",
    "s3": "s81-s3",
    "repair": {
-    "K": "ví dụ 1, bước 3",
-    "C": "ví dụ 1, bước 3",
-    "T": "ví dụ 1, bước 4"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1480,15 +1480,15 @@
    "s2": "s82-s2",
    "s3": "s82-s3",
    "repair": {
-    "K": "ví dụ 3, bước 4",
-    "C": "ví dụ 1, bước 3",
-    "T": "ví dụ 1, bước 4"
+    "K": "case mở đầu, bước 2",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1518,15 +1518,15 @@
    "s2": "s83-s2",
    "s3": "s83-s3",
    "repair": {
-    "K": "ví dụ 3, bước 2",
-    "C": "ví dụ 1, bước 3",
-    "T": "ví dụ 1, bước 4"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1556,15 +1556,15 @@
    "s2": "s84-s2",
    "s3": "s84-s3",
    "repair": {
-    "K": "ví dụ 3, bước 4",
-    "C": "ví dụ 1, bước 2",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1595,15 +1595,15 @@
    "s2": "s85-s2",
    "s3": "s85-s3",
    "repair": {
-    "K": "ví dụ 3, bước 2",
-    "C": "ví dụ 1, bước 2",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 1"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   },
@@ -1635,15 +1635,15 @@
    "s2": "s86-s2",
    "s3": "s86-s3",
    "repair": {
-    "K": "ví dụ 3, bước 3",
-    "C": "ví dụ 1, bước 4",
-    "T": "ví dụ 1, bước 3"
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 3",
+    "T": "case mở đầu, bước 3"
    },
    "checks": {
     "unit": "PASS (cases.test.mjs)",
     "browser": "PASS L/E/N/S1/drawer",
     "widths": "360, 768 không tràn",
-    "repairMeaningReviewed": "NOT_RUN",
+    "repairMeaningReviewed": "PASS (AI rà, chưa phải giảng viên)",
     "instructorReview": "NOT_RUN"
    }
   }

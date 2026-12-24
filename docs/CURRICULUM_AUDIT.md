@@ -45,7 +45,7 @@ Sau thay đổi, ở 1440×900 trang cao 1094–1233px và ở 1920×1080 là 10
 | LW-06 E tương tác | PARTIAL | Thanh trượt trên đúng dữ kiện, có đặt lại và kiểm biên. Chưa đủ thao tác riêng mà atlas mô tả (kéo điểm, kéo đường, mô phỏng theo seed cho từng case) |
 | LW-07 168 cặp | PARTIAL | Đủ 168 cặp và 42 Đào sâu. Mẫu 1, Mẫu 2, Cùng làm giữ nội dung cũ, chưa đổi theo biến thể atlas; Đào sâu là một trang dài, chưa chia accordion |
 | LW-08 126 nhiệm vụ S | PARTIAL | S1 mới có K, C, T; S2, S3 như V10.1; bên phải S2, S3 chưa có hình; phần giải thích chữ không chấm |
-| LW-09 Sửa lỗi, truy hồi | PARTIAL | Nút sửa trỏ tới bước có thật. Điểm sửa được chọn cho ví dụ neo cũ, **chưa rà ý nghĩa từng bài** với case mới. Lịch D+ không đổi |
+| LW-09 Sửa lỗi, truy hồi | PARTIAL | Đã rà điểm sửa K, C, T của 42 bài (xem mục dưới). Lịch D+ không đổi |
 | LW-10 Công cụ tại chỗ | PARTIAL | 4 drawer mở ở 42 bài. Máy tính nhanh dùng chung, chưa tinh chỉnh theo bài; Mentor chỉ trả lời theo luật |
 | LW-11 HOF, callback | PARTIAL | Có test cho thẻ, máy tính, ghép ví dụ; chưa đo rò trình xử lý khi đổi bài liên tục |
 | LW-12 Tiếp cận, đáp ứng | PARTIAL | Bề rộng trên; thẻ có phím mũi tên. Trình đọc màn hình, zoom 200% thật, in trang: NOT_RUN |
@@ -53,9 +53,21 @@ Sau thay đổi, ở 1440×900 trang cao 1094–1233px và ở 1920×1080 là 10
 | LW-14 Bàn giao | PARTIAL | Tài liệu cập nhật; mini-project 8 chương giữ bản cũ; RESEARCH_NOT_RUN |
 | LW-15 Phiên bản | PARTIAL | Đã commit và push `dev`; chưa thao tác thử bản công khai |
 
+## Rà điểm sửa lỗi (24/12/2026)
+
+- K, C, T của bài S nay trỏ về case mở đầu (cùng dữ kiện với S1), bước chọn theo nội dung từng bài. 26 bước được thêm một câu để giải thích đúng điều câu C hoặc T hỏi. Vì các câu này đứng ở N, trước S1, nên câu C, T của S1 dễ hơn trước.
+- Lỗi ở S2, S3 cũng về case mở đầu: cùng phương pháp nhưng khác bối cảnh.
+- Bài cùng làm trỏ về Mẫu 1 hoặc Mẫu 2. Bốn bài chưa có bước thật khớp, chỉ có bước gần nhất: 4.2 (kỳ vọng siêu bội), 6.1 (tham số cố định), 7.3 (df của pooled t), 8.1 (tính phần dư).
+- Đã sửa hai lỗi: ba nút K, C, T cùng mở điểm của lỗi đầu tiên; nộp S1 sai không hiện nút sửa.
+- Trình duyệt: 42 bài nộp S1 sai, bấm một nút ở S và ba nút ở drawer Error DNA: 168/168 đúng thẻ, bước và ghi chú. Người rà là trợ lý AI; giảng viên chưa duyệt.
+
+## Lỗi lộ trình trong sidebar (24/12/2026)
+
+Chủ dự án báo thẻ chương 5–8 chồng lên nhau khi mở lộ trình: cách xếp hình rắn 4 cột của `student.css` vẫn áp dụng trong sidebar một cột. Lượt kiểm trước không mở lộ trình nên bỏ sót. Đã sửa trong `lens.css`; 8 thẻ không chồng ở 1920, 1280, 1024 và 375px.
+
 ## Việc còn lại
 
-1. Rà điểm sửa lỗi K, C, T của 42 bài theo case mới.
+1. Soạn bước riêng cho bài cùng làm 4.2, 6.1, 7.3, 8.1.
 2. Viết S2, S3 và hai ví dụ mẫu theo hướng trong atlas, kèm hình chưa giải.
 3. Thêm thao tác riêng ở E cho các bài cần kéo điểm hoặc mô phỏng.
 

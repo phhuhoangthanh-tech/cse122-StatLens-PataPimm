@@ -915,6 +915,9 @@ body.lens-focus:has(.deep-workspace) :is(.student-topnav-wrap, [data-map]) { dis
 .ws-open, .ws-close { display: none; }
 .ws .roadmap-collapse { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 10px; }
 .ws .roadmap { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+/* Bỏ cách xếp hình rắn 4 cột và đường nối của student.css: sidebar chỉ có một cột. */
+.ws .roadmap li:nth-child(n) { grid-area: auto; }
+.ws .roadmap li:nth-child(n)::after { display: none; }
 .ws .deep-rail { padding: 8px; gap: 8px; }
 .ws .deep-rail h3 { font-size: .95rem; margin: 0 0 6px; }
 .ws .deep-lesson-btn { padding: 6px 8px; }

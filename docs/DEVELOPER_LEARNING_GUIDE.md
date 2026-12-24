@@ -34,7 +34,7 @@ css/*.css   ·   tests/*.test.mjs   ·   db.json (dữ liệu mẫu)
 Bấm "Bước tiếp" → `go(i)` (`js/modules/visual-lens/examples.js:219`) → kẹp `i` trong khoảng hợp lệ → `draw()` vẽ lại SVG theo khóa tô của bước → `onStepChange(at)` → `mountNExamples` lưu bước vào `sessionStorage`. Chiều ngược: bấm một vùng trên hình (`:247`) → tìm bước có cùng khóa → `go(found)`.
 
 ### C. Nộp S → K/C/T → Error DNA → bài mới
-`renderV4Question` (`js/modules/curriculum/deep-renderer.js:86`) → người học nộp → `gradeConstructed` (`:56`) chấm từng ô → `rubricOf` (`s-rubric.js:33`) gom thành K (tính), C (hiểu), T (vận dụng) → `handleResult` (`:147`) → `recordLensAttempt` (`js/api.js:780`) lưu lượt làm → `onAnswered` → `offerRepair(rubric)` (`:372`) hiện nút tới đúng ví dụ và bước → S mở bài mới chưa xem.
+`renderV4Question` (`js/modules/curriculum/deep-renderer.js:86`) → người học nộp → `gradeConstructed` (`:56`) chấm từng ô → `rubricOf` (`s-rubric.js:32`) gom thành K (tính), C (hiểu), T (vận dụng) → `handleResult` (`:147`) → `recordLensAttempt` (`js/api.js:780`) lưu lượt làm → `onAnswered` → `offerRepair(rubric)` (`:380`) hiện nút tới đúng ví dụ và bước → S mở bài mới chưa xem.
 
 - Lời giải thích bằng chữ **không được chấm**; độ dài ≥ 20 ký tự chỉ chặn nộp trống.
 
@@ -53,7 +53,7 @@ Bấm "Bước tiếp" → `go(i)` (`js/modules/visual-lens/examples.js:219`) �
 
 **Lần theo một thao tác:** kéo thanh trượt ở E → sự kiện `input` (`anchor-lab.js`) → đổi `params` → `draw()` gọi `runCase` → `drawFigure` và bảng số → ghi `statlens_anchor:<bài>`. Bấm “Ghi nhận quan sát” → `onObservation` → `markStepEvidence('E', …)`.
 
-**Lần theo sửa lỗi:** nộp S1 → `gradeConstructed` → `rubricOf` → `offerRepair` hoặc drawer Error DNA → `repairTarget(mã bài, K/C/T)` → `focusPair` (`deep-renderer.js:341`) chọn thẻ cặp ví dụ, đi tới bước, đặt focus.
+**Lần theo sửa lỗi:** nộp S1 → `gradeConstructed` → `rubricOf` → `offerRepair` hoặc drawer Error DNA → `repairTarget(mã bài, K/C/T)` → `focusPair` (`deep-renderer.js:343`) chọn thẻ cặp ví dụ, đi tới bước, đặt focus.
 
 **HOF và callback mới:**
 
@@ -62,7 +62,7 @@ Bấm "Bước tiếp" → `go(i)` (`js/modules/visual-lens/examples.js:219`) �
 | `createTabs(buttons, panels, { onSelect })` — `workspace.js:16` | `onSelect(i)` lưu thẻ đang mở | đồng bộ | `workspace.test.mjs` |
 | `mountTools(bar, panel, context)` — `workspace.js:133` | `context()` đọc bài và bước lúc mở drawer (closure) | đồng bộ | kiểm trên trình duyệt |
 | `mountAnchorLab(host, lesson, { onObservation })` — `anchor-lab.js:6` | `onObservation(record)` | khi bấm nút | kiểm trên trình duyệt |
-| `mountNExamples(…, { onShow })` — `n-stage.js:48` | `onShow(i)` mở đúng thẻ trước khi cuộn | đồng bộ | `callbacks.test.mjs` |
+| `mountNExamples(…, { onShow })` — `n-stage.js:51` | `onShow(i)` mở đúng thẻ trước khi cuộn | đồng bộ | `callbacks.test.mjs` |
 
 **Tự làm (trên nhánh thử):** đổi bề rộng sidebar thành 200px và đo lại; đổi chevron thành quay 90°; thêm thanh trượt thứ tư cho case 1.1 và viết oracle cho nó trong `cases.test.mjs`.
 
@@ -89,8 +89,8 @@ HOF là hàm **nhận hàm** làm tham số hoặc **trả về hàm**. Callback
 
 | HOF của dự án | Callback | Gọi lúc nào | Nơi gọi |
 |---|---|---|---|
-| `mountExample(host, ex, { onStepChange, onRegionSelect })` — `examples.js:183` | `onStepChange` | mỗi lần đổi bước (đồng bộ) | `n-stage.js:52` |
-| `mountNExamples(hosts, lesson, { renderGuided })` — `n-stage.js:48` | `renderGuided(slot, onResult)` | ngay khi dựng bài | `deep-renderer.js:547` |
+| `mountExample(host, ex, { onStepChange, onRegionSelect })` — `examples.js:183` | `onStepChange` | mỗi lần đổi bước (đồng bộ) | `n-stage.js:55` |
+| `mountNExamples(hosts, lesson, { renderGuided })` — `n-stage.js:51` | `renderGuided(slot, onResult)` | ngay khi dựng bài | `deep-renderer.js:555` |
 | `renderV4Question(container, { item, onAnswered })` — `deep-renderer.js:86` | `onAnswered` | sau khi người học nộp (bất đồng bộ theo sự kiện) | `deep-renderer.js:460`, `:556`, `:620` |
 | `createVisualWidget(host, spec, { onObservation })` — `visual-lens/widget.js:47` | `onObservation` | khi người học ghi nhận xét | `deep-renderer.js:46`, `:449` |
 
@@ -103,14 +103,14 @@ const go = (i) => {
   draw();
   onStepChange(at);
 };
-// n-stage.js:52
+// n-stage.js:55
 const controller = mountExample(hosts[i], example, {
   onStepChange: (at) => storage?.setItem(key, String(at)),
   ...
 });
 // deep-renderer.js:187
 if (onAnswered) onAnswered({ ok, att, rubric });
-// deep-renderer.js:460
+// deep-renderer.js:468
 onAnswered: () => markStepEvidence('E', { checkSubmitted: true })
 ```
 

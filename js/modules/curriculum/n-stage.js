@@ -45,6 +45,9 @@ export function outcomesHtml(lesson) {
  * hosts: phần tử đặt từng ví dụ theo thứ tự của lessonExamples.
  * renderGuided(slot, onWrong) dựng câu cùng làm; sai thì có nút quay về đúng ví dụ và bước dùng kỹ năng đó.
  */
+/** Tên thẻ của cặp ví dụ, dùng chung cho thẻ và các nút sửa lỗi. */
+export const pairName = (i) => ['Case mở đầu', 'Mẫu 1', 'Mẫu 2'][i];
+
 export function mountNExamples(hosts, lesson, { renderGuided, onShow = () => {}, storage = globalThis.sessionStorage }) {
   const controllers = lessonExamples(lesson).map((example, i) => {
     const key = `statlens_ex_step:${example.id}`;
@@ -64,7 +67,7 @@ export function mountNExamples(hosts, lesson, { renderGuided, onShow = () => {},
     button.type = 'button';
     button.className = 'btn btn-secondary btn-sm mt-2';
     button.dataset.repair = '';
-    button.textContent = `Sai ở đâu? Xem lại Ví dụ ${example + 1}, bước ${step + 1}`;
+    button.textContent = `Sai ở đâu? Xem lại ${pairName(example)}, bước ${step + 1}`;
     button.addEventListener('click', () => {
       onShow(example);
       controllers[example].go(step);

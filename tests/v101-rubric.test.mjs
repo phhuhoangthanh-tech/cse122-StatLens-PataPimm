@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { S_RUBRIC, withRubric, rubricOf, pendingRepair, repairTarget } from '../js/modules/curriculum/s-rubric.js';
+import REPAIR from '../js/modules/curriculum/n-guides.js';
 import { CONSTRUCTED_TASKS } from '../js/modules/curriculum/constructed-tasks.js';
 import { getMicroLesson } from '../js/modules/curriculum/registry.js';
 import { lessonExamples } from '../js/modules/curriculum/n-stage.js';
@@ -30,10 +31,12 @@ test('đáp án đúng không dồn vào một vị trí', () => {
 
 test('mỗi loại lỗi K/C/T của từng bài trỏ tới bước có thật', () => {
   lessons.forEach((l) => {
+    assert.ok([1, 2].includes(REPAIR[l.code].r[0]), `${l.code}: bài cùng làm sửa lỗi về ví dụ mẫu cùng dạng`);
     const examples = lessonExamples(l);
     ['K', 'C', 'T'].forEach((dim) => {
       const t = repairTarget(l.code, dim);
       assert.ok(examples[t.example]?.steps[t.step], `${l.code} ${dim} -> ${t.example}/${t.step}`);
+      assert.equal(t.example, 0, `${l.code} ${dim}: sửa lỗi phải về case mở đầu cùng dữ kiện với S1`);
     });
   });
 });

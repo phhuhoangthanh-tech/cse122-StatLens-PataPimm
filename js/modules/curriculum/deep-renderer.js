@@ -11,7 +11,7 @@ import {
 import { escapeHtml, renderKatexIn, optionOrder } from '../../main.js';
 import { getMisconception } from '../lens-content.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
-import { mountNExamples, extraExample, outcomesHtml } from './n-stage.js';
+import { mountNExamples, extraExample, outcomesHtml, pairName } from './n-stage.js';
 import { mountAnchorLab } from './anchor-lab.js';
 import { runCase, caseSteps } from './cases/index.js';
 import { drawFigure, mountExample } from '../visual-lens/examples.js';
@@ -334,14 +334,22 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
   const tools = mountTools(container.querySelector('[data-tools]'), container.querySelector('[data-drawer]'), () => ({
     lesson, step, user,
     openTheory: () => { tools.close({ focus: false }); go('N'); pairTabs.select(4); },
-    openRepair: (target) => { tools.close({ focus: false }); go('N'); focusPair(target); }
+    openRepair: (target) => { tools.close({ focus: false }); goRepair(target); }
   }));
 
   /** Mở đúng cặp ví dụ và bước cần sửa. */
+  let wantedRepair = null;
+
   function focusPair({ example, step: at }) {
     pairTabs.select(example);
     examples[example].go(at);
     host.querySelector(`[data-n-panel="${example}"] [data-go="${at}"]`)?.focus({ preventScroll: true });
+  }
+
+  /** Mở N đúng chỗ của loại lỗi vừa bấm, không phải luôn lỗi đầu tiên. */
+  function goRepair(target) {
+    wantedRepair = target;
+    go('N');
   }
 
   function go(nextStep) {
@@ -369,21 +377,21 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
   }
 
   /** Sau bài S sai: mỗi loại lỗi có một nút tới đúng ví dụ và bước. */
-  function offerRepair(rubric) {
-    const box = host.querySelector('#deep-s-loop');
+  function offerRepair(rubric, box = host.querySelector('#deep-s-loop')) {
     box.querySelector('[data-repair-list]')?.remove();
     const failed = failedDimensions(rubric);
     if (!failed.length) return;
     box.insertAdjacentHTML('beforeend', `<div class="flex wrap gap-2 mt-2" data-repair-list>${failed.map((d) => {
       const t = repairTarget(lesson.code, d);
-      return `<button type="button" class="btn btn-primary btn-sm" data-fix>Sửa lỗi ${d}: Ví dụ ${t.example + 1}, bước ${t.step + 1}</button>`;
+      return `<button type="button" class="btn btn-primary btn-sm" data-fix="${d}">Sửa lỗi ${d}: ${pairName(t.example)}, bước ${t.step + 1}</button>`;
     }).join('')}</div>`);
-    box.querySelectorAll('[data-fix]').forEach((b) => b.addEventListener('click', () => go('N')));
+    box.querySelectorAll('[data-fix]').forEach((b) => b.addEventListener('click', () => goRepair(repairTarget(lesson.code, b.dataset.fix))));
   }
 
   /** Lỗi còn mở đọc từ lượt làm đã lưu, nên vẫn đúng khi tải lại hoặc đi từ Error DNA. */
   function showRepair() {
-    const target = user && pendingRepair(lesson.code, lesson.id, getStudentProgress(user.id).lens?.attempts);
+    const target = wantedRepair || (user && pendingRepair(lesson.code, lesson.id, getStudentProgress(user.id).lens?.attempts));
+    wantedRepair = null;
     if (!target) return;
     const slot = host.querySelectorAll('[data-ex]')[target.example];
     slot.insertAdjacentHTML('beforebegin', `<div class="lens-callout-box mb-2" data-repair-note role="status">
@@ -605,7 +613,8 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
         chapterId: lesson.chapterId,
         lessonId: lesson.id,
         user,
-        allowHints: true
+        allowHints: true,
+        onAnswered: ({ rubric }) => offerRepair(rubric, host.querySelector('[data-s-panel="0"]'))
       });
 
       const mountTransfer = () => {

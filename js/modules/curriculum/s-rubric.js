@@ -2,7 +2,6 @@
 import part1 from './s-rubric-data-1.js';
 import part2 from './s-rubric-data-2.js';
 import part3 from './s-rubric-data-3.js';
-import REPAIR from './n-guides.js';
 
 export const S_RUBRIC = { ...part1, ...part2, ...part3 };
 
@@ -41,7 +40,7 @@ export const failedDimensions = (rubric) => Object.keys(DIMENSIONS).filter((d) =
 
 /** Ví dụ và bước phải xem lại cho một loại lỗi. */
 export function repairTarget(code, dim) {
-  const [example, step] = dim === 'K' ? REPAIR[code].r : S_RUBRIC[code].fix[dim];
+  const [example, step] = S_RUBRIC[code].fix[dim];
   return { dim, example, step };
 }
 

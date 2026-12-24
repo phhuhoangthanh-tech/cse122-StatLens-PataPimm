@@ -71,5 +71,5 @@ test('V101-06 mỗi ô ví dụ có đủ 3 nhịp; điểm sửa lỗi trỏ đ
     assert.ok(i < 3 && step < ex[i].steps.length, `${lesson.code} r=${[i, step]}`);
     targets.add(i);
   }
-  assert.equal(targets.size, 3);
+  assert.deepEqual([...targets].sort(), [1, 2]); // case mở đầu khác dữ kiện nên bài cùng làm không trỏ vào
 });

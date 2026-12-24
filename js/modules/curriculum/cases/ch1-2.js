@@ -36,7 +36,7 @@ export default {
         out: [['Chỉ A', a - j], ['Chỉ B', b - j], ['A ∪ B', or], ['Ngoài cả hai', 100 - or]]
       };
     },
-    steps: [['Ô chung: 12 ticket vừa đăng nhập vừa thanh toán.', '0.1'], ['Chỉ A = 40 − 12 = 28; chỉ B = 30 − 12 = 18.', '0.2 1.1'], ['Hợp gồm ba ô rời nhau: 12 + 28 + 18 = 58.', '0.1 0.2 1.1'], ['Luật De Morgan: ngoài A ∪ B chính là (không A) và (không B) = 100 − 58 = 42.', '1.2']],
+    steps: [['Ô chung: 12 ticket vừa đăng nhập vừa thanh toán.', '0.1'], ['Chỉ A = 40 − 12 = 28; chỉ B = 30 − 12 = 18. 12 ticket đó đã nằm trong cả |A| lẫn |B|.', '0.2 1.1'], ['Hợp gồm ba ô rời nhau: 12 + 28 + 18 = 58.', '0.1 0.2 1.1'], ['Luật De Morgan: ngoài A ∪ B chính là (không A) và (không B) = 100 − 58 = 42.', '1.2']],
     guide: ['Bốn ô của bảng phân vùng', 'Mỗi ticket nằm đúng một ô nên cộng ô không trùng', 'Chọn ô theo câu hỏi “hoặc”, “chỉ”, “không”'],
     k: [2, 3],
     c: ['Vì sao phải trừ 12 khi tính hợp?', '12 ticket đã nằm trong cả |A| và |B|', 'Vì A và B xung khắc', 'Vì 12 ticket không hợp lệ'],
@@ -132,7 +132,7 @@ export default {
         out: [['P(cả hai hỏng)', x * y], ['P(ít nhất một chạy)', 1 - x * y]]
       };
     },
-    steps: [['Lập bảng 2×2 cho hai máy.', ''], ['Độc lập nên được nhân: P(cả hai hỏng) = 0,1 × 0,2 = 0,02.', '0.1'], ['Ba ô còn lại đều có ít nhất một máy chạy: 1 − 0,02 = 0,98.', '0.2 1.1 1.2'], ['Chung nguồn điện thì một sự cố làm cả hai hỏng cùng lúc: không còn được nhân.', '0.1']],
+    steps: [['Lập bảng 2×2 cho hai máy.', ''], ['Độc lập nên được nhân: P(cả hai hỏng) = 0,1 × 0,2 = 0,02.', '0.1'], ['Ba ô còn lại đều có ít nhất một máy chạy: 1 − 0,02 = 0,98.', '0.2 1.1 1.2'], ['Chung nguồn điện thì một sự cố làm cả hai hỏng cùng lúc: không còn được nhân. Xung khắc cũng không phải độc lập: biết một biến cố xảy ra thì biến cố kia không thể xảy ra.', '0.1']],
     guide: ['Ô “cả hai hỏng”', 'Nhân chỉ hợp lệ khi độc lập', 'Kiểm tra nguồn chung trước khi tin con số dự phòng'],
     k: [0, 1],
     c: ['Hai biến cố xung khắc cùng có xác suất dương thì có độc lập không?', 'Không, vì biết một cái xảy ra thì cái kia không thể xảy ra', 'Có, vì chúng không giao nhau', 'Tùy giá trị xác suất'],
@@ -156,7 +156,7 @@ export default {
         out: [['Đóng góp của C', part[2]], ['P(lỗi)', total], ['P(C | lỗi)', part[2] / total]]
       };
     },
-    steps: [['Ba mô hình chia toàn bộ request thành ba phần rời nhau.', 'c1'], ['Đóng góp = tỷ trọng × tỷ lệ lỗi: 0,012; 0,012; 0,010.', '0.3 1.3 2.3'], ['Cộng theo phân hoạch: P(lỗi) = 0,034.', '3.3'], ['Đảo điều kiện: P(C | lỗi) = 0,010/0,034 ≈ 0,294, khác P(lỗi | C) = 0,10.', '2.2 2.3']],
+    steps: [['Ba mô hình chia toàn bộ request thành ba phần rời nhau.', 'c1'], ['Đóng góp = tỷ trọng × tỷ lệ lỗi: 0,012; 0,012; 0,010. Chọn sửa mô hình nào trước còn cần chi phí sửa và mức lỗi giảm được.', '0.3 1.3 2.3'], ['Cộng theo phân hoạch: P(lỗi) = 0,034.', '3.3'], ['Đảo điều kiện: P(C | lỗi) = 0,010/0,034 ≈ 0,294, khác P(lỗi | C) = 0,10.', '2.2 2.3']],
     guide: ['Cột đóng góp chứ không chỉ cột tỷ lệ lỗi', 'Tổng lỗi là trung bình có trọng số', 'Ưu tiên sửa còn phụ thuộc chi phí và khả năng giảm lỗi'],
     k: [1, 2],
     c: ['Vì sao không lấy trung bình cộng ba tỷ lệ lỗi?', 'Ba mô hình nhận lượng request khác nhau', 'Vì tỷ lệ lỗi không cộng được bao giờ', 'Vì C quá cao'],
@@ -177,7 +177,7 @@ export default {
         out: [['TP', tp], ['FP', fp], ['Precision P(rác | cờ)', tp + fp ? tp / (tp + fp) : NaN], ['Accuracy', (tp + ham - fp) / 10000]]
       };
     },
-    steps: [['Đếm theo tỷ lệ nền: 100 thư rác, 9.900 thư thường.', '0.3 1.3'], ['TPR 90% cho TP = 90, bỏ sót FN = 10.', '0.1 0.2'], ['FPR 5% trên 9.900 cho FP = 495, TN = 9.405.', '1.1 1.2'], ['Nhìn cột “Gắn cờ”: 90/(90 + 495) ≈ 15,38%, dù accuracy là 94,95%.', '2.1 0.1']],
+    steps: [['Đếm theo tỷ lệ nền: 100 thư rác, 9.900 thư thường.', '0.3 1.3'], ['TPR 90% cho TP = 90, bỏ sót FN = 10.', '0.1 0.2'], ['FPR 5% trên 9.900 cho FP = 495, TN = 9.405.', '1.1 1.2'], ['Nhìn cột “Gắn cờ”: 90/(90 + 495) ≈ 15,38%, dù accuracy là 94,95%. Email bị gắn cờ cần được kiểm tra thêm trước khi xóa.', '2.1 0.1']],
     guide: ['Cột email bị gắn cờ', 'Tỷ lệ nền thấp làm cảnh báo giả áp đảo', 'Giảm FPR hoặc kiểm tra vòng hai trước khi xử lý'],
     k: [2, 3],
     c: ['Vì sao accuracy cao mà precision vẫn thấp?', 'Phần lớn accuracy đến từ thư thường được giữ đúng', 'Vì TPR thấp', 'Vì mẫu chỉ có 10.000 email'],
@@ -213,7 +213,7 @@ export default {
       cut: `${c}:0.5`,
       out: [['Mật độ f', 2], [`P(X > ${vi(c)})`, (0.5 - c) / 0.5], [`F(${vi(c)})`, c / 0.5]]
     }),
-    steps: [['Đều trên [0; 0,5] nên f = 1/0,5 = 2: mật độ lớn hơn 1 vẫn hợp lệ.', '0:0.5'], ['Toàn bộ diện tích = 0,5 × 2 = 1.', '0:0.5'], ['P(X > 0,35) = diện tích từ 0,35 đến 0,5 = 0,15 × 2 = 0,30.', '0.35:0.5'], ['Tại đúng một điểm diện tích bằng 0 nên P(X = 0,35) = 0.', '0.35:0.35']],
+    steps: [['Đều trên [0; 0,5] nên f = 1/0,5 = 2: mật độ lớn hơn 1 vẫn hợp lệ. Mọi kết quả phía sau đều dựa trên giả định phân phối đều này.', '0:0.5'], ['Toàn bộ diện tích = 0,5 × 2 = 1.', '0:0.5'], ['P(X > 0,35) = diện tích từ 0,35 đến 0,5 = 0,15 × 2 = 0,30.', '0.35:0.5'], ['Tại đúng một điểm diện tích bằng 0 nên P(X = 0,35) = 0.', '0.35:0.35']],
     guide: ['Vùng tô bên phải ngưỡng', 'Xác suất là diện tích, không phải chiều cao', 'So diện tích đuôi với mức SLA cho phép'],
     k: [1, 2],
     c: ['Vì sao f = 2 không vi phạm xác suất ≤ 1?', 'f là mật độ; xác suất là diện tích và tổng bằng 1', 'Vì đơn vị là giây', 'Vì x nhỏ hơn 1'],
@@ -230,7 +230,7 @@ export default {
       fig: T(['', 'Thành công', 'Lỗi', 'Biên hàng'], [['Nhanh', '40', '10', q(0.5)], ['Chậm', vi(50 - e), vi(e), q(0.5)], ['Biên cột', q((90 - e) / 100), q((10 + e) / 100), '1']]),
       out: [['P(chậm, lỗi)', e / 100], ['P(lỗi)', (10 + e) / 100], ['P(chậm)·P(lỗi)', 0.5 * (10 + e) / 100]]
     }),
-    steps: [['Mỗi request nằm đúng một ô.', ''], ['Cộng hàng cho biên tốc độ: 0,5 và 0,5.', '0.3 1.3'], ['Cộng cột cho biên kết quả: 0,7 và 0,3.', '2.1 2.2'], ['Ô chung P(chậm, lỗi) = 0,2, lớn hơn tích hai biên 0,15.', '1.2']],
+    steps: [['Mỗi request nằm đúng một ô.', ''], ['Cộng hàng cho biên tốc độ: 0,5 và 0,5.', '0.3 1.3'], ['Cộng cột cho biên kết quả: 0,7 và 0,3.', '2.1 2.2'], ['Ô chung P(chậm, lỗi) = 0,2, lớn hơn tích hai biên 0,15. Hai báo cáo biên riêng lẻ không cho biết ô này; cần dữ liệu ghép theo từng request.', '1.2']],
     guide: ['Ô giao và hai biên', 'Hai biên không đủ để suy ra ô giao', 'Ghi độ trễ và lỗi trên cùng một request'],
     k: [0, 1],
     c: ['Hai bảng có cùng biên thì ô giao có chắc giống nhau không?', 'Không, ô giao còn phụ thuộc mối liên hệ', 'Có, biên quyết định mọi ô', 'Có, nếu tổng là 100'],
