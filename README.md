@@ -17,17 +17,23 @@ Vì dự án sử dụng **HTML5 + CSS3 + JavaScript ES Modules** thuần (kèm 
 
 - **Trên Node.js (≥ 18):**
   ```bash
-  node --test tests/stats.test.mjs tests/lens.test.mjs tests/rbac.test.mjs tests/batch2.test.mjs tests/batch3.test.mjs
+  node --test tests/
   ```
 - **Trực tiếp trên trình duyệt (không cần Node.js):**
-  Mở `http://localhost:5500/tests/browser-test-runner.html` để chạy toàn bộ kiểm thử toán thống kê, LENS, phân quyền RBAC và chuyển đổi dữ liệu (migration).
+  Mở `http://localhost:5500/tests/browser-test-runner.html` để chạy toàn bộ kiểm thử toán thống kê, LENS, phân quyền RBAC, G1–G5, A1–A6 và chuyển đổi dữ liệu (migration).
 
 ## Tài liệu đi kèm
 
-- Cơ sở sư phạm & bản đồ 8 chương: `docs/LENS_PEDAGOGY.md` và trang `pages/visitor/methodology.html`
-- An toàn AI & Guardrails: `docs/AI_SAFETY.md`
-- Đề cương thực nghiệm (Pilot): `docs/RESEARCH_PROTOCOL.md`
-- Kịch bản demo 2–3 phút: `docs/DEMO_SCRIPT.md`
+- Hướng dẫn cho người và trợ lý AI sửa mã: `AGENTS.md`
+- Trạng thái nghiệm thu giáo trình: `docs/CURRICULUM_AUDIT.md`
+- Đặc tả hiện hành: `docs/MASTER_PROMPT.md` (kèm đợt Learning Workspace về bố cục một trang và case mở đầu)
+- Ma trận 42 bài của đợt Learning Workspace: `docs/lw_lesson_matrix.json`
+- Học mã nguồn và chuẩn bị vấn đáp: `docs/DEVELOPER_LEARNING_GUIDE.md`
+
+- Cơ sở sư phạm & bản đồ 8 chương: `docs/archive/LENS_PEDAGOGY.md` và trang `pages/visitor/methodology.html`
+- An toàn AI & Guardrails: `docs/archive/AI_SAFETY.md`
+- Đề cương thực nghiệm (Pilot): `docs/RESEARCH.md`
+- Kịch bản demo 2–3 phút: `docs/archive/DEMO_SCRIPT.md`
 
 ## Tài khoản Demo các vai trò (`login.html`)
 

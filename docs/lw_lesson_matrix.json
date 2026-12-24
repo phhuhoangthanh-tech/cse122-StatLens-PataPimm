@@ -1,0 +1,3848 @@
+{
+ "date": "2026-12-24",
+ "head": "V11 đợt 01B, nhánh dev, làm trên e36c93f",
+ "lessons": [
+  {
+   "lessonId": "ch01-sample-space",
+   "code": "1.1",
+   "objectiveId": "ch1.sample-space",
+   "anchorId": "lw-1.1",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/1/lens/ch01-sample-space/L",
+   "explore": [
+    "Tỷ trọng online (%)",
+    "Tỷ lệ hủy online (%)",
+    "Tỷ lệ hủy COD (%)"
+   ],
+   "anchorValues": {
+    "P(online và hủy)": 0.07,
+    "P(COD và hủy)": 0.075,
+    "P(hủy)": 0.145
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s11-s2",
+   "s3": "s11-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Kiểm tra máy tối đa 2 lần, dừng khi đạt, mỗi lần đạt 0,9. Lá nào nặng nhất?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/1/lens/ch01-sample-space/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch01-event-algebra",
+   "code": "1.2",
+   "objectiveId": "ch1.event-algebra",
+   "anchorId": "lw-1.2",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/1/lens/ch01-event-algebra/L",
+   "explore": [
+    "Số ticket đăng nhập |A|",
+    "Số ticket thanh toán |B|",
+    "Số ticket cả hai"
+   ],
+   "anchorValues": {
+    "Chỉ A": 28,
+    "Chỉ B": 18,
+    "A ∪ B": 58,
+    "Ngoài cả hai": 42
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s12-s2",
+   "s3": "s12-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 3"
+   },
+   "repairDrill": "Trong 100 máy: 30 cũ, 20 thiếu bản vá, 8 cả hai. Số máy không cũ và không thiếu bản vá?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 3 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     3
+    ],
+    "generatedTasks": 3,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/1/lens/ch01-event-algebra/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 6,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch01-counting",
+   "code": "1.3",
+   "objectiveId": "ch1.counting",
+   "anchorId": "lw-1.3",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/1/lens/ch01-counting/L",
+   "explore": [
+    "Số thành viên n",
+    "Số người chọn k",
+    "Được chọn lặp lại? (0 = không, 1 = có)"
+   ],
+   "anchorValues": {
+    "C(n,k)": 56,
+    "A(n,k)": 336,
+    "Số cách đổi vai k! = A/C": 6
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": "2 nhóm × 6 cách phân vai (giữ từ V11 trước, kiểm hồi quy)",
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s13-s2",
+   "s3": "s13-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 3",
+    "T": "case mở đầu, bước 2"
+   },
+   "repairDrill": "Sau khi chọn chữ số đầu của một mã PIN được lặp, vị trí thứ hai còn bao nhiêu lựa chọn?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     2
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/1/lens/ch01-counting/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch01-probability-model",
+   "code": "1.4",
+   "objectiveId": "ch1.probability-model",
+   "anchorId": "lw-1.4",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/1/lens/ch01-probability-model/L",
+   "explore": [
+    "Trọng số A",
+    "Trọng số B",
+    "Trọng số C"
+   ],
+   "anchorValues": {
+    "P(A)": 0.5,
+    "P(B)": 0.3,
+    "P(C)": 0.2
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s14-s2",
+   "s3": "s14-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 2",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Đồng xu mô hình P(ngửa) = 0,5 ra 27 ngửa trong 50 lần. Kết luận hợp lý?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/1/lens/ch01-probability-model/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch01-addition",
+   "code": "1.5",
+   "objectiveId": "ch1.addition",
+   "anchorId": "lw-1.5",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/1/lens/ch01-addition/L",
+   "explore": [
+    "P(lỗi giao diện) (%)",
+    "P(lỗi API) (%)",
+    "P(cả hai) (%)"
+   ],
+   "anchorValues": {
+    "P(ít nhất một lỗi)": 0.17,
+    "P(không lỗi)": 0.83
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s15-s2",
+   "s3": "s15-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Lỗi mạng 0,2, lỗi đĩa 0,1, cả hai 0,05. P(không có lỗi nào)?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 3 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 3,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/1/lens/ch01-addition/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 6,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch01-conditional",
+   "code": "1.6",
+   "objectiveId": "ch1.conditional",
+   "anchorId": "lw-1.6",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/1/lens/ch01-conditional/L",
+   "explore": [
+    "Lỗi trong 200 ảnh thiếu sáng",
+    "Lỗi trong 800 ảnh đủ sáng"
+   ],
+   "anchorValues": {
+    "P(lỗi | thiếu sáng)": 0.2,
+    "P(lỗi)": 0.08,
+    "P(thiếu sáng | lỗi)": 0.5
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s16-s2",
+   "s3": "s16-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 1",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 1"
+   },
+   "repairDrill": "Trình duyệt X có 50 phiên, 10 lỗi; toàn hệ thống 200 phiên, 25 lỗi. P(lỗi | X)?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     2
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "20%: không còn thấy trước khi chốt phần tính (ALREADY_FIXED_VERIFIED)",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "route": "#curriculum/1/lens/ch01-conditional/S/1..3",
+    "templates": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "F": 3
+    },
+    "fallbackTasks": 7,
+    "action": "Sai 5 lần liên tiếp, về N, tải lại, đúng có hỗ trợ, đúng độc lập, ôn trễ, ôn sai",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-templates.test.mjs, tests/v11b-adaptive.test.mjs; trình duyệt 360, 640, 1280px",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch01-independence",
+   "code": "1.7",
+   "objectiveId": "ch1.independence",
+   "anchorId": "lw-1.7",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/1/lens/ch01-independence/L",
+   "explore": [
+    "P(máy 1 hỏng) (%)",
+    "P(máy 2 hỏng) (%)"
+   ],
+   "anchorValues": {
+    "P(cả hai hỏng)": 0.02,
+    "P(ít nhất một chạy)": 0.98
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s17-s2",
+   "s3": "s17-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "A, B xung khắc, P(A) = 0,3, P(B) = 0,4. Chúng có độc lập?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "98%: không còn thấy trước khi chốt phần tính (ALREADY_FIXED_VERIFIED)",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/1/lens/ch01-independence/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch01-total-prob-bridge",
+   "code": "1.8",
+   "objectiveId": "ch1.total-prob",
+   "anchorId": "lw-1.8",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/1/lens/ch01-total-prob-bridge/L",
+   "explore": [
+    "Tỷ trọng A (%)",
+    "Tỷ trọng B (%)"
+   ],
+   "anchorValues": {
+    "Đóng góp của C": 0.01,
+    "P(lỗi)": 0.034,
+    "P(C | lỗi)": 0.294118
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s18-s2",
+   "s3": "s18-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 2"
+   },
+   "repairDrill": "Nguồn X chiếm 90% lưu lượng, lỗi 1%; nguồn Y chiếm 10%, lỗi 5%. Nguồn nào góp lỗi nhiều hơn?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/1/lens/ch01-total-prob-bridge/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch02-bayes",
+   "code": "2.1",
+   "objectiveId": "ch2.bayes",
+   "anchorId": "lw-2.1",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/2/lens/ch02-bayes/L",
+   "explore": [
+    "Tỷ lệ nền (%)",
+    "TPR (%)",
+    "FPR (%)"
+   ],
+   "anchorValues": {
+    "TP": 90,
+    "FP": 495,
+    "Precision P(rác | cờ)": 0.153846,
+    "Accuracy": 0.9495
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s21-s2",
+   "s3": "s21-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "1000 hồ sơ, 10 gian lận, TPR 100%, FPR 10%. Trong các hồ sơ bị báo, tỷ lệ gian lận khoảng?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/2/lens/ch02-bayes/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch02-discrete",
+   "code": "2.2",
+   "objectiveId": "ch2.discrete-pmf",
+   "anchorId": "lw-2.2",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/2/lens/ch02-discrete/L",
+   "explore": [
+    "Giới hạn retry k"
+   ],
+   "anchorValues": {
+    "F(1)": 0.8,
+    "P(X > 1)": 0.2
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s22-s2",
+   "s3": "s22-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 3"
+   },
+   "repairDrill": "X số lần thử lại: p(0) = 0,6; p(1) = 0,3; p(2) = 0,1. P(X ≥ 1)?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 2 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     2
+    ],
+    "generatedTasks": 2,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/2/lens/ch02-discrete/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 5,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch02-continuous",
+   "code": "2.3",
+   "objectiveId": "ch2.continuous-pdf",
+   "anchorId": "lw-2.3",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/2/lens/ch02-continuous/L",
+   "explore": [
+    "Ngưỡng (giây)"
+   ],
+   "anchorValues": {
+    "Mật độ f": 2,
+    "P(X > 0,35)": 0.3,
+    "F(0,35)": 0.7
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": "Ngưỡng c (giây)"
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s23-s2",
+   "s3": "s23-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 1"
+   },
+   "repairDrill": "X đều trên [0; 0,2] giây nên f = 5. P(X ≤ 0,04)?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "30%: không còn thấy trước khi chốt phần tính (ALREADY_FIXED_VERIFIED)",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/2/lens/ch02-continuous/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch02-joint",
+   "code": "2.4",
+   "objectiveId": "ch2.joint-marginal",
+   "anchorId": "lw-2.4",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/2/lens/ch02-joint/L",
+   "explore": [
+    "Số lỗi trong 50 request chậm"
+   ],
+   "anchorValues": {
+    "P(chậm, lỗi)": 0.2,
+    "P(lỗi)": 0.3,
+    "P(chậm)·P(lỗi)": 0.15
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s24-s2",
+   "s3": "s24-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Ô (chậm, lỗi) = 0,15; ô (nhanh, lỗi) = 0,05. P(lỗi)?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/2/lens/ch02-joint/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch02-conditional-rv",
+   "code": "2.5",
+   "objectiveId": "ch2.conditional-independence",
+   "anchorId": "lw-2.5",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/2/lens/ch02-conditional-rv/L",
+   "explore": [
+    "Lỗi trong 50 request WiFi",
+    "Lỗi trong 50 request di động"
+   ],
+   "anchorValues": {
+    "P(lỗi | WiFi)": 0.28,
+    "P(lỗi | di động)": 0.52,
+    "P(di động, lỗi)": 0.26,
+    "P(di động)·P(lỗi)": 0.2
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s25-s2",
+   "s3": "s25-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 1",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Nhóm A: 30% lỗi; nhóm B: 30% lỗi; toàn bộ: 30% lỗi. Kết luận trên bảng này?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "0,28 và 0,52: không còn thấy trước khi chốt phần tính (ALREADY_FIXED_VERIFIED)",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/2/lens/ch02-conditional-rv/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch03-expectation",
+   "code": "3.1",
+   "objectiveId": "ch3.expectation",
+   "anchorId": "lw-3.1",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/3/lens/ch03-expectation/L",
+   "explore": [
+    "Tỷ trọng mô hình nhỏ (%)",
+    "Chi phí mô hình nhỏ",
+    "Chi phí mô hình lớn"
+   ],
+   "anchorValues": {
+    "E(chi phí) mỗi request": 0.95,
+    "Chi phí kỳ vọng 10.000 request": 9500
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s31-s2",
+   "s3": "s31-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Phí 1 với xác suất 0,9 và 21 với xác suất 0,1. Kỳ vọng và ý nghĩa?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     4
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "9500: không còn thấy trước khi chốt phần tính (ALREADY_FIXED_VERIFIED)",
+    "fixed": [
+     "S3: câu kết luận rủi ro mở sau câu chọn phương án"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/3/lens/ch03-expectation/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch03-variance",
+   "code": "3.2",
+   "objectiveId": "ch3.variance",
+   "anchorId": "lw-3.2",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/3/lens/ch03-variance/L",
+   "explore": [
+    "Độ lệch của A quanh 100 (ms)",
+    "Độ lệch của B quanh 100 (ms)"
+   ],
+   "anchorValues": {
+    "s² của A (ms²)": 4,
+    "s² của B (ms²)": 400,
+    "Var A nếu coi là phân phối 3 điểm": 2.666667
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s32-s2",
+   "s3": "s32-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 3",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Dịch vụ X: 10, 10, 10 ms; dịch vụ Y: 0, 10, 20 ms. Chọn ổn định hơn?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/3/lens/ch03-variance/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch03-linear-transform",
+   "code": "3.3",
+   "objectiveId": "ch3.linear-transform",
+   "anchorId": "lw-3.3",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/3/lens/ch03-linear-transform/L",
+   "explore": [
+    "Hệ số a",
+    "Hằng số b",
+    "Cov(X, Z), với Var Z = 9"
+   ],
+   "anchorValues": {
+    "E(Y)": 13,
+    "Var(Y)": 16,
+    "Var(X + Z)": 17
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s33-s2",
+   "s3": "s33-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Var(X) = 9. Var(−2X + 7)?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/3/lens/ch03-linear-transform/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch03-correlation",
+   "code": "3.4",
+   "objectiveId": "ch3.correlation",
+   "anchorId": "lw-3.4",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/3/lens/ch03-correlation/L",
+   "explore": [
+    "Độ trễ tại tải 4"
+   ],
+   "anchorValues": {
+    "Sxy": 7,
+    "Sxx": 5,
+    "Syy": 10,
+    "r": 0.989949
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s34-s2",
+   "s3": "s34-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Số kem bán và số ca đuối nước cùng tăng mùa hè, r cao. Kết luận đúng?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "r ≈ 0,99: không còn thấy trước khi chốt phần tính (ALREADY_FIXED_VERIFIED)",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/3/lens/ch03-correlation/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch04-binomial",
+   "code": "4.1",
+   "objectiveId": "ch4.binomial",
+   "anchorId": "lw-4.1",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/4/lens/ch04-binomial/L",
+   "explore": [
+    "Số request n",
+    "Xác suất lỗi p"
+   ],
+   "anchorValues": {
+    "P(X = 0)": 0.348678,
+    "P(X ≥ 1)": 0.651322,
+    "E(X)": 1,
+    "Var(X)": 0.9
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s41-s2",
+   "s3": "s41-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 1"
+   },
+   "repairDrill": "3 lần thử độc lập, p = 0,5. P(đúng 1 lần thành công)?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 2 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 2,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/4/lens/ch04-binomial/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 5,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch04-hypergeometric",
+   "code": "4.2",
+   "objectiveId": "ch4.hypergeometric",
+   "anchorId": "lw-4.2",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/4/lens/ch04-hypergeometric/L",
+   "explore": [
+    "Số lỗi K trong lô 20",
+    "Số rút n"
+   ],
+   "anchorValues": {
+    "P(không lỗi)": 0.281734,
+    "P(ít nhất một lỗi)": 0.718266,
+    "Nhị thức xấp xỉ P(0)": 0.316406
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s42-s2",
+   "s3": "s42-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Hộp 50 bi có 10 đỏ, lấy 5 không hoàn lại. Số bi đỏ kỳ vọng?",
+   "repairFigure": true,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/4/lens/ch04-hypergeometric/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch04-normal",
+   "code": "4.3",
+   "objectiveId": "ch4.normal",
+   "anchorId": "lw-4.3",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/4/lens/ch04-normal/L",
+   "explore": [
+    "Trung bình μ (g)",
+    "Độ lệch chuẩn σ (g)",
+    "Ngưỡng (g)"
+   ],
+   "anchorValues": {
+    "z": -1,
+    "P(X < 246)": 0.158655,
+    "Phương sai (g²)": 16
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": "Ngưỡng (g)"
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s43-s2",
+   "s3": "s43-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 3",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "X ~ N(100; 25). P(X > 110) bằng?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "15,9%: không còn thấy trước khi chốt phần tính (ALREADY_FIXED_VERIFIED)",
+    "fixed": [
+     "thêm bảng tra vào S1 và đề sinh; trước đó đề cần p-value hoặc phân vị mà không cho"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/4/lens/ch04-normal/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch04-select-model",
+   "code": "4.4",
+   "objectiveId": "ch4.select-model",
+   "anchorId": "lw-4.4",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/4/lens/ch04-select-model/L",
+   "explore": [
+    "Tốc độ λ (request/phút)",
+    "Khoảng thời gian t (phút)"
+   ],
+   "anchorValues": {
+    "P(N(t) = 0)": 0.049787,
+    "P(T > t)": 0.049787,
+    "Số request kỳ vọng λt": 3
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s44-s2",
+   "s3": "s44-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 2",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 1"
+   },
+   "repairDrill": "Trung bình 4 cuộc gọi mỗi giờ, đều. Đếm số cuộc trong 30 phút bằng mô hình nào?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 2 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     3
+    ],
+    "generatedTasks": 2,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [
+     "S1 hỏi P(N(1) = 1) thay cho λt, vốn có sẵn trong đề"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/4/lens/ch04-select-model/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 5,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch05-sampling",
+   "code": "5.1",
+   "objectiveId": "ch5.sampling-bias",
+   "anchorId": "lw-5.1",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/5/lens/ch05-sampling/L",
+   "explore": [
+    "Tỷ trọng mobile ở tổng thể (%)",
+    "Tỷ trọng mobile trong mẫu (%)"
+   ],
+   "anchorValues": {
+    "Ước lượng ngây thơ từ mẫu": 0.025,
+    "Ước lượng theo trọng số tổng thể": 0.031
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s51-s2",
+   "s3": "s51-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 3",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Khảo sát 1 triệu người chỉ qua ứng dụng, mục tiêu là mọi khách hàng. Vấn đề?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     4
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [
+     "S3: câu thiên lệch mở sau câu chọn khảo sát"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/5/lens/ch05-sampling/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch05-descriptive",
+   "code": "5.2",
+   "objectiveId": "ch5.descriptive",
+   "anchorId": "lw-5.2",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/5/lens/ch05-descriptive/L",
+   "explore": [
+    "Giá trị lớn nhất"
+   ],
+   "anchorValues": {
+    "Trung bình": 4,
+    "Trung vị": 3,
+    "s² (chia n − 1)": 12.5,
+    "σ² nếu coi là cả tổng thể": 10
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s52-s2",
+   "s3": "s52-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 2"
+   },
+   "repairDrill": "Mẫu 2, 4, 6. s² bằng?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/5/lens/ch05-descriptive/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch05-clt",
+   "code": "5.3",
+   "objectiveId": "ch5.clt",
+   "anchorId": "lw-5.3",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/5/lens/ch05-clt/L",
+   "explore": [
+    "Cỡ mẫu n",
+    "σ của tổng thể (ms)"
+   ],
+   "anchorValues": {
+    "SE = σ/√n (ms)": 3,
+    "SE khi n gấp bốn": 1.5,
+    "σ của một quan sát": 12
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s53-s2",
+   "s3": "s53-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 2",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "σ = 20, n = 100 độc lập. SE của trung bình?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/5/lens/ch05-clt/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch05-difference",
+   "code": "5.4",
+   "objectiveId": "ch5.two-sample-diff",
+   "anchorId": "lw-5.4",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/5/lens/ch05-difference/L",
+   "explore": [
+    "Thời gian sau của thiết bị 4 (s)"
+   ],
+   "anchorValues": {
+    "D̄ (s)": -1.25,
+    "s_D (s)": 0.957427,
+    "SE của D̄ (s)": 0.478714
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s54-s2",
+   "s3": "s54-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Cùng 12 sinh viên làm bài trước và sau khóa học. Phân tích nào?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     4
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [
+     "S3: câu mất mã mở sau câu chọn thiết kế"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/5/lens/ch05-difference/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch05-chi-square",
+   "code": "5.5",
+   "objectiveId": "ch5.chi-square",
+   "anchorId": "lw-5.5",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/5/lens/ch05-chi-square/L",
+   "explore": [
+    "Cỡ mẫu n",
+    "s²",
+    "σ₀²"
+   ],
+   "anchorValues": {
+    "Thống kê χ²": 12,
+    "Bậc tự do": 9,
+    "Trung bình của χ²": 9
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s55-s2",
+   "s3": "s55-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 2",
+    "C": "case mở đầu, bước 3",
+    "T": "case mở đầu, bước 1"
+   },
+   "repairDrill": "n = 8, tổng thể chuẩn. Bậc tự do của (n−1)s²/σ₀²?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/5/lens/ch05-chi-square/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch06-point-estimate",
+   "code": "6.1",
+   "objectiveId": "ch6.point-estimate",
+   "anchorId": "lw-6.1",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/6/lens/ch06-point-estimate/L",
+   "explore": [
+    "Cỡ bộ test n",
+    "p giả định khi mô phỏng"
+   ],
+   "anchorValues": {
+    "p̂ quan sát": 0.8,
+    "SE của p̂": 0.04,
+    "SE khi n = 1000": 0.012649
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s61-s2",
+   "s3": "s61-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Lấy hai mẫu từ cùng một tổng thể, được p̂ = 0,78 và 0,83. Cái gì đã thay đổi?",
+   "repairFigure": true,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [
+     "S1 không hỏi lại p̂, vốn có sẵn trong đề"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/6/lens/ch06-point-estimate/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch06-mean-ci",
+   "code": "6.2",
+   "objectiveId": "ch6.mean-ci",
+   "anchorId": "lw-6.2",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/6/lens/ch06-mean-ci/L",
+   "explore": [
+    "Cỡ mẫu n",
+    "s (g)"
+   ],
+   "anchorValues": {
+    "SE (g)": 1,
+    "t* (df = n − 1)": 2.13145,
+    "Cận dưới (g)": 248.36855,
+    "Cận trên (g)": 252.63145
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s62-s2",
+   "s3": "s62-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Đã tính KTC 95% là [10; 14]. Phát biểu nào đúng?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [
+     "thêm bảng tra vào S1 và đề sinh; trước đó đề cần p-value hoặc phân vị mà không cho"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/6/lens/ch06-mean-ci/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch06-proportion-ci",
+   "code": "6.3",
+   "objectiveId": "ch6.proportion-ci",
+   "anchorId": "lw-6.3",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/6/lens/ch06-proportion-ci/L",
+   "explore": [
+    "Số lần thử n",
+    "Tỷ lệ đúng quan sát (%)"
+   ],
+   "anchorValues": {
+    "p̂": 0.8,
+    "Wilson dưới": 0.490162,
+    "Wilson trên": 0.943318,
+    "Wald trên": 1.047918
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s63-s2",
+   "s3": "s63-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "0 lỗi trong 10 lần thử. Kết luận đúng?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [
+     "thêm bảng tra vào S1 và đề sinh; trước đó đề cần p-value hoặc phân vị mà không cho"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/6/lens/ch06-proportion-ci/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch06-difference-ci",
+   "code": "6.4",
+   "objectiveId": "ch6.difference-ci",
+   "anchorId": "lw-6.4",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/6/lens/ch06-difference-ci/L",
+   "explore": [
+    "n mỗi nhóm",
+    "Trung bình bản mới (s)",
+    "SD mỗi nhóm (s)"
+   ],
+   "anchorValues": {
+    "Hiệu cũ − mới (s)": 0.4,
+    "SE (s)": 0.141421,
+    "Cận dưới (s)": 0.115653,
+    "Cận trên (s)": 0.684347
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s64-s2",
+   "s3": "s64-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 1"
+   },
+   "repairDrill": "KTC 95% cho hiệu là [0,01; 0,02], ngưỡng đáng triển khai là 0,05. Đọc thế nào?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [
+     "thêm bảng tra vào S1 và đề sinh; trước đó đề cần p-value hoặc phân vị mà không cho"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/6/lens/ch06-difference-ci/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch06-sample-size",
+   "code": "6.5",
+   "objectiveId": "ch6.sample-size",
+   "anchorId": "lw-6.5",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/6/lens/ch06-sample-size/L",
+   "explore": [
+    "Sai số biên E (điểm %)",
+    "p dự kiến"
+   ],
+   "anchorValues": {
+    "Giá trị trước làm tròn": 1067.111111,
+    "n tối thiểu": 1068
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": "Sai số biên mong muốn E (điểm %)"
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s65-s2",
+   "s3": "s65-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Công thức cho n ≥ 96,04. Chọn n?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [
+     "thêm bảng tra vào S1 và đề sinh; trước đó đề cần p-value hoặc phân vị mà không cho"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/6/lens/ch06-sample-size/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch07-hypothesis-logic",
+   "code": "7.1",
+   "objectiveId": "ch7.logic",
+   "anchorId": "lw-7.1",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/7/lens/ch07-hypothesis-logic/L",
+   "explore": [
+    "z quan sát"
+   ],
+   "anchorValues": {
+    "p-value (phía phải)": 0.066807,
+    "z tới hạn với α = 0,05": 1.644854
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": "z quan sát"
+   },
+   "s1Fields": [
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s71-s2",
+   "s3": "s71-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 3",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "p = 0,30 với α = 0,05. Kết luận?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "p ≈ 0,067: không còn thấy trước khi chốt phần tính (ALREADY_FIXED_VERIFIED)",
+    "fixed": [
+     "thêm bảng tra vào S1 và đề sinh; trước đó đề cần p-value hoặc phân vị mà không cho"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/7/lens/ch07-hypothesis-logic/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch07-one-mean",
+   "code": "7.2",
+   "objectiveId": "ch7.one-mean",
+   "anchorId": "lw-7.2",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/7/lens/ch07-one-mean/L",
+   "explore": [
+    "x̄ (g)",
+    "s (g)",
+    "n"
+   ],
+   "anchorValues": {
+    "t": -2,
+    "df": 15,
+    "p-value (trái)": 0.031973,
+    "Giá trị tới hạn": -1.75305
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s72-s2",
+   "s3": "s72-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 2",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "H₁: μ < 30, σ chưa biết, n = 20. Vùng bác bỏ?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     4
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [
+     "S3: câu ý nghĩa mở sau câu quyết định",
+     "thêm bảng tra vào S1 và đề sinh; trước đó đề cần p-value hoặc phân vị mà không cho"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/7/lens/ch07-one-mean/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch07-two-means",
+   "code": "7.3",
+   "objectiveId": "ch7.two-means",
+   "anchorId": "lw-7.3",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/7/lens/ch07-two-means/L",
+   "explore": [
+    "Chênh trung bình (s)",
+    "s mỗi nhóm (s)",
+    "n mỗi nhóm"
+   ],
+   "anchorValues": {
+    "SE (s)": 0.894427,
+    "t": 2.236068,
+    "df (Welch)": 18,
+    "p-value hai phía": 0.03825
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s73-s2",
+   "s3": "s73-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Hai nhóm độc lập n₁ = 8, n₂ = 10, giả định phương sai bằng nhau. Bậc tự do?",
+   "repairFigure": true,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "p ≈ 0,038: không còn thấy trước khi chốt phần tính (ALREADY_FIXED_VERIFIED)",
+    "fixed": [
+     "thêm bảng tra vào S1 và đề sinh; trước đó đề cần p-value hoặc phân vị mà không cho"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/7/lens/ch07-two-means/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch07-one-proportion",
+   "code": "7.4",
+   "objectiveId": "ch7.one-proportion",
+   "anchorId": "lw-7.4",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/7/lens/ch07-one-proportion/L",
+   "explore": [
+    "Số lỗi trong 200",
+    "p₀"
+   ],
+   "anchorValues": {
+    "p̂": 0.15,
+    "z": 2.357023,
+    "p-value (phải)": 0.009211,
+    "Số lỗi kỳ vọng khi H₀": 20
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s74-s2",
+   "s3": "s74-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 1"
+   },
+   "repairDrill": "H₀: p = 0,1, n = 100, p̂ = 0,16. SE dùng trong z?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [
+     "thêm bảng tra vào S1 và đề sinh; trước đó đề cần p-value hoặc phân vị mà không cho"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/7/lens/ch07-one-proportion/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch07-ab",
+   "code": "7.5",
+   "objectiveId": "ch7.ab-test",
+   "anchorId": "lw-7.5",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/7/lens/ch07-ab/L",
+   "explore": [
+    "Chuyển đổi A trên 1000",
+    "Chuyển đổi B trên 1000"
+   ],
+   "anchorValues": {
+    "Hiệu B − A": 0.03,
+    "SE gộp": 0.014267,
+    "z": 2.102741,
+    "p-value hai phía": 0.035488
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s75-s2",
+   "s3": "s75-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 1"
+   },
+   "repairDrill": "p = 0,001 nhưng tăng 0,01 điểm phần trăm, ngưỡng cần 1 điểm. Quyết định?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 3 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     3
+    ],
+    "generatedTasks": 3,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [
+     "thêm bảng tra vào S1 và đề sinh; trước đó đề cần p-value hoặc phân vị mà không cho"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/7/lens/ch07-ab/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 6,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch08-scatter",
+   "code": "8.1",
+   "objectiveId": "ch8.scatter",
+   "anchorId": "lw-8.1",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/8/lens/ch08-scatter/L",
+   "explore": [
+    "Độ trễ tại tải 4 (s)"
+   ],
+   "anchorValues": {
+    "x̄": 2.5,
+    "ȳ": 4,
+    "r": 0.989949
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s81-s2",
+   "s3": "s81-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 1",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Điểm thực y = 12, đường dự đoán ŷ = 15. Phần dư?",
+   "repairFigure": true,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/8/lens/ch08-scatter/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch08-ols",
+   "code": "8.2",
+   "objectiveId": "ch8.ols",
+   "anchorId": "lw-8.2",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/8/lens/ch08-ols/L",
+   "explore": [
+    "y tại x = 3"
+   ],
+   "anchorValues": {
+    "b₁": 1.5,
+    "b₀": 0.666667,
+    "SSE": 0.166667
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": "Độ dốc thử b"
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s82-s2",
+   "s3": "s82-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 2",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Đường A có SSE = 8, đường B có SSE = 5 trên cùng dữ liệu. Đường nào khớp hơn theo OLS?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/8/lens/ch08-ols/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch08-diagnostics",
+   "code": "8.3",
+   "objectiveId": "ch8.diagnostics",
+   "anchorId": "lw-8.3",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/8/lens/ch08-diagnostics/L",
+   "explore": [
+    "y tại x = 3"
+   ],
+   "anchorValues": {
+    "SSE": 0.166667,
+    "R²": 0.964286,
+    "s² = SSE/(n − 2)": 0.166667
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s83-s2",
+   "s3": "s83-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "R² = 0,97 nhưng phần dư xếp hình chữ U. Kết luận?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "R² ≈ 0,96: không còn thấy trước khi chốt phần tính (ALREADY_FIXED_VERIFIED)",
+    "fixed": [
+     "đề không ghi sẵn SSE và SST"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/8/lens/ch08-diagnostics/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch08-transform",
+   "code": "8.4",
+   "objectiveId": "ch8.transform",
+   "anchorId": "lw-8.4",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/8/lens/ch08-transform/L",
+   "explore": [
+    "Hệ số tăng mỗi ngày",
+    "Ngày cần dự đoán"
+   ],
+   "anchorValues": {
+    "Độ dốc của ln y": 0.182322,
+    "ŷ ngày 2": 144
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s84-s2",
+   "s3": "s84-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 2",
+    "T": "case mở đầu, bước 4"
+   },
+   "repairDrill": "Nghi y = A·e^{bx}. Vẽ gì để thấy đường thẳng?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     3,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [
+     "S1 hỏi dự đoán ngày 4, không hỏi ngày 2 vốn có trong dữ liệu"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/8/lens/ch08-transform/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch08-coefficient-inference",
+   "code": "8.5",
+   "objectiveId": "ch8.coef-inference",
+   "anchorId": "lw-8.5",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/8/lens/ch08-coefficient-inference/L",
+   "explore": [
+    "y tại x = 5"
+   ],
+   "anchorValues": {
+    "b₁": 0.6,
+    "SE(b₁)": 0.282843,
+    "t": 2.12132,
+    "p-value hai phía": 0.124027
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s85-s2",
+   "s3": "s85-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 3",
+    "C": "case mở đầu, bước 4",
+    "T": "case mở đầu, bước 1"
+   },
+   "repairDrill": "n = 7. Bậc tự do cho kiểm định hệ số góc?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [
+     "thêm bảng tra vào S1 và đề sinh; trước đó đề cần p-value hoặc phân vị mà không cho"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PARTIAL: lõi chạy được, chưa có 9 mẫu soạn riêng",
+    "route": "#curriculum/8/lens/ch08-coefficient-inference/S/luyen",
+    "templates": {
+     "S1": 0,
+     "S2": 0,
+     "S3": 0,
+     "F": 0
+    },
+    "fallbackTasks": 7,
+    "action": "Mở đề, làm đúng hết, sai liên tiếp tới khi cạn đề",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  },
+  {
+   "lessonId": "ch08-intervals",
+   "code": "8.6",
+   "objectiveId": "ch8.intervals",
+   "anchorId": "lw-8.6",
+   "dataSource": "giả lập học tập",
+   "route": "#curriculum/8/lens/ch08-intervals/L",
+   "explore": [
+    "x₀"
+   ],
+   "anchorValues": {
+    "ŷ": 4,
+    "SE trung bình": 0.4,
+    "SE dự đoán": 0.979796,
+    "KTC trung bình: cận trên": 5.272979,
+    "Khoảng dự đoán: cận trên": 7.118148
+   },
+   "pairs": 4,
+   "extraExample": true,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": "x₀"
+   },
+   "s1Fields": [
+    "K",
+    "K",
+    "C",
+    "T"
+   ],
+   "s2": "s86-s2",
+   "s3": "s86-s3",
+   "sFigures": 2,
+   "freeTextStatus": "chưa đánh giá (không chấm tự động)",
+   "repair": {
+    "K": "case mở đầu, bước 4",
+    "C": "case mở đầu, bước 3",
+    "T": "case mở đầu, bước 3"
+   },
+   "repairDrill": "Muốn khoảng cho thời gian giao của đơn hàng kế tiếp tại x₀. Dùng?",
+   "repairFigure": false,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
+   "recall": "D+1/3/7/14/30 (không đổi)",
+   "checks": {
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality, v11-p0",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   },
+   "v11p0": {
+    "version": "V11 đợt 1/8",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "action": "Nhập đúng từng lớp S1, S2, S3; tải lại giữa chừng; nộp sai S1 rồi mở và nộp đề ôn; làm từng đề sinh mới",
+    "expected": "Câu sau chưa có trong DOM trước khi chốt câu trước; đáp số không hiện ở đề, hình, thuộc tính; nháp còn; lượt ôn ghi đúng 1 lần và đẩy lịch sang ngày mai",
+    "actual": "Khớp ở cả 3 nhiệm vụ, 4 đề sinh và đường ôn",
+    "layersS1S2S3": [
+     2,
+     2,
+     3
+    ],
+    "generatedTasks": 4,
+    "suspectedLeak": "không nằm trong danh sách nghi",
+    "fixed": [
+     "thêm bảng tra vào S1 và đề sinh; trước đó đề cần p-value hoặc phân vị mà không cho"
+    ],
+    "evidence": "tests/v11-p0.test.mjs, tests/v11-execution.test.mjs; trình duyệt: S1–S3 và đề sinh trên bản mã cuối; tải lại giữa chừng và đường ôn chạy trước khi thêm bảng tra",
+    "remaining": "chưa giảng viên duyệt; chưa thử trình đọc màn hình"
+   },
+   "v11b": {
+    "version": "V11 đợt 01B",
+    "status": "PASS (cục bộ, kiểm máy)",
+    "route": "#curriculum/8/lens/ch08-intervals/S/1..3",
+    "templates": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "F": 3
+    },
+    "fallbackTasks": 7,
+    "action": "Sai 5 lần liên tiếp, về N, tải lại, đúng có hỗ trợ, đúng độc lập, ôn trễ, ôn sai",
+    "expected": "Mỗi lần sai có đề khác nội dung; không ghi trùng; cạn thì báo, không lặp",
+    "actual": "Khớp",
+    "evidence": "tests/v11b-templates.test.mjs, tests/v11b-adaptive.test.mjs; trình duyệt 360, 640, 1280px",
+    "screenReader": "NOT_RUN",
+    "instructorReview": "NOT_RUN"
+   }
+  }
+ ],
+ "batch1": {
+  "scope": "V11 đợt 1/8",
+  "lessons": "42/42",
+  "tasks": "126/126",
+  "generatedTasks": "159/159",
+  "reviewPaths": "42/42",
+  "checkpointItems": "15/15 câu nhiều lớp làm trên trình duyệt; 33 câu chọn hoặc một ô số chỉ kiểm bằng test",
+  "MC": "KEEP_FIXED",
+  "RM": "ALREADY_FIXED_VERIFIED",
+  "nDepth": "không ghi công trong đợt này"
+ },
+ "batch01B": {
+  "core": "PASS (cục bộ, kiểm máy)",
+  "authoredLessons": 2,
+  "templates": 24,
+  "tests": "178/178",
+  "note": "40 bài còn lại chưa có bộ 9 mẫu; không được tính là đạt 01B"
+ }
+}

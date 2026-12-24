@@ -114,7 +114,7 @@ function isoDaysAgo(daysAgo) {
 
 function createEmptyChapterMap(chapters = []) {
   const map = {};
-  for (let i = 1; i <= 8; i++) {
+  Array.from({ length: 8 }, (_, n) => n + 1).forEach((i) => {
     const ch = chapters.find((c) => c.id === i);
     const pdfMat = ch?.materials?.find((m) => m.type === 'pdf' && m.pages > 0);
     map[String(i)] = {
@@ -126,9 +126,11 @@ function createEmptyChapterMap(chapters = []) {
       completedExercises: [],
       completed: false
     };
-  }
+  });
   return map;
 }
+
+const RENAMED_OBJECTIVES = { 'ch5.difference': 'ch5.two-sample-diff', 'ch7.hypothesis-logic': 'ch7.logic' };
 
 export function normalizeLensState(rawLens) {
   const src = rawLens && typeof rawLens === 'object' ? rawLens : {};
@@ -143,12 +145,26 @@ export function normalizeLensState(rawLens) {
   const chapterModes = src.chapterModes && typeof src.chapterModes === 'object' && !Array.isArray(src.chapterModes)
     ? { ...src.chapterModes }
     : {};
+  // Lượt ôn đã gán đề nào: tải lại hoặc mở thẻ thứ hai vẫn ra đúng đề đó.
+  const reviews = src.reviews && typeof src.reviews === 'object' && !Array.isArray(src.reviews)
+    ? Object.fromEntries(Object.entries(src.reviews).slice(-60))
+    : {};
   const lastLocation = src.lastLocation && typeof src.lastLocation === 'object' && !Array.isArray(src.lastLocation)
     ? { ...src.lastLocation }
+    : {};
+  // Adaptive Solve: trạng thái luyện từng câu theo bài. Hồ sơ cũ chưa có thì là đối tượng rỗng.
+  const adaptive = src.adaptive && typeof src.adaptive === 'object' && !Array.isArray(src.adaptive)
+    ? { ...src.adaptive }
     : {};
   const schedules = src.schedules && typeof src.schedules === 'object' && !Array.isArray(src.schedules)
     ? { ...src.schedules }
     : {};
+  // Hai câu checkpoint từng ghi mã mục tiêu không thuộc bài nào: chuyển lịch cũ sang mã đúng, không bỏ.
+  Object.entries(RENAMED_OBJECTIVES).filter(([old]) => schedules[old]).forEach(([old, id]) => {
+    const pair = [schedules[id], schedules[old]].filter(Boolean);
+    schedules[id] = { ...(pair.find((s) => s.needsRepair) || pair[0]), objectiveId: id };
+    delete schedules[old];
+  });
   return {
     version: 2,
     reviewPolicyVersion: V6_REVIEW_POLICY_VERSION,
@@ -158,6 +174,8 @@ export function normalizeLensState(rawLens) {
     exposures,
     chapterModes,
     lastLocation,
+    reviews,
+    adaptive,
     schedules
   };
 }
@@ -165,7 +183,7 @@ export function normalizeLensState(rawLens) {
 function hydrateSeedProgress(rawSeed, chapters = []) {
   const baseMap = createEmptyChapterMap(chapters);
   const cp = {};
-  for (let i = 1; i <= 8; i++) {
+  Array.from({ length: 8 }, (_, n) => n + 1).forEach((i) => {
     const k = String(i);
     const src = rawSeed?.chapterProgress?.[k] || {};
     cp[k] = {
@@ -177,7 +195,7 @@ function hydrateSeedProgress(rawSeed, chapters = []) {
       completedExercises: Array.isArray(src.completedExercises) ? [...src.completedExercises] : [],
       completed: Boolean(src.completed)
     };
-  }
+  });
   return {
     unlockedChapter: rawSeed?.unlockedChapter || 1,
     completedChapters: Array.isArray(rawSeed?.completedChapters) ? [...rawSeed.completedChapters] : [],
@@ -432,7 +450,17 @@ export async function ensureDB() {
     try {
       const parsed = JSON.parse(existing);
       const { db, changed } = migrateDB(parsed);
-      if (changed) localStorage.setItem(DB_KEY, JSON.stringify(db));
+      let dirty = changed;
+      // Bản lưu cũ còn thẻ thiếu điều kiện “không lặp”: chỉ sửa đúng câu chữ cũ của bộ mẫu.
+      const card = db.flashcards?.find((f) => f.id === 'fc-1-6');
+      if (card?.back?.startsWith('Chỉnh hợp A(n,k)')) {
+        const fresh = (await fetchSeedJson()).flashcards?.find((f) => f.id === card.id);
+        if (fresh) {
+          Object.assign(card, fresh);
+          dirty = true;
+        }
+      }
+      if (dirty) saveDBSync(db);
       ensureProgressSeeded(db);
       return db;
     } catch {
@@ -473,6 +501,7 @@ export async function resetDemoData(actorUser = null) {
   }
   localStorage.removeItem(DB_KEY);
   localStorage.removeItem(PROGRESS_KEY);
+  localStorage.removeItem('statlens_drafts_v1');
   memorySeedCache = null;
   const seed = await fetchSeedJson();
   const { db } = migrateDB(seed);
@@ -489,7 +518,6 @@ function resolveTargetStudentId(studentId) {
 }
 
 function getProgressMap() {
-  const db = getDBSync();
   const raw = localStorage.getItem(PROGRESS_KEY);
   if (raw) {
     try {
@@ -499,22 +527,31 @@ function getProgressMap() {
       // fall through
     }
   }
-  return ensureProgressSeeded(db || {});
+  return ensureProgressSeeded(getDBSync() || {});
 }
 
+/** Trả false khi trình duyệt từ chối ghi (đầy bộ nhớ, bị chặn) để nơi gọi báo cho người học. */
 function saveProgressMap(map) {
-  localStorage.setItem(PROGRESS_KEY, JSON.stringify(map));
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(map));
+    return true;
+  } catch (error) {
+    console.error('Không lưu được tiến độ:', error);
+    return false;
+  }
 }
 
 export function getStudentProgress(studentId) {
   const sid = resolveTargetStudentId(studentId);
   const map = getProgressMap();
+  // Chỉ đọc kho dữ liệu mẫu khi phải khởi tạo: hàm này chạy hàng chục lần mỗi lần mở bài.
+  if (map[sid]?.chapterProgress && map[sid].lens) return map[sid];
   const db = getDBSync();
   if (!map[sid]) {
     const demoSeed = db?.demoStudentProgress?.[sid];
     map[sid] = hydrateSeedProgress(demoSeed || { unlockedChapter: 1 }, db?.chapters || []);
     saveProgressMap(map);
-  } else if (!map[sid].chapterProgress || !map[sid].lens) {
+  } else {
     map[sid] = hydrateSeedProgress(map[sid], db?.chapters || []);
     saveProgressMap(map);
   }
@@ -538,7 +575,7 @@ export function saveStudentProgress(progressOrStudentId, maybeProgress) {
   }
   const map = getProgressMap();
   map[sid] = progress;
-  saveProgressMap(map);
+  return saveProgressMap(map);
 }
 
 export function getRawProgressMap() {
@@ -793,6 +830,7 @@ export function updateObjectiveSchedule(prevState, {
       lastQualifiedSuccessAt: base?.lastQualifiedSuccessAt || null,
       lastReviewedAt: today,
       nextDueDate: base?.nextDueDate || today,
+      deferredUntil: null,
       paused: false,
       needsRepair: true,
       resetOnNextIndependent: true,
@@ -873,13 +911,14 @@ export function updateObjectiveSchedule(prevState, {
   };
 }
 
-/** Lấy hàng đợi ôn hôm nay (ưu tiên mục needsRepair và quá hạn lâu nhất, giới hạn 3–5 câu mặc định). */
+/** Hàng đợi ôn hôm nay: mục needsRepair và quá hạn lâu nhất trước. Mặc định 5 mục; `limit: Infinity` để đếm đủ. */
 export function getDueReviewQueue(progress, { now = new Date(), limit = 5 } = {}) {
   const lens = normalizeLensState(progress?.lens);
   const today = toLocalDateKey(now);
-  const cap = Math.max(1, Math.min(12, Number(limit) || 5));
+  const cap = Math.max(1, Number(limit) || 5);
   const due = Object.values(lens.schedules || {})
     .filter((s) => s && !s.paused && s.status !== 'retained' && (s.needsRepair || (s.nextDueDate && s.nextDueDate <= today)))
+    .filter((s) => !(s.deferredUntil > today))
     .sort((a, b) => {
       if (Boolean(b.needsRepair) !== Boolean(a.needsRepair)) return a.needsRepair ? -1 : 1;
       const da = a.nextDueDate || '9999-12-31';
@@ -909,6 +948,8 @@ export function deferObjectiveReview(objectiveId, days = 1, studentId, now = new
   const rec = p.lens.schedules[objectiveId];
   if (!rec) return null;
   rec.nextDueDate = addLocalDays(toLocalDateKey(now), Math.max(1, Number(days) || 1));
+  // Bài cần sửa luôn nằm trong hàng đợi, nên phải ghi riêng ngày hoãn.
+  rec.deferredUntil = rec.nextDueDate;
   saveStudentProgress(sid, p);
   return rec;
 }
@@ -939,6 +980,7 @@ export function setCurriculumMode(chapterId, mode, studentId) {
   if (sid === 'guest') return 'deep';
   const safe = mode === 'exam' ? 'exam' : 'deep';
   const p = getStudentProgress(sid);
+  if (p.lens.chapterModes?.[String(chapterId)] === safe) return safe;
   p.lens = normalizeLensState(p.lens);
   p.lens.chapterModes[String(chapterId)] = safe;
   saveStudentProgress(sid, p);
@@ -1050,6 +1092,8 @@ export function recordLensStep(lessonId, step, payload = {}, studentId, { allowG
 export function recordLensAttempt({
   attemptId = '',
   lessonId,
+  /** Bài mà lịch ôn trỏ tới, khi lượt làm thuộc checkpoint hoặc đề thi chứ không thuộc một bài. */
+  scheduleLessonId = '',
   chapterId,
   objectiveId = '',
   questionId,
@@ -1065,6 +1109,14 @@ export function recordLensAttempt({
   mode = 'deep',
   detail = '',
   topic = '',
+  rubric = null,
+  reasoning = null,
+  /** Mã lỗi của Adaptive Solve; trống khi chưa đủ căn cứ. */
+  errorCode = '',
+  /** Đúng nhưng chưa tạm đạt: ghi lượt làm, chưa đưa vào lịch nhớ lại. */
+  holdSchedule = false,
+  /** Trạng thái Adaptive Solve của bài, ghi cùng một lần với lượt làm để không lệch nhau. */
+  adaptive = null,
   nowOverride = null
 }, studentId, { allowGuestPersist = false } = {}) {
   const sid = resolveTargetStudentId(studentId);
@@ -1111,6 +1163,10 @@ export function recordLensAttempt({
     exposureBeforeSubmit,
     wasIndependent: independent,
     isTransfer: Boolean(isTransfer),
+    ...(rubric ? { rubric } : {}),
+    ...(errorCode ? { errorCode: String(errorCode) } : {}),
+    // Lời giải thích tự do chưa được ai chấm: lưu riêng, không tham gia tính độc lập hay mastery.
+    ...(reasoning ? { reasoning: { status: reasoning.status, text: String(reasoning.text || '').slice(0, 600) } } : {}),
     timestamp: nowIso
   };
   p.lens.attempts.unshift(attempt);
@@ -1124,18 +1180,19 @@ export function recordLensAttempt({
 
   if (!isCorrect) {
     p.errorRecords = p.errorRecords || [];
-    p.errorRecords.unshift({
-      id: `err-${now}`,
+    // Một lượt sai nhiều loại (nối bằng ' · ') thành nhiều bản ghi để thống kê từng loại.
+    attempt.errorType.split(' · ').forEach((type, i) => p.errorRecords.unshift({
+      id: i ? `err-${now}-${i}` : `err-${now}`,
       chapterId: attempt.chapterId,
       topic: topic || `Chương ${attempt.chapterId}`,
-      type: attempt.errorType,
+      type,
       misconceptionId: attempt.misconceptionId,
       questionId: attempt.questionId,
       variantId: attempt.variantId,
       lessonId: attempt.lessonId,
       detail: detail || 'Chọn phương án chưa chính xác trong hoạt động LENS.',
       timestamp: new Date(now).toLocaleString('vi-VN')
-    });
+    }));
 
     const existing = p.lens.reviewQueue.find((r) => r.questionId === attempt.questionId || (attempt.misconceptionId && r.misconceptionId === attempt.misconceptionId));
     const stage = existing ? Math.min(REVIEW_INTERVAL_DAYS.length - 1, (existing.stage || 0)) : 0;
@@ -1175,19 +1232,82 @@ export function recordLensAttempt({
     }
   }
 
-  if (attempt.objectiveId) {
+  if (adaptive) p.lens.adaptive[attempt.lessonId] = adaptive;
+  if (attempt.objectiveId && !holdSchedule) {
     p.lens.schedules[attempt.objectiveId] = updateObjectiveSchedule(p.lens.schedules[attempt.objectiveId], {
       isCorrect: attempt.isCorrect,
       wasIndependent: attempt.wasIndependent,
       now: new Date(now),
       objectiveId: attempt.objectiveId,
-      lessonId: attempt.lessonId,
+      lessonId: scheduleLessonId || attempt.lessonId,
       chapterId: attempt.chapterId,
       misconceptionId: attempt.misconceptionId
     });
   }
 
   p.lastStudiedAt = nowIso;
+  return saveStudentProgress(sid, p) ? attempt : null;
+}
+
+/** Trạng thái luyện từng câu của một bài; null khi chưa có. */
+export function getAdaptive(lessonId, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  return sid === 'guest' ? null : getStudentProgress(sid)?.lens?.adaptive?.[lessonId] || null;
+}
+
+export function saveAdaptive(lessonId, state, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest') return false;
+  const p = getStudentProgress(sid);
+  p.lens = normalizeLensState(p.lens);
+  p.lens.adaptive[lessonId] = state;
+  return saveStudentProgress(sid, p);
+}
+
+/** Đề đã gán cho một lượt ôn; lần đầu gọi thì gán bằng `choose()` rồi giữ nguyên. */
+export function assignReview(attemptId, choose, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest') return choose();
+  const p = getStudentProgress(sid);
+  p.lens = normalizeLensState(p.lens);
+  if (!p.lens.reviews[attemptId]) {
+    p.lens.reviews[attemptId] = choose();
+    saveStudentProgress(sid, p);
+  }
+  return p.lens.reviews[attemptId];
+}
+
+/* ---------- Bản nháp bài S (chưa nộp nên không phải bằng chứng) ---------- */
+
+const DRAFT_KEY = 'statlens_drafts_v1';
+const readDrafts = () => {
+  try { return JSON.parse(localStorage.getItem(DRAFT_KEY)) || {}; } catch { return {}; }
+};
+const writeDrafts = (all) => {
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(all)); } catch { /* không lưu được nháp: bài vẫn làm được */ }
+};
+
+export function getDrafts(studentId) {
+  const own = readDrafts()[resolveTargetStudentId(studentId)];
+  return own && typeof own === 'object' ? own : {};
+}
+
+/** `draft` = { lessonId, chapterId, href, values, locked }; null để xóa sau khi nộp. */
+export function saveDraft(itemKey, draft, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  const { [itemKey]: _old, ...rest } = getDrafts(sid);
+  writeDrafts({ ...readDrafts(), [sid]: draft ? { ...rest, [itemKey]: { ...draft, at: new Date().toISOString() } } : rest });
+}
+
+/** Người học tự khai đã đối chiếu lý do; không phải điểm và không đổi trạng thái nào khác. */
+export function recordSelfCheck(attemptId, checked, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest') return null;
+  const p = getStudentProgress(sid);
+  p.lens = normalizeLensState(p.lens);
+  const attempt = p.lens.attempts.find((a) => a.id === attemptId);
+  if (!attempt) return null;
+  attempt.selfCheck = Boolean(checked);
   saveStudentProgress(sid, p);
   return attempt;
 }
@@ -1225,8 +1345,10 @@ export function getLensEvidenceSummary(progress) {
   let hintedCorrect = 0;
   let needsSupport = 0;
   let transferPassed = 0;
+  let transferTried = 0;
 
   byQuestion.forEach((q) => {
+    if (q.isTransfer) transferTried++;
     if (q.everIndependentCorrect) {
       independentCorrect++;
       if (q.isTransfer) transferPassed++;
@@ -1238,7 +1360,7 @@ export function getLensEvidenceSummary(progress) {
   });
 
   const activeReviews = lens.reviewQueue.filter((r) => !r.resolved);
-  const dueObjectives = getDueReviewQueue({ lens });
+  const dueObjectives = getDueReviewQueue({ lens }, { limit: Infinity });
   const retainedObjectives = Object.values(lens.schedules || {}).filter((s) => s?.status === 'retained').length;
   const lessonsStarted = Object.keys(lens.lessons).length;
   const lessonsCompleted = Object.values(lens.lessons).filter((l) =>
@@ -1252,6 +1374,7 @@ export function getLensEvidenceSummary(progress) {
     hintedCorrect,
     needsSupport,
     transferPassed,
+    transferTried,
     legacyUnverified,
     lessonsStarted,
     lessonsCompleted,

@@ -9,6 +9,18 @@
   - Nhóm B: Học theo hành trình LENS × Error DNA (ghi rõ sử dụng Mentor theo quy tắc offline hay có kết nối LLM).
 - **Phân bổ:** Ngẫu nhiên hóa nếu điều kiện lớp cho phép; nếu không, báo cáo rõ giới hạn không suy luận nhân quả tuyệt đối.
 
+### Thử nhanh ba bài (chưa chạy)
+
+Trước đợt chính, mời 5–8 người tự nguyện thử ba bài 1.3, 2.1, 8.2. Mỗi bài khoảng 15 phút, không ghi tên, được dừng bất cứ lúc nào.
+
+| Bài | Hỏi trước và sau (cùng mục tiêu, khác số) | Quan sát | Dấu hiệu hình có ích |
+|---|---|---|---|
+| 1.3 | Vì sao chia cho k!? Khi nào không chia? | Có dùng 6 dòng phân vai để giải thích không | Tự nói được “cùng một nhóm bị đếm k! lần” |
+| 2.1 | Tỷ lệ nền giảm 10 lần thì precision đổi hướng nào? | Có chỉ vào nhóm báo nhầm không | Nêu đúng mẫu số TP + FP |
+| 8.2 | Vì sao không chọn đường có tổng phần dư bằng 0? | Có kéo độ dốc trước khi trả lời không | Nói được phần dư dương và âm triệt tiêu |
+
+Ghi số người trả lời đúng trước/sau kèm nguyên văn lời giải thích. Mẫu này quá nhỏ để kết luận hiệu quả; chỉ dùng để sửa câu chữ và hình.
+
 ## 2. Quy trình đo lường
 
 1. **Pretest** (độc lập, không AI) → đo nền tảng ban đầu.

@@ -1,0 +1,2690 @@
+[
+ {
+  "lesson": "1.1",
+  "lessonId": "ch01-sample-space",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch01-sample-space-vd1",
+    "figure": "R",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch01-sample-space-vd2",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch01-sample-space-vd3",
+    "figure": "R",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch01-sample-space-we",
+    "figure": "R",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 3
+   },
+   "C": {
+    "example": 1,
+    "step": 4
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "1.2",
+  "lessonId": "ch01-event-algebra",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch01-event-algebra-vd1",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch01-event-algebra-vd2",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch01-event-algebra-vd3",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch01-event-algebra-we",
+    "figure": "T",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "NOT_RUN (câu khái niệm)",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 1,
+    "step": 4
+   },
+   "C": {
+    "example": 1,
+    "step": 4
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "1.3",
+  "lessonId": "ch01-counting",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch01-counting-vd1",
+    "figure": "F",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch01-counting-vd2",
+    "figure": "F",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch01-counting-vd3",
+    "figure": "F",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch01-counting-we",
+    "figure": "F",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 1,
+    "step": 1
+   },
+   "C": {
+    "example": 1,
+    "step": 3
+   },
+   "T": {
+    "example": 1,
+    "step": 2
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "1.4",
+  "lessonId": "ch01-probability-model",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch01-probability-model-vd1",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch01-probability-model-vd2",
+    "figure": "B",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch01-probability-model-vd3",
+    "figure": "B",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch01-probability-model-we",
+    "figure": "B",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 2
+   },
+   "C": {
+    "example": 1,
+    "step": 2
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "1.5",
+  "lessonId": "ch01-addition",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch01-addition-vd1",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch01-addition-vd2",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch01-addition-vd3",
+    "figure": "B",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch01-addition-we",
+    "figure": "B",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 4
+   },
+   "C": {
+    "example": 1,
+    "step": 1
+   },
+   "T": {
+    "example": 1,
+    "step": 4
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "1.6",
+  "lessonId": "ch01-conditional",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch01-conditional-vd1",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch01-conditional-vd2",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch01-conditional-vd3",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch01-conditional-we",
+    "figure": "T",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 1,
+    "step": 3
+   },
+   "C": {
+    "example": 1,
+    "step": 4
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "1.7",
+  "lessonId": "ch01-independence",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch01-independence-vd1",
+    "figure": "R",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch01-independence-vd2",
+    "figure": "F",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch01-independence-vd3",
+    "figure": "R",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch01-independence-we",
+    "figure": "B",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 1,
+    "step": 4
+   },
+   "C": {
+    "example": 1,
+    "step": 4
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "1.8",
+  "lessonId": "ch01-total-prob-bridge",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch01-total-prob-bridge-vd1",
+    "figure": "R",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch01-total-prob-bridge-vd2",
+    "figure": "R",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch01-total-prob-bridge-vd3",
+    "figure": "R",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch01-total-prob-bridge-we",
+    "figure": "R",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 3
+   },
+   "C": {
+    "example": 1,
+    "step": 4
+   },
+   "T": {
+    "example": 1,
+    "step": 2
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "2.1",
+  "lessonId": "ch02-bayes",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch02-bayes-vd1",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch02-bayes-vd2",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch02-bayes-vd3",
+    "figure": "B",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch02-bayes-we",
+    "figure": "T",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "NOT_RUN (câu khái niệm)",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 1,
+    "step": 4
+   },
+   "C": {
+    "example": 1,
+    "step": 4
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "2.2",
+  "lessonId": "ch02-discrete",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch02-discrete-vd1",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch02-discrete-vd2",
+    "figure": "B",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch02-discrete-vd3",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch02-discrete-we",
+    "figure": "B",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 3
+   },
+   "C": {
+    "example": 1,
+    "step": 3
+   },
+   "T": {
+    "example": 1,
+    "step": 4
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "2.3",
+  "lessonId": "ch02-continuous",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch02-continuous-vd1",
+    "figure": "D",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch02-continuous-vd2",
+    "figure": "D",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch02-continuous-vd3",
+    "figure": "D",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch02-continuous-we",
+    "figure": "D",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 2
+   },
+   "C": {
+    "example": 1,
+    "step": 3
+   },
+   "T": {
+    "example": 1,
+    "step": 4
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "2.4",
+  "lessonId": "ch02-joint",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch02-joint-vd1",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch02-joint-vd2",
+    "figure": "D",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch02-joint-vd3",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch02-joint-we",
+    "figure": "D",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 2,
+    "step": 2
+   },
+   "C": {
+    "example": 1,
+    "step": 4
+   },
+   "T": {
+    "example": 1,
+    "step": 2
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "2.5",
+  "lessonId": "ch02-conditional-rv",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch02-conditional-rv-vd1",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch02-conditional-rv-vd2",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch02-conditional-rv-vd3",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch02-conditional-rv-we",
+    "figure": "T",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 2,
+    "step": 2
+   },
+   "C": {
+    "example": 1,
+    "step": 4
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "3.1",
+  "lessonId": "ch03-expectation",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch03-expectation-vd1",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch03-expectation-vd2",
+    "figure": "B",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch03-expectation-vd3",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch03-expectation-we",
+    "figure": "T",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 1,
+    "step": 3
+   },
+   "C": {
+    "example": 1,
+    "step": 4
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "3.2",
+  "lessonId": "ch03-variance",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch03-variance-vd1",
+    "figure": "I",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch03-variance-vd2",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch03-variance-vd3",
+    "figure": "B",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch03-variance-we",
+    "figure": "B",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 3
+   },
+   "C": {
+    "example": 1,
+    "step": 2
+   },
+   "T": {
+    "example": 1,
+    "step": 4
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "3.3",
+  "lessonId": "ch03-linear-transform",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch03-linear-transform-vd1",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch03-linear-transform-vd2",
+    "figure": "B",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch03-linear-transform-vd3",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch03-linear-transform-we",
+    "figure": "T",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 3
+   },
+   "C": {
+    "example": 1,
+    "step": 2
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "3.4",
+  "lessonId": "ch03-correlation",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch03-correlation-vd1",
+    "figure": "P",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch03-correlation-vd2",
+    "figure": "T",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch03-correlation-vd3",
+    "figure": "B",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch03-correlation-we",
+    "figure": "T",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 2
+   },
+   "C": {
+    "example": 1,
+    "step": 4
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "4.1",
+  "lessonId": "ch04-binomial",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch04-binomial-vd1",
+    "figure": "B",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch04-binomial-vd2",
+    "figure": "B",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch04-binomial-vd3",
+    "figure": "B",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch04-binomial-we",
+    "figure": "B",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 2
+   },
+   "C": {
+    "example": 1,
+    "step": 3
+   },
+   "T": {
+    "example": 1,
+    "step": 1
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "4.2",
+  "lessonId": "ch04-hypergeometric",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch04-hypergeometric-vd1",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch04-hypergeometric-vd2",
+    "figure": "B",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch04-hypergeometric-vd3",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch04-hypergeometric-we",
+    "figure": "F",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 1,
+    "step": 1
+   },
+   "C": {
+    "example": 1,
+    "step": 2
+   },
+   "T": {
+    "example": 1,
+    "step": 4
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "4.3",
+  "lessonId": "ch04-normal",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch04-normal-vd1",
+    "figure": "D",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch04-normal-vd2",
+    "figure": "D",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch04-normal-vd3",
+    "figure": "D",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch04-normal-we",
+    "figure": "D",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 1,
+    "step": 2
+   },
+   "C": {
+    "example": 1,
+    "step": 2
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "4.4",
+  "lessonId": "ch04-select-model",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch04-select-model-vd1",
+    "figure": "F",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch04-select-model-vd2",
+    "figure": "F",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch04-select-model-vd3",
+    "figure": "F",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch04-select-model-we",
+    "figure": "F",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "NOT_RUN (không có số neo trong bộ kiểm)",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 1,
+    "step": 2
+   },
+   "C": {
+    "example": 1,
+    "step": 4
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "5.1",
+  "lessonId": "ch05-sampling",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch05-sampling-vd1",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch05-sampling-vd2",
+    "figure": "F",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch05-sampling-vd3",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch05-sampling-we",
+    "figure": "F",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "NOT_RUN (câu khái niệm)",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 3
+   },
+   "C": {
+    "example": 1,
+    "step": 3
+   },
+   "T": {
+    "example": 1,
+    "step": 2
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "5.2",
+  "lessonId": "ch05-descriptive",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch05-descriptive-vd1",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch05-descriptive-vd2",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch05-descriptive-vd3",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch05-descriptive-we",
+    "figure": "T",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 3
+   },
+   "C": {
+    "example": 1,
+    "step": 4
+   },
+   "T": {
+    "example": 1,
+    "step": 1
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "5.3",
+  "lessonId": "ch05-clt",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch05-clt-vd1",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch05-clt-vd2",
+    "figure": "D",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch05-clt-vd3",
+    "figure": "D",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch05-clt-we",
+    "figure": "T",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 2,
+    "step": 1
+   },
+   "C": {
+    "example": 1,
+    "step": 2
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "5.4",
+  "lessonId": "ch05-difference",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch05-difference-vd1",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch05-difference-vd2",
+    "figure": "B",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch05-difference-vd3",
+    "figure": "B",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch05-difference-we",
+    "figure": "T",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 1,
+    "step": 3
+   },
+   "C": {
+    "example": 1,
+    "step": 1
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "5.5",
+  "lessonId": "ch05-chi-square",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch05-chi-square-vd1",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch05-chi-square-vd2",
+    "figure": "D",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch05-chi-square-vd3",
+    "figure": "D",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch05-chi-square-we",
+    "figure": "D",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 4
+   },
+   "C": {
+    "example": 1,
+    "step": 2
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "6.1",
+  "lessonId": "ch06-point-estimate",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch06-point-estimate-vd1",
+    "figure": "I",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch06-point-estimate-vd2",
+    "figure": "B",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch06-point-estimate-vd3",
+    "figure": "B",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch06-point-estimate-we",
+    "figure": "F",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "NOT_RUN (câu khái niệm)",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 1,
+    "step": 1
+   },
+   "C": {
+    "example": 1,
+    "step": 4
+   },
+   "T": {
+    "example": 1,
+    "step": 2
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "6.2",
+  "lessonId": "ch06-mean-ci",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch06-mean-ci-vd1",
+    "figure": "I",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch06-mean-ci-vd2",
+    "figure": "I",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch06-mean-ci-vd3",
+    "figure": "I",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch06-mean-ci-we",
+    "figure": "I",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "NOT_RUN (câu khái niệm)",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 1,
+    "step": 3
+   },
+   "C": {
+    "example": 1,
+    "step": 2
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "6.3",
+  "lessonId": "ch06-proportion-ci",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch06-proportion-ci-vd1",
+    "figure": "I",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch06-proportion-ci-vd2",
+    "figure": "I",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch06-proportion-ci-vd3",
+    "figure": "I",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch06-proportion-ci-we",
+    "figure": "T",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 2,
+    "step": 2
+   },
+   "C": {
+    "example": 1,
+    "step": 3
+   },
+   "T": {
+    "example": 1,
+    "step": 2
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "6.4",
+  "lessonId": "ch06-difference-ci",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch06-difference-ci-vd1",
+    "figure": "I",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch06-difference-ci-vd2",
+    "figure": "I",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch06-difference-ci-vd3",
+    "figure": "I",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch06-difference-ci-we",
+    "figure": "I",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "NOT_RUN (câu khái niệm)",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 4
+   },
+   "C": {
+    "example": 1,
+    "step": 3
+   },
+   "T": {
+    "example": 1,
+    "step": 1
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "6.5",
+  "lessonId": "ch06-sample-size",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch06-sample-size-vd1",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch06-sample-size-vd2",
+    "figure": "T",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch06-sample-size-vd3",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch06-sample-size-we",
+    "figure": "B",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "NOT_RUN (câu khái niệm)",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 2,
+    "step": 1
+   },
+   "C": {
+    "example": 1,
+    "step": 3
+   },
+   "T": {
+    "example": 1,
+    "step": 2
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "7.1",
+  "lessonId": "ch07-hypothesis-logic",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch07-hypothesis-logic-vd1",
+    "figure": "B",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch07-hypothesis-logic-vd2",
+    "figure": "F",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch07-hypothesis-logic-vd3",
+    "figure": "B",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch07-hypothesis-logic-we",
+    "figure": "F",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "NOT_RUN (câu khái niệm)",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 2
+   },
+   "C": {
+    "example": 1,
+    "step": 3
+   },
+   "T": {
+    "example": 1,
+    "step": 4
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "7.2",
+  "lessonId": "ch07-one-mean",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch07-one-mean-vd1",
+    "figure": "D",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch07-one-mean-vd2",
+    "figure": "D",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch07-one-mean-vd3",
+    "figure": "D",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch07-one-mean-we",
+    "figure": "T",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 1,
+    "step": 2
+   },
+   "C": {
+    "example": 1,
+    "step": 3
+   },
+   "T": {
+    "example": 1,
+    "step": 1
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "7.3",
+  "lessonId": "ch07-two-means",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch07-two-means-vd1",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch07-two-means-vd2",
+    "figure": "D",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch07-two-means-vd3",
+    "figure": "D",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch07-two-means-we",
+    "figure": "T",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 1,
+    "step": 1
+   },
+   "C": {
+    "example": 1,
+    "step": 1
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "7.4",
+  "lessonId": "ch07-one-proportion",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch07-one-proportion-vd1",
+    "figure": "B",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch07-one-proportion-vd2",
+    "figure": "D",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch07-one-proportion-vd3",
+    "figure": "D",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch07-one-proportion-we",
+    "figure": "D",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 4
+   },
+   "C": {
+    "example": 1,
+    "step": 2
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "7.5",
+  "lessonId": "ch07-ab",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch07-ab-vd1",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch07-ab-vd2",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch07-ab-vd3",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch07-ab-we",
+    "figure": "T",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 2
+   },
+   "C": {
+    "example": 1,
+    "step": 2
+   },
+   "T": {
+    "example": 1,
+    "step": 4
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "8.1",
+  "lessonId": "ch08-scatter",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch08-scatter-vd1",
+    "figure": "P",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch08-scatter-vd2",
+    "figure": "P",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch08-scatter-vd3",
+    "figure": "P",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch08-scatter-we",
+    "figure": "P",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "NOT_RUN (không có số neo trong bộ kiểm)",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 1,
+    "step": 3
+   },
+   "C": {
+    "example": 1,
+    "step": 3
+   },
+   "T": {
+    "example": 1,
+    "step": 4
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "8.2",
+  "lessonId": "ch08-ols",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch08-ols-vd1",
+    "figure": "P",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch08-ols-vd2",
+    "figure": "P",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch08-ols-vd3",
+    "figure": "P",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch08-ols-we",
+    "figure": "P",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 4
+   },
+   "C": {
+    "example": 1,
+    "step": 3
+   },
+   "T": {
+    "example": 1,
+    "step": 4
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "8.3",
+  "lessonId": "ch08-diagnostics",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch08-diagnostics-vd1",
+    "figure": "T",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch08-diagnostics-vd2",
+    "figure": "B",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch08-diagnostics-vd3",
+    "figure": "B",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch08-diagnostics-we",
+    "figure": "B",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 2
+   },
+   "C": {
+    "example": 1,
+    "step": 3
+   },
+   "T": {
+    "example": 1,
+    "step": 4
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "8.4",
+  "lessonId": "ch08-transform",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch08-transform-vd1",
+    "figure": "T",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch08-transform-vd2",
+    "figure": "P",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch08-transform-vd3",
+    "figure": "P",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch08-transform-we",
+    "figure": "P",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 4
+   },
+   "C": {
+    "example": 1,
+    "step": 2
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "8.5",
+  "lessonId": "ch08-coefficient-inference",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch08-coefficient-inference-vd1",
+    "figure": "I",
+    "steps": 3,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch08-coefficient-inference-vd2",
+    "figure": "I",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch08-coefficient-inference-vd3",
+    "figure": "I",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch08-coefficient-inference-we",
+    "figure": "T",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "PASS",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 2
+   },
+   "C": {
+    "example": 1,
+    "step": 2
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ },
+ {
+  "lesson": "8.6",
+  "lessonId": "ch08-intervals",
+  "status": "PARTIAL",
+  "slots": [
+   {
+    "role": "anchor",
+    "exampleId": "ch08-intervals-vd1",
+    "figure": "P",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked1",
+    "exampleId": "ch08-intervals-vd2",
+    "figure": "I",
+    "steps": 2,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "worked2",
+    "exampleId": "ch08-intervals-vd3",
+    "figure": "I",
+    "steps": 4,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   },
+   {
+    "role": "weDo",
+    "exampleId": "ch08-intervals-we",
+    "figure": "F",
+    "steps": 0,
+    "guides": 3,
+    "browserLayoutSweep": "PASS",
+    "humanReview": "NOT_RUN"
+   }
+  ],
+  "anchorNumbersRecomputed": "PASS",
+  "weDoAnswerRecomputed": "NOT_RUN (câu khái niệm)",
+  "rubricKCT": "PASS (máy, S2/S3; lời giải thích tự luận chưa chấm)",
+  "freshRepairLoop": "PASS (trình duyệt, cố ý sai K, C hoặc T luân phiên)",
+  "n3Review": "NOT_RUN (đã thêm chứng minh và ứng dụng, chưa có người rà)",
+  "repairTargets": {
+   "K": {
+    "example": 3,
+    "step": 3
+   },
+   "C": {
+    "example": 1,
+    "step": 4
+   },
+   "T": {
+    "example": 1,
+    "step": 3
+   }
+  },
+  "exploreInteraction": "PASS (hình đổi khi thao tác)",
+  "figureInBoundsNoOverlap": "PASS (máy)"
+ }
+]

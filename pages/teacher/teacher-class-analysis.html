@@ -486,10 +486,10 @@
           <dl class="facts">
             <div><dt>Số sinh viên có điểm</dt><dd class="font-mono">${assignScores.length}</dd></div>
             <div><dt>Điểm BT trung bình (x̄)</dt><dd class="font-mono">${stAssign ? stAssign.mean.toFixed(2) : '—'}</dd></div>
-            <div><dt>Độ lệch chuẩn BT (s)</dt><dd class="font-mono">${stAssign ? stAssign.sampleSD.toFixed(2) : '—'}</dd></div>
+            <div><dt>Độ lệch chuẩn BT (s)</dt><dd class="font-mono">${assignScores.length > 1 && stAssign ? stAssign.sampleSD.toFixed(2) : '—'}</dd></div>
             <div><dt>Điểm Quiz TB (x̄)</dt><dd class="font-mono">${stQuiz ? stQuiz.mean.toFixed(2) : '—'}</dd></div>
             <div><dt>Trung vị Quiz</dt><dd class="font-mono">${stQuiz ? stQuiz.median.toFixed(2) : '—'}</dd></div>
-            <div><dt>Độ lệch chuẩn Quiz (s)</dt><dd class="font-mono">${stQuiz ? stQuiz.sampleSD.toFixed(2) : '—'}</dd></div>
+            <div><dt>Độ lệch chuẩn Quiz (s)</dt><dd class="font-mono">${quizScores.length > 1 && stQuiz ? stQuiz.sampleSD.toFixed(2) : '—'}</dd></div>
           </dl>` : stateBoxHtml('empty', 'Chưa có dữ liệu điểm trong lớp đã chọn.');
       }
 

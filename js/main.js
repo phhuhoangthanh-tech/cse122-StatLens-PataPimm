@@ -87,13 +87,13 @@ export function sanitizeUrl(url) {
  */
 export function optionOrder(id, count) {
   let seed = 2166136261;
-  for (const ch of String(id)) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619) >>> 0;
+  Array.from(String(id)).forEach((ch) => { seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619) >>> 0; });
   const order = Array.from({ length: count }, (_, i) => i);
-  for (let i = count - 1; i > 0; i--) {
+  Array.from({ length: count - 1 }, (_, k) => count - 1 - k).forEach((i) => {
     seed = (Math.imul(seed ^ (seed >>> 15), 2246822519) + 1) >>> 0;
     const j = (seed >>> 8) % (i + 1);
     [order[i], order[j]] = [order[j], order[i]];
-  }
+  });
   return order;
 }
 
@@ -122,17 +122,17 @@ export const ROLE_MENUS = {
   student: [
     { section: 'Học tập' },
     { id: 'dashboard', label: 'Tổng quan', shortLabel: 'Tổng quan', href: 'student-dashboard.html', icon: 'home', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
-    { id: 'attendance', label: 'Điểm danh', shortLabel: 'Điểm danh', href: 'student-dashboard.html#attendance', icon: 'pin', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
+    { id: 'attendance', label: 'Điểm danh', shortLabel: 'Điểm danh', href: 'student-dashboard.html#attendance', icon: 'pin', more: true, permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
     { id: 'curriculum', label: 'Giáo trình 8 chương', shortLabel: 'Giáo trình', href: 'student-dashboard.html#curriculum', icon: 'book', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
-    { id: 'formula', label: 'Công thức tham khảo', shortLabel: 'Công thức', href: 'pages/student/student-formula-reference.html', icon: 'sigma', permission: ACTIONS.VIEW_STUDENT_TOOLS },
+    { id: 'formula', label: 'Công thức tham khảo', shortLabel: 'Công thức', href: 'pages/student/student-formula-reference.html', icon: 'sigma', more: true, permission: ACTIONS.VIEW_STUDENT_TOOLS },
     { section: 'Phòng thực hành' },
-    { id: 'lab', label: 'Phòng thí nghiệm phân phối', shortLabel: 'Phân phối', href: 'student-distribution-explorer.html', icon: 'curve', permission: ACTIONS.VIEW_STUDENT_TOOLS },
-    { id: 'calculator', label: 'Máy tính thống kê', shortLabel: 'Máy tính', href: 'student-stats-calculator.html', icon: 'calc', permission: ACTIONS.VIEW_STUDENT_TOOLS },
-    { id: 'hypothesis', label: 'Kiểm định giả thuyết', shortLabel: 'Kiểm định', href: 'pages/student/student-hypothesis-test.html', icon: 'scale', permission: ACTIONS.VIEW_STUDENT_TOOLS },
+    { id: 'lab', label: 'Phòng thí nghiệm phân phối', shortLabel: 'Phân phối', href: 'student-distribution-explorer.html', icon: 'curve', more: true, permission: ACTIONS.VIEW_STUDENT_TOOLS },
+    { id: 'calculator', label: 'Máy tính thống kê', shortLabel: 'Máy tính', href: 'student-stats-calculator.html', icon: 'calc', more: true, permission: ACTIONS.VIEW_STUDENT_TOOLS },
+    { id: 'hypothesis', label: 'Kiểm định giả thuyết', shortLabel: 'Kiểm định', href: 'pages/student/student-hypothesis-test.html', icon: 'scale', more: true, permission: ACTIONS.VIEW_STUDENT_TOOLS },
     { section: 'Luyện tập & Sửa lỗi' },
     { id: 'aitutor', label: 'AI Tutor (Demo)', shortLabel: 'AI Tutor', href: 'student-dashboard.html#aitutor', icon: 'chat', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
     { id: 'errordna', label: 'Error DNA', shortLabel: 'Error DNA', href: 'student-dashboard.html#errordna', icon: 'dna', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
-    { id: 'detective', label: 'Statistical Detective', shortLabel: 'Detective', href: 'student-dashboard.html#detective', icon: 'search', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
+    { id: 'detective', label: 'Statistical Detective', shortLabel: 'Detective', href: 'student-dashboard.html#detective', icon: 'search', more: true, permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
     { id: 'quiz', label: 'Flashcard & Thi thử', shortLabel: 'Flashcard & Thi', href: 'student-dashboard.html#quiz', icon: 'cards', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
     { section: 'Cá nhân', mobileOnly: true },
     { id: 'profile', label: 'Hồ sơ cá nhân', shortLabel: 'Hồ sơ', href: 'profile.html', icon: 'user', mobileOnly: true, permission: ACTIONS.VIEW_PROFILE },
@@ -295,8 +295,7 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
   const existingContent = document.getElementById('page-content');
   const space = ROLE_SPACE_META[effectiveRole] || ROLE_SPACE_META.student;
   let seenSection = false;
-  const navHtml = menu
-    .map((item) => {
+  const linkHtml = (item) => {
       if (item.section) {
         const sep = seenSection && !item.mobileOnly
           ? '<span class="topnav-divider" aria-hidden="true"></span>'
@@ -309,8 +308,14 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
       const glyph = ICON_PATHS[item.icon] ? icon(item.icon, 16) : escapeHtml(item.icon);
       const textLabel = item.shortLabel || item.label;
       return `<a class="nav-item ${isActive}${mobileCls}" data-nav="${item.id}" title="${escapeHtml(item.label)}" ${isActive ? 'aria-current="page"' : ''} href="${resolvePath(item.href)}"><span>${glyph}</span><span>${escapeHtml(textLabel)}</span></a>`;
-    })
-    .join('');
+  };
+  // Sinh viên: chỉ mục học chính nằm trên thanh; công cụ phụ gom vào một nút.
+  const extra = effectiveRole === 'student' ? menu.filter((item) => item.more) : [];
+  // Bỏ luôn nhãn nhóm không còn mục nào.
+  const main = menu.filter((item) => !extra.includes(item))
+    .filter((item, i, list) => !item.section || (list[i + 1] && !list[i + 1].section));
+  const navHtml = main.map(linkHtml).join('')
+    + (extra.length ? `<details class="nav-more"><summary>Công cụ khác</summary><div>${extra.map(linkHtml).join('')}</div></details>` : '');
 
   const safeTitle = escapeHtml(title);
   const safeSubtitle = subtitle ? escapeHtml(subtitle) : '';
@@ -380,13 +385,15 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
   });
 
   setShellPage(activeId, title, effectiveRole);
-  const menuEl = document.getElementById('profile-menu');
-  document.addEventListener('click', (e) => {
-    if (menuEl && !menuEl.contains(e.target)) menuEl.open = false;
-  });
-  menuEl?.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') menuEl.open = false;
-  });
+  const popups = [document.getElementById('profile-menu'), topNav?.querySelector('.nav-more')].filter(Boolean);
+  document.addEventListener('click', (e) => popups.forEach((menuEl) => {
+    if (!menuEl.contains(e.target) || e.target.closest('.nav-more a')) menuEl.open = false;
+  }));
+  popups.forEach((menuEl) => menuEl.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !menuEl.open) return;
+    menuEl.open = false;
+    menuEl.querySelector('summary')?.focus();
+  }));
 
   document.getElementById('btn-exit-impersonation')?.addEventListener('click', () => {
     adminStopImpersonation();

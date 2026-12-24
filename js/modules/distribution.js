@@ -16,20 +16,17 @@ export function logGamma(z) {
   }
   z -= 1;
   let x = p[0];
-  for (let i = 1; i < g + 2; i++) {
-    x += p[i] / (z + i);
-  }
+  x = p.slice(1, g + 2).reduce((acc, c, k) => acc + c / (z + k + 1), x);
   const t = z + g + 0.5;
   return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
 }
 
 export function erf(x) {
-  const sign = x >= 0 ? 1 : -1;
-  const ax = Math.abs(x);
-  const t = 1 / (1 + 0.3275911 * ax);
-  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
-  return sign * y;
+  return Math.sign(x) * (1 - normalTail(Math.abs(x) * Math.SQRT2));
 }
+
+/** P(|Z| > z) với z ≥ 0: chính là đuôi phải của χ² một bậc tự do tại z². */
+const normalTail = (z) => (z > 0 ? gammaParts(0.5, (z * z) / 2)[1] : 1);
 
 /* ---------- 1. Normal Distribution N(mu, sigma^2) ---------- */
 export function normalPDF(x, mu = 0, sigma = 1) {
@@ -40,12 +37,20 @@ export function normalPDF(x, mu = 0, sigma = 1) {
 
 export function normalCDF(x, mu = 0, sigma = 1) {
   if (sigma <= 0) return x >= mu ? 1 : 0;
-  return 0.5 * (1 + erf((x - mu) / (sigma * Math.SQRT2)));
+  const z = (x - mu) / sigma;
+  const tail = normalTail(Math.abs(z)) / 2;
+  return z > 0 ? 1 - tail : tail;
 }
 
 export function normalQuantile(p) {
   if (p <= 0) return -Infinity;
   if (p >= 1) return Infinity;
+  // Công thức gần đúng chỉ tới 1e−9 tương đối; một bước Newton đưa về độ chính xác máy.
+  const x = roughQuantile(p);
+  return x - (normalCDF(x) - p) / normalPDF(x);
+}
+
+function roughQuantile(p) {
   // Acklam's inverse normal approximation
   const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
   const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
@@ -79,12 +84,24 @@ export function binomialPMF(k, n, p) {
   return Math.exp(logComb + k * Math.log(p) + (n - k) * Math.log(1 - p));
 }
 
+/** Tổng term(i) với i = 0..floor(k). */
+const sumUpTo = (k, term) => Array.from({ length: Math.floor(k) + 1 }, (_, i) => term(i)).reduce((a, b) => a + b, 0);
+
+/** Nghiệm của cdf(x) = p: nhân đôi cận trên rồi chia đôi khoảng. */
+function invertCDF(cdf, p, start, limit, iterations) {
+  const expand = (h) => (cdf(h) < p && h < limit ? expand(h * 2) : h);
+  const [low, high] = Array.from({ length: iterations }).reduce(([lo, hi]) => {
+    const mid = (lo + hi) / 2;
+    return cdf(mid) < p ? [mid, hi] : [lo, mid];
+  }, [0, expand(start)]);
+  return (low + high) / 2;
+}
+
+/** Các mốc from, from + step, ... không vượt quá end (cộng dồn như vòng lặp cũ). */
+const ticks = (from, end, step) => (from <= end ? [from, ...ticks(from + step, end, step)] : []);
+
 export function binomialCDF(k, n, p) {
-  let sum = 0;
-  for (let i = 0; i <= Math.floor(k); i++) {
-    sum += binomialPMF(i, n, p);
-  }
-  return Math.min(1, sum);
+  return Math.min(1, sumUpTo(k, (i) => binomialPMF(i, n, p)));
 }
 
 /* ---------- 3. Poisson Distribution P(lambda) ---------- */
@@ -94,11 +111,7 @@ export function poissonPMF(k, lambda) {
 }
 
 export function poissonCDF(k, lambda) {
-  let sum = 0;
-  for (let i = 0; i <= Math.floor(k); i++) {
-    sum += poissonPMF(i, lambda);
-  }
-  return Math.min(1, sum);
+  return Math.min(1, sumUpTo(k, (i) => poissonPMF(i, lambda)));
 }
 
 /* ---------- 4. Student's t-Distribution ---------- */
@@ -108,32 +121,27 @@ export function studentTPDF(x, df) {
   return c * Math.pow(1 + (x * x) / df, -(df + 1) / 2);
 }
 
-// Numerical Simpson integration from 0 to |x| for Student's t CDF
+// Đổi biến x = √ν·tan θ: miền tích phân hữu hạn nên |x| lớn vẫn đúng.
 export function studentTCDF(x, df) {
   if (x === 0) return 0.5;
-  const absX = Math.abs(x);
   const steps = 400;
-  const h = absX / steps;
-  let sum = studentTPDF(0, df) + studentTPDF(absX, df);
-  for (let i = 1; i < steps; i++) {
-    const t = i * h;
-    sum += (i % 2 === 0 ? 2 : 4) * studentTPDF(t, df);
-  }
-  const integral = (h / 3) * sum;
-  return x > 0 ? Math.min(1, 0.5 + integral) : Math.max(0, 0.5 - integral);
+  const h = Math.atan(Math.abs(x) / Math.sqrt(df)) / steps;
+  const f = (i) => Math.cos(i * h) ** (df - 1);
+  const sum = Array.from({ length: steps + 1 }, (_, i) => (i === 0 || i === steps ? 1 : i % 2 ? 4 : 2) * f(i)).reduce((a, b) => a + b, 0);
+  const area = studentTPDF(0, df) * Math.sqrt(df) * (h / 3) * sum;
+  return x > 0 ? Math.min(1, 0.5 + area) : Math.max(0, 0.5 - area);
 }
 
+// Mỗi phân vị tốn hàng chục lần tích phân; hình vẽ cả dải hỏi cùng một giá trị hàng trăm lần nên nhớ lại.
+const tQuantiles = new Map();
 export function studentTQuantile(p, df) {
   if (p <= 0.5) return -studentTQuantile(1 - p, df);
-  let low = 0;
-  let high = 20;
-  while (studentTCDF(high, df) < p && high < 500) high *= 2;
-  for (let i = 0; i < 50; i++) {
-    const mid = (low + high) / 2;
-    if (studentTCDF(mid, df) < p) low = mid;
-    else high = mid;
+  const key = `${p}|${df}`;
+  if (!tQuantiles.has(key)) {
+    if (tQuantiles.size > 500) tQuantiles.clear();
+    tQuantiles.set(key, invertCDF((x) => studentTCDF(x, df), p, 20, 500, 50));
   }
-  return (low + high) / 2;
+  return tQuantiles.get(key);
 }
 
 /* ---------- 5. Chi-Square Distribution ---------- */
@@ -143,46 +151,44 @@ export function chiSquarePDF(x, df) {
   return Math.exp((k - 1) * Math.log(x) - x / 2 - k * Math.log(2) - logGamma(k));
 }
 
-// Hàm gamma không đầy đủ chuẩn hóa P(df/2, x/2): chuỗi khi x nhỏ, liên phân số khi x lớn.
-export function chiSquareCDF(x, df) {
-  if (x <= 0 || df <= 0) return 0;
-  const a = df / 2;
-  const t = x / 2;
+/** [P, Q] của hàm gamma không đầy đủ chuẩn hóa: chuỗi khi t nhỏ, liên phân số khi t lớn. */
+function gammaParts(a, t) {
   const front = Math.exp(-t + a * Math.log(t) - logGamma(a));
   if (t < a + 1) {
     let term = 1 / a;
     let sum = term;
-    for (let n = 1; n < 500 && term > sum * 1e-14; n++) {
+    const addTerm = (n) => {
+      if (n >= 500 || !(term > sum * 1e-16)) return;
       term *= t / (a + n);
       sum += term;
-    }
-    return front * sum;
+      addTerm(n + 1);
+    };
+    addTerm(1);
+    return [front * sum, 1 - front * sum];
   }
   let b = t + 1 - a;
   let c = 1e300;
   let d = 1 / b;
   let h = d;
-  for (let i = 1; i < 500; i++) {
+  const refine = (i) => {
+    if (i >= 500) return;
     const an = -i * (i - a);
     b += 2;
     d = 1 / (an * d + b);
     c = b + an / c;
     h *= d * c;
-    if (Math.abs(d * c - 1) < 1e-14) break;
-  }
-  return 1 - front * h;
+    if (Math.abs(d * c - 1) >= 1e-15) refine(i + 1);
+  };
+  refine(1);
+  return [1 - front * h, front * h];
+}
+
+export function chiSquareCDF(x, df) {
+  return x <= 0 || df <= 0 ? 0 : gammaParts(df / 2, x / 2)[0];
 }
 
 export function chiSquareQuantile(p, df) {
-  let low = 0;
-  let high = df + 10 * Math.sqrt(2 * df);
-  while (chiSquareCDF(high, df) < p && high < 1e6) high *= 2;
-  for (let i = 0; i < 60; i++) {
-    const mid = (low + high) / 2;
-    if (chiSquareCDF(mid, df) < p) low = mid;
-    else high = mid;
-  }
-  return (low + high) / 2;
+  return invertCDF((x) => chiSquareCDF(x, df), p, df + 10 * Math.sqrt(2 * df), 1e6, 60);
 }
 
 /* ---------- P(a ≤ X ≤ b) dùng chung cho mọi trang ---------- */
@@ -282,11 +288,11 @@ export function renderDistributionSVG(container, config) {
   const gridLines = (top) => {
     const step = tickStep(top, 4);
     let out = '';
-    for (let v = 0; v <= top + 1e-9; v += step) {
+    ticks(0, top + 1e-9, step).forEach((v) => {
       const gy = baseY - (v / top) * plotH;
       out += `<line x1="${pad.left}" y1="${gy.toFixed(1)}" x2="${W - pad.right}" y2="${gy.toFixed(1)}" stroke="${v === 0 ? '#94A3B8' : GRID}"/>`;
       out += text(pad.left - 7, gy + 4, Number(v.toPrecision(2)), { anchor: 'end' });
-    }
+    });
     return out;
   };
 
@@ -369,19 +375,19 @@ export function renderDistributionSVG(container, config) {
 
     svg += gridLines(top);
     const step = tickStep(xMax - xMin, Math.max(4, Math.floor(plotW / 64)));
-    for (let v = Math.ceil(xMin / step) * step; v <= xMax + 1e-9; v += step) {
+    ticks(Math.ceil(xMin / step) * step, xMax + 1e-9, step).forEach((v) => {
       svg += text(toX(v), H - 12, trimNumber(v));
-    }
+    });
 
     shadeRanges.forEach(([a, b]) => {
       const from = Math.max(xMin, a);
       const to = Math.min(xMax, b);
       if (to <= from) return;
       let area = `M${toX(from).toFixed(1)} ${baseY}`;
-      for (let i = 0; i <= 100; i++) {
+      Array.from({ length: 101 }, (_, i) => i).forEach((i) => {
         const x = from + ((to - from) * i) / 100;
         area += `L${toX(x).toFixed(1)} ${toY(evalPDF(x, type, params)).toFixed(1)}`;
-      }
+      });
       svg += `<path d="${area}L${toX(to).toFixed(1)} ${baseY}Z" fill="url(#${uid}-shade)"/>`;
     });
 

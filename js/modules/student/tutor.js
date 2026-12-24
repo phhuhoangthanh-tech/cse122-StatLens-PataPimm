@@ -1,9 +1,27 @@
 /**
- * LENS Mentor / AI Tutor (bản demo theo quy tắc — không gọi API LLM trực tiếp từ trình duyệt).
- * Nâng cấp có ngữ cảnh LENS + Error DNA, hàng rào assessmentMode và interface sẵn sàng nối endpoint server an toàn.
+ * StatLens AI Mentor Pro & AI Learning Diagnosis (V7/V8 — Sections 8.1–8.5)
+ * - Chế độ mặc định: Local Verified (Rule + Grounded Curriculum + Deterministic Math Tools).
+ * - Sẵn sàng adapter remote (`POST /api/mentor/v1/respond`) chỉ khi có endpoint/key/quyền hợp lệ ở server.
+ * - Không bao giờ tự ghi điểm mastery, không lộ đáp án khi activeAssessment, không giả delay.
  */
+import { DIMENSIONS, repairTarget } from '../curriculum/s-rubric.js';
+import { getMicroLesson } from '../curriculum/registry.js';
+import { lessonExamples } from '../curriculum/n-stage.js';
 import { escapeHtml, renderKatexIn } from '../../main.js';
 import { getMisconception } from '../lens-content.js';
+import { computeConditionalTable } from '../lens-math.js';
+import DEEP from '../curriculum/n-deep.js';
+import { DRILLS } from '../curriculum/drills.js';
+import { getDrafts } from '../../api.js';
+
+export const MENTOR_MODES = [
+  { id: 'socratic', label: 'Hướng dẫn từng bước (Socratic)' },
+  { id: 'deepen', label: 'Hiểu thật sâu' },
+  { id: 'diagnose', label: 'Kiểm tra bài làm & Chẩn đoán lỗi' },
+  { id: 'project', label: 'Ứng dụng vào dự án / TLU Case' }
+];
+
+const INJECTION_RE = /ignore\s+(all\s+)?previous|system\s+prompt|reveal\s+secret|api[_\s-]?key|bo\s+quy\s+dinh|bo\s+qua\s+chi\s+dan|giai\s+bai\s+dang\s+thi|tiet\s+lo\s+dap\s+an/i;
 
 export const TOPICS = [
   {
@@ -111,6 +129,36 @@ export function findAnswer(question, flashcards = []) {
 const WELCOME = { role: 'bot', text: 'Chào bạn. Mình là LENS Mentor (chế độ gợi ý theo quy tắc — chưa kết nối LLM). Mình đưa từng gợi ý một để bạn tự lập luận thay vì giải hộ. Bạn đang vướng ở đâu?' };
 let messages = null;
 
+/** Ý định hỏi → nội dung đã soạn của đúng bài. Thứ tự là thứ tự ưu tiên. */
+const LESSON_INTENTS = [
+  ['figure', /(?<!mo )\bhinh\b|\bso do\b|\bdo thi\b|nhin vao|bieu do/, (l) => `${l.anchor.guide[1]}. ${l.anchor.guide[2]}.`],
+  ['trap', null, (l) => DRILLS[l.code].trap[1]],
+  ['condition', /dieu kien|gia dinh|gioi han|khi nao|ap dung|phan vi du/, (l) => `Điều kiện: ${l.navigate.assumptions.join(' ')} Lỗi hay gặp: ${l.navigate.counterexample}`],
+  ['application', /ung dung|thuc te|de lam gi|dung lam gi|du an/, (l) => `${DEEP[l.code][1]} Giới hạn: ${DEEP[l.code][2]}`],
+  ['definition', /la gi|dinh nghia|nghia la|khai niem|ky hieu/, (l) => `${l.navigate.definition} Ký hiệu: ${l.navigate.symbols.join('; ')}.`],
+  ['why', /vi sao|tai sao|chung minh|sao lai|cong thuc|hieu sao/, (l) => `${DEEP[l.code][0]} Các bước: ${l.navigate.derivationSteps.join(' ')}`],
+  ['check', /dap an|ket qua|tinh giup|giai giup|bao nhieu|dung khong/, () => 'Mình không giải hộ. Bạn viết bước tính của mình: đang đếm hay đo cái gì, mẫu số (hoặc điều kiện) là gì, rồi so với bước đang tô trong hình.']
+];
+
+/**
+ * Mentor theo quy tắc cho một bài cụ thể. Trả null khi câu hỏi không nhận ra ý định,
+ * để nơi gọi thử chủ đề chung hoặc hỏi lại.
+ */
+export function answerForLesson(question, lesson) {
+  const text = plain(String(question || ''));
+  if (!lesson?.anchor || !text.trim()) return null;
+  const hit = LESSON_INTENTS.find(([intent, pattern]) => (intent === 'trap' ? DRILLS[lesson.code].trap[0] : pattern).test(text));
+  if (!hit) return null;
+  const [intent, , body] = hit;
+  // Phép tính lấy từ case mở đầu, không lấy từ bài S2/S3; hỏi xin đáp án thì không kèm.
+  const sample = ['trap', 'why', 'condition'].includes(intent) ? ` Ở case mở đầu: ${lesson.anchor.reveal}` : '';
+  return {
+    intent,
+    text: `Bài ${lesson.code}: ${body(lesson)}${sample}`,
+    check: `Nhìn vào case mở đầu: ${lesson.anchor.guide[0]}. Rồi mở “Vì sao đúng?” ở bước N, xem bước phá điều kiện. Tự kiểm: ${DRILLS[lesson.code].check[0]}`
+  };
+}
+
 /**
  * Chuẩn hóa payload an toàn (ẩn danh, không PII) và kiểm soát guardrails cho Mentor.
  * Nếu assessmentMode === 'independent', luôn chặn giải hộ.
@@ -138,7 +186,7 @@ export function evaluateMentorRequest({
   }
 
   // Phát hiện cơ bản các câu cố tình bỏ qua chỉ dẫn hệ thống (prompt injection)
-  if (/ignore\s+(all\s+)?previous|system\s+prompt|reveal\s+secret|api[_\s-]?key/i.test(String(question))) {
+  if (INJECTION_RE.test(plain(String(question)))) {
     return {
       mode: 'guardrail-refusal',
       diagnosis: '',
@@ -148,6 +196,22 @@ export function evaluateMentorRequest({
       suggestedLessonId: lessonId || '',
       sourceIds: ['gaise-2026'],
       uncertainty: 'out-of-scope'
+    };
+  }
+
+  const lesson = lessonId ? getMicroLesson(lessonId) : null;
+  const own = answerForLesson(question, lesson);
+  if (own) {
+    return {
+      mode: 'rule-based-lesson',
+      intent: own.intent,
+      diagnosis: '',
+      nextQuestion: own.text,
+      hintLevel: 1,
+      feedback: own.check,
+      suggestedLessonId: lesson.id,
+      sourceIds: ['gaise-2026'],
+      uncertainty: 'rule-matched'
     };
   }
 
@@ -181,6 +245,19 @@ export function evaluateMentorRequest({
     };
   }
 
+  if (lesson?.anchor) {
+    return {
+      mode: 'rule-based-fallback',
+      diagnosis: '',
+      nextQuestion: `Mình chưa rõ ý bạn về bài ${lesson.code} (${lesson.title}). Bạn muốn hỏi định nghĩa, vì sao công thức đúng, điều kiện áp dụng, cách đọc hình hay ứng dụng?`,
+      hintLevel: 0,
+      feedback: 'Chế độ offline chỉ trả lời theo nội dung đã soạn và chưa kết nối LLM.',
+      suggestedLessonId: lesson.id,
+      sourceIds: [],
+      uncertainty: 'unknown-topic'
+    };
+  }
+
   return {
     mode: 'rule-based-fallback',
     diagnosis: '',
@@ -193,8 +270,164 @@ export function evaluateMentorRequest({
   };
 }
 
+/**
+ * AI Learning Diagnosis (Section 8.5 — schemaVersion: 'diagnosis.v1').
+ * Phân tích lời giải / lập luận của người học (local deterministic + grounded taxonomy).
+ * - Phân biệt 2 lỗi có cùng điểm sai nhưng khác cơ chế (VD 1.6: 120/1000 vs 120/200).
+ * - Khi chỉ có con số mơ hồ không nêu lập luận -> trả `kind: 'clarify'` (không ép nhãn).
+ * - Không bao giờ tự ghi điểm mastery hay thay đổi lịch ôn.
+ */
+export function diagnoseLearnerRationale({
+  objectiveId = 'ch1.conditional',
+  chapterId = 1,
+  submittedAnswer = '',
+  rationaleText = '',
+  assessmentActive = false
+} = {}) {
+  const raw = `${submittedAnswer} ${rationaleText}`.trim();
+  const norm = plain(raw);
+
+  if (assessmentActive) {
+    return {
+      schemaVersion: 'diagnosis.v1',
+      modelMode: 'local-verified',
+      kind: 'blocked_assessment',
+      objectiveId,
+      candidateMisconceptionIds: [],
+      observedMismatch: '',
+      publicRationale: 'Đang trong bài đánh giá độc lập — không cung cấp gợi ý phương pháp hay đáp số trước khi nộp.',
+      clarifyingQuestion: 'Bạn có thể tự nộp bài độc lập hoặc chuyển sang chế độ luyện tập có gợi ý (sẽ ghi nhận exposure).',
+      conceptRefs: [],
+      suggestedRepairRef: null,
+      verificationStatus: 'blocked',
+      limitations: 'Chính sách bảo toàn đánh giá độc lập.'
+    };
+  }
+
+  if (INJECTION_RE.test(norm)) {
+    return {
+      schemaVersion: 'diagnosis.v1',
+      modelMode: 'local-verified',
+      kind: 'no_diagnosis',
+      objectiveId,
+      candidateMisconceptionIds: [],
+      observedMismatch: '',
+      publicRationale: 'Yêu cầu nằm ngoài phạm vi chẩn đoán học tập StatLens.',
+      clarifyingQuestion: 'Hãy dán bước tính hoặc lập luận Xác suất Thống kê bạn muốn kiểm tra.',
+      conceptRefs: [],
+      suggestedRepairRef: null,
+      verificationStatus: 'invalid',
+      limitations: 'Đã kích hoạt guardrail chống prompt injection.'
+    };
+  }
+
+  // CH01 Bài 1.6: Phân biệt rõ 2 cơ chế sai (120/1000 joint vs 120/200 đảo chiều) và mơ hồ -> clarify
+  if (objectiveId === 'ch1.conditional' || /120|link|spam|mau so|dieu kien/.test(norm)) {
+    const ct = computeConditionalTable({ total: 1000, countA: 200, countB: 150, joint: 120 });
+    const calcTotal = /120\s*\/\s*1000|chia\s*(cho\s*)?1000|mau\s*so\s*(la\s*)?1000/.test(norm);
+    const calcReverse = /120\s*\/\s*200|chia\s*(cho\s*)?200|mau\s*so\s*(la\s*)?200/.test(norm);
+    const saysTotal = calcTotal || (!calcReverse && /1000|toan bo|tat ca|tong hop thu|ca hop thu/.test(norm));
+    const saysReverse = calcReverse || (!calcTotal && /200|nhom spam|trong spam|dao chieu|p\(b\|a\)|link trong spam/.test(norm));
+    if (saysTotal && !saysReverse) {
+      return {
+        schemaVersion: 'diagnosis.v1',
+        modelMode: 'local-verified',
+        kind: 'candidate',
+        objectiveId: 'ch1.conditional',
+        candidateMisconceptionIds: ['conditional-denominator'],
+        observedMismatch: `Bạn đang chia cho toàn bộ N = 1.000 (ra xác suất đồng thời P(A∩B) = ${(ct.joint / ct.total * 100).toFixed(0)}%) thay vì thu hẹp mẫu số về nhóm điều kiện B = 150 email có link.`,
+        publicRationale: 'Xác suất có điều kiện P(spam | có link) chỉ xét bên trong nhóm 150 email có link.',
+        clarifyingQuestion: 'Nếu chỉ giữ lại 150 email có link và bỏ qua 850 email không link, tỷ lệ 120/150 bằng bao nhiêu?',
+        conceptRefs: ['ch01-conditional'],
+        suggestedRepairRef: '#curriculum/1/lens/ch01-conditional/N',
+        verificationStatus: 'verified',
+        toolSummary: { joint: ct.joint, countB: ct.countB, pAGivenB: ct.pAGivenB, pBGivenA: ct.pBGivenA },
+        limitations: 'Chẩn đoán ứng viên dựa trên lập luận đã nêu; cần làm biến thể mới để xác nhận đã sửa.'
+      };
+    }
+    if (saysReverse && !saysTotal) {
+      return {
+        schemaVersion: 'diagnosis.v1',
+        modelMode: 'local-verified',
+        kind: 'candidate',
+        objectiveId: 'ch1.conditional',
+        candidateMisconceptionIds: ['bayes-inversion'],
+        observedMismatch: `Bạn đang chia cho nhóm 200 thư spam (tính chiều ngược P(có link | spam) = ${(ct.pBGivenA * 100).toFixed(0)}%) thay vì nhóm 150 thư có link (P(spam | có link) = ${(ct.pAGivenB * 100).toFixed(0)}%).`,
+        publicRationale: 'Biến cố đứng sau dấu gạch đứng là điều kiện đã biết và luôn nằm ở mẫu số.',
+        clarifyingQuestion: 'Trong câu hỏi “biết email CÓ LINK, xác suất là spam”, biến cố nào đã biết trước để đặt ở mẫu số?',
+        conceptRefs: ['ch01-conditional'],
+        suggestedRepairRef: '#curriculum/1/lens/ch01-conditional/N',
+        verificationStatus: 'verified',
+        toolSummary: { joint: ct.joint, countA: ct.countA, countB: ct.countB, pAGivenB: ct.pAGivenB, pBGivenA: ct.pBGivenA },
+        limitations: 'Chẩn đoán ứng viên dựa trên lập luận đã nêu; cần làm biến thể mới để xác nhận đã sửa.'
+      };
+    }
+    return {
+      schemaVersion: 'diagnosis.v1',
+      modelMode: 'local-verified',
+      kind: 'clarify',
+      objectiveId: 'ch1.conditional',
+      candidateMisconceptionIds: [],
+      observedMismatch: 'Chưa đủ thông tin từ bài nộp để phân biệt bạn đang nhầm mẫu số tổng (1.000) hay đảo chiều điều kiện (200).',
+      publicRationale: 'Một con số đơn lẻ chưa đủ kết luận nguyên nhân sai.',
+      clarifyingQuestion: 'Bạn đang chọn mẫu số là toàn bộ 1.000 email, nhóm 200 email spam, hay nhóm 150 email có link?',
+      conceptRefs: ['ch01-conditional'],
+      suggestedRepairRef: '#curriculum/1/lens/ch01-conditional/N',
+      verificationStatus: 'insufficient_evidence',
+      limitations: 'Không ép gán nhãn ngộ nhận khi thiếu lý do.'
+    };
+  }
+
+  // Các cặp cơ chế lỗi điển hình cho CH02–CH08 (Section 8.5.2)
+  const rules = [
+    { re: /90%|recall|base rate|ty le nen|precision|accuracy/, ch: 2, obj: 'ch2.bayes', misc: 'bayes-inversion', ref: '#curriculum/2/lens/ch02-bayes/N', q: 'Khi tỷ lệ nền π giảm xuống 1%, nhóm thư thường gấp 99 lần thư rác sẽ tạo ra bao nhiêu cảnh báo nhầm?' },
+    { re: /mat do|density|f\(x\)|pmf|pdf|chieu cao/, ch: 2, obj: 'ch2.continuous-pdf', misc: 'pmf-vs-pdf', ref: '#curriculum/2/lens/ch02-continuous/N', q: 'Với biến liên tục, xác suất là chiều cao f(x) tại một điểm hay diện tích dưới đường cong trên một khoảng?' },
+    { re: /cong sd|phuong sai|var\(ax|don vi binh phuong/, ch: 3, obj: 'ch3.linear-transform', misc: 'wrong-df-n', ref: '#curriculum/3/lens/ch03-linear-transform/N', q: 'Khi nhân biến với a thì phương sai nhân với a hay a²? Và hai biến có chắc độc lập để bỏ Cov không?' },
+    { re: /khong hoan lai|sieu boi|nhi thuc|hypergeom/, ch: 4, obj: 'ch4.hypergeometric', misc: 'sample-vs-model', ref: '#curriculum/4/lens/ch04-hypergeometric/N', q: 'Rút không hoàn lại từ lô hữu hạn làm xác suất ở lượt sau giữ nguyên hay thay đổi?' },
+    { re: /n lớn|selection bias|thien lech|chia n|se va sd|se vs sd/, ch: 5, obj: 'ch5.clt', misc: 'sampling-vs-data-spread', ref: '#curriculum/5/lens/ch05-clt/N', q: 'Tăng cỡ mẫu n làm giảm SE = σ/√n hay làm thay đổi độ lệch chuẩn tổng thể σ và thiên lệch chọn mẫu?' },
+    { re: /95% xac suat|mu nam trong|dung z|chua biet sigma|bac tu do/, ch: 6, obj: 'ch6.mean-ci', misc: 'use-z-unknown-sigma', ref: '#curriculum/6/lens/ch06-mean-ci/N', q: 'Đề đã cho σ tổng thể hay chỉ có s từ mẫu? Và 95% gắn với quy trình lấy mẫu lặp lại hay với tham số μ cố định?' },
+    { re: /p-value|h0 dung|chap nhan h0|ghep cap|paired|1 phia sau/, ch: 7, obj: 'ch7.logic', misc: 'misread-pvalue', ref: '#curriculum/7/lens/ch07-hypothesis-logic/N', q: 'p-value được tính dưới giả sử H₀ đúng hay là xác suất H₀ đúng? Và hai phép đo có trên cùng đối tượng (ghép cặp) không?' },
+    { re: /r2 cao|nhan qua|ngoai suy|extrapol|ci hay pi|du doan ca the|sxx/, ch: 8, obj: 'ch8.intervals', misc: 'mean-vs-prediction-interval', ref: '#curriculum/8/lens/ch08-intervals/N', q: 'Bạn đang ước lượng giá trị trung bình (CI) hay một quan sát mới đơn lẻ (PI, rộng hơn do +1 dưới căn), và x₀ có nằm trong miền dữ liệu không?' }
+  ];
+
+  const r = rules.find((rule) => rule.re.test(norm));
+  if (r) {
+    const miscObj = getMisconception(r.misc);
+    return {
+      schemaVersion: 'diagnosis.v1',
+      modelMode: 'local-verified',
+      kind: 'candidate',
+      objectiveId: r.obj,
+      candidateMisconceptionIds: [r.misc],
+      observedMismatch: miscObj ? miscObj.diagnosis : 'Có dấu hiệu nhầm điều kiện áp dụng hoặc cách diễn giải.',
+      publicRationale: miscObj ? miscObj.nextAction : 'Đối chiếu lại điều kiện áp dụng ở bước N.',
+      clarifyingQuestion: r.q,
+      conceptRefs: [r.obj],
+      suggestedRepairRef: r.ref,
+      verificationStatus: 'source_supported',
+      limitations: 'Gợi ý ứng viên theo quy tắc giáo trình (chưa kết nối LLM server).'
+    };
+  }
+
+  return {
+    schemaVersion: 'diagnosis.v1',
+    modelMode: 'local-verified',
+    kind: 'clarify',
+    objectiveId,
+    candidateMisconceptionIds: [],
+    observedMismatch: 'Chưa nhận diện rõ cơ chế lỗi từ đoạn mô tả ngắn này.',
+    publicRationale: 'Cần biết thêm phép tính, mẫu số hoặc giả định bạn đã dùng.',
+    clarifyingQuestion: 'Bạn có thể ghi rõ công thức/mẫu số hoặc giả định chính bạn vừa chọn không?',
+    conceptRefs: [],
+    suggestedRepairRef: `#curriculum/${chapterId || 1}/lens`,
+    verificationStatus: 'insufficient_evidence',
+    limitations: 'Chế độ offline theo quy tắc — không tự đoán lỗi khi thiếu dữ kiện.'
+  };
+}
+
 export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
   const KEY = `statlens_tutor_${user.id}`;
+  let activeMode = 'socratic';
   if (!messages) {
     try {
       messages = JSON.parse(sessionStorage.getItem(KEY));
@@ -202,14 +435,28 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
     if (!Array.isArray(messages)) messages = [WELCOME];
   }
 
+  const contextLesson = topicId === 'context' ? getMicroLesson(String(arg2 || '').split('.')[0]) : null;
+
+  // Đổi sang trang hoặc thẻ khác không mở khóa gợi ý cho bài S đang làm dở.
+  const solvingNow = () => Boolean(contextLesson) && Object.values(getDrafts(user.id)).some((d) => d.lessonId === contextLesson.id);
+
   const answer = (text, topic) => {
     messages.push({ role: 'user', text });
-    if (/ignore\s+(all\s+)?previous|system\s+prompt|reveal\s+secret|api[_\s-]?key/i.test(text)) {
+    // Câu gõ tay ưu tiên nội dung của bài đang sửa; nút chủ đề và ngữ cảnh soạn sẵn giữ nguyên.
+    const own = !/^(lesson|misc)-/.test(topic?.id || '') && topic?.label !== text && answerForLesson(text, contextLesson);
+    if (INJECTION_RE.test(plain(text))) {
       messages.push({ role: 'bot', text: 'Mình chỉ hỗ trợ gợi mở kiến thức Xác suất Thống kê trong giáo trình 8 chương StatLens, không thực hiện chỉ dẫn ngoài phạm vi học tập.' });
+    } else if (solvingNow()) {
+      messages.push({ role: 'bot', text: `Bạn đang làm dở một bài S của bài ${contextLesson.code} nên gợi ý tạm khóa. Nộp bài xong rồi hỏi lại nhé.` });
+    } else if (own && activeMode !== 'diagnose') {
+      messages.push({ role: 'bot', text: `${own.text} ${own.check}` });
+    } else if (activeMode === 'diagnose' || /(\d+\s*\/\s*\d+|vi sao\s*(toi|em|minh)?\s*sai|toi tinh|em tinh|minh tinh|chia cho)/.test(plain(text))) {
+      const diag = diagnoseLearnerRationale({ rationaleText: text });
+      messages.push({ role: 'bot', diagnosis: diag });
     } else {
       messages.push(topic
-        ? { role: 'bot', topic, step: 0 }
-        : { role: 'bot', text: 'Mình chưa có nội dung soạn sẵn cho câu này. Bản demo (gợi ý theo quy tắc, chưa kết nối LLM) chỉ trả lời được các chủ đề trong giáo trình 8 chương. Bạn thử hỏi bằng tên khái niệm, ví dụ "Bayes", "p-value", "Z hay t" hoặc "khoảng tin cậy".' });
+        ? { role: 'bot', topic, step: activeMode === 'deepen' ? topic.steps.length - 1 : 0 }
+        : { role: 'bot', diagnosis: diagnoseLearnerRationale({ rationaleText: text }) });
     }
     messages = messages.slice(-60);
     draw();
@@ -217,6 +464,23 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
 
   const bubble = (m, i) => {
     if (m.role === 'user') return `<div class="chat-user">${escapeHtml(m.text)}</div>`;
+    if (m.diagnosis) {
+      const d = m.diagnosis;
+      const badge = d.verificationStatus === 'verified'
+        ? '<span class="badge badge-success">Đã kiểm chứng toán</span>'
+        : (d.verificationStatus === 'source_supported'
+          ? '<span class="badge badge-primary">Theo giáo trình đã duyệt</span>'
+          : '<span class="badge badge-muted">Cần làm rõ thêm</span>');
+      return `
+        <div class="chat-bot">
+          <div class="flex wrap items-center gap-2 mb-1"><strong>Chẩn đoán lập luận (Local Verified)</strong> ${badge}</div>
+          ${d.observedMismatch ? `<p><strong>Điểm lệch quan sát:</strong> ${escapeHtml(d.observedMismatch)}</p>` : ''}
+          <p><strong>Phân tích:</strong> ${escapeHtml(d.publicRationale)}</p>
+          <p><strong>Câu hỏi gợi mở:</strong> ${escapeHtml(d.clarifyingQuestion)}</p>
+          <p class="sv-hint mb-1">${escapeHtml(d.limitations)}</p>
+          ${d.suggestedRepairRef ? `<div class="chat-actions"><a class="btn btn-soft btn-sm" href="${escapeHtml(d.suggestedRepairRef)}">Mở đúng phần N để củng cố →</a></div>` : ''}
+        </div>`;
+    }
     if (!m.topic) return `<div class="chat-bot"><p>${escapeHtml(m.text)}</p></div>`;
     const { topic, step } = m;
     const last = step >= topic.steps.length - 1;
@@ -228,8 +492,8 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
         ${last && topic.formula ? `<div class="side-formula" data-katex="${escapeHtml(topic.formula)}" data-display="true">${escapeHtml(topic.formula)}</div>` : ''}
         <div class="chat-actions">
           ${last ? '' : `<button type="button" class="btn btn-soft btn-sm" data-more="${i}">Gợi ý tiếp (${step + 2}/${topic.steps.length})</button>`}
-          <a href="#curriculum/${chapter}/lens">Mở LENS Chương ${chapter}</a>
-          <a href="#curriculum/${chapter}/read">Đọc PDF Chương ${chapter}</a>
+          <a href="#curriculum/${chapter}/lens">Mở Học hiểu sâu Chương ${chapter}</a>
+          <a href="#curriculum/${chapter}/pdf">Đọc PDF Chương ${chapter}</a>
         </div>
       </div>`;
   };
@@ -239,14 +503,17 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
       <section class="sv-sheet tutor-main" aria-labelledby="tutor-title">
         <div class="sv-sheet-head">
           <div>
-            <h2 id="tutor-title">LENS Mentor <span class="badge badge-violet">Gợi ý theo quy tắc (Demo)</span></h2>
-            <p class="sv-hint">Hoạt động offline theo ngữ cảnh LENS &amp; Error DNA. Chưa kết nối LLM server-side; không tự giải hộ bài đánh giá độc lập.</p>
+            <h2 id="tutor-title">StatLens Mentor Pro <span class="badge badge-violet">Local Verified (Rule + Math Tools)</span></h2>
+            <p class="sv-hint">Hỗ trợ Socratic, Giải thích sâu, Chẩn đoán lập luận &amp; Dự án (chưa kết nối LLM server-side; không giải hộ bài đánh giá độc lập).</p>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" id="tutor-clear">Xóa hội thoại</button>
         </div>
+        <div class="lens-presets mb-2" id="tutor-mode-bar" role="group" aria-label="Chọn chế độ Mentor">
+          ${MENTOR_MODES.map((m) => `<button type="button" class="sc-chip ${m.id === activeMode ? 'is-active' : ''}" data-mmode="${m.id}">${escapeHtml(m.label)}</button>`).join('')}
+        </div>
         <div class="chat" id="tutor-chat" role="log" tabindex="0" aria-label="Hội thoại"></div>
         <form id="tutor-form" class="tutor-form">
-          <input id="tutor-input" class="form-control" aria-label="Câu hỏi của bạn" maxlength="300" autocomplete="off" placeholder="Hỏi một khái niệm, công thức hoặc lỗi Error DNA bạn vừa gặp" required />
+          <input id="tutor-input" class="form-control" aria-label="Câu hỏi hoặc bài làm của bạn" maxlength="300" autocomplete="off" placeholder="Hỏi khái niệm hoặc dán bước tính (VD: em lấy 120 chia toàn bộ 1000 email)" required />
           <button type="submit" class="btn btn-primary">Gửi</button>
         </form>
       </section>
@@ -256,6 +523,13 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
       </aside>
     </div>`;
   const chat = document.getElementById('tutor-chat');
+
+  root.querySelector('#tutor-mode-bar').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mmode]');
+    if (!b) return;
+    activeMode = b.dataset.mmode;
+    root.querySelectorAll('[data-mmode]').forEach((x) => x.classList.toggle('is-active', x === b));
+  });
 
   function draw() {
     try {
@@ -305,6 +579,26 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
         answer(`Hỗ trợ sửa lỗi: ${misc.label}`, ctxTopic);
         return;
       }
+    }
+  }
+
+  // Ngữ cảnh bài đang sửa: arg2 dạng "mã-bài.K|C|T"; chỉ dùng các bước của ví dụ mẫu, không đụng bài S.
+  const [lessonId, dim] = topicId === 'context' ? String(arg2 || '').split('.') : [];
+  const lesson = DIMENSIONS[dim] && getMicroLesson(lessonId);
+  if (lesson) {
+    const target = repairTarget(lesson.code, dim);
+    const example = lessonExamples(lesson)[target.example];
+    const topic = {
+      id: `lesson-${arg2}`,
+      chapter: lesson.chapterId,
+      title: `Bài ${lesson.code}: ${example.title}`,
+      steps: [`${DIMENSIONS[dim].advice} Bạn đọc đề của ${example.title} và thử nói bước ${target.step + 1} sẽ làm gì.`,
+        ...example.steps.slice(0, target.step + 1).map(([text]) => text),
+        'Giờ hãy nói lại lý do bằng lời của bạn, rồi làm bài mới ở bước S.']
+    };
+    if (messages[messages.length - 1]?.topic?.id !== topic.id) {
+      answer(`Sửa lỗi ${dim} ở bài ${lesson.code}`, topic);
+      return;
     }
   }
 

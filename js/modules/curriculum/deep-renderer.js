@@ -6,18 +6,29 @@
 
 import {
   resolvePath, getStudentProgress, recordLensVisit, recordLensStep,
-  recordItemExposure, getItemExposure, recordLensAttempt, setLastMicroLesson
+  recordItemExposure, assignReview, getDrafts, saveDraft,
+  recordSelfCheck, getItemExposure, recordLensAttempt, setLastMicroLesson
 } from '../../api.js';
 import { escapeHtml, renderKatexIn, optionOrder } from '../../main.js';
-import {
-  permutations, combinations, multinomialPartition, computeConditionalTable,
-  simulateWeightedTrials, computeDiscreteExpectationVariance, hypergeometricPMF,
-  computeProportionCI, computeSampleSize, computeSimpleOLS
-} from '../lens-math.js';
 import { getMisconception } from '../lens-content.js';
-import { mountBayesLab } from '../lens-renderer.js';
-import { computeConfidenceInterval, computeHypothesisTest } from '../calculator.js';
-import { simulateCLT, computeTwoProportionZTest } from '../lens-math.js';
+import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
+import { mountNExamples, extraExample, outcomesHtml, pairName } from './n-stage.js';
+import { mountMechanism } from './mechanisms/index.js';
+import { mountAnchorLab } from './anchor-lab.js';
+import { runCase, caseSteps } from './cases/index.js';
+import { drawFigure, mountExample } from '../visual-lens/examples.js';
+import { mountTools, createTabs } from './workspace.js';
+import { engineFor, mountAdaptive } from '../adaptive/panel.js';
+import { isAuthored } from '../adaptive/catalog.js';
+import { mountLayoutTools } from './focus-mode.js';
+import DEEP from './n-deep.js';
+import { DRILLS } from './drills.js';
+import { lessonOfObjective } from './registry.js';
+import { pickReview, reviewPool, reviewIdFor, reviewAttemptId } from './review.js';
+import { DIMENSIONS, rubricOf, failedDimensions, repairTarget, pendingRepair } from './s-rubric.js';
+import { OUTCOMES } from './v10-atlas.js';
+import { conceptHtml, applyHtml, mountFormula, mountRecall } from '../visual-lens/roles.js';
+import { parseNumericAnswer } from '../visual-lens/core.js';
 
 const STEPS = [
   { key: 'L', short: 'Xác định', full: 'L · Locate — Tình huống & Dự đoán' },
@@ -26,562 +37,130 @@ const STEPS = [
   { key: 'S', short: 'Vận dụng', full: 'S · Solve — Giải & Chuyển giao độc lập' }
 ];
 
-/**
- * Parse câu trả lời số của người học: hỗ trợ dấu phẩy thập phân tiếng Việt ("0,14"),
- * phân số ("1/6"), và ký hiệu phần trăm ("14%" -> 14 nếu expectedAsPercent, hoặc 0.14 nếu chuẩn hóa).
- */
-export function parseNumericAnswer(raw, { expectPercent = false } = {}) {
-  if (raw == null) return null;
-  const cleaned = String(raw).trim().replace(/\s+/g, '').replace(/−/g, '-').replace(/,/g, '.');
-  if (!cleaned) return null;
-  const hasPct = cleaned.endsWith('%');
-  const core = hasPct ? cleaned.slice(0, -1) : cleaned;
-  let val = NaN;
-  if (/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(core)) {
-    const [num, den] = core.split('/').map(Number);
-    if (den !== 0) val = num / den;
-  } else if (/^-?\d+(\.\d+)?$/.test(core)) {
-    val = Number(core);
-  }
-  if (!Number.isFinite(val)) return null;
-  if (hasPct && !expectPercent) return val / 100;
-  return val;
-}
+export { parseNumericAnswer };
 
-const fmtNum = (v, d = 3) => (Number.isFinite(v) ? Number(v.toFixed(d)).toLocaleString('vi-VN', { maximumFractionDigits: d }).replace('-', '−') : '—');
-const fmtPct = (p, d = 2) => (Number.isFinite(p) ? (p * 100).toFixed(d).replace('.', ',') + '%' : 'Không xác định');
+/** Bản nháp hình tương tác theo từng người học và bài (chỉ trong phiên trình duyệt). */
+const draftKey = (userId, lessonId) => `statlens_vl_draft:${userId || 'guest'}:${lessonId}`;
+const readDraft = (key) => {
+  try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; }
+};
+const writeDraft = (key, value) => {
+  try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* bộ nhớ phiên bị chặn: bỏ qua bản nháp */ }
+};
 
-/* ---------- Interactive Widgets Registry ---------- */
-
-function mountEventTree(host, preset) {
-  if (preset?.mode === 'partition-email') {
-    host.innerHTML = `
-      <div class="lens-widget">
-        <h4>Sơ đồ cây phân hoạch 2 nguồn email (1.000 email giả lập)</h4>
-        <div class="table-wrap mt-2">
-          <table class="data-table font-mono">
-            <thead><tr><th>Nguồn (Phân hoạch)</th><th>Số email</th><th>Tỷ lệ cảnh báo</th><th>Số bị cảnh báo</th><th>Đóng góp vào tổng cảnh báo</th></tr></thead>
-            <tbody>
-              <tr><td>Nội bộ (40%)</td><td>400</td><td>2%</td><td><strong>8</strong></td><td>8 / 68 ≈ 11,76%</td></tr>
-              <tr><td>Bên ngoài (60%)</td><td>600</td><td>10%</td><td><strong>60</strong></td><td>60 / 68 ≈ <strong>88,24%</strong></td></tr>
-              <tr><td><strong>Tổng cộng</strong></td><td><strong>1.000</strong></td><td><strong>6,8%</strong></td><td><strong>68</strong></td><td><strong>100%</strong></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>`;
-    return;
-  }
-
-  // Default: coin-die 2-stage tree
-  const leaves = [
-    { id: 'SS', branch: 'Sấp (1/2) → Sấp (1/2)', p: '1/4 (25,00%)', val: 0.25, target: false },
-    { id: 'SN', branch: 'Sấp (1/2) → Ngửa (1/2)', p: '1/4 (25,00%)', val: 0.25, target: false },
-    ...([1, 2, 3, 4, 5, 6].map((d) => ({
-      id: `N${d}`, branch: `Ngửa (1/2) → Mặt ${d} (1/6)`, p: '1/12 (8,33%)', val: 1 / 12, target: d >= 5
-    })))
-  ];
-  host.innerHTML = `
-    <div class="lens-widget">
-      <div class="lens-widget-head">
-        <div>
-          <h4>Sơ đồ cây không gian mẫu Ω (8 kết quả KHÔNG đồng khả năng)</h4>
-          <p class="sv-hint">Bấm chọn từng lá để cộng xác suất biến cố tùy ý; hai lá N5, N6 được đánh dấu sẵn.</p>
-        </div>
-        <button type="button" class="btn btn-secondary btn-sm" id="tree-sim-btn">Mô phỏng 1.000 lượt (seed 2026)</button>
-      </div>
-      <div class="tree-leaves" role="group" aria-label="Chọn các kết quả cơ bản trong Ω">
-        ${leaves.map((l) => `
-          <button type="button" class="sc-chip ${l.target ? 'is-active' : ''}" data-leaf="${l.id}" data-val="${l.val}" aria-pressed="${l.target}">
-            <strong>${l.id}</strong> · ${l.p}
-          </button>`).join('')}
-      </div>
-      <div class="lens-callout-box mt-3" id="tree-sum" aria-live="polite"></div>
-      <p class="sv-hint mt-2" id="tree-sim-out" aria-live="polite"></p>
-    </div>`;
-
-  const updateSum = () => {
-    const picked = [...host.querySelectorAll('[data-leaf].is-active')];
-    const sum = picked.reduce((s, b) => s + Number(b.dataset.val), 0);
-    host.querySelector('#tree-sum').innerHTML = `
-      <strong>Biến cố đang chọn (${picked.length}/8 lá):</strong> {${picked.map((b) => b.dataset.leaf).join(', ') || '∅'}}
-      → Tổng xác suất theo trọng số = <strong class="font-mono">${fmtPct(sum, 2)}</strong>
-      <span class="sv-hint">(khác công thức đếm đều ${picked.length}/8 = ${fmtPct(picked.length / 8, 2)}!)</span>`;
-  };
-  host.querySelectorAll('[data-leaf]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const on = !btn.classList.contains('is-active');
-      btn.classList.toggle('is-active', on);
-      btn.setAttribute('aria-pressed', String(on));
-      updateSum();
-    });
+function mountVisualStage(host, lesson, { user, savedParams, onObservation }) {
+  const key = draftKey(user?.id, lesson.id);
+  createVisualWidget(host, VISUAL_SPECS[lesson.id], {
+    initial: savedParams,
+    draft: readDraft(key),
+    onDraft: (draft) => writeDraft(key, draft),
+    onObservation
   });
-  host.querySelector('#tree-sim-btn').addEventListener('click', () => {
-    const sim = simulateWeightedTrials(leaves.map((l) => ({ label: l.id, weight: l.val })), 1000, 2026);
-    const n56 = sim.outcomes.filter((o) => o.label === 'N5' || o.label === 'N6').reduce((s, o) => s + o.count, 0);
-    host.querySelector('#tree-sim-out').textContent = `Mô phỏng 1.000 lượt (seed 2026): biến cố {N5, N6} xuất hiện ${n56}/1.000 lần (${(n56 / 10).toFixed(1)}%), bám sát xác suất lý thuyết 1/6 ≈ 16,67%.`;
-  });
-  updateSum();
+  if (!lesson.explore.toolHref) return;
+  host.insertAdjacentHTML('beforeend', `<p class="mt-2"><a class="btn btn-secondary btn-sm" href="${escapeHtml(resolvePath(lesson.explore.toolHref))}">${escapeHtml(lesson.explore.toolLabel || 'Mở công cụ thực hành')} →</a></p>`);
 }
 
-function mountConditionalTable(host, preset) {
-  const state = {
-    total: preset?.total ?? 1000,
-    countA: preset?.countA ?? 200,
-    countB: preset?.countB ?? 150,
-    joint: preset?.joint ?? 120,
-    highlight: preset?.focusMode === 'conditional' ? 'B' : 'none'
-  };
-
-  host.innerHTML = `
-    <div class="lens-widget">
-      <div class="lens-widget-head">
-        <div>
-          <h4>Bảng tần số 2×2 tương tác (N = ${state.total})</h4>
-          <p class="sv-hint">Kéo số phần tử giao A ∩ B trong miền hợp lệ để quan sát Hợp, Điều kiện và tính Độc lập.</p>
-        </div>
-        <div class="lens-presets" role="group" aria-label="Tô sáng điều kiện">
-          <button type="button" class="btn btn-secondary btn-sm" data-hl="none">Toàn bộ Ω</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-hl="B">Thu hẹp: Biết B</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-hl="A">Thu hẹp: Biết A</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-hl="zeroB">Thử B = 0</button>
-        </div>
-      </div>
-      <div class="param mb-3">
-        <div class="control-label"><label for="ct-joint">Số phần tử giao |A ∩ B|</label><output id="ct-joint-out" class="font-mono"></output></div>
-        <input type="range" class="slider" id="ct-joint" min="0" max="${Math.min(state.countA, state.countB)}" step="5" value="${state.joint}" />
-      </div>
-      <div class="table-wrap" id="ct-table"></div>
-      <dl class="facts mt-3" id="ct-facts" aria-live="polite"></dl>
-    </div>`;
-
-  const slider = host.querySelector('#ct-joint');
-  const draw = () => {
-    const minJ = Math.max(0, state.countA + state.countB - state.total);
-    const maxJ = Math.min(state.countA, state.countB);
-    slider.min = minJ;
-    slider.max = maxJ;
-    state.joint = Math.max(minJ, Math.min(maxJ, state.joint));
-    slider.value = state.joint;
-    host.querySelector('#ct-joint-out').textContent = `${state.joint} (miền hợp lệ [${minJ}; ${maxJ}])`;
-
-    const r = computeConditionalTable(state);
-    const hlB = state.highlight === 'B' ? 'is-hl' : '';
-    const hlA = state.highlight === 'A' ? 'is-hl' : '';
-    host.querySelector('#ct-table').innerHTML = `
-      <table class="data-table font-mono">
-        <thead><tr><th>Biến cố</th><th class="${hlB}">B</th><th>Bᶜ</th><th>Tổng hàng</th></tr></thead>
-        <tbody>
-          <tr class="${hlA}"><td><strong>A</strong></td><td class="${hlB}"><strong>${r.joint}</strong></td><td>${r.aOnly}</td><td>${r.countA}</td></tr>
-          <tr><td><strong>Aᶜ</strong></td><td class="${hlB}">${r.bOnly}</td><td>${r.neither}</td><td>${r.total - r.countA}</td></tr>
-          <tr><td><strong>Tổng cột</strong></td><td class="${hlB}"><strong>${r.countB}</strong></td><td>${r.total - r.countB}</td><td>${r.total}</td></tr>
-        </tbody>
-      </table>`;
-    host.querySelector('#ct-facts').innerHTML = [
-      ['Hợp P(A ∪ B)', `${r.union}/${r.total} (${fmtPct(r.pUnion)})`],
-      ['Đúng một |A △ B|', `${r.exactlyOne}/${r.total}`],
-      ['P(A | B) = |A∩B|/|B|', r.pAGivenB === null ? 'Không xác định (|B|=0)' : `${r.joint}/${r.countB} = ${fmtPct(r.pAGivenB)}`],
-      ['P(B | A) = |A∩B|/|A|', r.pBGivenA === null ? 'Không xác định (|A|=0)' : `${r.joint}/${r.countA} = ${fmtPct(r.pBGivenA)}`],
-      ['Quan hệ A & B', r.countB === 0 || r.countA === 0
-        ? 'Xung khắc đồng thời Độc lập (P = 0; điều kiện chia cho 0 không xác định)'
-        : (r.mutuallyExclusive ? 'Xung khắc (A∩B = ∅) — KHÔNG độc lập vì P(A), P(B) > 0' : (r.independent ? 'ĐỘC LẬP (P(AB)=P(A)P(B))' : 'Phụ thuộc'))]
-    ].map(([k, v]) => `<div><dt>${k}</dt><dd class="font-mono">${v}</dd></div>`).join('');
-  };
-
-  slider.addEventListener('input', (e) => { state.joint = Number(e.target.value); draw(); });
-  host.querySelectorAll('[data-hl]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const m = b.dataset.hl;
-      if (m === 'zeroB') {
-        state.countB = 0;
-        state.joint = 0;
-        state.highlight = 'B';
-      } else {
-        state.countB = preset?.countB ?? 150;
-        state.highlight = m;
-      }
-      draw();
-    });
-  });
-  draw();
-}
-
-function mountCountingLab(host, preset) {
-  const state = { n: preset?.n ?? 5, k: preset?.k ?? 3, ordered: false, repeat: false };
-  host.innerHTML = `
-    <div class="lens-widget">
-      <h4>Cây quyết định quy tắc đếm tương tác</h4>
-      <div class="ab-inputs mt-2">
-        <label>Tổng phần tử n <input type="number" id="cnt-n" class="form-control font-mono" value="${state.n}" min="0" max="15" /></label>
-        <label>Số chọn k <input type="number" id="cnt-k" class="form-control font-mono" value="${state.k}" min="0" max="15" /></label>
-        <label class="switch mt-4"><input type="checkbox" id="cnt-ord" /> Có tính thứ tự?</label>
-        <label class="switch mt-4"><input type="checkbox" id="cnt-rep" /> Cho phép lặp?</label>
-      </div>
-      <div class="lens-callout-box mt-3" id="cnt-out" aria-live="polite"></div>
-    </div>`;
-
-  const draw = () => {
-    const n = Math.max(0, Math.min(15, parseInt(host.querySelector('#cnt-n').value, 10) || 0));
-    const k = Math.max(0, Math.min(15, parseInt(host.querySelector('#cnt-k').value, 10) || 0));
-    const ord = host.querySelector('#cnt-ord').checked;
-    const rep = host.querySelector('#cnt-rep').checked;
-    let formula = '';
-    let val = 0;
-    if (ord && rep) { formula = `n^k = ${n}^${k}`; val = Math.pow(n, k); }
-    else if (ord && !rep) { formula = `Chỉnh hợp A(${n}, ${k})`; val = permutations(n, k); }
-    else if (!ord && !rep) { formula = `Tổ hợp C(${n}, ${k})`; val = combinations(n, k); }
-    else { formula = `Tổ hợp lặp C(${n + k - 1}, ${k}) (mở rộng)`; val = n > 0 ? combinations(n + k - 1, k) : 0; }
-    const part = n === 5 ? ` · Phân hoạch có nhãn (2,2,1): 5!/(2!2!1!) = ${multinomialPartition(5, [2, 2, 1])}` : '';
-    host.querySelector('#cnt-out').innerHTML = `<strong>${formula} = <span class="font-mono">${val.toLocaleString('vi-VN')}</span></strong>${part}`;
-  };
-  ['#cnt-n', '#cnt-k', '#cnt-ord', '#cnt-rep'].forEach((s) => host.querySelector(s).addEventListener('input', draw));
-  draw();
-}
-
-function mountWeightedTrials(host, preset) {
-  let trials = preset?.trials ?? 600;
-  let seed = preset?.seed ?? 2026;
-  const outcomes = [
-    { label: '1', weight: 1 }, { label: '2', weight: 2 }, { label: '3', weight: 1 },
-    { label: '4', weight: 2 }, { label: '5', weight: 1 }, { label: '6', weight: 2 }
-  ];
-  host.innerHTML = `
-    <div class="lens-widget">
-      <div class="lens-widget-head">
-        <div><h4>Mô phỏng xúc xắc lệch (chẵn nặng gấp đôi lẻ)</h4><p class="sv-hint">Lý thuyết P(X &lt; 4) = 4/9 ≈ 44,44%.</p></div>
-        <div class="lens-presets">
-          ${[60, 600, 6000].map((t) => `<button type="button" class="sc-chip ${t === trials ? 'is-active' : ''}" data-wt="${t}">${t} lượt</button>`).join('')}
-          <button type="button" class="btn btn-secondary btn-sm" id="wt-seed">Đổi seed</button>
-        </div>
-      </div>
-      <div id="wt-out" aria-live="polite"></div>
-    </div>`;
-  const draw = () => {
-    const sim = simulateWeightedTrials(outcomes, trials, seed);
-    const lt4 = sim.outcomes.slice(0, 3).reduce((s, o) => s + o.count, 0);
-    host.querySelector('#wt-out').innerHTML = `
-      <dl class="facts">
-        <div><dt>Tần suất quan sát (X &lt; 4)</dt><dd class="font-mono">${lt4}/${sim.trials} = ${fmtPct(lt4 / sim.trials)}</dd></div>
-        <div><dt>Xác suất lý thuyết (4/9)</dt><dd class="font-mono">44,44%</dd></div>
-        <div><dt>Seed tái lập</dt><dd class="font-mono">${sim.seed}</dd></div>
-      </dl>`;
-  };
-  host.querySelectorAll('[data-wt]').forEach((b) => b.addEventListener('click', () => {
-    trials = Number(b.dataset.wt);
-    host.querySelectorAll('[data-wt]').forEach((x) => x.classList.toggle('is-active', x === b));
-    draw();
+export function gradeConstructed(item, values) {
+  return item.fields.map((field, i) => ({
+    field,
+    ok: field.options ? values[i] === field.answer : Math.abs(values[i] - field.answer) <= field.tolerance + 1e-9
   }));
-  host.querySelector('#wt-seed').addEventListener('click', () => { seed += 73; draw(); });
-  draw();
 }
 
-function mountHypergeomLab(host, preset) {
-  host.innerHTML = `
-    <div class="lens-widget">
-      <h4>Máy tính Siêu bội H(N, K, n) so với Nhị thức</h4>
-      <div class="ab-inputs mt-2">
-        <label>Tổng thể N <input type="number" id="hg-N" class="form-control font-mono" value="${preset?.N ?? 12}" min="1" max="500" /></label>
-        <label>Số đặc biệt K <input type="number" id="hg-K" class="form-control font-mono" value="${preset?.K ?? 3}" min="0" max="500" /></label>
-        <label>Cỡ mẫu n <input type="number" id="hg-n" class="form-control font-mono" value="${preset?.n ?? 4}" min="1" max="100" /></label>
-        <label>Giá trị k <input type="number" id="hg-k" class="form-control font-mono" value="${preset?.k ?? 2}" min="0" max="100" /></label>
-      </div>
-      <div id="hg-out" class="mt-3" aria-live="polite"></div>
+/**
+ * Các lớp câu hỏi của một đề; lớp sau chỉ vào DOM khi lớp trước đã chốt, vì câu sau hay nhắc lại kết quả câu trước.
+ * Thứ tự: phần tính → câu kết luận của đề → câu dựa trên kết luận đó (`after`) → câu vì sao và vận dụng (C, T).
+ */
+const layerOf = (f) => (!f.options ? 0 : /^(rb|s1|rv)[CT]$/.test(f.id) ? 3 : f.after ? 2 : 1);
+export const formPhases = (item) => [0, 1, 2, 3].map((layer) => item.fields.filter((f) => layerOf(f) === layer)).filter((group) => group.length);
+
+/** Câu ở E, N và S1 dựa trên case đã giải sẵn trong bài, nên đúng cũng chỉ là củng cố, không phải làm độc lập. */
+export const practiceFlags = (item, mode) => (item.isTransfer || mode === 'exam' ? [] : ['practice-context']);
+
+const isShare = (label) => /^(P\(|F\(|p̂|p-value|R²|Precision|Accuracy)|xác suất|tỷ lệ/i.test(label);
+
+/** Câu nhắc khi đơn vị hoặc dấu phân cách chưa rõ; chỉ nói về cách viết, không nói đúng hay sai. Rỗng = chấm được. */
+export function inputProblem(raw, value, { label = '', answer }) {
+  const text = String(raw).trim();
+  if (Math.abs(answer) >= 1000 && /^-?[1-9]\d{0,2}[.,]\d{3}$/.test(text)) {
+    return `Cách viết này có thể đọc là ${String(value).replace('.', ',')} hoặc ${text.replace(/[.,]/, '')}. Hãy viết lại, không dùng dấu phân cách hàng nghìn.`;
+  }
+  if (text.endsWith('%') && Math.abs(answer) > 1) return 'Ô này không nhận dấu %. Hãy nhập một số.';
+  if (isShare(label) && answer >= 0 && answer <= 1 && (value < 0 || value > 1)) return 'Đại lượng này nằm trong khoảng từ 0 đến 1. Nếu bạn nghĩ theo phần trăm, hãy thêm dấu %.';
+  return '';
+}
+
+function fieldRows(item, fields) {
+  const uid = escapeHtml(item.id);
+  return fields.map((f) => f.options?.some((o) => o.length > 28) ? `<fieldset class="lens-built-row is-wide">
+      <legend>${escapeHtml(f.label)}</legend>
+      ${f.options.map((o) => `<label class="lens-radio"><input type="radio" name="${f.id}" value="${escapeHtml(o)}"> <span>${escapeHtml(o)}</span></label>`).join('')}
+    </fieldset>` : `<div class="lens-built-row">
+      <label for="${uid}-${f.id}">${escapeHtml(f.label)}</label>
+      ${f.options
+        ? `<select id="${uid}-${f.id}" name="${f.id}" class="form-control"><option value="">— Chọn —</option>${f.options.map((o) => `<option>${escapeHtml(o)}</option>`).join('')}</select>`
+        : `<input id="${uid}-${f.id}" name="${f.id}" type="text" inputmode="decimal" autocomplete="off" class="form-control font-mono">`}
+    </div>`).join('');
+}
+
+const reasonRow = (uid) => `<div class="lens-built-row is-wide">
+      <label for="${uid}-reason">Giải thích cách làm: nhóm nào, công thức nào, kết quả nghĩa là gì <span class="sv-hint">(không chấm tự động)</span></label>
+      <textarea id="${uid}-reason" name="reason" rows="3" class="form-control"></textarea>
     </div>`;
-  const draw = () => {
-    const out = host.querySelector('#hg-out');
-    try {
-      const N = parseInt(host.querySelector('#hg-N').value, 10);
-      const K = parseInt(host.querySelector('#hg-K').value, 10);
-      const n = parseInt(host.querySelector('#hg-n').value, 10);
-      const k = parseInt(host.querySelector('#hg-k').value, 10);
-      const pHyp = hypergeometricPMF(k, N, K, n);
-      const pBin = combinations(n, k) * Math.pow(K / N, k) * Math.pow(1 - K / N, n - k);
-      out.innerHTML = `
-        <dl class="facts">
-          <div><dt>Siêu bội P(X = ${k})</dt><dd class="font-mono">${fmtPct(pHyp, 2)} (${pHyp.toFixed(5)})</dd></div>
-          <div><dt>Nhị thức xấp xỉ (p = K/N)</dt><dd class="font-mono">${fmtPct(pBin, 2)}</dd></div>
-          <div><dt>Tỷ lệ lấy mẫu n/N</dt><dd class="font-mono">${fmtPct(n / N, 1)}</dd></div>
-        </dl>`;
-    } catch (err) {
-      out.innerHTML = `<p class="form-error">${escapeHtml(err.message)}</p>`;
-    }
-  };
-  ['#hg-N', '#hg-K', '#hg-n', '#hg-k'].forEach((s) => host.querySelector(s).addEventListener('input', draw));
-  draw();
+
+/** Các lớp đã mở (0..at) cùng dòng báo còn gì phía sau. */
+function layersHtml(item, at) {
+  const phases = formPhases(item);
+  const left = phases.slice(at + 1).flat().length;
+  return `${phases.slice(0, at + 1).map((group) => fieldRows(item, group)).join('')}
+    ${left ? `<p class="sv-hint is-wide m-0">Chốt phần này để mở ${left} câu tiếp theo. Sau khi chốt, phần đã làm không sửa được nữa.</p>` : reasonRow(escapeHtml(item.id))}`;
 }
 
-function mountProportionCILab(host, preset) {
-  host.innerHTML = `
-    <div class="lens-widget">
-      <h4>KTC Tỷ lệ Wald &amp; Kiểm tra điều kiện xấp xỉ chuẩn</h4>
-      <div class="ab-inputs mt-2">
-        <label>Số thành công x <input type="number" id="pc-x" class="form-control font-mono" value="${preset?.x ?? 70}" min="0" /></label>
-        <label>Cỡ mẫu n <input type="number" id="pc-n" class="form-control font-mono" value="${preset?.n ?? 100}" min="1" /></label>
-        <label>Độ tin cậy <select id="pc-c" class="form-control"><option value="0.90">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select></label>
-      </div>
-      <div id="pc-out" class="mt-3" aria-live="polite"></div>
-    </div>`;
-  const draw = () => {
-    const out = host.querySelector('#pc-out');
-    try {
-      const r = computeProportionCI({
-        x: parseInt(host.querySelector('#pc-x').value, 10),
-        n: parseInt(host.querySelector('#pc-n').value, 10),
-        confidence: parseFloat(host.querySelector('#pc-c').value)
-      });
-      out.innerHTML = `
-        <dl class="facts">
-          <div><dt>Tỷ lệ mẫu p̂</dt><dd class="font-mono">${fmtPct(r.pHat, 2)}</dd></div>
-          <div><dt>Sai số chuẩn SE</dt><dd class="font-mono">${r.se.toFixed(4)}</dd></div>
-          <div><dt>KTC Wald</dt><dd class="font-mono">[${fmtPct(r.lower, 2)}; ${fmtPct(r.upper, 2)}]</dd></div>
-        </dl>
-        ${!r.adequateNormalApprox ? '<p class="form-error mt-2">Cảnh báo: x < 5 hoặc n − x < 5 — xấp xỉ chuẩn Wald không đáng tin (đặc biệt tại biên 0 hoặc n).</p>' : ''}`;
-    } catch (err) {
-      out.innerHTML = `<p class="form-error">${escapeHtml(err.message)}</p>`;
-    }
-  };
-  ['#pc-x', '#pc-n', '#pc-c'].forEach((s) => host.querySelector(s).addEventListener('input', draw));
-  draw();
-}
+const submitLabel = (item, at, held) => {
+  const phases = formPhases(item);
+  return at === phases.length - 1 ? (held ? 'Ghi câu trả lời' : 'Nộp lời giải') : phases[at][0].options ? 'Chốt câu trả lời' : 'Chốt phần tính';
+};
 
-function mountSampleSizeLab(host, preset) {
-  host.innerHTML = `
-    <div class="lens-widget">
-      <h4>Máy tính cỡ mẫu tối thiểu (luôn làm tròn lên ⌈n⌉)</h4>
-      <div class="ab-inputs mt-2">
-        <label>Sai số biên e <input type="number" id="ss-e" class="form-control font-mono" value="${preset?.margin ?? 2}" step="any" min="0.001" /></label>
-        <label>σ (để trống nếu tính tỷ lệ) <input type="number" id="ss-s" class="form-control font-mono" value="${preset?.sigma ?? 12}" step="any" /></label>
-        <label>Tỷ lệ p (khi σ trống) <input type="number" id="ss-p" class="form-control font-mono" value="0.5" step="0.05" min="0.01" max="0.99" /></label>
-      </div>
-      <div id="ss-out" class="mt-3" aria-live="polite"></div>
-    </div>`;
-  const draw = () => {
-    const out = host.querySelector('#ss-out');
-    try {
-      const sRaw = host.querySelector('#ss-s').value.trim();
-      const r = computeSampleSize({
-        margin: parseFloat(host.querySelector('#ss-e').value),
-        sigma: sRaw ? parseFloat(sRaw) : null,
-        p: parseFloat(host.querySelector('#ss-p').value),
-        confidence: 0.95
-      });
-      out.innerHTML = `<div class="lens-callout-box">Cỡ mẫu lý thuyết: <span class="font-mono">${r.raw.toFixed(2)}</span> → <strong>Cỡ mẫu tối thiểu n = <span class="font-mono">${r.n}</span></strong> (95%, z* ≈ ${r.z.toFixed(3)}).</div>`;
-    } catch (err) {
-      out.innerHTML = `<p class="form-error">${escapeHtml(err.message)}</p>`;
-    }
-  };
-  ['#ss-e', '#ss-s', '#ss-p'].forEach((s) => host.querySelector(s).addEventListener('input', draw));
-  draw();
-}
-
-function mountSimpleWidget(host, lesson, db) {
-  const w = lesson.explore.widget;
-  const preset = lesson.explore.preset || {};
-  if (w === 'event-tree') return mountEventTree(host, preset);
-  if (w === 'conditional-table' || w === 'independence-table') return mountConditionalTable(host, preset);
-  if (w === 'counting-lab') return mountCountingLab(host, preset);
-  if (w === 'weighted-trials') return mountWeightedTrials(host, preset);
-  if (w === 'bayes-lab') return mountBayesLab(host, preset);
-  if (w === 'hypergeom-lab') return mountHypergeomLab(host, preset);
-  if (w === 'proportion-ci-lab') return mountProportionCILab(host, preset);
-  if (w === 'sample-size-lab') return mountSampleSizeLab(host, preset);
-
-  if (w === 'pmf-explorer') {
-    const pairs = preset.pairs || [];
-    const st = computeDiscreteExpectationVariance(pairs);
-    let cum = 0;
-    host.innerHTML = `
-      <div class="lens-widget">
-        <h4>Bảng PMF &amp; CDF bậc thang</h4>
-        <div class="table-wrap mt-2">
-          <table class="data-table font-mono">
-            <thead><tr><th>x</th><th>PMF p(x)</th><th>CDF F(x) = P(X ≤ x)</th></tr></thead>
-            <tbody>${pairs.map((pt) => { cum += pt.p; return `<tr><td>${pt.x}</td><td>${pt.p.toFixed(2)}</td><td>${cum.toFixed(2)}</td></tr>`; }).join('')}</tbody>
-          </table>
-        </div>
-        <p class="sv-hint mt-2">Tổng PMF = 1,00 · E(X) = ${fmtNum(st.mean, 2)} · Var(X) = ${fmtNum(st.variance, 2)}</p>
-      </div>`;
-    return;
-  }
-
-  if (w === 'pdf-area-mini') {
-    host.innerHTML = `
-      <div class="lens-widget">
-        <h4>Diện tích xác suất dưới hàm mật độ f(x) = 2x trên [0, 1]</h4>
-        <div class="ab-inputs mt-2">
-          <label>Cận dưới a <input type="number" id="pdf-a" class="form-control font-mono" value="${preset.a ?? 0.25}" min="0" max="1" step="0.05" /></label>
-          <label>Cận trên b <input type="number" id="pdf-b" class="form-control font-mono" value="${preset.b ?? 0.75}" min="0" max="1" step="0.05" /></label>
-        </div>
-        <div id="pdf-area-out" class="lens-callout-box mt-3" aria-live="polite"></div>
-      </div>`;
-    const draw = () => {
-      const a = Math.max(0, Math.min(1, parseFloat(host.querySelector('#pdf-a').value) || 0));
-      const b = Math.max(0, Math.min(1, parseFloat(host.querySelector('#pdf-b').value) || 0));
-      const area = b >= a ? (b * b - a * a) : 0;
-      host.querySelector('#pdf-area-out').innerHTML = b < a
-        ? '<span class="form-error">Cận a phải ≤ cận b.</span>'
-        : `P(${a.toFixed(2)} ≤ X ≤ ${b.toFixed(2)}) = F(${b.toFixed(2)}) − F(${a.toFixed(2)}) = <strong class="font-mono">${area.toFixed(4)} (${fmtPct(area)})</strong> · Chú ý P(X = ${b.toFixed(2)}) = 0.`;
-    };
-    ['#pdf-a', '#pdf-b'].forEach((s) => host.querySelector(s).addEventListener('input', draw));
-    draw();
-    return;
-  }
-
-  if (w === 'joint-table') {
-    const { p00, p01, p10, p11 } = preset;
-    const px0 = p00 + p01; const px1 = p10 + p11;
-    const py0 = p00 + p10; const py1 = p01 + p11;
-    const indep = Math.abs(p11 - px1 * py1) < 1e-6;
-    host.innerHTML = `
-      <div class="lens-widget">
-        <h4>Bảng phân phối đồng thời &amp; Biên duyên</h4>
-        <div class="table-wrap mt-2">
-          <table class="data-table font-mono">
-            <thead><tr><th>X \\ Y</th><th>Y = 0</th><th>Y = 1</th><th>Biên p_X</th></tr></thead>
-            <tbody>
-              <tr><td><strong>X = 0</strong></td><td>${p00}</td><td>${p01}</td><td><strong>${px0.toFixed(2)}</strong></td></tr>
-              <tr><td><strong>X = 1</strong></td><td>${p10}</td><td>${p11}</td><td><strong>${px1.toFixed(2)}</strong></td></tr>
-              <tr><td><strong>Biên p_Y</strong></td><td><strong>${py0.toFixed(2)}</strong></td><td><strong>${py1.toFixed(2)}</strong></td><td>1,00</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="sv-hint mt-2">Kiểm tra độc lập tại (1,1): p₁₁ = ${p11} vs p_X(1)·p_Y(1) = ${(px1 * py1).toFixed(2)} → <strong>${indep ? 'Độc lập' : 'Phụ thuộc'}</strong>.</p>
-      </div>`;
-    return;
-  }
-
-  if (w === 'expectation-balance') {
-    const sx = computeDiscreteExpectationVariance(preset.x);
-    const sy = computeDiscreteExpectationVariance(preset.y);
-    host.innerHTML = `
-      <div class="lens-widget">
-        <h4>So sánh 2 phân bố cùng trung bình nhưng khác phương sai</h4>
-        <dl class="facts mt-2">
-          <div><dt>Phương án X</dt><dd class="font-mono">E = ${fmtNum(sx.mean, 1)} · Var = ${fmtNum(sx.variance, 1)} · SD = ${fmtNum(sx.sd, 2)}</dd></div>
-          <div><dt>Phương án Y</dt><dd class="font-mono">E = ${fmtNum(sy.mean, 1)} · Var = ${fmtNum(sy.variance, 1)} · SD = ${fmtNum(sy.sd, 2)}</dd></div>
-        </dl>
-      </div>`;
-    return;
-  }
-
-  if (w === 'clt-lab') {
-    let n = preset.n ?? 5; let trials = preset.trials ?? 400; let seed = preset.seed ?? 2026;
-    host.innerHTML = `
-      <div class="lens-widget">
-        <div class="lens-widget-head">
-          <div><h4>CLT Lab — Tổng thể Exponential(λ = 0,5) (μ = 2, σ = 2)</h4><p class="sv-hint">Trục ngang cố định [0; 8] để thấy phân phối của X̄ co hẹp theo σ/√n.</p></div>
-          <div class="clt-n-group">${[1, 5, 30, 100].map((v) => `<button type="button" class="sc-chip ${v === n ? 'is-active' : ''}" data-cn="${v}">n = ${v}</button>`).join('')}</div>
-        </div>
-        <div id="clt-mini-svg"></div>
-        <dl class="facts mt-2" id="clt-mini-facts"></dl>
-      </div>`;
-    const draw = () => {
-      const sim = simulateCLT({ n, trials, seed });
-      const maxC = Math.max(1, ...sim.bins.map((b) => b.count));
-      const bw = 480 / sim.bins.length;
-      host.querySelector('#clt-mini-svg').innerHTML = `
-        <svg viewBox="0 0 520 150" class="clt-svg" aria-hidden="true">
-          ${sim.bins.map((b, i) => `<rect x="${20 + i * bw}" y="${130 - (b.count / maxC) * 110}" width="${Math.max(2, bw - 2)}" height="${(b.count / maxC) * 110}" fill="#1D4ED8" fill-opacity="0.78" rx="2"/>`).join('')}
-          <line x1="${20 + (2 / 8) * 480}" y1="12" x2="${20 + (2 / 8) * 480}" y2="132" stroke="#D92D20" stroke-width="2" stroke-dasharray="4 3"/>
-        </svg>`;
-      host.querySelector('#clt-mini-facts').innerHTML = [
-        ['Trung bình thực nghiệm X̄', fmtNum(sim.empiricalMean, 3)],
-        ['SE lý thuyết (σ/√n)', fmtNum(sim.theoreticalSE, 3)],
-        ['SE thực nghiệm', fmtNum(sim.empiricalSE, 3)]
-      ].map(([k, v]) => `<div><dt>${k}</dt><dd class="font-mono">${v}</dd></div>`).join('');
-    };
-    host.querySelectorAll('[data-cn]').forEach((b) => b.addEventListener('click', () => {
-      n = Number(b.dataset.cn);
-      host.querySelectorAll('[data-cn]').forEach((x) => x.classList.toggle('is-active', x === b));
-      draw();
-    }));
-    draw();
-    return;
-  }
-
-  if (w === 'coffee-ci-live' || w === 'coffee-ht-and-ab') {
-    const ds = (db?.datasets || []).find((d) => d.id === 'ds-quality');
-    const ci = ds ? computeConfidenceInterval({ values: ds.values, confidence: 0.95 }) : null;
-    const ht = ds ? computeHypothesisTest({ values: ds.values, mu0: 250, tail: 'left', alpha: 0.05 }) : null;
-    const ab = computeTwoProportionZTest({ x1: 40, n1: 200, x2: 54, n2: 200, alpha: 0.05, tail: 'two' });
-    if (w === 'coffee-ci-live' && ci) {
-      host.innerHTML = `<div class="lens-callout-box"><strong>ds-quality (n = 16, chưa biết σ):</strong> x̄ = ${fmtNum(ci.stats.mean, 3)} g, s = ${fmtNum(ci.stats.sampleSD, 3)} g, SE = ${fmtNum(ci.se, 3)} g, df = 15, t* = ${fmtNum(ci.critical, 3)} ⇒ <strong>CI 95% = [${fmtNum(ci.lower, 2)}; ${fmtNum(ci.upper, 2)}] g</strong>.</div>`;
-    } else if (preset.abOnly) {
-      host.innerHTML = `<div class="lens-callout-box"><strong>A/B Demo (40/200 vs 54/200):</strong> Δ = +7,0 đpt · Z gộp = ${fmtNum(ab.z, 3)} · p (2 phía) = ${fmtNum(ab.pValue, 4)} · CI 95% hiệu = [${fmtPct(ab.ci[0], 2)}; ${fmtPct(ab.ci[1], 2)}] → <strong>${ab.reject ? 'Bác bỏ H₀' : 'Chưa đủ bằng chứng bác bỏ H₀'}</strong>.</div>`;
-    } else if (ht) {
-      host.innerHTML = `<div class="lens-callout-box"><strong>Kiểm định động ds-quality (H₀: μ = 250, H₁: μ &lt; 250, α = 0,05):</strong> t = ${fmtNum(ht.statVal, 3)} (df = 15), p-value ${ht.pValue < 0.0001 ? '< 0,0001' : fmtNum(ht.pValue, 4)} → <strong>${ht.reject ? 'Bác bỏ H₀' : 'Chưa bác bỏ H₀'}</strong>.</div>`;
-    }
-    return;
-  }
-
-  if (w === 'ols-lab') {
-    const pts = preset.points || [{ x: 1, y: 2 }, { x: 2, y: 4 }, { x: 3, y: 5 }, { x: 4, y: 7 }];
-    const fit = computeSimpleOLS(pts);
-    host.innerHTML = `
-      <div class="lens-widget">
-        <h4>OLS Interactive — ŷ = ${fmtNum(fit.intercept, 2)} + ${fmtNum(fit.slope, 3)}x (R² = ${fmtNum(fit.r2, 4)}, df = ${fit.df})</h4>
-        <dl class="facts mt-2">
-          <div><dt>SSE / s²</dt><dd class="font-mono">${fmtNum(fit.sse, 3)} / ${fmtNum(fit.s2, 3)}</dd></div>
-          <div><dt>SE(b) / t_slope</dt><dd class="font-mono">${fmtNum(fit.seSlope, 4)} / ${fit.tSlope === null ? 'Exact fit' : fmtNum(fit.tSlope, 3)}</dd></div>
-          <div><dt>Miền dữ liệu x</dt><dd class="font-mono">[${fit.domain[0]}; ${fit.domain[1]}]</dd></div>
-        </dl>
-        <div class="ols-predict mt-3">
-          <label for="d-ols-x">Dự đoán tại x₀:</label>
-          <input type="number" id="d-ols-x" class="form-control font-mono" value="${fit.meanX}" step="any" />
-          <div id="d-ols-out" aria-live="polite"></div>
-        </div>
-      </div>`;
-    const inp = host.querySelector('#d-ols-x');
-    const out = host.querySelector('#d-ols-out');
-    const drawP = () => {
-      try {
-        const p = fit.predict(parseFloat(inp.value));
-        out.innerHTML = `<strong>ŷ = ${fmtNum(p.yHat, 2)}</strong> · CI 95%: [${fmtNum(p.meanCI[0], 2)}; ${fmtNum(p.meanCI[1], 2)}] · PI 95%: [${fmtNum(p.predInterval[0], 2)}; ${fmtNum(p.predInterval[1], 2)}] ${p.isExtrapolation ? '<span class="badge badge-warning">Cảnh báo ngoại suy!</span>' : ''}`;
-      } catch { out.textContent = 'Nhập x hợp lệ.'; }
-    };
-    inp.addEventListener('input', drawP);
-    drawP();
-    return;
-  }
-
-  // Fallback for tool-link
-  if (lesson.explore.toolHref) {
-    host.innerHTML = `
-      <div class="lens-tool-bar">
-        <a class="btn btn-primary btn-sm" href="${escapeHtml(resolvePath(lesson.explore.toolHref))}">${escapeHtml(lesson.explore.toolLabel || 'Mở công cụ thực hành')} →</a>
-        <span class="sv-hint">Công cụ tự nạp tham số bài học và có nút quay lại đúng bước E này.</span>
-      </div>`;
-  }
+function builtFormHtml(item, held) {
+  return `<form class="lens-built" data-vbuilt novalidate>
+    <div class="lens-later" data-layers>${layersHtml(item, 0)}</div>
+    <p class="sv-hint">Số thập phân (dấu phẩy hoặc chấm), phân số (a/b) hoặc %. Không viết dấu phân cách hàng nghìn.</p>
+    <button type="submit" class="btn btn-primary btn-sm">${submitLabel(item, 0, held)}</button>
+  </form>`;
 }
 
 /* ---------- V4 Evidence-Aware Question Block ---------- */
 
-export function renderV4Question(container, { item, chapterId, lessonId, user, allowHints = false, mode = 'deep', onAnswered = null }) {
+export function renderV4Question(container, { item, chapterId, lessonId, user, allowHints = false, mode = 'deep', attemptId = '', onAnswered = null, defer = null }) {
   const variantId = item.variantId || 'v1';
+  const flags = practiceFlags(item, mode);
   const isNumeric = item.kind === 'numeric';
-  const order = isNumeric ? [] : optionOrder(`${item.id}-${variantId}`, item.options.length);
+  const isBuilt = item.kind === 'constructed';
+  const order = isNumeric || isBuilt ? [] : optionOrder(`${item.id}-${variantId}`, item.options.length);
   const priorExp = user ? getItemExposure(item.id, variantId, user.id) : null;
   let hintLevel = 0;
   let locked = false;
+  let onceId = attemptId;
 
   const neutralHints = item.neutralHints || [];
 
   container.innerHTML = `
     <article class="lens-q-card ${item.isTransfer ? 'is-transfer' : ''}">
       <div class="lens-q-head">
-        <h4>${item.isTransfer ? 'Đánh giá chuyển giao độc lập' : (isNumeric ? 'Tự tính & kiểm tra số liệu' : 'Câu hỏi kiểm tra hiểu')}</h4>
+        <h4>${item.level === 'S3' ? 'S3 · Vận dụng bối cảnh mới' : (item.level === 'S2' ? 'S2 · Tự dựng lời giải' : (isBuilt ? 'Tự dựng lời giải' : item.isTransfer ? 'Đánh giá chuyển giao độc lập' : (isNumeric ? 'Tự tính & kiểm tra số liệu' : 'Câu hỏi kiểm tra hiểu')))}</h4>
         <span class="badge ${item.isTransfer ? 'badge-violet' : 'badge-primary'}">
-          ${item.isTransfer ? `Biến thể ${escapeHtml(variantId)} · Tắt gợi ý trước khi nộp` : (isNumeric ? 'Nhập kết quả số' : 'Gợi ý trung lập theo tầng')}
+          ${item.isTransfer ? `Biến thể ${escapeHtml(variantId)} · Tắt gợi ý trước khi nộp` : (isBuilt ? 'Tính từng đại lượng và viết lý do' : isNumeric ? 'Nhập kết quả số' : 'Gợi ý trung lập theo tầng')}
         </span>
       </div>
       ${priorExp ? '<p class="sv-hint">Lưu ý minh chứng: bạn đã mở gợi ý hoặc nộp biến thể này trước đó, nên lần thử lại được tính là luyện tập (không ghi nhận là lần đầu độc lập).</p>' : ''}
       <p class="exercise-q">${escapeHtml(item.prompt)}</p>
-      ${isNumeric ? `
+      ${isBuilt ? builtFormHtml(item, Boolean(defer)) : isNumeric ? `
         <form class="lens-numeric-row" data-vnum-form>
           <label class="sr-only" for="num-${escapeHtml(item.id)}">Nhập kết quả số</label>
           <input id="num-${escapeHtml(item.id)}" type="text" inputmode="decimal" class="form-control font-mono"
             placeholder="${escapeHtml(item.placeholder || 'Nhập số thập phân, phân số hoặc %')}" autocomplete="off" required />
           ${item.unit ? `<span class="lens-num-unit">${escapeHtml(item.unit)}</span>` : ''}
-          <button type="submit" class="btn btn-primary btn-sm">Kiểm tra</button>
+          <button type="submit" class="btn btn-primary btn-sm">${defer ? 'Ghi câu trả lời' : 'Kiểm tra'}</button>
         </form>
         <p class="sv-hint mt-1 mb-0">Hỗ trợ số thập phân (dấu phẩy hoặc dấu chấm), phân số (a/b) hoặc phần trăm (%).</p>` : `
         <div class="choices">
@@ -615,10 +194,16 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
     });
   }
 
-  const handleResult = ({ ok, choiceId, detailLabel, misconceptionId, resetInputs }) => {
+  const handleResult = ({ ok, choiceId, detailLabel, misconceptionId, resetInputs, rubric = null, reasoning = null }) => {
+    const failed = failedDimensions(rubric);
+    const [dim] = failed;
     const misc = !ok && misconceptionId ? getMisconception(misconceptionId) : null;
+    const already = Boolean(onceId && getStudentProgress(user?.id).lens?.attempts?.some((a) => a.id === onceId));
+    const home = lessonOfObjective(item.objectiveId);
     const att = user ? recordLensAttempt({
+      attemptId: onceId,
       lessonId,
+      scheduleLessonId: home?.id || '',
       chapterId,
       objectiveId: item.objectiveId || '',
       questionId: item.id,
@@ -626,24 +211,32 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
       choiceId,
       isCorrect: ok,
       misconceptionId: misc?.id || '',
-      errorType: misc?.errorType || 'Sai tính toán / suy luận',
+      // Một lượt có thể sai nhiều loại: ghi đủ, không chỉ loại đầu tiên.
+      errorType: misc?.errorType || failed.map((d) => DIMENSIONS[d].errorType).join(' · ') || 'Sai tính toán / suy luận',
+      rubric,
+      reasoning,
       hintCount: allowHints ? hintLevel : 0,
+      assistanceFlags: flags,
       isTransfer: Boolean(item.isTransfer),
       mode,
       detail: `${lessonId}: ${item.prompt} (${detailLabel})`
     }, user.id) : null;
+    // Chỉ lượt đầu mang mã lượt ôn; luyện lại sau đó là lượt thường.
+    onceId = '';
 
     if (ok) {
-      const badgeTxt = att?.wasIndependent ? 'Đúng độc lập (lần đầu, không gợi ý)' : 'Đúng (có hỗ trợ / luyện lại)';
+      const badgeTxt = att?.wasIndependent ? (rubric ? 'Phần số và phần chọn đúng, làm độc lập' : 'Đúng độc lập (lần đầu, không gợi ý)') 
+        : att && flags.length && att.firstSubmission && !att.hintCount ? 'Đúng. Đây là câu củng cố nên chưa tính là làm độc lập' : 'Đúng (có hỗ trợ / luyện lại)';
       fb.innerHTML = `<p><strong class="ok">${badgeTxt}.</strong> ${escapeHtml(item.explanation)}</p>`;
     } else {
       fb.innerHTML = `
         <div class="lens-dna-feedback">
           <p><strong class="bad">Chưa đúng${misc ? ` · Error DNA (${escapeHtml(misc.errorType)})` : ''}:</strong>
-            ${escapeHtml(misc ? misc.diagnosis : 'Hãy kiểm tra lại bước lập công thức và đơn vị (phân số, số thập phân hoặc %).')}</p>
+            ${escapeHtml(misc ? misc.diagnosis : DIMENSIONS[dim]?.advice || 'Hãy kiểm tra lại bước lập công thức và đơn vị (phân số, số thập phân hoặc %).')}</p>
           <p class="mb-1"><strong>Giải thích:</strong> ${escapeHtml(item.explanation)}</p>
           <div class="flex wrap gap-2 mt-2">
-            <button type="button" class="btn btn-secondary btn-sm" data-retry-practice>Luyện lại (không tính độc lập)</button>
+            ${defer && home ? `<a class="btn btn-secondary btn-sm" href="#curriculum/${home.chapterId}/lens/${home.id}/S/${isAuthored(home.id) ? 1 : 'luyen'}">Luyện riêng ở Bài ${escapeHtml(home.code)}</a>`
+    : '<button type="button" class="btn btn-secondary btn-sm" data-retry-practice>Luyện lại (không tính độc lập)</button>'}
             ${misc ? `<a class="btn btn-soft btn-sm" href="#aitutor/context/${chapterId}/${escapeHtml(misc.id)}">Hỏi LENS Mentor</a>` : ''}
           </div>
         </div>`;
@@ -653,8 +246,116 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
         fb.innerHTML = '<p class="sv-hint">Đang luyện lại — kết quả lần này chỉ ghi nhận là luyện tập.</p>';
       });
     }
-    if (onAnswered) onAnswered({ ok, att });
+    if (already) fb.insertAdjacentHTML('afterbegin', '<p class="sv-hint" role="status">Lượt ôn này đã nộp ở một thẻ khác. Lần nộp này không ghi thêm lượt và không đổi lịch.</p>');
+    if (user && !att) fb.insertAdjacentHTML('afterbegin', '<p class="form-error" role="alert">Trình duyệt không lưu được lượt này (bộ nhớ đầy hoặc bị chặn). Kết quả chỉ hiện trên màn hình; tiến độ và lịch ôn chưa đổi.</p>');
+    if (onAnswered) onAnswered({ ok, att, rubric });
+    return att;
   };
+
+  /**
+   * Đề kiểm tra: `defer(run)` giữ việc chấm lại tới khi nộp cả bài và trả true; `defer(null)` khi đổi câu trả lời.
+   * Không có `defer` hoặc nó trả false thì chấm ngay.
+   */
+  const finish = (payload, after = () => {}) => {
+    if (!defer?.(() => after(handleResult(payload)), payload.choiceId)) { after(handleResult(payload)); return; }
+    fb.innerHTML = `<p class="sv-hint" role="status">Đã ghi câu trả lời. Kết quả và lời giải chỉ mở sau khi nộp cả đề.</p>
+      <button type="button" class="btn btn-soft btn-sm" data-change>Đổi câu trả lời</button>`;
+    fb.querySelector('[data-change]').addEventListener('click', () => {
+      defer(null);
+      locked = false;
+      fb.innerHTML = '';
+      payload.resetInputs();
+    });
+  };
+
+  if (isBuilt) {
+    const form = container.querySelector('[data-vbuilt]');
+    const layers = container.querySelector('[data-layers]');
+    const submit = form.querySelector('button[type="submit"]');
+    const phases = formPhases(item);
+    const last = phases.length - 1;
+    const draftId = `${item.id}::${variantId}`;
+    let at = 0;
+    const valuesNow = () => Object.fromEntries([...item.fields.map((f) => f.id), 'reason'].map((name) => [name, form.elements[name]?.value]).filter(([, v]) => v));
+    /** Mở tới lớp `to`; các lớp trước giữ câu trả lời nhưng khóa lại. */
+    const openLayer = (to, values = valuesNow()) => {
+      at = Math.min(to, last);
+      layers.innerHTML = layersHtml(item, at);
+      submit.textContent = submitLabel(item, at, Boolean(defer));
+      Object.entries(values).forEach(([name, value]) => { if (form.elements[name]) form.elements[name].value = value; });
+      phases.slice(0, at).flat().forEach((f) => form.querySelectorAll(`[name="${f.id}"]`).forEach((el) => {
+        if (f.options) el.disabled = true; else el.readOnly = true;
+      }));
+    };
+    const keepDraft = () => {
+      if (!user || locked) return;
+      const values = valuesNow();
+      saveDraft(draftId, Object.keys(values).length ? { lessonId, chapterId, href: location.hash, values, layer: at } : null, user.id);
+    };
+    const draft = user ? getDrafts(user.id)[draftId] : null;
+    if (draft?.values) {
+      // Nháp bản cũ chỉ ghi `settled`: phần tính đã chốt, tức đang ở lớp 1.
+      openLayer(Number(draft.layer ?? (draft.settled ? 1 : 0)) || 0, draft.values);
+      fb.innerHTML = '<p class="sv-hint">Đã khôi phục bản nháp chưa nộp.</p>';
+    }
+    form.addEventListener('input', keepDraft);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (locked) return;
+      const reason = at === last ? form.elements.reason.value.trim() : '';
+      const answers = (at === last ? item.fields : phases[at]).map((f) => {
+        const raw = form.elements[f.id].value.trim();
+        return { f, raw, value: f.options ? raw : parseNumericAnswer(raw) };
+      });
+      const bad = answers.find((x) => x.value === null || x.value === '');
+      if (bad) {
+        fb.innerHTML = `<p class="form-error">Chưa hợp lệ ở ô “${escapeHtml(bad.f.label)}”. Hãy nhập một số (ví dụ 0,35 hoặc 7/20) hoặc chọn một phương án.</p>`;
+        form.querySelector(`[name="${bad.f.id}"]`).focus();
+        return;
+      }
+      const unclear = answers.map((x) => (x.f.options ? '' : inputProblem(x.raw, x.value, x.f))).findIndex(Boolean);
+      if (unclear >= 0) {
+        const { f, raw, value } = answers[unclear];
+        fb.innerHTML = `<p class="form-error">Ô “${escapeHtml(f.label)}”: ${escapeHtml(inputProblem(raw, value, f))} Lần này chưa chấm.</p>`;
+        form.elements[f.id].focus();
+        return;
+      }
+      if (at < last) {
+        openLayer(at + 1);
+        keepDraft();
+        fb.innerHTML = '<p class="sv-hint">Đã chốt (chưa chấm). Trả lời phần vừa mở.</p>';
+        form.querySelector(`[name="${phases[at][0].id}"]`).focus();
+        return;
+      }
+      const results = gradeConstructed(item, answers.map((x) => x.value));
+      const wrong = results.filter((r) => !r.ok);
+      locked = true;
+      form.querySelectorAll('input,select,textarea,button').forEach((el) => { el.disabled = true; });
+      finish({
+        ok: wrong.length === 0,
+        choiceId: answers.map((x) => `${x.f.id}=${x.raw}`).join(';'),
+        detailLabel: `Nhập: ${answers.map((x) => x.raw).join(', ')} · Lý do (chưa chấm): ${reason.slice(0, 200) || 'không ghi'}`,
+        reasoning: { status: reason ? 'PENDING_REVIEW' : 'NOT_PROVIDED', text: reason.slice(0, 600) },
+        misconceptionId: wrong[0]?.field.misconceptionId || '',
+        rubric: rubricOf(results),
+        resetInputs: () => {
+          submit.disabled = false;
+          openLayer(0, {});
+        }
+      }, (att) => {
+      // Chỉ bỏ nháp khi lượt nộp đã lưu được.
+      if (att) saveDraft(draftId, null, user.id);
+      const rubric = rubricOf(results);
+      fb.insertAdjacentHTML('afterbegin', `<dl class="facts mb-2" data-rubric>${Object.entries(DIMENSIONS).filter(([d]) => rubric[d] !== null).map(([d, info]) => `<div><dt>${d} · ${info.label}</dt><dd class="${rubric[d] ? 'ok' : 'bad'}">${rubric[d] ? 'Đạt' : 'Chưa đạt'}</dd></div>`).join('')}</dl><ul class="lens-field-results">${results.map((r) => `<li class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓ Đúng' : '✗ Chưa đúng'}: ${escapeHtml(r.field.label)}</li>`).join('')}</ul>
+        <p class="sv-hint" data-reasoning>${reason
+          ? 'Lập luận bằng lời: <strong>chưa được đánh giá</strong>. K/C/T ở trên chỉ chấm phần số và phần chọn.'
+          : 'Bạn chưa ghi lập luận bằng lời. K/C/T ở trên chỉ chấm phần số và phần chọn.'}</p>
+        ${reason && att ? '<label class="lens-radio"><input type="checkbox" data-selfcheck> <span>Tôi đã tự đối chiếu lý do của mình với phần giải thích (tự khai, không tính điểm)</span></label>' : ''}`);
+      fb.querySelector('[data-selfcheck]')?.addEventListener('change', (ev) => recordSelfCheck(att.id, ev.target.checked, user.id));
+      });
+    });
+    return;
+  }
 
   if (isNumeric) {
     const form = container.querySelector('[data-vnum-form]');
@@ -668,13 +369,18 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
         fb.innerHTML = '<p class="form-error">Vui lòng nhập một số hợp lệ (ví dụ 0,14 hoặc 1/6).</p>';
         return;
       }
+      const problem = item.expectPercent || item.acceptedValues ? '' : inputProblem(input.value, parsed, item);
+      if (problem) {
+        fb.innerHTML = `<p class="form-error">${escapeHtml(problem)} Lần này chưa chấm.</p>`;
+        return;
+      }
       const tol = item.tolerance ?? 0.01;
       const targets = Array.isArray(item.acceptedValues) ? item.acceptedValues : [item.answer];
       const ok = targets.some((t) => Math.abs(parsed - t) <= tol);
       locked = true;
       input.disabled = true;
       submitBtn.disabled = true;
-      handleResult({
+      finish({
         ok,
         choiceId: String(input.value.trim()),
         detailLabel: `Nhập: ${input.value.trim()}`,
@@ -700,8 +406,10 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
         b.disabled = true;
         b.classList.remove('is-right', 'is-wrong');
       });
-      btn.classList.add(ok ? 'is-right' : 'is-wrong');
-      handleResult({
+      // Trong đề kiểm tra chỉ đánh dấu phương án đã chọn, màu đúng/sai để sau khi nộp.
+      btn.classList.add('is-picked');
+      btn.setAttribute('aria-pressed', 'true');
+      finish({
         ok,
         choiceId: opt.id,
         detailLabel: `Chọn: ${opt.label}`,
@@ -709,17 +417,41 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
         resetInputs: () => {
           container.querySelectorAll('.choice').forEach((b) => {
             b.disabled = false;
-            b.classList.remove('is-right', 'is-wrong');
+            b.removeAttribute('aria-pressed');
+            b.classList.remove('is-right', 'is-wrong', 'is-picked');
           });
         }
-      });
+      }, () => btn.classList.add(ok ? 'is-right' : 'is-wrong'));
     });
   });
 }
 
+/* ---------- Câu chẩn đoán khi sửa lỗi (không tính vào mastery) ---------- */
+
+function drillHtml(code) {
+  const { check: [question, ...options], fix } = DRILLS[code];
+  const order = optionOrder(`drill-${code}`, options.length);
+  return `${fix ? `<div class="s-cols mt-2"><figure class="s-fig">${drawFigure(fix.fig, { current: fix.on || '', all: true })}</figure>
+      <ul class="lens-list">${fix.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul></div>` : ''}
+    <fieldset class="lens-built-row is-wide mt-2" data-drill><legend><strong>Thử phân biệt trước:</strong> ${escapeHtml(question)}</legend>
+      <div class="choices">${order.map((i) => `<button type="button" class="choice" data-di="${i}">${escapeHtml(options[i])}</button>`).join('')}</div>
+      <p class="sv-hint" data-drill-fb aria-live="polite"></p></fieldset>`;
+}
+
+function bindDrill(box, code) {
+  box.querySelectorAll('[data-di]').forEach((b) => b.addEventListener('click', () => {
+    const ok = b.dataset.di === '0';
+    box.querySelectorAll('[data-di]').forEach((x) => x.classList.remove('is-right', 'is-wrong'));
+    b.classList.add(ok ? 'is-right' : 'is-wrong');
+    box.querySelector('[data-drill-fb]').textContent = ok
+      ? 'Đúng. Giờ hãy làm bài mới để kiểm tra một mình.'
+      : 'Chưa đúng. Xem lại bước đang tô bên dưới rồi chọn lại.';
+  }));
+}
+
 /* ---------- Micro-Lesson Renderer (L → E → N → S) ---------- */
 
-export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, initialStep = 'L', onProgressChange }) {
+export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, initialStep = 'L', task = {}, onProgressChange }) {
   let step = ['L', 'E', 'N', 'S'].includes(initialStep) ? initialStep : 'L';
   const progress = user ? getStudentProgress(user.id) : null;
   const savedSteps = progress?.lens?.lessons?.[lesson.id]?.steps || {};
@@ -733,7 +465,8 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           <span class="badge badge-muted">${lesson.dataStatus === 'demo' ? 'Dữ liệu minh họa dự án' : 'Dữ liệu giả lập học tập'}</span>
         </div>
         <h3>${escapeHtml(lesson.title)}</h3>
-        <p class="sv-hint"><strong>Mục tiêu năng lực:</strong> ${escapeHtml(lesson.objectiveText)}</p>
+        <p class="sv-hint m-0"><strong>Mục tiêu:</strong> ${escapeHtml(lesson.objectiveText)}</p>
+        <div class="ws-bar"><div class="flex wrap gap-2" data-tools></div><div class="flex wrap gap-2" data-layout-tools></div></div>
       </div>
 
       <nav class="lens-stepper" role="tablist" aria-label="4 bước LENS">
@@ -748,13 +481,84 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
         }).join('')}
       </nav>
 
+      <aside class="ws-drawer" data-drawer aria-label="Công cụ của bài" hidden></aside>
       <div id="deep-stage-host"></div>
     </div>`;
 
   const host = container.querySelector('#deep-stage-host');
+  mountLayoutTools(container.querySelector('[data-layout-tools]'));
+  let pairTabs = null;
+  let examples = [];
+  const visible = (selector) => [...host.querySelectorAll(selector)].filter((el) => el.offsetParent !== null);
+  const promptText = () => (step === 'S' ? visible('.exercise-q')[0]?.textContent.trim() || '' : '');
+  const tools = mountTools(container.querySelector('[data-tools]'), container.querySelector('[data-drawer]'), () => ({
+    lesson, step, user,
+    prompt: promptText,
+    facts: () => [...new Set(promptText().match(/\d+(?:[.,]\d+)?%?/g) || [])],
+    targets: () => (step === 'S' ? visible(':is([data-vbuilt], [data-vnum-form], [data-ad-form]) input[inputmode="decimal"]:not([readonly]):not(:disabled)') : []).map((el) => ({
+      label: el.labels?.[0]?.textContent.trim() || 'Ô đáp số',
+      set: (text) => { el.value = text; el.dispatchEvent(new Event('input', { bubbles: true })); }
+    })),
+    openTheory: () => { tools.close({ focus: false }); go('N'); pairTabs.select(4); },
+    openRepair: (target) => { tools.close({ focus: false }); goRepair(target); }
+  }));
+
+  /** Mở đúng cặp ví dụ và bước cần sửa. */
+  let wantedRepair = null;
+  /** Nhiệm vụ đã rời đi để ôn N; “Làm bài mới” quay về đúng nhiệm vụ đó. */
+  let backTo = null;
+
+  function focusPair({ example, step: at }) {
+    pairTabs.select(example);
+    examples[example].go(at);
+    host.querySelector(`[data-n-panel="${example}"] [data-go="${at}"]`)?.focus({ preventScroll: true });
+  }
+
+  /** Mở N đúng chỗ của loại lỗi vừa bấm, không phải luôn lỗi đầu tiên. */
+  function goRepair(target) {
+    wantedRepair = target;
+    go('N');
+  }
+
+  let openQuestion = null;
+  /** Việc được chỉ rõ ở bước S: { review: mã lượt ôn } hoặc { tab: 1..3 hoặc 'luyen' }. Ý định ôn thắng mọi trạng thái cũ. */
+  let wanted = task;
+
+  /** Mọi nút “Làm bài mới” đi qua đây: bài mới đang chờ của nhiệm vụ vừa rời, hoặc lượt ôn hiện tại với đề chưa làm. */
+  function goReview() {
+    wanted = backTo || { review: reviewIdFor(lesson.id, getStudentProgress(user?.id).lens) };
+    backTo = null;
+    go('S');
+  }
+
+  const showTask = (suffix) => {
+    if (location.hash.startsWith('#curriculum/')) history.replaceState(null, '', `#curriculum/${lesson.chapterId}/lens/${lesson.id}/S${suffix}`);
+  };
+
+  /** Đang làm dở bài S2/S3 mà sang N hoặc E xem lời giải: ghi nhận đã tiếp xúc, lần sau nhận đề mới. */
+  function markPeeked(nextStep) {
+    if (step === 'S' && ['N', 'E'].includes(nextStep)) adaptive?.peek();
+    if (!user || !openQuestion || step !== 'S' || !['N', 'E'].includes(nextStep)) return;
+    // Nộp rồi thì nút nộp bị khóa; câu đã chốt cũng bị khóa nên không dựa vào từng ô.
+    const draft = [...host.querySelectorAll('#deep-s-transfer :is(input, select, textarea)')]
+      .some((el) => (el.type === 'radio' ? el.checked : el.value.trim()));
+    if (draft && !host.querySelector('#deep-s-transfer [type="submit"]')?.disabled) recordItemExposure(openQuestion.id, openQuestion.variantId || 'v1', 'viewed-theory', user.id);
+  }
+
+  /** Lõi luyện từng câu của bài và khung đang mở (nếu có). */
+  const kit = engineFor(lesson, user);
+  const authored = isAuthored(lesson.id);
+  let adaptive = null;
 
   function go(nextStep) {
+    markPeeked(nextStep);
+    openQuestion = null;
+    adaptive = null;
+    if (nextStep === 'N') kit.engine.theorySeen();
     step = nextStep;
+    tools.close({ focus: false });
+    // Bước đang xem nằm trên URL để tải lại và chia sẻ đúng chỗ (không tạo thêm mục lịch sử).
+    if (location.hash.startsWith('#curriculum/')) history.replaceState(null, '', `#curriculum/${lesson.chapterId}/lens/${lesson.id}/${step}`);
     if (user) {
       recordLensVisit(lesson.id, step, user.id);
       setLastMicroLesson(lesson.chapterId, lesson.id, step, user.id);
@@ -774,6 +578,39 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
     if (onProgressChange) onProgressChange();
   }
 
+  /** Sau bài S sai: mỗi loại lỗi có một nút tới đúng ví dụ và bước. */
+  function offerRepair(rubric, box = host.querySelector('#deep-s-loop')) {
+    box.querySelector('[data-repair-list]')?.remove();
+    const failed = failedDimensions(rubric);
+    if (!failed.length) return;
+    box.insertAdjacentHTML('beforeend', `<div class="flex wrap gap-2 mt-2" data-repair-list>${failed.map((d) => {
+      const t = repairTarget(lesson.code, d);
+      return `<button type="button" class="btn btn-primary btn-sm" data-fix="${d}">Sửa lỗi ${d}: ${pairName(t.example)}, bước ${t.step + 1}</button>`;
+    }).join('')}</div>`);
+    box.querySelectorAll('[data-fix]').forEach((b) => b.addEventListener('click', () => goRepair(repairTarget(lesson.code, b.dataset.fix))));
+  }
+
+  /** Lỗi còn mở đọc từ lượt làm đã lưu, nên vẫn đúng khi tải lại hoặc đi từ Error DNA. */
+  function showRepair() {
+    // Đi từ trang Error DNA: đúng loại lỗi đã bấm, dùng một lần.
+    const asked = sessionStorage.getItem(`statlens_repair:${lesson.id}`);
+    sessionStorage.removeItem(`statlens_repair:${lesson.id}`);
+    const target = wantedRepair || (DIMENSIONS[asked] ? repairTarget(lesson.code, asked)
+      : user && pendingRepair(lesson.code, lesson.id, getStudentProgress(user.id).lens?.attempts));
+    wantedRepair = null;
+    if (!target) return;
+    const slot = host.querySelectorAll('[data-ex]')[target.example];
+    slot.insertAdjacentHTML('beforebegin', `<div class="lens-callout-box mb-2" data-repair-note role="status">
+      <strong>Đang sửa lỗi ${target.dim} · ${DIMENSIONS[target.dim].label}.</strong> ${DIMENSIONS[target.dim].advice}
+      Xem bước ${target.step + 1} và hình bên cạnh, nói lại bằng lời, rồi làm bài mới.
+      ${drillHtml(lesson.code)}
+      <button type="button" class="btn btn-primary btn-sm mt-2" data-review>Làm bài mới ở bước S →</button>
+      <a class="btn btn-soft btn-sm mt-2" href="#aitutor/context/${lesson.chapterId}/${lesson.id}.${target.dim}">Hỏi Mentor về bước này</a></div>`);
+    bindDrill(host.querySelector('[data-repair-note]'), lesson.code);
+    focusPair(target);
+    host.querySelector('[data-repair-note]').scrollIntoView({ block: 'nearest' });
+  }
+
   function drawStep() {
     if (step === 'L') {
       const order = optionOrder(`${lesson.id}-pred`, lesson.locate.predictionOptions.length);
@@ -782,6 +619,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           <p class="lens-kicker">${STEPS[0].full}</p>
           <p>${escapeHtml(lesson.locate.scenario)}</p>
           <div class="lens-decision-q"><strong>Câu hỏi quyết định:</strong> ${escapeHtml(lesson.locate.decisionQuestion)}</div>
+          ${conceptHtml(lesson.id)}
           <div class="lens-predict-box">
             <p><strong>${escapeHtml(lesson.locate.predictionPrompt)}</strong></p>
             <p class="sv-hint">Dự đoán trước khi xem kết quả (không tính điểm phạt). Có thể chọn “Tôi chưa biết” để đi tiếp.</p>
@@ -813,15 +651,22 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[1].full}</p>
-          <p>${escapeHtml(lesson.explore.intro)}</p>
-          <div id="deep-e-widget"></div>
+          <div id="deep-e-anchor"></div>
+          <details class="worked-box mt-3"><summary><strong>Thí nghiệm mở rộng của bài (dữ liệu khác)</strong></summary><div id="deep-e-widget"></div></details>
           <div id="deep-e-check" class="mt-3"></div>
           <div class="lens-nav-foot">
             <button type="button" class="btn btn-secondary" data-next="L">← Quay lại L</button>
             <button type="button" class="btn btn-primary" data-next="N">Sang bước N: Bài giảng toán học →</button>
           </div>
         </div>`;
-      mountSimpleWidget(host.querySelector('#deep-e-widget'), lesson, db);
+      mountAnchorLab(host.querySelector('#deep-e-anchor'), lesson, {
+        onObservation: (record) => markStepEvidence('E', record)
+      });
+      mountVisualStage(host.querySelector('#deep-e-widget'), lesson, {
+        user,
+        savedParams: (user ? getStudentProgress(user.id).lens?.lessons?.[lesson.id]?.steps?.E?.params : null),
+        onObservation: ({ params, observation, checks }) => markStepEvidence('E', { params, observation, checks })
+      });
       renderV4Question(host.querySelector('#deep-e-check'), {
         item: { ...lesson.explore.check, objectiveId: lesson.objectiveId },
         chapterId: lesson.chapterId,
@@ -832,15 +677,21 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       });
     } else if (step === 'N') {
       const n = lesson.navigate;
-      const workedList = Array.isArray(n.workedExamples) && n.workedExamples.length
-        ? n.workedExamples
-        : (n.workedExample ? [n.workedExample] : []);
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[2].full}</p>
+          <div class="n-tabs" role="tablist" aria-label="Các cặp ví dụ và phần đào sâu">
+            ${['Case mở đầu', 'Mẫu 1', 'Mẫu 2', 'Cùng làm', 'Đào sâu'].map((label) => `<button type="button" role="tab" class="sc-chip" data-n-tab>${label}</button>`).join('')}
+            <button type="button" class="btn btn-soft btn-sm" data-n-all aria-pressed="false">Xem toàn bài</button>
+          </div>
           <div class="lens-prose">
-            ${n.whyItMatters ? `<div class="lens-decision-q mb-3"><strong>Tại sao cần học phần này?</strong> ${escapeHtml(n.whyItMatters)}</div>` : ''}
-            <div class="lens-callout-box mb-3"><strong>Trực giác:</strong> ${escapeHtml(n.intuition)}</div>
+            <div data-n-panel="0"><div data-ex></div><div data-mech></div></div>
+            <div data-n-panel="1"><div data-ex></div></div>
+            <div data-n-panel="2"><div data-ex></div></div>
+            <div data-n-panel="3"><div data-ex></div></div>
+            <div data-n-panel="4">
+            <p class="lens-callout-box"><strong>Trực giác:</strong> ${escapeHtml(n.intuition)}</p>
+            ${n.whyItMatters ? `<p><strong>Dùng để:</strong> ${escapeHtml(OUTCOMES[lesson.code][2].replace(/\.$/, ''))}. ${escapeHtml(n.whyItMatters)}</p>` : ''}
 
             <h4>Định nghĩa &amp; Mô hình toán học</h4>
             <p>${escapeHtml(n.definition)}</p>
@@ -856,22 +707,27 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
               ${(n.keyFormulas || []).map((f) => `<div class="side-formula" data-katex="${escapeHtml(f)}" data-display="true">${escapeHtml(f)}</div>`).join('')}
             </div>
 
+            <div id="deep-n-formula"></div>
+            ${n.decisionTable ? `<div class="table-wrap mb-3"><table class="data-table" data-decision>
+              <caption>${escapeHtml(n.decisionTable.caption)}</caption>
+              <thead><tr>${n.decisionTable.head.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join('')}</tr></thead>
+              <tbody>${n.decisionTable.rows.map((row) => `<tr>${row.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+            </table></div><p class="sv-hint">${escapeHtml(n.decisionTable.note)}</p>` : ''}
+
             <h4>Điều kiện áp dụng &amp; Phản ví dụ cần tránh</h4>
             <ul class="lens-list">${(n.assumptions || []).map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>
             <p class="lens-decision-q"><strong>Phản ví dụ / Lỗi hay gặp:</strong> ${escapeHtml(n.counterexample)}</p>
 
-            ${workedList.map((wk, idx) => `
-              <details class="worked-box mt-3" ${idx === 0 ? 'open' : ''}>
-                <summary><strong>${escapeHtml(wk.title)}</strong></summary>
-                <ol class="lens-list mt-2">${(wk.steps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
-              </details>`).join('')}
+            <details class="worked-box mt-3" data-proof>
+              <summary><strong>Đào sâu: vì sao công thức đúng</strong></summary>
+              <p class="mt-2 mb-0">${escapeHtml(DEEP[lesson.code][0])}</p>
+            </details>
 
-            ${plan?.aiConnection ? `
-              <div class="lens-app-box mt-3">
-                <strong>Kết nối thực tế &amp; ngành AI (${escapeHtml(plan.code)}):</strong>
-                <p class="mb-1 mt-1"><strong>Bài toán:</strong> ${escapeHtml(plan.aiConnection.problem)} · <strong>Công cụ:</strong> ${escapeHtml(plan.aiConnection.mathObject)}</p>
-                <p class="sv-hint mb-0"><strong>Giới hạn cần nhớ:</strong> ${escapeHtml(plan.aiConnection.limit)}</p>
-              </div>` : ''}
+            <div class="lens-app-box mt-3" data-application>
+              <strong>Kết nối thực tế &amp; ngành AI (Bài ${escapeHtml(lesson.code)}):</strong>
+              <p class="mb-1 mt-1">${escapeHtml(DEEP[lesson.code][1])}</p>
+              <p class="sv-hint mb-0"><strong>Giới hạn cần nhớ:</strong> ${escapeHtml(DEEP[lesson.code][2])}</p>
+            </div>
 
             <div class="lens-callout-box mt-3">
               <strong>Mỏ neo ghi nhớ (Memory Anchor):</strong> ${escapeHtml(n.memoryAnchor || n.intuition)}
@@ -879,77 +735,171 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
 
             <details class="worked-box mt-3">
               <summary><strong>Dạy lại bằng lời (Teach-back 2–3 câu · Tự kiểm tra D0)</strong></summary>
-              <p class="sv-hint mt-2 mb-2">Hãy tự giải thích khái niệm bài này cho một bạn chưa học môn XSTK (chỉ tự đối chiếu rubric, không tự tính là bằng chứng máy chấm):</p>
+              <p class="sv-hint mt-2 mb-2">${escapeHtml(n.teachBackPrompt || 'Hãy tự giải thích khái niệm bài này cho một bạn chưa học môn XSTK (chỉ tự đối chiếu rubric, không tự tính là bằng chứng máy chấm):')}</p>
               <textarea class="form-control" rows="2" placeholder="Viết 2–3 câu giải thích bằng lời của bạn trước khi xem tiêu chí đối chiếu..."></textarea>
               <p class="sv-hint mt-2 mb-0"><strong>Tiêu chí tự đối chiếu:</strong> (1) Nêu đúng câu hỏi thực tế cần giải quyết; (2) Giải thích ý nghĩa công thức/mẫu số bằng lời; (3) Nêu ít nhất 1 điều kiện hoặc giới hạn áp dụng.</p>
             </details>
+            <details class="worked-box mt-3"><summary><strong>Ví dụ mở rộng: một tình huống khác</strong></summary><div data-ex-extra></div></details>
+            ${outcomesHtml(lesson)}
+            </div>
           </div>
 
-          <div id="deep-n-guided" class="mt-3"></div>
           <div class="lens-nav-foot">
             <button type="button" class="btn btn-secondary" data-next="E">← Quay lại E</button>
             <button type="button" class="btn btn-primary" data-next="S">Sang bước S: Giải &amp; Chuyển giao →</button>
           </div>
         </div>`;
       renderKatexIn(host);
-      renderV4Question(host.querySelector('#deep-n-guided'), {
-        item: { ...n.guidedCheck, objectiveId: lesson.objectiveId },
-        chapterId: lesson.chapterId,
-        lessonId: lesson.id,
-        user,
-        allowHints: true,
-        onAnswered: () => markStepEvidence('N', { guidedSubmitted: true })
+      mountFormula(host.querySelector('#deep-n-formula'), lesson.id, {
+        onSubmit: ({ correct }) => markStepEvidence('N', { formulaStepCorrect: correct })
       });
+      const tabKey = `statlens_n_tab:${lesson.id}`;
+      pairTabs = createTabs([...host.querySelectorAll('[data-n-tab]')], [...host.querySelectorAll('[data-n-panel]')], {
+        initial: Number(sessionStorage.getItem(tabKey) || 0),
+        onSelect: (i) => sessionStorage.setItem(tabKey, String(i))
+      });
+      host.querySelector('[data-n-all]').addEventListener('click', (e) => {
+        const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+        e.currentTarget.setAttribute('aria-pressed', String(on));
+        pairTabs.showAll(on);
+      });
+      mountMechanism(host.querySelector('[data-mech]'), lesson);
+      const controllers = mountNExamples([...host.querySelectorAll('[data-ex]')], lesson, {
+        onShow: (i) => pairTabs.select(i),
+        renderGuided: (slot, onResult) => {
+          const box = document.createElement('div');
+          slot.appendChild(box);
+          renderV4Question(box, {
+            item: { ...n.guidedCheck, objectiveId: lesson.objectiveId },
+            chapterId: lesson.chapterId,
+            lessonId: lesson.id,
+            user,
+            allowHints: true,
+            onAnswered: ({ ok }) => {
+              markStepEvidence('N', { guidedSubmitted: true });
+              onResult(ok);
+            }
+          });
+        }
+      });
+      examples = controllers;
+      mountExample(host.querySelector('[data-ex-extra]'), extraExample(lesson));
+      showRepair();
     } else if (step === 'S') {
-      let useFresh = false;
+      // Bài đã nộp không còn là bài mới: mở sẵn biến thể chưa xem.
+      const seen = (q) => Boolean(user && q && getItemExposure(q.id, q.variantId || 'v1', user.id));
+      const { review: reviewId, tab, fresh } = wanted;
+      wanted = {};
+      /** Bài có bộ mẫu riêng luyện từng câu ngay ở S1–S3; bài khác giữ đề cũ và có thêm thẻ “Luyện từng câu”. */
+      const tasks = [
+        { slot: 'S1', route: '/1', label: authored ? 'S1 · Câu cơ bản' : 'S1 · Giải case mở đầu' },
+        { slot: 'S2', route: '/2', label: 'S2 · Dữ liệu mới' },
+        { slot: 'S3', route: '/3', label: 'S3 · Vận dụng xa' },
+        ...(reviewId ? [{ slot: 'review', route: `/on/${reviewId}`, label: 'Lượt ôn · Đề chọn cho bạn' }] : []),
+        ...(authored ? [] : [{ slot: 'any', route: '/luyen', label: 'Luyện từng câu' }])
+      ];
+      const slotAt = (slot) => tasks.findIndex((t) => t.slot === slot);
+      const oldItems = [lesson.solve.caseQuestion, ...reviewPool(lesson).slice(0, 2).map((t) => t.item)];
+      const drafts = user ? Object.entries(getDrafts(user.id)).filter(([, d]) => d?.lessonId === lesson.id) : [];
+      /** Bản nháp viết trước khi có bộ mẫu vẫn mở đúng đề cũ cho tới khi nộp. */
+      const hasOldDraft = (i) => drafts.some(([id, d]) => d.href?.endsWith(`/S${tasks[i].route}`) || (oldItems[i] && id === `${oldItems[i].id}::${oldItems[i].variantId || 'v1'}`));
+      const oneByOne = tasks.map((t, i) => t.slot === 'any' || (authored && !hasOldDraft(i)));
+      const startAt = reviewId ? 3 : tab === 'luyen' ? Math.max(0, slotAt('any')) : tab >= 1 && tab <= 3 ? tab - 1
+        : authored ? Math.max(0, slotAt(kit.lastSlot()))
+          : seen(lesson.solve.transferQuestion) && lesson.solve.freshVariant && !seen(lesson.solve.freshVariant) ? 2 : 0;
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[3].full}</p>
-          <div id="deep-s-case"></div>
-          <div class="mt-3 flex justify-between items-center wrap gap-2">
-            <h4 class="m-0">Bài chuyển giao độc lập (không gợi ý trước khi nộp)</h4>
-            ${lesson.solve.freshVariant ? '<button type="button" class="btn btn-secondary btn-sm" id="btn-fresh-variant">Đổi sang biến thể mới chưa thấy (v2)</button>' : ''}
+          <div class="n-tabs" role="tablist" aria-label="Các nhiệm vụ vận dụng">
+            ${tasks.map(({ label }) => `<button type="button" role="tab" class="sc-chip" data-s-tab>${label}</button>`).join('')}
           </div>
-          <div id="deep-s-transfer" class="mt-2"></div>
+          <div data-s-panel="0">
+            <div class="s-cols"><div id="deep-s-case"></div><figure class="s-fig" data-s-fig></figure></div>
+          </div>
+          <div data-s-panel="1">
+            <p class="lens-callout-box mb-2" data-review-note role="status" hidden></p>
+            <p class="sv-hint">Bài độc lập: không gợi ý trước khi nộp. Được dùng Tính nhanh cho phép tính; bạn tự chọn công thức. Phần tình huống áp dụng và truy hồi mở sau khi nộp.</p>
+            <div class="s-cols"><div id="deep-s-transfer"></div><figure class="s-fig" data-s-tfig></figure></div>
+          </div>
+          <div data-s-panel="2">
+            <p class="sv-hint">Chốt từng câu. Đúng hay sai đều có lời giải từng bước; sai thì có ví dụ khác để luyện lại. Được dùng Tính nhanh.${authored ? '' : ' Bài này dùng các đề đã kiểm sẵn của giáo trình, chưa có bộ mẫu soạn riêng.'}</p>
+            <div data-adaptive></div>
+          </div>
+          <details class="worked-box mt-3" data-after data-apply><summary><strong>Tình huống áp dụng</strong></summary>${applyHtml(lesson.id)}</details>
           <div id="deep-s-loop" class="lens-callout-box mt-3" hidden>
-            <strong>Khép vòng ghi nhớ (D0 → D+1/3/7/14/30):</strong>
+            <strong>Lịch ôn sau 1, 3, 7, 14 và 30 ngày:</strong>
             <p class="sv-hint mt-1 mb-2" id="deep-s-loop-msg"></p>
             <div class="flex wrap gap-2">
               <button type="button" class="btn btn-secondary btn-sm" data-next="N">Ôn lại phần N này</button>
-              ${lesson.solve.freshVariant ? '<button type="button" class="btn btn-primary btn-sm" id="btn-loop-fresh">Làm bài biến thể mới</button>' : ''}
+              <button type="button" class="btn btn-primary btn-sm" data-review>Làm bài mới khác</button>
               <a class="btn btn-soft btn-sm" href="#errordna">Để hôm khác (Xem lịch ôn)</a>
             </div>
           </div>
+          <details class="worked-box mt-3" data-role="R" data-after>
+            <summary><strong>Truy hồi sau khi học: dựng lại sơ đồ với dữ kiện mới</strong></summary>
+            <div id="deep-s-recall" class="mt-2"></div>
+          </details>
           <div class="lens-nav-foot">
             <button type="button" class="btn btn-secondary" data-next="N">← Quay lại N</button>
             <a class="btn btn-primary" href="#curriculum/${lesson.chapterId}/exam">Sang chế độ Ôn thi &amp; Kiểm tra chương →</a>
           </div>
         </div>`;
 
-      renderV4Question(host.querySelector('#deep-s-case'), {
+      if (!oneByOne[0]) renderV4Question(host.querySelector('#deep-s-case'), {
         item: { ...lesson.solve.caseQuestion, objectiveId: lesson.objectiveId },
         chapterId: lesson.chapterId,
         lessonId: lesson.id,
         user,
-        allowHints: true
+        allowHints: true,
+        onAnswered: ({ rubric }) => offerRepair(rubric, host.querySelector('[data-s-panel="0"]'))
       });
 
-      const mountTransfer = () => {
-        const q = useFresh && lesson.solve.freshVariant ? lesson.solve.freshVariant : lesson.solve.transferQuestion;
+      /** Đề của lượt ôn được gán một lần rồi giữ nguyên khi tải lại, Back/Forward hoặc mở hai thẻ. */
+      const reviewTask = () => {
+        const id = reviewAttemptId(lesson.id, reviewId);
+        const pool = reviewPool(lesson);
+        const find = (r) => pool.find((t) => t.item.id === r.id && t.item.variantId === r.variantId);
+        const kept = assignReview(id, () => {
+          const { item, exhausted } = pickReview(lesson, reviewId, seen);
+          return { id: item.id, variantId: item.variantId, exhausted };
+        }, user?.id);
+        const submitted = getStudentProgress(user?.id).lens?.attempts?.some((a) => a.id === id);
+        const chosen = find(kept) || pickReview(lesson, reviewId, seen);
+        return { ...chosen, exhausted: kept.exhausted, attemptId: submitted ? '' : id, submitted };
+      };
+
+      /** Phần nêu tên phương pháp và kết luận của bài chỉ hiện khi không còn đề độc lập đang làm dở. */
+      const showAfter = (on) => host.querySelectorAll('[data-after]').forEach((el) => { el.hidden = !on || ('apply' in el.dataset && sTabs.index === 0 && !oneByOne[0]); });
+
+      const mountTransfer = (i) => {
+        const chosen = i === 3 ? reviewTask() : reviewPool(lesson)[i - 1];
+        const q = chosen.item;
+        openQuestion = q;
+        const note = host.querySelector('[data-review-note]');
+        note.hidden = i !== 3;
+        note.textContent = chosen.submitted ? 'Lượt ôn này đã nộp. Làm lại đề này chỉ là luyện tập; bấm “Làm bài mới khác” để có đề mới.'
+          : chosen.exhausted ? 'Bạn đã xem hết đề mới của bài này. Đây là đề làm lại để luyện tập, không tính là bài mới và không đẩy lịch ôn.'
+            : `Lượt ôn mục tiêu “${lesson.objectiveText}” Đề này bạn chưa làm.`;
+        host.querySelector('#deep-s-loop').hidden = !chosen.submitted && !chosen.exhausted;
+        host.querySelector('[data-s-tfig]').innerHTML = `${chosen.figure()}
+          <figcaption class="sv-hint">Dữ kiện của đề đang làm; ô “?” là phần bạn tự tìm.</figcaption>`;
         renderV4Question(host.querySelector('#deep-s-transfer'), {
           item: { ...q, objectiveId: lesson.objectiveId },
           chapterId: lesson.chapterId,
           lessonId: lesson.id,
           user,
           allowHints: false,
-          onAnswered: ({ ok, att }) => {
+          attemptId: chosen.attemptId,
+          onAnswered: ({ ok, att, rubric }) => {
+            showAfter(true);
+            offerRepair(rubric);
             markStepEvidence('S', { transferSubmitted: true, transferCorrect: ok });
             const loopEl = host.querySelector('#deep-s-loop');
             const msgEl = host.querySelector('#deep-s-loop-msg');
             if (loopEl && msgEl) {
               loopEl.hidden = false;
               msgEl.textContent = ok && att?.wasIndependent
-                ? 'Bạn đã tự giải đúng độc lập bài mới! Mục tiêu này đã được xếp vào lịch ôn D+1 / +3 / +7 / +14 / +30.'
+                ? 'Bạn đã tự giải đúng độc lập bài mới! Mục tiêu này đã được xếp vào lịch ôn sau 1, 3, 7, 14 và 30 ngày.'
                 : (ok
                   ? 'Bạn đã giải đúng (có hỗ trợ / luyện lại). Hãy thử một biến thể mới chưa thấy để xác nhận làm độc lập.'
                   : 'Chưa đúng — hãy xem lại đúng phần N để sửa cơ chế sai rồi thử biến thể mới.');
@@ -957,18 +907,58 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           }
         });
       };
-      const toggleFresh = () => {
-        useFresh = !useFresh;
-        const btn = host.querySelector('#btn-fresh-variant');
-        if (btn) btn.textContent = useFresh ? 'Quay lại biến thể v1' : 'Đổi sang biến thể mới chưa thấy (v2)';
-        mountTransfer();
+      // S2 và S3 dùng chung một khung nên chỉ nhiệm vụ đang mở tồn tại trong DOM.
+      const [casePanel, taskPanel, adaptivePanel] = host.querySelectorAll('[data-s-panel]');
+      const sButtons = [...host.querySelectorAll('[data-s-tab]')];
+      const sTabs = createTabs(sButtons, tasks.map(() => adaptivePanel));
+      const mountOneByOne = (i, takeNew) => {
+        const { slot } = tasks[i];
+        if (takeNew) kit.engine.next(slot, kit.engine.view(slot).cur?.id);
+        // Khung mới cho mỗi nhiệm vụ: listener cũ đi theo phần tử cũ.
+        const box = document.createElement('div');
+        adaptivePanel.querySelector('[data-adaptive]').replaceChildren(box);
+        adaptive = mountAdaptive(box, {
+          lesson, user, kit, slot, rid: slot === 'review' ? reviewId : '',
+          goSlot: (to) => openTask(slotAt(to)),
+          goRepair: (target) => { backTo = slot === 'review' ? null : { tab: slot === 'any' ? 'luyen' : i + 1, fresh: true }; goRepair(target); },
+          onDone: ({ ok }) => markStepEvidence('S', { transferSubmitted: true, transferCorrect: ok }),
+          onRender: ({ cur }) => showAfter(!cur || ['wrong', 'done'].includes(cur.status))
+        });
       };
-      host.querySelector('#btn-fresh-variant')?.addEventListener('click', toggleFresh);
-      host.querySelector('#btn-loop-fresh')?.addEventListener('click', toggleFresh);
-      mountTransfer();
+      const openTask = (i, takeNew = false) => {
+        sTabs.select(i);
+        // Panel dùng chung: hiện lại sau khi vòng lặp ẩn của createTabs đã chạy.
+        adaptivePanel.hidden = !oneByOne[i];
+        casePanel.hidden = oneByOne[i] || i !== 0;
+        taskPanel.hidden = oneByOne[i] || i === 0;
+        showTask(tasks[i].route);
+        host.querySelector('#deep-s-loop').hidden = true;
+        adaptive = null;
+        openQuestion = null;
+        if (oneByOne[i]) { mountOneByOne(i, takeNew); return; }
+        showAfter(i === 0);
+        if (i === 0) return;
+        mountTransfer(i);
+      };
+      sButtons.forEach((b, i) => {
+        b.addEventListener('click', () => openTask(i));
+        b.addEventListener('keyup', (e) => { if (e.key.startsWith('Arrow')) openTask(sTabs.index); });
+      });
+      host.querySelector('[data-s-fig]').innerHTML = `${drawFigure(runCase(lesson.anchor).fig, { steps: caseSteps(lesson.anchor) })}
+        <figcaption class="sv-hint">Dữ kiện của case mở đầu; kết quả để trống cho bạn tự giải.</figcaption>`;
+      mountRecall(host.querySelector('#deep-s-recall'), lesson.id, {
+        // Lưu lần truy hồi nhưng không đổi trạng thái bước S: mở sơ đồ không phải là thành thạo.
+        onObservation: ({ observation, checks }) => {
+          if (!user) return;
+          const status = getStudentProgress(user.id).lens?.lessons?.[lesson.id]?.steps?.S?.status || 'attempted';
+          recordLensStep(lesson.id, 'S', { recall: { observation, checks, at: new Date().toISOString() }, status }, user.id);
+        }
+      });
+      openTask(startAt, Boolean(fresh));
     }
 
     host.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', () => go(b.dataset.next)));
+    host.querySelectorAll('[data-review]').forEach((b) => b.addEventListener('click', goReview));
   }
 
   container.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => go(b.dataset.step)));

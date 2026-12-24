@@ -129,6 +129,14 @@
 .is-student .header-title,
 .is-lecturer .header-title,
 .is-admin .header-title { font-size: 1.02rem; line-height: 1.28; }
+@media (max-width: 480px) {
+  .is-student .header-title,
+  .is-lecturer .header-title,
+  .is-admin .header-title { white-space: normal; font-size: .9rem; }
+  .is-student .header-crumb, .is-student .student-head-sep,
+  .is-lecturer .header-crumb, .is-lecturer .student-head-sep,
+  .is-admin .header-crumb, .is-admin .student-head-sep { display: none; }
+}
 .is-student .mobile-menu-btn,
 .is-lecturer .mobile-menu-btn,
 .is-admin .mobile-menu-btn { width: 42px; height: 42px; padding: 0; justify-content: center; background: var(--surface); display: none; }
@@ -155,6 +163,15 @@
 .student-topnav .is-mobile-only {
   display: none;
 }
+
+.nav-more { position: relative; }
+.nav-more summary { display: flex; align-items: center; min-height: 36px; padding: 0.38rem 0.72rem; border-radius: var(--radius-sm); font-size: 0.86rem; font-weight: 600; color: var(--muted); cursor: pointer; list-style: none; }
+.nav-more summary::-webkit-details-marker { display: none; }
+.nav-more summary::after { content: '▾'; margin-left: 6px; }
+.nav-more[open] summary::after { content: '▴'; }
+.nav-more:has(.active) summary { background: #EAF0FF; color: var(--primary); }
+.nav-more > div { position: absolute; z-index: 70; top: calc(100% + 4px); right: 0; display: grid; min-width: 220px; padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); }
+.nav-more:not([open]) > div { display: none; }
 
 .topnav-divider {
   width: 1px;
@@ -347,6 +364,10 @@
 .ov-facts span { display: block; color: var(--muted); font-size: 0.86rem; }
 .ov-facts strong { font-size: 1.1rem; }
 
+.ov-steps { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin: 1rem 0; padding: 0; list-style: none; }
+.ov-steps li { display: grid; place-items: center; min-height: 40px; border: 2px solid var(--primary); border-radius: 8px; color: var(--primary); }
+.ov-steps .is-completed { background: var(--primary); color: #fff; }
+.ov-steps .is-locked { border: 2px dashed var(--border); color: var(--muted); }
 .ov-share { color: var(--primary); font-family: var(--font-mono); font-size: 1.5rem; line-height: 1.2; }
 
 .ov-stats {
@@ -552,6 +573,8 @@
 .dna-chapters { margin: 0 0 1rem; padding: 0; list-style: none; }
 .dna-chapters li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-top: 1px solid var(--border); }
 .dna-chapters .font-mono { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
+.dna-chapters.dna-skills li { display: grid; gap: 0.35rem; justify-items: start; }
+.dna-skills summary { min-height: 32px; cursor: pointer; }
 .dna-advice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem 2.5rem; margin-top: 0.75rem; }
 .dna-advice a { font-weight: 600; }
 .dna-log { margin: 0.5rem 0 0; padding: 0; list-style: none; }
@@ -842,6 +865,10 @@
   }
   .student-topnav.open {
     display: flex;
+    flex-wrap: nowrap;
+  }
+  .student-topnav > * {
+    flex-shrink: 0;
   }
   .student-topnav .topnav-divider {
     display: none;
@@ -859,6 +886,8 @@
   .student-topnav .nav-section-label.is-mobile-only {
     display: block;
   }
+  .nav-more summary { min-height: 44px; }
+  .nav-more > div { position: static; box-shadow: none; }
   .student-topnav .nav-item {
     min-height: 44px;
     padding: 0.6rem 0.75rem;

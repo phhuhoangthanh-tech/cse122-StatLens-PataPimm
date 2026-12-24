@@ -5,14 +5,20 @@
 
 import { normalCDF, normalQuantile, studentTCDF, studentTQuantile } from './distribution.js';
 
-export function parseDatasetInput(text) {
+const NUMBER = /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i;
+
+export function parseDatasetInput(raw) {
+  const text = String(raw ?? '').replace(/−/g, '-');
   // "7,5 8,0 6,5": khi số được ngăn bằng khoảng trắng hoặc dấu chấm phẩy thì dấu phẩy là dấu thập phân.
   const decimalComma = /^\s*-?\d+(,\d+)?(\s*[\s;]\s*-?\d+(,\d+)?)+\s*;?\s*$/.test(text);
-  const tokens = (decimalComma ? text.replace(/,/g, '.') : text)
-    .split(/[\s,;]+/)
-    .map((t) => t.trim())
-    .filter(Boolean);
-  const numbers = tokens.map(Number);
+  // "1,5" đứng riêng là một số hay hai số? Chỉ chắc là hai khi cả hai vế đã có dấu chấm thập phân ("7.5,8.0").
+  const unclear = !decimalComma && text.split(/[\s;]+/).map((t) => t.replace(/^,+|,+$/g, '').split(','))
+    .find((parts) => parts.length === 2 && !parts.every((x) => x.includes('.')));
+  if (unclear) {
+    return { error: `Chưa rõ “${unclear.join(',')}” là một số hay hai số. Nếu dấu phẩy là phần thập phân, hãy ngăn các số bằng khoảng trắng hoặc dấu chấm phẩy (7,5 8,0). Nếu dấu phẩy ngăn các số, thêm khoảng trắng sau nó (7, 5) và không viết dấu phân cách hàng nghìn.` };
+  }
+  const tokens = (decimalComma ? text.replace(/,/g, '.') : text).split(/[\s,;]+/).filter(Boolean);
+  const numbers = tokens.map((t) => (NUMBER.test(t) ? Number(t) : NaN));
   if (numbers.length === 0 || numbers.some((v) => !Number.isFinite(v))) {
     return { error: 'Dữ liệu chứa ký tự không phải số hoặc đang trống. Vui lòng nhập các số cách nhau bằng dấu phẩy hoặc khoảng trắng.' };
   }
@@ -24,7 +30,9 @@ export function computeDescriptiveStats(values) {
   if (n === 0) throw new Error('Mẫu dữ liệu rỗng.');
   const sorted = [...values].sort((a, b) => a - b);
   const sum = values.reduce((acc, v) => acc + v, 0);
-  const mean = sum / n;
+  // Dữ liệu hằng: lấy thẳng giá trị đó, nếu không sai số dấu phẩy động (0,1 + 0,1 + 0,1) tạo ra s > 0 giả.
+  const constant = sorted[0] === sorted[n - 1];
+  const mean = constant ? sorted[0] : sum / n;
 
   const median = n % 2 === 1
     ? sorted[(n - 1) / 2]
@@ -47,8 +55,11 @@ export function computeDescriptiveStats(values) {
   const range = max - min;
 
   const sumSqDiff = values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0);
-  const sampleVariance = n > 1 ? sumSqDiff / (n - 1) : 0;
+  const populationVariance = sumSqDiff / n;
+  // n = 1: chia cho n − 1 = 0 nên phương sai mẫu không xác định, không phải bằng 0.
+  const sampleVariance = n > 1 ? sumSqDiff / (n - 1) : NaN;
   const sampleSD = Math.sqrt(sampleVariance);
+  if (![sum, sumSqDiff].every(Number.isFinite)) throw new Error('Giá trị quá lớn, phép tính bị tràn số. Hãy đổi đơn vị đo.');
 
   return {
     n,
@@ -60,13 +71,14 @@ export function computeDescriptiveStats(values) {
     max,
     range,
     sumSqDiff,
+    populationVariance,
     sampleVariance,
     sampleSD
   };
 }
 
 function assertKnownSigma(knownSigma) {
-  if (knownSigma !== null && !(knownSigma > 0)) {
+  if (knownSigma !== null && !(knownSigma > 0 && Number.isFinite(knownSigma))) {
     throw new Error('Độ lệch chuẩn tổng thể σ phải là số dương. Hãy để trống nếu chưa biết σ.');
   }
 }

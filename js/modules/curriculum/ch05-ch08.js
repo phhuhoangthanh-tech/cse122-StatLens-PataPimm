@@ -59,11 +59,12 @@ export const CH05_TO_CH08 = {
         },
         navigate: {
           intuition: 'Một cái cân bị lệch 2 g thì dù bạn cân 1.000 lần rồi lấy trung bình vẫn lệch 2 g — sai số hệ thống khác hoàn toàn sai số ngẫu nhiên.',
-          definition: 'Tổng thể (Population) là tập toàn bộ đối tượng quan tâm có tham số cố định (μ, σ, p). Mẫu (Sample) là tập con cỡ n trích ra để tính thống kê mẫu (x̄, s, p̂).',
-          symbols: ['μ, σ, p: tham số tổng thể (thường chưa biết)', 'x̄, s, p̂: thống kê mẫu (tính từ dữ liệu)'],
-          assumptions: ['Suy luận thống kê chuẩn đòi hỏi lấy mẫu ngẫu nhiên độc lập (i.i.d.) hoặc thiết kế phân tầng phù hợp.'],
+          definition: 'Tổng thể (Population) là tập toàn bộ đối tượng quan tâm có tham số cố định (μ, σ, p). Mẫu (Sample) là tập con cỡ n trích ra để tính thống kê mẫu (x̄, s, p̂). Trong lấy mẫu phân tầng (Stratified Sampling), phân bổ tỷ lệ (n_h ∝ N_h) tự cân bằng trọng số, còn phân bổ đều (cỡ mẫu mỗi tầng bằng nhau) BẮT BUỘC phải dùng ước lượng có trọng số tầng p̂_st = Σ W_h·p̂_h (với W_h = N_h/N).',
+          symbols: ['μ, σ, p: tham số tổng thể (thường chưa biết)', 'x̄, s, p̂: thống kê mẫu (tính từ dữ liệu)', 'W_h = N_h/N: trọng số tầng trong lấy mẫu phân tầng'],
+          assumptions: ['Suy luận thống kê chuẩn đòi hỏi lấy mẫu ngẫu nhiên độc lập (i.i.d.) hoặc thiết kế phân tầng có trọng số W_h phù hợp.'],
           derivationSteps: [
-            'Xác định rõ: Tổng thể mục tiêu → Khung mẫu → Phương pháp chọn (ngẫu nhiên đơn / phân tầng) → Đơn vị đo.'
+            'Xác định rõ: Tổng thể mục tiêu → Khung mẫu → Phương pháp chọn (ngẫu nhiên đơn / phân tầng tỷ lệ hay phân tầng đều) → Đơn vị đo.',
+            'Khi dùng phân tầng đều trên các tầng có tỷ trọng khác nhau (ví dụ 60% / 30% / 10%), lấy trung bình cộng thô sẽ gây lệch; phải nhân trọng số W_h = N_h/N.'
           ],
           counterexample: 'Khảo sát ý kiến sinh viên toàn trường nhưng chỉ gửi link vào nhóm CLB AI → mẫu thuận tiện, không đại diện toàn trường.',
           keyFormulas: ['\\text{Tham số tổng thể: } (\\mu, \\sigma, p) \\quad\\longleftarrow\\quad \\text{Thống kê mẫu: } (\\bar{x}, s, \\hat{p})'],
@@ -125,7 +126,7 @@ export const CH05_TO_CH08 = {
         title: 'Thống kê mô tả mẫu (x̄, trung vị, s², p̂) và vì sao chia n − 1',
         objectiveId: 'ch5.descriptive',
         objectiveText: 'Tính x̄, trung vị, s², p̂ trên mẫu thực tế (ds-quality 16 gói) và giải thích vì sao phương sai mẫu chia cho n − 1.',
-        prerequisiteIds: ['ch5.sampling', 'ch3.variance'], dataStatus: 'demo',
+        prerequisiteIds: ['ch5.sampling-bias', 'ch3.variance'], dataStatus: 'demo',
         dataNote: 'Bộ 16 gói ds-quality: x̄ = 248,625 g, s ≈ 0,8315 g, p̂(<250g) = 15/16 = 93,75%.',
         refPages: { start: 1, end: 2 },
         locate: {
@@ -157,7 +158,7 @@ export const CH05_TO_CH08 = {
         },
         navigate: {
           intuition: 'Vì x̄ nằm ở chính giữa mẫu nên tổng bình phương độ lệch quanh x̄ luôn nhỏ hơn quanh μ thật; chia cho (n − 1) bù lại phần hụt đó (và do ràng buộc Σ(xᵢ − x̄) = 0 chỉ còn n − 1 bậc tự do).',
-          definition: 'x̄ = (1/n)Σxᵢ; s² = Σ(xᵢ−x̄)²/(n−1) (với n ≥ 2); p̂ = x/n. Dưới mẫu i.i.d., E(s²) = σ² (không chệch).',
+          definition: 'x̄ = (1/n)Σxᵢ; s² = Σ(xᵢ−x̄)²/(n−1) (với n ≥ 2); p̂ = x/n. Trung vị là giá trị đứng giữa dãy đã sắp xếp (n chẵn: trung bình hai giá trị giữa); mode là giá trị xuất hiện nhiều nhất. Ví dụ [10, 12, 12, 14, 100]: trung vị 12, mode 12, còn x̄ = 29,6 bị ngoại lai kéo lên. Dưới mẫu i.i.d., E(s²) = σ² (không chệch).',
           symbols: ['x̄: trung bình mẫu', 's²: phương sai mẫu (df = n−1)', 'p̂ = x/n: tỷ lệ mẫu'],
           assumptions: ['Cần n ≥ 2 để tính s²; nếu mọi xᵢ giống hệt nhau thì s = 0.'],
           derivationSteps: [
@@ -360,7 +361,7 @@ export const CH05_TO_CH08 = {
           derivationSteps: [
             'Var(X̄₁ − X̄₂) = Var(X̄₁) + (−1)²Var(X̄₂) = σ₁²/n₁ + σ₂²/n₂ (khi độc lập).'
           ],
-          counterexample: 'Ghép cặp D = [2, 4, 0] có x̄_D = 2, s_D = 2 ⇒ SE = 2/√3 ≈ 1,155 (df = 2).',
+          counterexample: 'Lỗi hay gặp: đo trước–sau trên cùng một người nhưng lại tính SE như hai mẫu độc lập. Hai cột phụ thuộc nhau, phải lấy hiệu D của từng người rồi tính SE = s_D/√n.',
           keyFormulas: ['\\text{SE}(\\bar{X}_1 - \\bar{X}_2) = \\sqrt{\\frac{\\sigma_1^2}{n_1} + \\frac{\\sigma_2^2}{n_2}}'],
           workedExample: {
             title: 'Bài mẫu (I do): σ₁=6, n₁=36; σ₂=8, n₂=64 (độc lập)',
@@ -548,7 +549,7 @@ export const CH05_TO_CH08 = {
           explanation: 'SE(X̄) = σ / √n = 12 / √36 = 12 / 6 = 2.'
         },
         {
-          id: 'cp5-q5', variantId: 'v1', objectiveId: 'ch5.sampling', isTransfer: true,
+          id: 'cp5-q5', variantId: 'v1', objectiveId: 'ch5.sampling-bias', isTransfer: true,
           prompt: 'Phản biện thiết kế: Một khảo sát chỉ hỏi 500 bạn thân cùng khoa AI về thói quen học tập của sinh viên toàn trường. Cỡ mẫu n = 500 lớn có khắc phục được sai lệch chọn mẫu không?',
           options: [
             { id: 'cp5-5a', label: 'Không: cỡ mẫu lớn giảm sai số ngẫu nhiên SE nhưng không sửa được thiên lệch chọn mẫu (selection bias)', isCorrect: true },
@@ -558,7 +559,7 @@ export const CH05_TO_CH08 = {
           explanation: 'Tăng n thu hẹp phương sai quanh trung bình của nhóm bị lệch chứ không đưa ước lượng về đúng tổng thể.'
         },
         {
-          id: 'cp5-q6', variantId: 'v1', objectiveId: 'ch5.difference', isTransfer: true,
+          id: 'cp5-q6', variantId: 'v1', objectiveId: 'ch5.two-sample-diff', isTransfer: true,
           prompt: 'Chọn thiết kế: Để so sánh tốc độ 2 thuật toán A và B, nhóm chạy CẢ HAI thuật toán trên cùng 20 bộ dữ liệu giống hệt nhau. Đây là thiết kế nào?',
           options: [
             { id: 'cp5-6a', label: 'Mẫu ghép cặp (paired): phân tích chênh lệch từng cặp Dᵢ = Aᵢ − Bᵢ', isCorrect: true },
@@ -639,9 +640,14 @@ export const CH05_TO_CH08 = {
           intuition: 'Ước lượng điểm giống như bắn 1 mũi tên; khoảng tin cậy giống như quăng một chiếc lưới có kích thước hợp lý quanh điểm bắn.',
           definition: 'Ước lượng điểm dùng một thống kê (x̄, p̂, s²) để ước lượng tham số (μ, p, σ²). Độ chệch Bias(T) = E(T) − θ.',
           symbols: ['θ: tham số cố định', 'θ̂: ước lượng điểm', 'ME: biên sai số (Margin of Error)'],
-          assumptions: ['Cần đi kèm khoảng bất định để ra quyết định đáng tin cậy.'],
-          derivationSteps: ['Ước lượng khoảng có dạng: Ước lượng điểm ± (Giá trị tới hạn × SE).'],
-          counterexample: 'Báo cáo “Mô hình đạt Accuracy 86%” trên n = 20 ảnh có biên sai số rất rộng (±15%), khác hẳn trên n = 2.000 ảnh (±1,5%).',
+          assumptions: [
+            'Cần đi kèm khoảng bất định và cỡ mẫu để ra quyết định đáng tin cậy.',
+            'Quy tắc SE giảm theo 1/√n (ví dụ n = 100 vs n = 25 giảm 2 lần) chỉ đúng khi lấy mẫu độc lập i.i.d. từ cùng một tổng thể có cùng phương sai σ².'
+          ],
+          derivationSteps: [
+            'Dạng đối xứng phổ biến (ví dụ trung bình, tỷ lệ Wald): Ước lượng điểm ± (Giá trị tới hạn × SE). Lưu ý đây chỉ là MỘT dạng KTC — các KTC như phương sai (χ²) hay tỷ lệ Wilson là bất đối xứng.'
+          ],
+          counterexample: 'Báo cáo “Mô hình đạt Accuracy 85%” trên n = 20 ảnh (17/20 ảnh đúng) có biên sai số rất rộng (~±15,6%), khác hẳn trên n = 2.000 ảnh (~±1,6%).',
           keyFormulas: ['\\text{CI} = \\hat{\\theta} \\pm (\\text{giá trị tới hạn}) \\times \\text{SE}(\\hat{\\theta})'],
           workedExample: {
             title: 'Bài mẫu (I do): So sánh 2 báo cáo độ chính xác AI',
@@ -830,12 +836,18 @@ export const CH05_TO_CH08 = {
         },
         navigate: {
           intuition: 'Tỷ lệ mẫu p̂ chính là trung bình của n biến Bernoulli (0/1) có phương sai p(1−p) ⇒ SE = √(p̂(1−p̂)/n).',
-          definition: 'KTC Wald (xấp xỉ chuẩn): p̂ ± z_{α/2}·√(p̂(1−p̂)/n) khi n·p̂ ≥ 5 và n(1−p̂) ≥ 5.',
-          symbols: ['p̂ = x/n: tỷ lệ mẫu', 'SE = √(p̂(1−p̂)/n)'],
-          assumptions: ['Mẫu Bernoulli độc lập; số thành công và thất bại đều đủ lớn (thường ≥ 5 hoặc ≥ 10).'],
-          derivationSteps: ['p̂ = 0,70 ⇒ SE = √(0,21/100) = 0,04583 ⇒ ME = 1,96×0,04583 = 0,0898 ⇒ [0,6102; 0,7898].'],
-          counterexample: 'Không nhập p̂ = 70 thay vì 0,70 vào công thức √(p̂(1−p̂)/n)!',
-          keyFormulas: ['\\hat{p} \\pm z_{\\alpha/2}\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}'],
+          definition: 'KTC Wald (xấp xỉ chuẩn): p̂ ± z_{α/2}·√(p̂(1−p̂)/n) chỉ dùng khi n·p̂ ≥ 5 và n(1−p̂) ≥ 5. Khi cỡ mẫu nhỏ hoặc p̂ sát biên 0/1, dùng KTC Wilson score: [p̂ + z²/(2n) ± z√(p̂(1−p̂)/n + z²/(4n²))] / (1 + z²/n).',
+          symbols: ['p̂ = x/n: tỷ lệ mẫu', 'SE = √(p̂(1−p̂)/n)', 'Wilson score: KTC tin cậy hơn tại cỡ mẫu nhỏ / biên 0 hoặc 1'],
+          assumptions: ['Mẫu Bernoulli độc lập; Wald đòi hỏi x ≥ 5 và n − x ≥ 5, ngược lại phải dùng Wilson score hoặc Clopper–Pearson.'],
+          derivationSteps: [
+            'Ví dụ đạt điều kiện: p̂ = 0,70, n = 100 ⇒ SE = √(0,21/100) = 0,04583 ⇒ ME = 1,96×0,04583 = 0,0898 ⇒ Wald [0,6102; 0,7898].',
+            'Ví dụ tại biên (x = 0, n = 10, 95%): Wald cho SE = 0 ⇒ [0; 0] (sai lệch nguy hiểm!), còn Wilson score cho [0; 0,2775] phản ánh đúng độ bất định.'
+          ],
+          counterexample: 'Với x = 0 trên n = 10 mẫu, KTC Wald cho [0; 0] khiến người dùng tin nhầm tỷ lệ lỗi bằng 0 tuyệt đối; KTC Wilson 95% là [0; 0,2775]. Ngoài ra, không nhập p̂ = 70 thay vì 0,70!',
+          keyFormulas: [
+            '\\text{Wald: } \\hat{p} \\pm z_{\\alpha/2}\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}',
+            '\\text{Wilson: } \\frac{\\hat{p} + \\frac{z^2}{2n} \\pm z\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n} + \\frac{z^2}{4n^2}}}{1 + \\frac{z^2}{n}}'
+          ],
           workedExample: {
             title: 'Bài mẫu (I do): x = 70, n = 100, mức tin cậy 95%',
             steps: ['p̂ = 0,70; x = 70 ≥ 5 và n−x = 30 ≥ 5 (thỏa điều kiện).', 'CI 95% = 0,70 ± 1,96×0,04583 = [0,6102; 0,7898].']
@@ -1199,17 +1211,24 @@ export const CH05_TO_CH08 = {
         },
         navigate: {
           intuition: 'Kiểm định giả thuyết giống phiên tòa: giả định “vô tội” (H₀), chỉ kết luận ngược lại khi bằng chứng dưới H₀ quá hiếm gặp (p-value ≤ α).',
-          definition: 'Sai lầm loại I (α): bác bỏ H₀ khi H₀ đúng. Sai lầm loại II (β): không bác bỏ H₀ khi H₁ đúng. Lực kiểm định Power = 1 − β.',
-          symbols: ['H₀: giả thuyết gốc', 'H₁: đối thuyết', 'α: mức ý nghĩa', 'β: xác suất sai lầm loại II'],
-          assumptions: ['Phải chọn hướng kiểm định (1 phía hay 2 phía) và α TRƯỚC khi xem dữ liệu (tránh p-hacking).'],
-          derivationSteps: ['Quy tắc quyết định: nếu p-value ≤ α ⇒ Bác bỏ H₀; nếu p-value > α ⇒ Chưa đủ bằng chứng bác bỏ H₀.'],
-          counterexample: 'Nhìn thấy x̄ < 250 rồi mới đổi từ 2 phía sang 1 phía trái làm giảm giả tạo p-value một nửa — vi phạm nguyên tắc kiểm định!',
-          keyFormulas: ['\\alpha = P(\\text{Bác bỏ } H_0 \\mid H_0\\text{ đúng}),\\qquad \\text{Power} = 1 - \\beta'],
+          definition: 'p-value là xác suất (tính dưới mô hình H₀) để thống kê kiểm định nhận giá trị cực đoan bằng hoặc hơn mức quan sát theo hướng đối thuyết H₁ đã ấn định trước. Mức ý nghĩa α là CẬN TRÊN của xác suất sai lầm loại I (P(bác bỏ H₀ | H₀ đúng) ≤ α). Sai lầm loại II β = P(không bác bỏ H₀ | H₁ đúng tại một giá trị cụ thể θ₁) và Lực kiểm định Power = 1 − β.',
+          symbols: ['H₀: giả thuyết gốc', 'H₁: đối thuyết', 'α: cận trên mức ý nghĩa loại I', 'β(θ₁): sai lầm loại II tại θ₁ cụ thể'],
+          assumptions: [
+            'Phải ấn định H₀, hướng H₁ (1 phía hay 2 phía) và cận trên α TRƯỚC khi xem dữ liệu (tránh p-hacking).',
+            'Sai lầm loại II (β) phụ thuộc vào một giá trị thay thế cụ thể (ví dụ μ₁) và cỡ mẫu n; p-value 2 phía không phải lúc nào cũng bằng 2 × p-value 1 phía (chỉ đúng khi phân phối đối xứng).'
+          ],
+          derivationSteps: [
+            'Quy tắc quyết định: nếu p-value ≤ α ⇒ Bác bỏ H₀; nếu p-value > α ⇒ Chưa đủ bằng chứng bác bỏ H₀ (KHÔNG kết luận “H₀ đúng”).',
+            'Với kiểm định rời rạc (ví dụ tung xu n = 5, H₀: p = 0,5, H₁: p > 0,5, α = 0,05): miền bác bỏ X = 5 có P(X=5|H₀) = 1/32 = 0,03125 ≤ 0,05 — minh họa α là cận trên.'
+          ],
+          counterexample: 'Nhìn thấy x̄ < 250 rồi mới đổi từ 2 phía sang 1 phía trái làm giảm giả tạo p-value — vi phạm nguyên tắc kiểm định! Đồng thời không được đọc p = 0,03 thành “xác suất H₀ đúng là 3%”.',
+          keyFormulas: ['P(\\text{Bác bỏ } H_0 \\mid H_0\\text{ đúng}) \\le \\alpha,\\qquad \\text{Power}(\\theta_1) = 1 - \\beta(\\theta_1)'],
           workedExample: {
             title: 'Bài mẫu (I do): Phân tích 2 loại sai lầm ở dây chuyền cà phê',
             steps: [
               'Sai lầm loại I: Máy đóng đúng 250 g nhưng mẫu ngẫu nhiên nhẹ → dừng máy sửa oan (tốn chi phí dừng dây chuyền).',
-              'Sai lầm loại II: Máy thật sự đóng thiếu nhưng mẫu chưa đủ rõ → tiếp tục bán hàng thiếu cân (mất uy tín / vi phạm luật).'
+              'Sai lầm loại II: Máy thật sự đóng thiếu nhưng mẫu chưa đủ rõ → tiếp tục bán hàng thiếu cân (mất uy tín / vi phạm luật).',
+              'Một p-value cụ thể: tung xu 10 lần được 9 ngửa, H₀: p = 0,5, H₁: p > 0,5 ⇒ p-value = P(X ≥ 9) = (10 + 1)/1024 ≈ 0,011.'
             ]
           },
           guidedCheck: {
@@ -1395,7 +1414,7 @@ export const CH05_TO_CH08 = {
         },
         navigate: {
           intuition: 'Ghép cặp biến 2 cột số thành 1 cột hiệu Dᵢ để loại nhiễu giữa từng bài test; hai mẫu độc lập so hai nhóm đối tượng tách biệt.',
-          definition: 'Ghép cặp: t = x̄_D / (s_D/√n), df = n−1. Độc lập pooled (khi σ₁=σ₂): s_p² = ((n₁−1)s₁²+(n₂−1)s₂²)/(n₁+n₂−2), df = n₁+n₂−2.',
+          definition: 'Ghép cặp: t = x̄_D / (s_D/√n), df = n−1. Độc lập pooled (khi σ₁=σ₂): s_p² = ((n₁−1)s₁²+(n₂−1)s₂²)/(n₁+n₂−2), df = n₁+n₂−2. Độc lập Welch (không giả định phương sai bằng nhau): SE = √(s₁²/n₁ + s₂²/n₂), df theo Welch–Satterthwaite (tính tay có thể lấy an toàn min(n₁, n₂) − 1).',
           symbols: ['t_paired (df = n−1)', 's_p²: phương sai gộp'],
           assumptions: ['Kiểm tra cấu trúc dữ liệu trước khi chọn công thức: ghép cặp ≠ độc lập.'],
           derivationSteps: ['Với D = [1,2,3,4,5]: x̄_D = 3; Σ(Dᵢ−3)² = 10 ⇒ s_D² = 10/4 = 2,5 ⇒ t = 3 / √(2,5/5) = 3√2 ≈ 4,2426.'],
@@ -1495,7 +1514,7 @@ export const CH05_TO_CH08 = {
           keyFormulas: ['z = \\frac{\\hat{p} - p_0}{\\sqrt{p_0(1-p_0)/n}}'],
           workedExample: {
             title: 'Bài mẫu (I do): SLA 90% với 85/100 thành công',
-            steps: ['n·p₀ = 90 ≥ 5, n(1−p₀) = 10 ≥ 5.', 'z = −1,6667, p (1 phía trái) ≈ 0,0478 ≤ 0,05 ⇒ bác bỏ H₀.']
+            steps: ['n·p₀ = 90 ≥ 5, n(1−p₀) = 10 ≥ 5.', 'z = −1,6667, p (1 phía trái) ≈ 0,0478 ≤ 0,05 ⇒ theo xấp xỉ Z thì bác bỏ H₀.', 'Lưu ý: p sát ngưỡng α. Tính bằng nhị thức chính xác, P(X ≤ 85 | n = 100, p = 0,9) ≈ 0,0726 > 0,05 ⇒ chưa bác bỏ. Khi p-value sát α phải kiểm tra lại bằng phép tính chính xác và nói rõ phương pháp trong kết luận.']
           },
           guidedCheck: {
             id: 'n74-guided',
@@ -1583,7 +1602,7 @@ export const CH05_TO_CH08 = {
           symbols: ['p_pool: tỷ lệ gộp dưới H₀', 'Z: thống kê kiểm định hai tỷ lệ'],
           assumptions: ['Phân bổ ngẫu nhiên độc lập; không đổi hướng kiểm định sau khi xem dữ liệu; không peeking tùy tiện.'],
           derivationSteps: ['p_pool = 94/400 = 0,235; SE_pool = √(0,235×0,765×0,01) ≈ 0,04240; Z = 0,07/0,04240 ≈ 1,651.'],
-          counterexample: 'Với n = 1.000.000/nhóm, chênh lệch +0,05% vẫn có thể p < 0,001 (ý nghĩa thống kê) nhưng không đáng để sửa giao diện (không có ý nghĩa thực tiễn).',
+          counterexample: 'Với n = 1.000.000/nhóm, chênh lệch chỉ +0,2 điểm phần trăm (20,0% → 20,2%) đã cho z ≈ 3,5 và p ≈ 0,0004 (ý nghĩa thống kê), nhưng có thể không đáng để sửa giao diện (ý nghĩa thực tiễn là câu hỏi khác).',
           keyFormulas: ['\\hat{p}_{\\text{pool}} = \\frac{x_1+x_2}{n_1+n_2},\\qquad Z = \\frac{\\hat{p}_2 - \\hat{p}_1}{\\sqrt{\\hat{p}_{\\text{pool}}(1-\\hat{p}_{\\text{pool}})(\\frac{1}{n_1}+\\frac{1}{n_2})}}'],
           workedExample: {
             title: 'Bài mẫu (I do): A/B 40/200 vs 54/200 (kiểm định 2 phía, α = 0,05)',
@@ -1671,7 +1690,7 @@ export const CH05_TO_CH08 = {
           explanation: 'p̂ = 0,85; SE₀ = √(0,9×0,1/100) = 0,03 ⇒ z = (0,85 − 0,90)/0,03 = −5/3 ≈ −1,667.'
         },
         {
-          id: 'cp7-q4', variantId: 'v1', objectiveId: 'ch7.hypothesis-logic', isTransfer: true,
+          id: 'cp7-q4', variantId: 'v1', objectiveId: 'ch7.logic', isTransfer: true,
           prompt: 'Diễn giải kết quả: Kiểm định thu được p-value = 0,18 với mức ý nghĩa α = 0,05. Kết luận nào ĐÚNG?',
           options: [
             { id: 'cp7-4a', label: 'Chưa đủ bằng chứng bác bỏ H₀ ở mức α = 0,05 (KHÔNG kết luận H₀ chắc chắn đúng)', isCorrect: true },
@@ -1848,7 +1867,7 @@ export const CH05_TO_CH08 = {
         explore: {
           widget: 'ols-lab',
           preset: { points: [{ x: 1, y: 2 }, { x: 2, y: 4 }, { x: 3, y: 5 }, { x: 4, y: 7 }] },
-          intro: 'Quan sát bộ 4 điểm benchmark (1,2), (2,4), (3,5), (4,7) cùng đường OLS ŷ = 0,5 + 1,6x và độ dài từng đoạn phần dư.',
+          intro: 'Tự kéo thanh trượt hệ số chặn a và độ dốc b trên bộ 4 điểm benchmark (1,2), (2,4), (3,5), (4,7) để thấy Σeᵢ có thể bằng 0 khi SSE vẫn lớn, rồi mở nghiệm OLS tối ưu (duy nhất khi S_{xx} > 0).',
           check: {
             id: 'e82-check',
             prompt: 'Điều kiện bắt buộc để tồn tại công thức b = S_{xy}/S_{xx} là:',
@@ -1862,8 +1881,8 @@ export const CH05_TO_CH08 = {
         },
         navigate: {
           whyItMatters: 'Hồi quy bình phương tối thiểu (OLS) là bài toán tối ưu hàm mất mát bậc hai đầu tiên bạn gặp — cùng một tư duy cực tiểu hóa sai số bình phương dùng xuyên suốt Machine Learning và Deep Learning (MSE loss).',
-          intuition: 'Bình phương phần dư eᵢ² vừa chặn sai số dương–âm triệt tiêu nhau, vừa phạt nặng điểm lệch xa, vừa tạo hàm bậc hai lồi trơn có đúng một cực tiểu toàn cục giải được bằng đạo hàm.',
-          definition: 'Đường thẳng OLS ŷ = a + bx tối thiểu hóa SSE(a, b) = Σ(yᵢ − a − bxᵢ)², cho nghiệm đóng b = S_{xy}/S_{xx} và a = ȳ − b·x̄ (tương đương nghiệm phương trình chuẩn XᵀXβ = Xᵀy của min ||y − Xβ||₂² trong Đại số tuyến tính).',
+          intuition: 'Bình phương phần dư eᵢ² vừa chặn sai số dương–âm triệt tiêu nhau, vừa phạt nặng điểm lệch xa, vừa tạo hàm bậc hai lồi chặt (khi S_{xx} > 0) có đúng một cực tiểu toàn cục giải được bằng đạo hàm.',
+          definition: 'Đường thẳng OLS ŷ = a + bx tối thiểu hóa SSE(a, b) = Σ(yᵢ − a − bxᵢ)²; khi S_{xx} > 0 nghiệm đóng là duy nhất: b = S_{xy}/S_{xx} và a = ȳ − b·x̄ (tương đương nghiệm phương trình chuẩn XᵀXβ = Xᵀy của min ||y − Xβ||₂² trong Đại số tuyến tính).',
           glossary: [
             { term: 'Phần dư eᵢ = yᵢ − ŷᵢ', meaning: 'Độ lệch theo phương thẳng đứng từ điểm quan sát thật yᵢ tới đường thẳng dự đoán ŷᵢ.' },
             { term: 'SSE = Σ eᵢ²', meaning: 'Tổng bình phương phần dư (Sum of Squared Errors) — thước đo độ lệch tổng thể cần cực tiểu hóa.' },

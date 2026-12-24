@@ -19,17 +19,21 @@
   <div id="app-shell">
     <div id="page-content">
       <div id="lens-context-banner" hidden></div>
+      <section class="sv-sheet calc-page" aria-labelledby="sci-title">
+        <h2 id="sci-title">Máy tính khoa học</h2>
+        <div id="sci-calc"></div>
+      </section>
       <div class="tool">
         <form class="sv-sheet" id="calc-form" novalidate aria-labelledby="calc-in-title">
-          <h2 id="calc-in-title">Dữ liệu</h2>
+          <h2 id="calc-in-title">Mô tả mẫu và khoảng tin cậy</h2>
           <div class="form-group">
             <label class="form-label" for="calc-sample">Bộ dữ liệu mẫu</label>
             <select id="calc-sample" class="form-control"><option value="">Tự nhập hoặc dán số liệu</option></select>
           </div>
           <div class="form-group">
             <label class="form-label" for="calc-data">Các giá trị</label>
-            <textarea id="calc-data" class="form-control font-mono" rows="4" aria-describedby="calc-data-hint">7.5, 8.0, 6.5, 9.0, 7.0, 8.5, 7.5, 6.0, 8.0, 7.5</textarea>
-            <span class="form-hint" id="calc-data-hint">Cách nhau bằng dấu phẩy, dấu chấm phẩy hoặc khoảng trắng.</span>
+            <textarea id="calc-data" class="form-control font-mono" rows="4" aria-describedby="calc-data-hint calc-error">7.5, 8.0, 6.5, 9.0, 7.0, 8.5, 7.5, 6.0, 8.0, 7.5</textarea>
+            <span class="form-hint" id="calc-data-hint">Ngăn các số bằng khoảng trắng hoặc dấu chấm phẩy: 7,5 8,0 6,5. Dùng dấu chấm thập phân thì ngăn bằng dấu phẩy cũng được: 7.5, 8.0. Không viết dấu phân cách hàng nghìn.</span>
           </div>
           <div class="form-group">
             <label class="form-label" for="calc-conf">Độ tin cậy</label>
@@ -41,11 +45,18 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="calc-sigma">σ của tổng thể</label>
-            <input id="calc-sigma" type="number" step="any" min="0" class="form-control font-mono" aria-describedby="calc-sigma-hint" />
+            <input id="calc-sigma" type="number" step="any" min="0" class="form-control font-mono" aria-describedby="calc-sigma-hint calc-error" />
             <span class="form-hint" id="calc-sigma-hint">Để trống nếu đề không cho σ. Khi đó dùng Student t với s tính từ mẫu.</span>
           </div>
           <p class="form-error" id="calc-error" role="alert"></p>
-          <button type="submit" class="btn btn-primary w-full">Tính lại</button>
+          <div class="flex gap-2">
+            <button type="submit" class="btn btn-primary" style="flex:1;">Tính lại</button>
+            <button type="button" id="calc-save-btn" class="btn btn-secondary">Lưu kết quả</button>
+          </div>
+          <div class="mt-4 pt-3 border-t">
+            <h3 class="text-sm font-semibold mb-2">Lịch sử phép tính đã lưu</h3>
+            <ul id="calc-history" class="flex-col gap-2" style="list-style:none; padding:0; margin:0;"></ul>
+          </div>
         </form>
 
         <div>
@@ -75,11 +86,14 @@
   </div>
 
   <script type="module">
-    import { ACTIONS, requirePermission, ensureDB, resolvePath } from './js/api.js';
-    import { renderAppShell, renderKatexIn, escapeHtml } from './js/main.js';
+    import { ACTIONS, requirePermission, ensureDB, saveDBSync as saveDB, resolvePath } from './js/api.js';
+    import { renderAppShell, renderKatexIn, escapeHtml, showToast } from './js/main.js';
     import { parseDatasetInput, computeConfidenceInterval } from './js/modules/calculator.js';
     import { renderDotPlot } from './js/modules/plots.js';
     import { getMicroLesson } from './js/modules/curriculum/registry.js';
+    import { mountCalculator } from './js/modules/calc/panel.js';
+    import { createCalcSession } from './js/modules/calc/session.js';
+    import { CHAPTER_KEYS } from './js/modules/calc/keys.js';
 
     const user = requirePermission(ACTIONS.VIEW_STUDENT_TOOLS);
     if (user) {
@@ -89,26 +103,66 @@
       const sample = $('calc-sample');
       (db.datasets || []).forEach((ds) => sample.add(new Option(`${ds.name}, n = ${ds.values.length}`, ds.id)));
       let redrawPlot = () => {};
+      let lastCalcSnapshot = null;
+      if (!Array.isArray(db.calculations)) db.calculations = [];
+
+      const renderHistory = () => {
+        const list = $('calc-history');
+        const items = db.calculations.filter((c) => !c.archived && (!c.userId || c.userId === user.id));
+        if (!items.length) {
+          list.innerHTML = '<li class="text-xs text-muted">Chưa có phép tính nào được lưu.</li>';
+          return;
+        }
+        list.innerHTML = items.slice(0, 8).map((c) => `
+          <li class="list-row-item flex justify-between items-center gap-2">
+            <div>
+              <strong class="text-xs">${escapeHtml(c.label)}</strong>
+              <div class="text-xs text-muted font-mono">x̄=${escapeHtml(String(c.mean))} · CI ${Math.round((c.confidence || 0.95) * 100)}%: ${escapeHtml(c.ciText)}</div>
+            </div>
+            <div class="flex gap-1">
+              <button type="button" class="btn btn-soft btn-sm" data-load-calc="${escapeHtml(c.id)}">Nạp</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-del-calc="${escapeHtml(c.id)}">Lưu trữ</button>
+            </div>
+          </li>`).join('');
+        list.querySelectorAll('[data-load-calc]').forEach((b) => b.addEventListener('click', () => {
+          const item = db.calculations.find((x) => x.id === b.dataset.loadCalc);
+          if (!item) return;
+          $('calc-data').value = item.valuesText;
+          $('calc-conf').value = String(item.confidence || 0.95);
+          $('calc-sigma').value = item.knownSigma != null ? String(item.knownSigma) : '';
+          sample.value = '';
+          run();
+        }));
+        list.querySelectorAll('[data-del-calc]').forEach((b) => b.addEventListener('click', () => {
+          const item = db.calculations.find((x) => x.id === b.dataset.delCalc);
+          if (!item) return;
+          item.archived = true;
+          saveDB(db);
+          renderHistory();
+          showToast('Đã lưu trữ phép tính.', 'info');
+        }));
+      };
 
       const num = (v, d = 4) => String(Number(v.toFixed(d))).replace('-', '−');
       const tex = (v, d = 4) => String(Number(v.toFixed(d)));
       const formula = (t) => `<div class="side-formula" data-katex="${escapeHtml(t)}" data-display="true">${escapeHtml(t)}</div>`;
 
       function run() {
+        lastCalcSnapshot = null; // không cho lưu kết quả cũ khi dữ liệu mới bị lỗi
         const raw = $('calc-data').value.trim();
         const stateEl = $('calc-state');
         if (!raw) {
           $('calc-error').textContent = '';
+          $('calc-data').setAttribute('aria-invalid', 'false');
           $('calc-out').hidden = true;
           stateEl.className = 'state-box is-empty';
-          stateEl.removeAttribute('role');
           stateEl.textContent = 'Nhập dãy số liệu hoặc chọn bộ dữ liệu mẫu để xem mô tả và khoảng tin cậy.';
           return;
         }
         const parsed = parseDatasetInput(raw);
         const sigmaRaw = $('calc-sigma').value.trim();
         let res;
-        let error = parsed.error || '';
+        let error = parsed.error || ($('calc-sigma').validity.badInput ? 'σ phải là một số. Hãy xóa ô σ nếu chưa biết.' : '');
         if (!error) {
           try {
             res = computeConfidenceInterval({
@@ -121,11 +175,12 @@
           }
         }
         $('calc-error').textContent = error;
+        $('calc-data').setAttribute('aria-invalid', String(Boolean(error) && !/σ phải/.test(error)));
+        $('calc-sigma').setAttribute('aria-invalid', String(/σ phải/.test(error)));
         // Không để kết quả cũ nằm cạnh dữ liệu lỗi
         $('calc-out').hidden = Boolean(error);
         if (error) {
           stateEl.className = 'state-box is-error';
-          stateEl.setAttribute('role', 'alert');
           stateEl.textContent = error;
           return;
         }
@@ -150,8 +205,9 @@
           ['Mode', s.modes.length ? s.modes.map((v) => num(v)).join('; ') : 'Không có'],
           ['Nhỏ nhất, lớn nhất', `${num(s.min)}; ${num(s.max)}`],
           ['Khoảng biến thiên', num(s.range)],
-          ['Phương sai mẫu s²', spread(s.sampleVariance)],
-          ['Độ lệch chuẩn s', spread(s.sampleSD)]
+          ['Phương sai mẫu s² (chia n − 1)', spread(s.sampleVariance)],
+          ['Độ lệch chuẩn mẫu s', spread(s.sampleSD)],
+          ['Phương sai tổng thể (chia n)', num(s.populationVariance)]
         ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 
         $('calc-table').innerHTML = `
@@ -167,6 +223,7 @@
         $('calc-ci-label').textContent = useZ ? 'Dùng phân phối chuẩn Z' : `Dùng Student t, ν = ${res.df}`;
         $('calc-ci').textContent = `[${num(res.lower, 3)}; ${num(res.upper, 3)}]`;
         $('calc-reading').textContent = `Dựa trên ${s.n} quan sát, trung bình tổng thể ước lượng khoảng ${num(s.mean, 3)}, sai số ±${num(res.margin, 3)}${ds ? ` (${ds.unit})` : ''}. Nếu lấy mẫu lại nhiều lần theo cách này, khoảng ${pct}% số khoảng tính được sẽ chứa μ.`;
+        if (!useZ && s.sampleSD === 0) $('calc-reading').textContent = 'Mọi quan sát bằng nhau nên s = 0: khoảng co lại thành một điểm và không phản ánh độ bất định. Hãy kiểm tra dữ liệu hoặc cách đo.';
 
         const symbol = useZ ? '\\sigma' : 's';
         const crit = useZ ? 'z_{\\alpha/2}' : 't_{\\alpha/2,\\,n-1}';
@@ -177,7 +234,31 @@
         $('calc-steps').innerHTML = res.steps.map((st) => `
           <li><strong>${escapeHtml(st.title)}</strong>${formulas[st.step] ? formula(formulas[st.step]) : `<p>${escapeHtml(st.content)}</p>`}</li>`).join('');
         renderKatexIn($('calc-steps'));
+        lastCalcSnapshot = {
+          valuesText: raw,
+          confidence: parseFloat($('calc-conf').value),
+          knownSigma: sigmaRaw ? parseFloat(sigmaRaw) : null,
+          mean: Number(s.mean.toFixed(3)),
+          ciText: `[${num(res.lower, 3)}; ${num(res.upper, 3)}]`,
+          label: ds ? ds.name : `Dãy tự nhập (n = ${s.n})`
+        };
       }
+
+      $('calc-save-btn').addEventListener('click', () => {
+        if (!lastCalcSnapshot) {
+          showToast('Hãy nhập dữ liệu hợp lệ trước khi lưu.', 'warning');
+          return;
+        }
+        db.calculations.unshift({
+          id: `calc-${Date.now()}`,
+          userId: user.id,
+          ...lastCalcSnapshot,
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+        saveDB(db);
+        renderHistory();
+        showToast('Đã lưu phép tính vào lịch sử.', 'success');
+      });
 
       const useSample = (id) => {
         const ds = db.datasets.find((d) => d.id === id);
@@ -188,6 +269,12 @@
       sample.addEventListener('change', () => useSample(sample.value));
       $('calc-data').addEventListener('input', () => { sample.value = ''; });
       $('calc-form').addEventListener('change', run);
+      // Đang gõ dở thì kết quả cũ không được nằm lại cạnh dữ liệu mới.
+      let typingTimer;
+      $('calc-form').addEventListener('input', () => {
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(run, 400);
+      });
       $('calc-form').addEventListener('submit', (e) => {
         e.preventDefault();
         run();
@@ -201,6 +288,10 @@
       const qs = new URLSearchParams(location.search);
       useSample(qs.get('ds'));
       const matchedLesson = getMicroLesson(qs.get('lesson'));
+      mountCalculator($('sci-calc'), {
+        session: createCalcSession({ owner: user.id, context: 'trang-may-tinh' }),
+        related: CHAPTER_KEYS[matchedLesson?.chapterId]
+      });
       if (matchedLesson) {
         const banner = $('lens-context-banner');
         banner.hidden = false;
@@ -209,6 +300,7 @@
           <div><strong>Đang thực hành bước E cho:</strong> Bài ${escapeHtml(matchedLesson.code)} — ${escapeHtml(matchedLesson.title)}</div>
           <a class="btn btn-primary btn-sm" href="${escapeHtml(resolvePath(`student-dashboard.html#curriculum/${matchedLesson.chapterId}/lens/${matchedLesson.id}/E`))}">← Quay lại đúng bước E</a>`;
       }
+      renderHistory();
       run();
     }
   </script>

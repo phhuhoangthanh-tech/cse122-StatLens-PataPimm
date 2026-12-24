@@ -30,6 +30,17 @@
               <span>Đang tải danh mục phân phối...</span>
             </div>
           </div>
+          <form id="dist-add-form" class="mt-4 pt-3 border-t flex wrap gap-2 items-end">
+            <div class="form-group m-0" style="flex:1; min-width:180px;">
+              <label class="form-label" for="dist-new-name">Thêm phân phối mới</label>
+              <input id="dist-new-name" class="form-control" placeholder="VD: Phân phối Mũ Exp(λ)" required />
+            </div>
+            <div class="form-group m-0" style="width:140px;">
+              <label class="form-label" for="dist-new-params">Tham số</label>
+              <input id="dist-new-params" class="form-control font-mono" placeholder="lambda" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Thêm</button>
+          </form>
         </section>
 
         <section class="sv-sheet" aria-labelledby="backup-title">
@@ -79,7 +90,7 @@
   </div>
   <script type="module">
     import {
-      ACTIONS, requirePermission, ensureDB, getDBSync, CURRENT_SCHEMA_VERSION,
+      ACTIONS, requirePermission, ensureDB, getDBSync, saveDBSync, CURRENT_SCHEMA_VERSION,
       adminUpdateDistributionConfig, adminUpdateClassFeatureFlag,
       adminExportBackup, adminImportBackup
     } from '../../js/api.js';
@@ -96,29 +107,32 @@
 
       const distListEl = document.getElementById('dist-config-list');
       const chapListEl = document.getElementById('chap-config-list');
-      const DIST_META = [
-        { name: 'Phân phối Chuẩn N(μ, σ²)', key: 'normal' },
-        { name: 'Phân phối Nhị thức B(n, p)', key: 'binomial' },
-        { name: 'Phân phối Poisson P(λ)', key: 'poisson' },
-        { name: "Phân phối Student's t(df)", key: 't' },
-        { name: 'Phân phối Chi-square χ²(df)', key: 'chisquare' }
+      const BASE_DIST_META = [
+        { name: 'Phân phối Chuẩn N(μ, σ²)', key: 'normal', params: ['mu', 'sigma'] },
+        { name: 'Phân phối Nhị thức B(n, p)', key: 'binomial', params: ['n', 'p'] },
+        { name: 'Phân phối Poisson P(λ)', key: 'poisson', params: ['lambda'] },
+        { name: "Phân phối Student's t(df)", key: 't', params: ['df'] },
+        { name: 'Phân phối Chi-square χ²(df)', key: 'chisquare', params: ['df'] }
       ];
 
       function renderDistConfig() {
         const db = getDBSync();
         const cfg = db?.systemConfig?.distributions || {};
+        const customList = Array.isArray(db?.systemConfig?.customDistributions) ? db.systemConfig.customDistributions : [];
+        const allDists = [...BASE_DIST_META, ...customList];
         document.getElementById('dist-updated-at').textContent = db?.systemConfig?.updatedAt
           ? `Cập nhật: ${db.systemConfig.updatedAt}`
           : '';
         document.getElementById('cfg-schema-ver').textContent = `schemaVersion = ${db?.schemaVersion || CURRENT_SCHEMA_VERSION}`;
 
-        distListEl.innerHTML = DIST_META.map((d) => {
+        distListEl.innerHTML = allDists.map((d) => {
           const enabled = cfg[d.key] !== false;
           return `
             <div class="flex justify-between items-center list-row-item">
               <div>
                 <strong>${escapeHtml(d.name)}</strong>
                 <span class="badge ${enabled ? 'badge-success' : 'badge-muted'} ml-1">${enabled ? '✓ Đang bật' : 'Đã tắt'}</span>
+                ${d.params?.length ? `<div class="text-xs text-muted font-mono">Tham số: ${escapeHtml(d.params.join(', '))}</div>` : ''}
               </div>
               <label class="flex items-center gap-1 text-sm">
                 <input type="checkbox" class="dist-toggle" data-key="${escapeHtml(d.key)}" ${enabled ? 'checked' : ''} /> Kích hoạt
@@ -139,6 +153,28 @@
           });
         });
       }
+
+      document.getElementById('dist-add-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('dist-new-name').value.trim();
+        const params = document.getElementById('dist-new-params').value.split(',').map((s) => s.trim()).filter(Boolean);
+        if (!name || !params.length) return;
+        const key = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `dist-${Date.now()}`;
+        try {
+          adminUpdateDistributionConfig(key, true, user);
+          const freshDb = getDBSync();
+          freshDb.systemConfig.customDistributions = freshDb.systemConfig.customDistributions || [];
+          if (!freshDb.systemConfig.customDistributions.some((d) => d.key === key)) {
+            freshDb.systemConfig.customDistributions.push({ key, name, params });
+            saveDBSync(freshDb);
+          }
+          e.target.reset();
+          renderDistConfig();
+          showToast(`Đã thêm phân phối "${name}".`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Không thể thêm phân phối mới.', 'danger');
+        }
+      });
 
       const FEATURE_COLS = [
         { key: 'G1', label: 'G1 · Ngộ nhận' },

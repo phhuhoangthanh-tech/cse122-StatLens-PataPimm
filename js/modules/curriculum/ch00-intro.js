@@ -43,12 +43,12 @@ export function simulateCoinFlips(trials = 100, seed = 2026) {
   let heads = 0;
   const series = [];
   const stride = Math.max(1, Math.floor(n / 100));
-  for (let i = 1; i <= n; i++) {
+  Array.from({ length: n }, (_, k) => k + 1).forEach((i) => {
     if (rng() < 0.5) heads++;
     if (i === 1 || i === n || i % stride === 0) {
       series.push({ step: i, prop: heads / i });
     }
-  }
+  });
   return { trials: n, seed, heads, tails: n - heads, finalProp: heads / n, series };
 }
 

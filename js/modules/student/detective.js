@@ -103,7 +103,7 @@ export function renderDetective(root, ctx, [missionArg] = []) {
                 <tbody>
                   ${sets.map((d) => {
                     const s = computeDescriptiveStats(d.values);
-                    return `<tr><td>${escapeHtml(d.name)}</td><td class="font-mono">${s.n}</td><td class="font-mono">${s.mean.toFixed(3)}</td><td class="font-mono">${s.sampleSD.toFixed(3)}</td><td><a href="./student-stats-calculator.html?ds=${encodeURIComponent(d.id)}">Mở trong máy tính</a></td></tr>`;
+                    return `<tr><td>${escapeHtml(d.name)}</td><td class="font-mono">${s.n}</td><td class="font-mono">${s.mean.toFixed(3)}</td><td class="font-mono">${s.n > 1 ? s.sampleSD.toFixed(3) : '—'}</td><td><a href="./student-stats-calculator.html?ds=${encodeURIComponent(d.id)}">Mở trong máy tính</a></td></tr>`;
                   }).join('')}
                 </tbody>
               </table>

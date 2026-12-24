@@ -1,10 +1,11 @@
 /**
  * Tổng quan: hôm nay làm gì, học dở ở đâu, đang thế nào, cần cải thiện gì.
  */
-import { getStudentProgress, getNotificationsForUser, getLensEvidenceSummary, getDBSync, submitStudentLivePrediction } from '../../api.js';
+import { getStudentProgress, getNotificationsForUser, getLensEvidenceSummary, getDrafts, getDBSync, submitStudentLivePrediction } from '../../api.js';
 import { escapeHtml, icon, showToast } from '../../main.js';
-import { renderDistributionSVG, normalQuantile } from '../distribution.js';
-import { chapterStatus, nextChapter, countErrors, checkedInToday } from './progress.js';
+import { chapterStatus, checkedInToday, errorSummary, errorHeadline, nextMoves } from './progress.js';
+import { getMicroLesson } from '../curriculum/registry.js';
+import { reviewHref, dueReviews } from '../curriculum/review.js';
 
 function buildTasks(progress, db, next) {
   const tasks = [];
@@ -13,12 +14,11 @@ function buildTasks(progress, db, next) {
   }
   if (next) {
     const s = chapterStatus(progress, next);
-    tasks.push({ href: `#curriculum/${next.id}/lens`, title: `Học hiểu sâu Chương ${next.id}`, note: next.title });
     if (s.correct < s.required) {
       tasks.push({
         href: `#curriculum/${next.id}/exam`,
         title: `Ôn thi & làm đúng thêm ${s.required - s.correct} câu Chương ${next.id}`,
-        note: next.id < db.chapters.length ? `Đủ ${s.required}/${s.total} câu gốc là mở Chương ${next.id + 1}` : 'Hoàn thành chương cuối của giáo trình'
+        note: next.id < db.chapters.length ? `Đạt ${s.required}/${s.total} câu là vào được Chương ${next.id + 1}` : 'Chương cuối của giáo trình'
       });
     }
   }
@@ -36,23 +36,24 @@ function buildTasks(progress, db, next) {
 export function renderOverview(root, { user, db }) {
   const p = getStudentProgress(user.id);
   const chapters = db.chapters || [];
-  const next = nextChapter(p, chapters);
-  const status = next && chapterStatus(p, next);
-  const share = chapters.length ? p.completedChapters.length / chapters.length : 0;
-  const last = chapters.find((c) => c.id === p.recentLessons?.[0]);
+  const due = dueReviews(p);
+  const moves = nextMoves(p, { find: getMicroLesson, due, drafts: getDrafts(user.id), chapters, reviewHref });
+  const { primary, secondary, next } = moves;
+  const reachable = chapters.filter((c) => chapterStatus(p, c).state !== 'locked');
+  const passed = chapters.filter((c) => p.completedChapters.includes(c.id));
   const notifs = getNotificationsForUser(user).filter((n) => !n.read);
   const minutes = Math.round(Object.values(p.chapterProgress || {}).reduce((sum, cp) => sum + (cp.readingSeconds || 0), 0) / 60);
   const { attendanceScore: att, assignmentScore: asg, quizScore: qz } = user;
   const hasScores = [att, asg, qz].every((v) => typeof v === 'number');
   const tasks = buildTasks(p, db, next);
-  const [topError] = countErrors(p.errorRecords, 'type');
-  const [weakChapterId] = countErrors(p.errorRecords, 'chapterId')[0] || [];
-  const weakChapter = chapters.find((c) => c.id === weakChapterId);
+  const errors = errorSummary(p);
+  const weakChapter = errors.state === 'leader' && errors.chapters.length === 1 && chapters.find((c) => c.id === errors.chapters[0]);
   const lastExam = p.quizHistory?.[0];
   const lensSummary = getLensEvidenceSummary(p);
   const firstName = user.name.trim().split(/\s+/).pop();
   const livePolls = (db.livePolls || []).filter((pl) => pl.status === 'open' && (!pl.classId || pl.classId === user.className));
   const activePoll = livePolls[0] || null;
+  const evidence = (n, unit) => (lensSummary.evaluatedQuestions ? `${n}/${lensSummary.evaluatedQuestions} ${unit}` : 'Chưa đủ dữ liệu');
 
   root.innerHTML = `
     <div id="sv-live-poll-host"></div>
@@ -65,47 +66,43 @@ export function renderOverview(root, { user, db }) {
 
     <div class="ov-top">
       <section class="sv-sheet ov-continue" aria-labelledby="ov-continue-title">
-        ${next ? `
-          <p class="sv-lead">Chào ${escapeHtml(firstName)}, tiếp tục từ chỗ bạn dừng lại.</p>
-          <h2 id="ov-continue-title">Chương ${next.id}: ${escapeHtml(next.title)}</h2>
-          <div class="ov-facts">
-            <div><span>Đúng độc lập (LENS)</span><strong>${lensSummary.independentCorrect} câu</strong></div>
-            <div><span>Chuyển giao đạt</span><strong>${lensSummary.transferPassed} bài</strong></div>
-            <div><span>Mở khóa chương ${next.id}</span><strong>${status.correct}/${status.total} câu</strong></div>
-          </div>
-          <div class="flex wrap gap-2">
-            <a class="btn btn-primary btn-lg" href="#curriculum/${next.id}/lens">Học hiểu sâu (Chương ${next.id})</a>
-            <a class="btn btn-secondary btn-lg" href="#curriculum/${next.id}/exam">Ôn thi &amp; Kiểm tra</a>
-            <a class="btn btn-soft btn-lg" href="#curriculum/intro">Bắt đầu từ đây (CH00)</a>
-          </div>
-          ${lensSummary.evaluatedQuestions > 0 ? `<p class="sv-hint mt-2">Minh chứng LENS: <strong>${lensSummary.independentCorrect}</strong> đúng độc lập, <strong>${lensSummary.hintedCorrect}</strong> đúng có gợi ý, <strong>${lensSummary.transferPassed}</strong> bài chuyển giao đạt.</p>` : '<p class="sv-hint mt-2">Mới học lần đầu? Xem <a href="#curriculum/intro">CH00 Khởi động 5 phút</a> hoặc vào thẳng Chương 1 theo 4 bước L → E → N → S.</p>'}
-          ${last && last.id !== next.id ? `<p class="sv-hint">Bài mở gần nhất: <a href="#curriculum/${last.id}">Chương ${last.id}, ${escapeHtml(last.shortTitle)}</a></p>` : ''}
-        ` : `
-          <p class="sv-lead">Chào ${escapeHtml(firstName)}, bạn đã đi hết giáo trình.</p>
-          <h2 id="ov-continue-title">Hoàn thành ${chapters.length} chương</h2>
-          <p>Kiểm tra xem bạn còn nhớ bao nhiêu bằng bài thi thử, hoặc ôn lại các lỗi từng mắc.</p>
-          <div class="flex wrap gap-2">
-            <a class="btn btn-primary btn-lg" href="#quiz">Vào thi thử</a>
-            <a class="btn btn-secondary btn-lg" href="#curriculum">Xem lại giáo trình</a>
-          </div>`}
+        <p class="sv-lead">Chào ${escapeHtml(firstName)}, việc nên làm bây giờ:</p>
+        <h2 id="ov-continue-title">${escapeHtml(primary.title)}</h2>
+        <p>${escapeHtml(primary.reason)}</p>
+        <div class="flex wrap gap-2">
+          <a class="btn btn-primary btn-lg" href="${escapeHtml(primary.href)}">${escapeHtml(primary.cta)}</a>
+          ${secondary ? `<a class="btn btn-secondary btn-lg" href="${escapeHtml(secondary.href)}">${escapeHtml(secondary.cta)}</a>` : ''}
+        </div>
+        ${secondary ? `<p class="sv-hint">Hoặc: ${escapeHtml(secondary.title)}. ${escapeHtml(secondary.reason)}</p>` : ''}
+        <div class="ov-facts mt-3 mb-0">
+          <div><span>Tự làm đúng, không gợi ý</span><strong>${evidence(lensSummary.independentCorrect, 'đề')}</strong></div>
+          <div><span>Đúng ở tình huống mới</span><strong>${lensSummary.transferTried ? `${lensSummary.transferPassed}/${lensSummary.transferTried} đề` : 'Chưa đủ dữ liệu'}</strong></div>
+          <div><span>Đến hạn ôn hôm nay</span><strong>${due.length ? `<a href="#errordna">${due.length} bài</a>` : '0 bài'}</strong></div>
+          <div><span>Còn nhớ sau 30 ngày</span><strong>${lensSummary.retainedObjectives ? `${lensSummary.retainedObjectives}/42 bài` : 'Chưa đủ dữ liệu'}</strong></div>
+        </div>
       </section>
 
-      <section class="sv-sheet ov-curve" aria-labelledby="ov-curve-title">
-        <div class="sv-sheet-head">
-          <h2 id="ov-curve-title">Tiến độ giáo trình</h2>
-          <strong class="ov-share">${Math.round(share * 100)}%</strong>
-        </div>
-        <div id="ov-curve"></div>
-        <p class="sv-hint">${share > 0 && share < 1
-          ? `Minh họa trực quan tỷ lệ chương đã mở khóa (${p.completedChapters.length}/${chapters.length} chương, không phải xác suất thông thạo): phân vị tương ứng z = ${normalQuantile(share).toFixed(2).replace('-', '−')}.`
-          : (share ? 'Bạn đã hoàn thành toàn bộ bài mở khóa 8 chương.' : 'Hoàn thành bài mở khóa Chương 1 (2/3 câu gốc) để bắt đầu tô phần tiến độ.')}</p>
+      <section class="sv-sheet ov-progress" aria-labelledby="ov-progress-title">
+        <h2 id="ov-progress-title">Tiến độ 8 chương</h2>
+        <dl class="facts">
+          <div><dt>Chương vào học được</dt><dd>${reachable.length}/${chapters.length}</dd></div>
+          <div><dt>Chương đạt ngưỡng ôn thi</dt><dd>${passed.length}/${chapters.length}</dd></div>
+        </dl>
+        <ol class="ov-steps">
+          ${chapters.map((c) => {
+            const s = chapterStatus(p, c);
+            const note = s.state === 'completed' ? 'đạt ngưỡng ôn thi' : s.state === 'locked' ? 'chưa vào được' : 'vào học được, chưa đạt ngưỡng';
+            return `<li class="is-${s.state}"><b>${c.id}</b><span class="sr-only">Chương ${c.id}: ${note}</span></li>`;
+          }).join('')}
+        </ol>
+        <p class="sv-hint mb-0">Đậm: đạt ngưỡng (đúng ít nhất 2/3 câu gốc). Viền: vào học được. Nét đứt: chưa vào được. Ngưỡng ôn thi không có nghĩa là đã thành thạo.</p>
       </section>
     </div>
 
     <dl class="ov-stats">
       <div><dt>Điểm quá trình</dt><dd>${hasScores ? (0.2 * att + 0.4 * asg + 0.4 * qz).toFixed(2) : 'Chưa có'}</dd><span>${hasScores ? 'Điểm mẫu: 20% chuyên cần, 40% bài tập, 40% quiz' : 'Giảng viên chưa nhập điểm thành phần'}</span></div>
       <div><dt>Điểm chuyên cần</dt><dd>${typeof att === 'number' ? att.toFixed(1) : 'Chưa có'}</dd><span>${checkedInToday(p) ? 'Hôm nay đã điểm danh' : '<a href="#attendance">Hôm nay chưa điểm danh</a>'}</span></div>
-      <div><dt>Tham khảo PDF (tùy chọn)</dt><dd>${minutes} phút</dd><span>Lịch sử mở tab PDF, không tính mastery</span></div>
+      <div><dt>Tham khảo PDF (tùy chọn)</dt><dd>${minutes} phút</dd><span>Thời gian mở PDF, không tính là đã hiểu</span></div>
       <div><dt>Điểm Detective</dt><dd>${p.detectivePoints}</dd><span>${p.detectiveCompleted.length}/${(db.detectiveMissions || []).length} vụ án đã phá</span></div>
     </dl>
 
@@ -122,11 +119,9 @@ export function renderOverview(root, { user, db }) {
 
       <section class="sv-sheet" aria-labelledby="ov-improve-title">
         <div class="sv-sheet-head"><h2 id="ov-improve-title">Nên cải thiện</h2></div>
-        ${topError ? `
-          <p><strong>${escapeHtml(topError[0])}</strong> là kiểu lỗi bạn gặp nhiều nhất (${topError[1]} trong ${p.errorRecords.length} lần sai).</p>
-          ${weakChapter ? `<p>Lỗi tập trung ở <a href="#curriculum/${weakChapter.id}">Chương ${weakChapter.id}, ${escapeHtml(weakChapter.shortTitle)}</a>.</p>` : ''}
-          <a class="btn btn-secondary btn-sm" href="#errordna">Xem Error DNA</a>` : `
-          <p class="sv-empty">Chưa ghi nhận lỗi nào. Làm bài tập cuối chương hoặc thi thử để StatLens tìm ra chỗ bạn hay nhầm.</p>`}
+        <p>${escapeHtml(errorHeadline(errors))}</p>
+        ${weakChapter ? `<p>Chương có nhiều lỗi nhất: <a href="#curriculum/${weakChapter.id}">Chương ${weakChapter.id}, ${escapeHtml(weakChapter.shortTitle)}</a>.</p>` : ''}
+        ${errors.errors ? '<a class="btn btn-secondary btn-sm" href="#errordna">Xem lỗi và cách sửa</a>' : '<p class="sv-hint">Làm bài ở bước Vận dụng hoặc thi thử để thấy chỗ hay nhầm.</p>'}
         <p class="sv-hint ov-exam">${lastExam ? `Lần thi thử gần nhất: ${lastExam.score.toFixed(1)}/10 (${new Date(lastExam.takenAt).toLocaleDateString('vi-VN')}).` : 'Bạn chưa làm bài thi thử nào.'} <a href="#quiz">Thi thử</a></p>
       </section>
 
@@ -139,21 +134,13 @@ export function renderOverview(root, { user, db }) {
             return `
               <li class="is-${s.state}">
                 ${s.state === 'locked' ? `<span>${label}</span>` : `<a href="#curriculum/${c.id}">${label}</a>`}
-                <span class="sv-meter" role="img" aria-label="Đã đọc ${s.readPct}%"><i style="width:${s.readPct}%"></i></span>
-                <small>${s.state === 'locked' ? 'Chưa mở' : `${s.correct}/${s.total} câu đúng`}</small>
+                <span class="sv-meter" role="img" aria-label="Đúng ${s.correct} trên ${s.total} câu ôn thi"><i style="width:${s.total ? (100 * s.correct) / s.total : 0}%"></i></span>
+                <small>${s.state === 'locked' ? 'Chưa vào được' : `${s.correct}/${s.total} câu đúng`}</small>
               </li>`;
           }).join('')}
         </ol>
       </section>
     </div>`;
-
-  renderDistributionSVG(document.getElementById('ov-curve'), {
-    type: 'normal',
-    params: { mu: 0, sigma: 1 },
-    domain: [-3.6, 3.6],
-    shadeRange: [-Infinity, share >= 1 ? Infinity : normalQuantile(share)]
-  });
-
   // G2: Đồng bộ phiên Dự đoán rồi mô phỏng từ Giảng viên qua BroadcastChannel
   const pollHost = document.getElementById('sv-live-poll-host');
   const liveChan = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('statlens_live_sim_v1') : null;
