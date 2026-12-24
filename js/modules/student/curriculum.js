@@ -155,7 +155,7 @@ function renderDeepView(mount, { ctx, ch, plan, activeLessonId, initialStep }) {
   const mapKey = `statlens_map_seen:${user.id}:${ch.id}`;
 
   mount.innerHTML = `
-    <details class="sv-sheet mb-3" data-map ${localStorage.getItem(mapKey) ? '' : 'open'}>
+    <details class="sv-sheet mb-2" data-map>
       <summary><strong>Bản đồ kiến thức chương ${ch.id}</strong></summary>
       <p class="mt-2 mb-1"><strong>Sau chương này:</strong> ${escapeHtml(CHAPTER_OUTCOMES[ch.id])}</p>
       ${mapHtml(ch.id, {
@@ -163,11 +163,16 @@ function renderDeepView(mount, { ctx, ch, plan, activeLessonId, initialStep }) {
     href: (lid) => `#curriculum/${ch.id}/lens/${lid}/L`
   })}
     </details>
-    <div class="deep-workspace">
-      <aside class="deep-rail" aria-label="Danh sách bài học trong chương">
+    <div class="deep-main" id="deep-main-stage"></div>`;
+
+  // Danh sách bài nằm trong sidebar chung, không dựng sidebar thứ hai.
+  const side = document.getElementById('ws-lessons');
+  side.innerHTML = `
+      <div class="deep-rail" aria-label="Danh sách bài học trong chương">
         <div class="deep-rail-head">
-          <h3>Lộ trình ${escapeHtml(plan.code)}</h3>
-          <p class="sv-hint">${lessons.length} bài hiểu sâu + 1 checkpoint</p>
+          <h3>${escapeHtml(plan.code)} · ${lessons.length} bài + checkpoint</h3>
+          <label class="sr-only" for="ws-search">Tìm bài trong chương</label>
+          <input id="ws-search" class="form-control" type="search" placeholder="Tìm bài trong chương" autocomplete="off">
         </div>
         <a class="deep-intro-link" href="#curriculum/intro">
           <span class="deep-l-code">CH00 · Tùy chọn</span>
@@ -195,33 +200,37 @@ function renderDeepView(mount, { ctx, ch, plan, activeLessonId, initialStep }) {
           </li>
         </ol>
 
-        <section class="deep-ai-card" aria-label="Ứng dụng trong ngành AI">
-          <h4>Toán này dùng ở đâu (AI)?</h4>
+        <details class="deep-ai-card">
+          <summary><strong>Toán này dùng ở đâu (AI)?</strong></summary>
           <p><strong>Bài toán:</strong> ${escapeHtml(plan.aiConnection.problem)}</p>
           <p><strong>Công cụ toán:</strong> ${escapeHtml(plan.aiConnection.mathObject)}</p>
           <p class="sv-hint mb-0"><strong>Giới hạn:</strong> ${escapeHtml(plan.aiConnection.limit)}</p>
-        </section>
+        </details>
 
         ${(() => {
           const ms = getChapterProjectMilestone(ch.id);
           if (!ms) return '';
           return `
-            <section class="deep-ai-card" aria-label="Dự án và TLU Signature Case">
-              <h4>${escapeHtml(ms.title)}</h4>
+            <details class="deep-ai-card">
+              <summary><strong>${escapeHtml(ms.title)}</strong></summary>
               <p class="mb-1"><strong>TLU Case (${escapeHtml(ms.tluRef)} · Giả lập học tập):</strong> ${escapeHtml(ms.task)}</p>
               <p class="sv-hint mb-0">${escapeHtml(ms.disclaimer)}</p>
-            </section>`;
+            </details>`;
         })()}
-      </aside>
+      </div>`;
 
-      <div class="deep-main" id="deep-main-stage"></div>
-    </div>`;
+  side.querySelector('#ws-search').addEventListener('input', (e) => {
+    const needle = e.target.value.trim().toLocaleLowerCase('vi');
+    side.querySelectorAll('.deep-lesson-list li').forEach((li) => {
+      li.hidden = !li.textContent.toLocaleLowerCase('vi').includes(needle);
+    });
+  });
 
   const stage = mount.querySelector('#deep-main-stage');
   localStorage.setItem(mapKey, '1'); // §6A: mở mặc định lần đầu, sau đó thu gọn
 
   const drawSelected = (stepOverride) => {
-    mount.querySelectorAll('[data-lid]').forEach((b) => {
+    side.querySelectorAll('[data-lid]').forEach((b) => {
       const on = b.dataset.lid === selectedId;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-current', on ? 'true' : 'false');
@@ -262,15 +271,20 @@ function renderDeepView(mount, { ctx, ch, plan, activeLessonId, initialStep }) {
     });
   };
 
-  mount.querySelector('#deep-lesson-list').addEventListener('click', (e) => {
+  side.querySelector('#deep-lesson-list').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-lid]');
     if (!btn) return;
     selectedId = btn.dataset.lid;
+    document.querySelector('.ws').classList.remove('is-drawer-open');
+    // Thêm mục lịch sử trước khi dựng bài: bước dựng chỉ replaceState trên mục mới, Back về đúng bài cũ.
+    history.pushState(null, '', selectedId === 'checkpoint' ? `#curriculum/${ch.id}/lens/checkpoint` : `#curriculum/${ch.id}/lens/${selectedId}/L`);
     drawSelected('L');
-    stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    stage.scrollIntoView({ block: 'start' });
   });
 
   drawSelected(initialStep);
+  side.querySelector('.deep-lesson-btn.is-active')?.scrollIntoView({ block: 'nearest' });
+  window.scrollTo(0, 0);
 }
 
 /* ---------- Exam Mode (Self-Contained — 100% PDF-free) ---------- */
@@ -545,6 +559,7 @@ function renderChapter(ctx, { sectionArg, lessonArg, stepArg }) {
 
   const mountView = (view, scrollToQa = false) => {
     activeView = view;
+    document.getElementById('ws-lessons').innerHTML = '';
     reader?.destroy();
     reader = null;
     readingPdfActive = false;
@@ -575,6 +590,23 @@ function renderChapter(ctx, { sectionArg, lessonArg, stepArg }) {
 
 const ROADMAP_PREF = 'statlens_roadmap_open';
 
+/** Màn hẹp: sidebar là ngăn kéo; Escape hoặc Đóng trả focus về nút mở. */
+function bindDrawer(root) {
+  const opener = root.querySelector('#ws-open');
+  const ws = root.querySelector('.ws');
+  const set = (open) => {
+    ws.classList.toggle('is-drawer-open', open);
+    opener.setAttribute('aria-expanded', String(open));
+    if (open) root.querySelector('#ws-close').focus();
+  };
+  const close = () => { set(false); opener.focus(); };
+  opener.addEventListener('click', () => set(true));
+  root.querySelector('#ws-close').addEventListener('click', close);
+  ws.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && ws.classList.contains('is-drawer-open')) close();
+  });
+}
+
 /** Hỗ trợ route #curriculum/intro (CH00) và #curriculum/<id>/<section>/<lessonId>/<step> (giữ nguyên chặn khóa chương 2/3). */
 export function renderCurriculum(root, ctx, [idArg, sectionArg, lessonArg, stepArg] = []) {
   const { user, db } = ctx;
@@ -596,18 +628,21 @@ export function renderCurriculum(root, ctx, [idArg, sectionArg, lessonArg, stepA
   openId = isIntro ? null : (wanted && !locked ? wanted.id : fallback.id);
 
   root.innerHTML = `
-    <details class="sv-sheet roadmap-collapse" ${(sessionStorage.getItem(ROADMAP_PREF) ?? (wanted || isIntro ? '0' : '1')) === '1' ? 'open' : ''}>
-      <summary class="roadmap-summary">
-        <strong id="cur-title">Lộ trình 8 chương giáo trình số</strong>
-        <span class="sv-hint" id="cur-summary"></span>
-      </summary>
-      <div class="flex wrap items-center justify-between gap-2 mt-3">
-        <span class="sv-hint">Mới làm quen môn học? Xem phần nhập môn 5 phút trước khi vào Chương 1.</span>
-        <a class="btn btn-soft btn-sm" href="#curriculum/intro">Bắt đầu từ đây (CH00) →</a>
-      </div>
-      <ol class="roadmap mt-3" id="cur-roadmap"></ol>
-    </details>
-    <div id="cur-chapter"></div>`;
+    <div class="ws">
+      <button type="button" class="btn btn-secondary ws-open" id="ws-open" aria-expanded="false" aria-controls="ws-side">☰ Lộ trình và bài học</button>
+      <aside class="ws-side" id="ws-side" aria-label="Lộ trình học">
+        <button type="button" class="btn btn-soft btn-sm ws-close" id="ws-close">Đóng</button>
+        <details class="roadmap-collapse" ${(sessionStorage.getItem(ROADMAP_PREF) ?? (wanted || isIntro ? '0' : '1')) === '1' ? 'open' : ''}>
+          <summary class="roadmap-summary"><strong id="cur-title">Lộ trình 8 chương</strong></summary>
+          <p class="sv-hint mb-1" id="cur-summary"></p>
+          <a class="btn btn-soft btn-sm" href="#curriculum/intro">Bắt đầu từ đây (CH00) →</a>
+          <ol class="roadmap mt-2" id="cur-roadmap"></ol>
+        </details>
+        <div id="ws-lessons"></div>
+      </aside>
+      <div id="cur-chapter"></div>
+    </div>`;
+  bindDrawer(root);
 
   renderRoadmap(ctx);
   // click (kể cả Enter/Space) chạy trước khi details đổi trạng thái; chỉ lưu lựa chọn do người học bấm.

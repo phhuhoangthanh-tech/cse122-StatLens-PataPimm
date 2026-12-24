@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { N_DATA, lessonExamples, outcomesHtml } from '../js/modules/curriculum/n-stage.js';
+import { N_DATA, lessonExamples, extraExample, outcomesHtml } from '../js/modules/curriculum/n-stage.js';
 import { OUTCOMES, GUIDES, CHAPTER_OUTCOMES } from '../js/modules/curriculum/v10-atlas.js';
 import { drawFigure } from '../js/modules/visual-lens/examples.js';
 import { CHAPTER_PLANS } from '../js/modules/curriculum/registry.js';
@@ -47,7 +47,7 @@ test('V10-LO02/03: mỗi ví dụ có hình; số khóa tô khớp số bước;
 
 test('V10: kết quả bị che trước bước tương ứng, hiện đúng sau đó', () => {
   const [anchor] = lessonExamples(lessons.find((l) => l.code === '1.6'));
-  const last = lessonExamples(lessons.find((l) => l.code === '1.1'))[0];
+  const last = extraExample(lessons.find((l) => l.code === '1.1'));
   const all = last.steps.map(([, hl]) => hl);
   assert.doesNotMatch(drawFigure(last.fig, { steps: all }), /1\/12/);
   assert.match(drawFigure(last.fig, { current: all[1], history: all.slice(0, 1), steps: all }), /1\/12/);

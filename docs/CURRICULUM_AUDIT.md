@@ -1,3 +1,66 @@
+# Đợt Learning Workspace (24/12/2026) — LW-01…15
+
+Nền: nhánh `dev`, commit ngay sau `078ddc1` (đã push `dev`). Bản công khai: **PUBLIC_UNVERIFIED** (vẫn là giao diện cũ). Kết luận: **PARTIAL**, chưa đạt PRODUCT_FULL. Nghiên cứu người học: **RESEARCH_NOT_RUN**. Ma trận từng bài: [lw_lesson_matrix.json](lw_lesson_matrix.json).
+
+## Số đo trước và sau (bước N, 1363×936)
+
+| Bài | Chiều cao trang trước → sau (px) | Đỉnh hình đầu tiên trước → sau (px) |
+|---|---|---|
+| 1.1 | 5648 → 1122 | 1048 → 656 |
+| 1.6 | 4775 → 1172 | 1024 → 656 |
+| 2.1 | 5410 → 1125 | 1647 → 656 |
+| 3.2 | 5156 → 1145 | 1739 → 656 |
+| 7.2 | 5068 → 1134 | 1432 → 631 |
+| 7.3 | 4548 → 1158 | 1024 → 656 |
+| 8.2 | 6399 → 1207 | 1955 → 631 |
+| 8.6 | 4539 → 1102 | 1048 → 656 |
+
+Sau thay đổi, ở 1440×900 trang cao 1094–1233px và ở 1920×1080 là 1098–1244px (hai cỡ này không đo trước khi sửa). Ở 640×450 (xấp xỉ zoom 200% của 1280) là 1603–1734px. Không chụp và lưu ảnh trước/sau thành tệp.
+
+## Đã làm
+
+- Một sidebar: lộ trình 8 chương (chevron, khóa) và danh sách bài của chương có ô tìm; màn hẹp là ngăn kéo.
+- Bước N hiện một cặp ví dụ; thẻ Case mở đầu, Mẫu 1, Mẫu 2, Cùng làm, Đào sâu; có “Xem toàn bài”.
+- Bước S có thẻ S1, S2, S3; S1 chấm K, C, T.
+- Drawer Công thức (khóa ở bước S), Máy tính nhanh, Error DNA của bài, LENS Mentor theo luật.
+- 42 case mở đầu dùng chung cho L, E, N, S1; ví dụ neo cũ giữ ở phần Đào sâu; thí nghiệm E cũ giữ ở mục “Thí nghiệm mở rộng”.
+- Bản đồ chương nay mặc định thu gọn (đổi so với V10 §6A).
+
+## Minh chứng đã chạy
+
+- `node --test tests/`: 82/82. `cases.test.mjs` đối chiếu 42 case với số trong đặc tả và thử biên mọi thanh trượt.
+- Trình duyệt: 42 bài mở L, E (đổi và đặt lại), 168 cặp ví dụ, 42 phần Đào sâu, nộp 42 bài S1 bằng đáp án mô hình (đạt cả K, C, T), mở S2, S3 và 4 drawer; không lỗi JS.
+- Không tràn ngang ở 360 và 768px (42 bài × 4 bước); 8 checkpoint mỗi cái 6 câu; đề ôn chương 8 dựng được.
+- Lịch sử: chọn bài, Back, Forward đúng bài. Ngăn kéo: mở, Escape, trả focus. Sửa lỗi từ S và từ DNA tới đúng thẻ và bước.
+
+## Gate
+
+| Gate | Kết quả | Bằng chứng / còn thiếu |
+|---|---|---|
+| LW-01 Kiểm kê, bảo toàn | PARTIAL | 42 ID, route, khóa lưu trữ giữ nguyên; lượt làm S1 cũ vẫn còn nhưng S1 mới có mã câu mới. Chưa soát lại phần mở rộng theo PDF |
+| LW-02 Gọn | PARTIAL | Bảng số đo trên. Thanh menu 11 mục chưa gom; không lưu ảnh |
+| LW-03 Một trang | PASS cục bộ | Không tải lại khi đổi bài, bước; Back/Forward; 42 link bài |
+| LW-04 Lộ trình, tập trung | PARTIAL | Chuột, Escape, focus; chưa thử lại fixture chương bị khóa và Enter/Space sau khi chuyển vào sidebar |
+| LW-05 Liền mạch case | PASS cho L, E, N, S1 | S2, S3 giữ đề cũ, chưa viết lại theo hướng trong atlas |
+| LW-06 E tương tác | PARTIAL | Thanh trượt trên đúng dữ kiện, có đặt lại và kiểm biên. Chưa đủ thao tác riêng mà atlas mô tả (kéo điểm, kéo đường, mô phỏng theo seed cho từng case) |
+| LW-07 168 cặp | PARTIAL | Đủ 168 cặp và 42 Đào sâu. Mẫu 1, Mẫu 2, Cùng làm giữ nội dung cũ, chưa đổi theo biến thể atlas; Đào sâu là một trang dài, chưa chia accordion |
+| LW-08 126 nhiệm vụ S | PARTIAL | S1 mới có K, C, T; S2, S3 như V10.1; bên phải S2, S3 chưa có hình; phần giải thích chữ không chấm |
+| LW-09 Sửa lỗi, truy hồi | PARTIAL | Nút sửa trỏ tới bước có thật. Điểm sửa được chọn cho ví dụ neo cũ, **chưa rà ý nghĩa từng bài** với case mới. Lịch D+ không đổi |
+| LW-10 Công cụ tại chỗ | PARTIAL | 4 drawer mở ở 42 bài. Máy tính nhanh dùng chung, chưa tinh chỉnh theo bài; Mentor chỉ trả lời theo luật |
+| LW-11 HOF, callback | PARTIAL | Có test cho thẻ, máy tính, ghép ví dụ; chưa đo rò trình xử lý khi đổi bài liên tục |
+| LW-12 Tiếp cận, đáp ứng | PARTIAL | Bề rộng trên; thẻ có phím mũi tên. Trình đọc màn hình, zoom 200% thật, in trang: NOT_RUN |
+| LW-13 Hồi quy mọi vai | PARTIAL | Test tự động đạt; chưa quét lại trang giảng viên, quản trị, khách sau đợt này |
+| LW-14 Bàn giao | PARTIAL | Tài liệu cập nhật; mini-project 8 chương giữ bản cũ; RESEARCH_NOT_RUN |
+| LW-15 Phiên bản | PARTIAL | Đã commit và push `dev`; chưa thao tác thử bản công khai |
+
+## Việc còn lại
+
+1. Rà điểm sửa lỗi K, C, T của 42 bài theo case mới.
+2. Viết S2, S3 và hai ví dụ mẫu theo hướng trong atlas, kèm hình chưa giải.
+3. Thêm thao tác riêng ở E cho các bài cần kéo điểm hoặc mô phỏng.
+
+---
+
 # V10.1 — nghiệm thu
 
 Trạng thái: **PARTIAL** (chưa đạt PRODUCT_LOCAL_FULL). Public: **NOT_RUN** (chưa push). Nghiên cứu người học: **RESEARCH_NOT_RUN**.

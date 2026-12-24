@@ -31,3 +31,7 @@ Tài liệu này khai báo minh bạch việc sử dụng công cụ AI trong qu
 ## 5. Điều học được & Cam kết bảo vệ
 - Nắm vững kiến trúc đa vai trò Frontend (Khách / Sinh viên / Giảng viên / Quản trị viên), cách tổ chức mock API với `db.json` + `LocalStorage`, và cách trực quan hóa toán học bằng SVG + KaTeX.
 - Mọi thành viên trong nhóm đều có thể mở trực tiếp tệp HTML/CSS/JS phụ trách, giải thích luồng dữ liệu, chỉnh sửa trực tiếp khi bảo vệ và quay video OBS theo đúng quy tắc đặt tên (`SV1-01-...mp4`, `SV2-01-...mp4`, `SV3-01-...mp4`).
+
+## Đợt Learning Workspace (24/12/2026)
+
+Claude Code soạn mã bố cục một trang, 42 case mở đầu (dữ liệu giả lập) cùng câu C, T, test và tài liệu. Số của case được test đối chiếu với đặc tả do chủ dự án cung cấp. Nội dung chưa được giảng viên duyệt.

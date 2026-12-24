@@ -906,3 +906,59 @@ body.lens-focus:has(.deep-workspace) :is(.student-topnav-wrap, [data-map]) { dis
 .roadmap-collapse summary:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 4px; }
 
 .roadmap .road-top { flex-wrap: wrap; }
+
+/* Không gian học một trang: sidebar chung + nội dung bài. */
+.app-content:has(.ws) { max-width: 1480px; padding-inline: clamp(12px, 1.6vw, 24px); }
+.ws { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 14px; align-items: start; }
+.ws > #cur-chapter { min-width: 0; }
+.ws-side { position: sticky; top: 8px; max-height: calc(100dvh - 16px); overflow-y: auto; display: grid; gap: 10px; align-content: start; }
+.ws-open, .ws-close { display: none; }
+.ws .roadmap-collapse { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 10px; }
+.ws .roadmap { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.ws .deep-rail { padding: 8px; gap: 8px; }
+.ws .deep-rail h3 { font-size: .95rem; margin: 0 0 6px; }
+.ws .deep-lesson-btn { padding: 6px 8px; }
+.ws .deep-lesson-list li[hidden] { display: none; }
+.ws .deep-chap-head, .ws .chap-head { margin: 0 0 8px; gap: 10px; flex-wrap: wrap; }
+.ws .chap-head h2 { font-size: 1.2rem; }
+.ws .chap-head .sv-hint { font-size: .85rem; }
+.ws .deep-chap-head > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.ws .deep-chap-head > div:first-child > .sv-hint { display: none; }
+.ws [data-map] { padding: 6px 12px; }
+.ws .lens-shell { gap: 8px; }
+.ws .lens-header { padding-block: 10px; }
+.ws .lens-header h3 { margin: 0 0 4px; font-size: 1.12rem; }
+.ws .lens-badges { margin-bottom: 4px; }
+.ws .lens-step-btn { padding: 6px 10px; min-height: 40px; }
+.ws .lens-panel { padding-block: 10px; }
+.ws .lens-panel > .lens-kicker { margin-bottom: 6px; }
+.ws .ex-pair { margin: 6px 0; }
+.ws-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 6px; }
+.n-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.n-tabs [data-n-all] { margin-left: auto; }
+.s-cols { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.s-fig { margin: 0; min-width: 0; }
+.ws-drawer { border: 2px solid var(--primary); border-radius: var(--radius-md); background: var(--surface); padding: 10px 12px; max-height: 60dvh; overflow: auto; }
+.ws-drawer[hidden], .lens-panel [hidden] { display: none !important; }
+.ws-drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+@media (min-width: 1100px) {
+  .s-cols { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); }
+  .ws-drawer { position: fixed; z-index: 60; right: 12px; bottom: 12px; width: min(420px, 36vw); max-height: 70dvh; box-shadow: 0 12px 40px rgba(16, 24, 40, .22); }
+}
+@media (max-width: 900px) {
+  .ws { grid-template-columns: minmax(0, 1fr); }
+  .ws-open { display: inline-flex; justify-self: start; min-height: 44px; }
+  .ws-close { display: inline-flex; justify-self: end; min-height: 44px; }
+  .ws-side { display: none; }
+  .ws.is-drawer-open .ws-side { display: grid; position: fixed; z-index: 80; inset: 0 auto 0 0; width: min(320px, 88vw); max-height: none; padding: 10px; background: var(--bg, #fff); box-shadow: 0 0 40px rgba(16, 24, 40, .35); }
+  .n-tabs .sc-chip { min-height: 44px; }
+  .ws-bar, .ws-bar > div { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; }
+  .ws-bar .btn { white-space: nowrap; }
+}
+body.lens-norail .ws, body.lens-focus .ws { grid-template-columns: minmax(0, 1fr); }
+body.lens-norail .ws-side, body.lens-focus .ws-side { display: none; }
+body.lens-focus :is([data-map], .cur-ref-bar, .deep-chap-head) { display: none; }
+body.lens-focus:has(.ws) .student-topnav-wrap { display: none; }
+@media print { .lens-panel [data-n-panel][hidden] { display: block !important; } .ws-side, .ws-drawer, .n-tabs { display: none !important; } .ws { display: block; } }
+.lab-row { display: grid; gap: 4px; margin-bottom: 6px; }
+.lab-row input[type="range"] { width: 100%; min-height: 32px; }

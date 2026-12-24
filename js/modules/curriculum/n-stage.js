@@ -6,6 +6,7 @@ import part1 from './n-data-1.js';
 import part2 from './n-data-2.js';
 import part3 from './n-data-3.js';
 import REPAIR from './n-guides.js';
+import { runCase } from './cases/index.js';
 
 export const N_DATA = { ...part1, ...part2, ...part3 };
 
@@ -13,8 +14,8 @@ export const N_DATA = { ...part1, ...part2, ...part3 };
 export function lessonExamples(lesson) {
   const data = N_DATA[lesson.code];
   const worked = lesson.navigate.workedExamples || [lesson.navigate.workedExample];
-  const [question, fig, steps, deep] = data.c;
-  const anchor = { id: `${lesson.id}-vd1`, title: 'Ví dụ 1: từ tình huống thật', question, fig, steps, deep, guide: GUIDES[lesson.code], tryStep: 'E' };
+  const c = lesson.anchor;
+  const anchor = { id: `${lesson.id}-vd1`, title: 'Case mở đầu', question: `${c.s} ${c.ask}`, fig: runCase(c).fig, steps: c.steps, deep: c.limit, guide: c.guide, tryStep: 'E' };
   const samples = worked.map((w, i) => {
     const [sampleFig, hl, look] = data.w[i];
     const keys = hl.split('|');
@@ -22,6 +23,12 @@ export function lessonExamples(lesson) {
   });
   const [weFig, weLook] = data.g;
   return [anchor, ...samples, { id: `${lesson.id}-we`, title: 'Cùng làm: bạn tính, hình chỉ cho dữ kiện', fig: weFig, steps: [], guide: [weLook, ...REPAIR[lesson.code].g[2]] }];
+}
+
+/** Ví dụ tình huống thứ hai của bài, đọc thêm ở phần Đào sâu. */
+export function extraExample(lesson) {
+  const [question, fig, steps, deep] = N_DATA[lesson.code].c;
+  return { id: `${lesson.id}-vdx`, title: 'Ví dụ mở rộng: một tình huống khác', question, fig, steps, deep, guide: GUIDES[lesson.code] };
 }
 
 export function outcomesHtml(lesson) {
@@ -38,7 +45,7 @@ export function outcomesHtml(lesson) {
  * hosts: phần tử đặt từng ví dụ theo thứ tự của lessonExamples.
  * renderGuided(slot, onWrong) dựng câu cùng làm; sai thì có nút quay về đúng ví dụ và bước dùng kỹ năng đó.
  */
-export function mountNExamples(hosts, lesson, { renderGuided, storage = globalThis.sessionStorage }) {
+export function mountNExamples(hosts, lesson, { renderGuided, onShow = () => {}, storage = globalThis.sessionStorage }) {
   const controllers = lessonExamples(lesson).map((example, i) => {
     const key = `statlens_ex_step:${example.id}`;
     const saved = Number(storage?.getItem(key) || 0);
@@ -59,6 +66,7 @@ export function mountNExamples(hosts, lesson, { renderGuided, storage = globalTh
     button.dataset.repair = '';
     button.textContent = `Sai ở đâu? Xem lại Ví dụ ${example + 1}, bước ${step + 1}`;
     button.addEventListener('click', () => {
+      onShow(example);
       controllers[example].go(step);
       hosts[example].scrollIntoView({ behavior: 'smooth', block: 'start' });
       hosts[example].querySelector(`[data-go="${step}"]`)?.focus({ preventScroll: true });

@@ -35,3 +35,7 @@ Tổng cộng mã nguồn hiện có **29 màn hình HTML**, được phân nhó
 - Khách / Học thuật: `pages/visitor/methodology.html` (Phương pháp sư phạm LENS × Error DNA)
 - Giảng viên: `pages/teacher/teacher-materials.html`, `pages/teacher/teacher-progress.html`, `pages/teacher/teacher-attendance.html`
 - Quản trị: `pages/admin/admin-audit-logs.html`
+
+## Ghi chú đợt Learning Workspace
+
+Màn giáo trình nay là một không gian học: sidebar lộ trình và bài; khung L/E/N/S; thẻ cặp ví dụ (N) và S1/S2/S3; drawer Công thức, Máy tính nhanh, Error DNA, LENS Mentor. Không thêm route mới.

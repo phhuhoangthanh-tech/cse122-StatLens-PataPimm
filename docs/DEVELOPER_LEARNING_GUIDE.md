@@ -34,7 +34,7 @@ css/*.css   ·   tests/*.test.mjs   ·   db.json (dữ liệu mẫu)
 Bấm "Bước tiếp" → `go(i)` (`js/modules/visual-lens/examples.js:219`) → kẹp `i` trong khoảng hợp lệ → `draw()` vẽ lại SVG theo khóa tô của bước → `onStepChange(at)` → `mountNExamples` lưu bước vào `sessionStorage`. Chiều ngược: bấm một vùng trên hình (`:247`) → tìm bước có cùng khóa → `go(found)`.
 
 ### C. Nộp S → K/C/T → Error DNA → bài mới
-`renderV4Question` (`js/modules/curriculum/deep-renderer.js:82`) → người học nộp → `gradeConstructed` (`:52`) chấm từng ô → `rubricOf` (`s-rubric.js:33`) gom thành K (tính), C (hiểu), T (vận dụng) → `handleResult` (`:143`) → `recordLensAttempt` (`js/api.js:780`) lưu lượt làm → `onAnswered` → `offerRepair(rubric)` (`:350`) hiện nút tới đúng ví dụ và bước → S mở bài mới chưa xem.
+`renderV4Question` (`js/modules/curriculum/deep-renderer.js:86`) → người học nộp → `gradeConstructed` (`:56`) chấm từng ô → `rubricOf` (`s-rubric.js:33`) gom thành K (tính), C (hiểu), T (vận dụng) → `handleResult` (`:147`) → `recordLensAttempt` (`js/api.js:780`) lưu lượt làm → `onAnswered` → `offerRepair(rubric)` (`:372`) hiện nút tới đúng ví dụ và bước → S mở bài mới chưa xem.
 
 - Lời giải thích bằng chữ **không được chấm**; độ dài ≥ 20 ký tự chỉ chặn nộp trống.
 
@@ -42,6 +42,29 @@ Bấm "Bước tiếp" → `go(i)` (`js/modules/visual-lens/examples.js:219`) �
 `student-stats-calculator.html`: `run()` đọc ô nhập → `parseDatasetInput` → `computeConfidenceInterval` (`js/modules/calculator.js`) → vẽ bảng, hình, lời giải. Có lỗi thì ẩn kết quả cũ và không cho lưu.
 
 **Câu chuyện lỗi nên kể:** trang từng trắng hoàn toàn vì `import { saveDB }` trong khi `api.js` chỉ xuất `saveDBSync`. Với ES Modules, một tên import sai làm **cả module không chạy**. Test hàm toán vẫn xanh vì không nạp trang. `tests/imports.test.mjs` giờ chặn lỗi này.
+
+## 2b. Không gian học một trang (đợt Learning Workspace)
+
+**Vì sao không tải lại trang:** mọi bài nằm sau hash. `student-dashboard.html:70` nghe `hashchange` rồi dựng lại phần thân. Chọn bài ở sidebar gọi `history.pushState` (thêm mục lịch sử, không phát `hashchange`) rồi tự dựng bài; đổi bước L/E/N/S dùng `history.replaceState`. Back/Forward phát `hashchange` nên trang dựng đúng bài cũ; tải lại đọc bài và bước từ URL.
+
+**Bố cục:** `css/lens.css`, khối “Không gian học một trang”: `.ws` là lưới `216px minmax(0, 1fr)`; `.ws-side` dính trên cùng và có thanh cuộn riêng; dưới 900px thành ngăn kéo (`bindDrawer`, `curriculum.js:594`: mở, Đóng, Escape, trả focus). `minmax(0, …)` cho cột con co lại thay vì đẩy trang rộng ra.
+
+**Một case cho L, E, N, S1:** `js/modules/curriculum/cases/` giữ 42 case. Mỗi case có `in` (thanh trượt), `run(p)` (mô hình: số, hình, đáp án), `steps`, câu C và T. `withCase()` (`cases/index.js:18`) gắn case vào `locate` và `solve.caseQuestion` trong `registry.js`.
+
+**Lần theo một thao tác:** kéo thanh trượt ở E → sự kiện `input` (`anchor-lab.js`) → đổi `params` → `draw()` gọi `runCase` → `drawFigure` và bảng số → ghi `statlens_anchor:<bài>`. Bấm “Ghi nhận quan sát” → `onObservation` → `markStepEvidence('E', …)`.
+
+**Lần theo sửa lỗi:** nộp S1 → `gradeConstructed` → `rubricOf` → `offerRepair` hoặc drawer Error DNA → `repairTarget(mã bài, K/C/T)` → `focusPair` (`deep-renderer.js:341`) chọn thẻ cặp ví dụ, đi tới bước, đặt focus.
+
+**HOF và callback mới:**
+
+| Hàm | Callback / hàm nhận vào | Đồng bộ? | Test |
+|---|---|---|---|
+| `createTabs(buttons, panels, { onSelect })` — `workspace.js:16` | `onSelect(i)` lưu thẻ đang mở | đồng bộ | `workspace.test.mjs` |
+| `mountTools(bar, panel, context)` — `workspace.js:133` | `context()` đọc bài và bước lúc mở drawer (closure) | đồng bộ | kiểm trên trình duyệt |
+| `mountAnchorLab(host, lesson, { onObservation })` — `anchor-lab.js:6` | `onObservation(record)` | khi bấm nút | kiểm trên trình duyệt |
+| `mountNExamples(…, { onShow })` — `n-stage.js:48` | `onShow(i)` mở đúng thẻ trước khi cuộn | đồng bộ | `callbacks.test.mjs` |
+
+**Tự làm (trên nhánh thử):** đổi bề rộng sidebar thành 200px và đo lại; đổi chevron thành quay 90°; thêm thanh trượt thứ tư cho case 1.1 và viết oracle cho nó trong `cases.test.mjs`.
 
 ## 3. Khái niệm: hỏi – đáp – tự làm
 
@@ -66,10 +89,10 @@ HOF là hàm **nhận hàm** làm tham số hoặc **trả về hàm**. Callback
 
 | HOF của dự án | Callback | Gọi lúc nào | Nơi gọi |
 |---|---|---|---|
-| `mountExample(host, ex, { onStepChange, onRegionSelect })` — `examples.js:183` | `onStepChange` | mỗi lần đổi bước (đồng bộ) | `n-stage.js:45` |
-| `mountNExamples(hosts, lesson, { renderGuided })` — `n-stage.js:41` | `renderGuided(slot, onResult)` | ngay khi dựng bài | `deep-renderer.js:504` |
-| `renderV4Question(container, { item, onAnswered })` — `deep-renderer.js:82` | `onAnswered` | sau khi người học nộp (bất đồng bộ theo sự kiện) | `deep-renderer.js:434`, `:514`, `:572` |
-| `createVisualWidget(host, spec, { onObservation })` — `visual-lens/widget.js:47` | `onObservation` | khi người học ghi nhận xét | `deep-renderer.js:42`, `:426` |
+| `mountExample(host, ex, { onStepChange, onRegionSelect })` — `examples.js:183` | `onStepChange` | mỗi lần đổi bước (đồng bộ) | `n-stage.js:52` |
+| `mountNExamples(hosts, lesson, { renderGuided })` — `n-stage.js:48` | `renderGuided(slot, onResult)` | ngay khi dựng bài | `deep-renderer.js:547` |
+| `renderV4Question(container, { item, onAnswered })` — `deep-renderer.js:86` | `onAnswered` | sau khi người học nộp (bất đồng bộ theo sự kiện) | `deep-renderer.js:460`, `:556`, `:620` |
+| `createVisualWidget(host, spec, { onObservation })` — `visual-lens/widget.js:47` | `onObservation` | khi người học ghi nhận xét | `deep-renderer.js:46`, `:449` |
 
 Đoạn nguyên văn:
 
@@ -80,14 +103,14 @@ const go = (i) => {
   draw();
   onStepChange(at);
 };
-// n-stage.js:45
+// n-stage.js:52
 const controller = mountExample(hosts[i], example, {
   onStepChange: (at) => storage?.setItem(key, String(at)),
   ...
 });
-// deep-renderer.js:183
+// deep-renderer.js:187
 if (onAnswered) onAnswered({ ok, att, rubric });
-// deep-renderer.js:434
+// deep-renderer.js:460
 onAnswered: () => markStepEvidence('E', { checkSubmitted: true })
 ```
 

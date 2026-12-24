@@ -11,7 +11,11 @@ import {
 import { escapeHtml, renderKatexIn, optionOrder } from '../../main.js';
 import { getMisconception } from '../lens-content.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
-import { mountNExamples, outcomesHtml } from './n-stage.js';
+import { mountNExamples, extraExample, outcomesHtml } from './n-stage.js';
+import { mountAnchorLab } from './anchor-lab.js';
+import { runCase, caseSteps } from './cases/index.js';
+import { drawFigure, mountExample } from '../visual-lens/examples.js';
+import { mountTools, createTabs } from './workspace.js';
 import { mountLayoutTools } from './focus-mode.js';
 import DEEP from './n-deep.js';
 import { DIMENSIONS, rubricOf, failedDimensions, repairTarget, pendingRepair, withRubric } from './s-rubric.js';
@@ -303,8 +307,8 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           <span class="badge badge-muted">${lesson.dataStatus === 'demo' ? 'Dữ liệu minh họa dự án' : 'Dữ liệu giả lập học tập'}</span>
         </div>
         <h3>${escapeHtml(lesson.title)}</h3>
-        <div class="flex wrap gap-2" data-layout-tools></div>
-        <p class="sv-hint"><strong>Mục tiêu năng lực:</strong> ${escapeHtml(lesson.objectiveText)}</p>
+        <p class="sv-hint m-0"><strong>Mục tiêu:</strong> ${escapeHtml(lesson.objectiveText)}</p>
+        <div class="ws-bar"><div class="flex wrap gap-2" data-tools></div><div class="flex wrap gap-2" data-layout-tools></div></div>
       </div>
 
       <nav class="lens-stepper" role="tablist" aria-label="4 bước LENS">
@@ -319,14 +323,32 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
         }).join('')}
       </nav>
 
+      <aside class="ws-drawer" data-drawer aria-label="Công cụ của bài" hidden></aside>
       <div id="deep-stage-host"></div>
     </div>`;
 
   const host = container.querySelector('#deep-stage-host');
   mountLayoutTools(container.querySelector('[data-layout-tools]'));
+  let pairTabs = null;
+  let examples = [];
+  const tools = mountTools(container.querySelector('[data-tools]'), container.querySelector('[data-drawer]'), () => ({
+    lesson, step, user,
+    openTheory: () => { tools.close({ focus: false }); go('N'); pairTabs.select(4); },
+    openRepair: (target) => { tools.close({ focus: false }); go('N'); focusPair(target); }
+  }));
+
+  /** Mở đúng cặp ví dụ và bước cần sửa. */
+  function focusPair({ example, step: at }) {
+    pairTabs.select(example);
+    examples[example].go(at);
+    host.querySelector(`[data-n-panel="${example}"] [data-go="${at}"]`)?.focus({ preventScroll: true });
+  }
 
   function go(nextStep) {
     step = nextStep;
+    tools.close({ focus: false });
+    // Bước đang xem nằm trên URL để tải lại và chia sẻ đúng chỗ (không tạo thêm mục lịch sử).
+    if (location.hash.startsWith('#curriculum/')) history.replaceState(null, '', `#curriculum/${lesson.chapterId}/lens/${lesson.id}/${step}`);
     if (user) {
       recordLensVisit(lesson.id, step, user.id);
       setLastMicroLesson(lesson.chapterId, lesson.id, step, user.id);
@@ -360,7 +382,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
   }
 
   /** Lỗi còn mở đọc từ lượt làm đã lưu, nên vẫn đúng khi tải lại hoặc đi từ Error DNA. */
-  function showRepair(controllers) {
+  function showRepair() {
     const target = user && pendingRepair(lesson.code, lesson.id, getStudentProgress(user.id).lens?.attempts);
     if (!target) return;
     const slot = host.querySelectorAll('[data-ex]')[target.example];
@@ -369,8 +391,8 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       Xem bước ${target.step + 1} và hình bên cạnh, nói lại bằng lời, rồi làm bài mới.
       <button type="button" class="btn btn-primary btn-sm mt-2" data-next="S">Làm bài mới ở bước S →</button>
       <a class="btn btn-soft btn-sm mt-2" href="#aitutor/context/${lesson.chapterId}/${lesson.id}.${target.dim}">Hỏi Mentor về bước này</a></div>`);
-    controllers[target.example].go(target.step);
-    host.querySelector('[data-repair-note]').scrollIntoView({ block: 'start' });
+    focusPair(target);
+    host.querySelector('[data-repair-note]').scrollIntoView({ block: 'nearest' });
   }
 
   function drawStep() {
@@ -413,13 +435,17 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[1].full}</p>
-          <div id="deep-e-widget"></div>
+          <div id="deep-e-anchor"></div>
+          <details class="worked-box mt-3"><summary><strong>Thí nghiệm mở rộng của bài (dữ liệu khác)</strong></summary><div id="deep-e-widget"></div></details>
           <div id="deep-e-check" class="mt-3"></div>
           <div class="lens-nav-foot">
             <button type="button" class="btn btn-secondary" data-next="L">← Quay lại L</button>
             <button type="button" class="btn btn-primary" data-next="N">Sang bước N: Bài giảng toán học →</button>
           </div>
         </div>`;
+      mountAnchorLab(host.querySelector('#deep-e-anchor'), lesson, {
+        onObservation: (record) => markStepEvidence('E', record)
+      });
       mountVisualStage(host.querySelector('#deep-e-widget'), lesson, {
         user,
         savedParams: (user ? getStudentProgress(user.id).lens?.lessons?.[lesson.id]?.steps?.E?.params : null),
@@ -438,15 +464,18 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[2].full}</p>
-          <p class="lens-decision-q mb-3"><strong>Học bài này để:</strong> ${escapeHtml(OUTCOMES[lesson.code][2])}</p>
+          <div class="n-tabs" role="tablist" aria-label="Các cặp ví dụ và phần đào sâu">
+            ${['Case mở đầu', 'Mẫu 1', 'Mẫu 2', 'Cùng làm', 'Đào sâu'].map((label) => `<button type="button" role="tab" class="sc-chip" data-n-tab>${label}</button>`).join('')}
+            <button type="button" class="btn btn-soft btn-sm" data-n-all aria-pressed="false">Xem toàn bài</button>
+          </div>
           <div class="lens-prose">
-            ${n.whyItMatters ? `<div class="lens-decision-q mb-3"><strong>Tại sao cần học phần này?</strong> ${escapeHtml(n.whyItMatters)}</div>` : ''}
-            <div class="lens-callout-box mb-3"><strong>Trực giác:</strong> ${escapeHtml(n.intuition)}</div>
-
-            <div data-ex></div>
-            <div data-ex></div>
-            <div data-ex></div>
-            <div data-ex></div>
+            <div data-n-panel="0"><div data-ex></div></div>
+            <div data-n-panel="1"><div data-ex></div></div>
+            <div data-n-panel="2"><div data-ex></div></div>
+            <div data-n-panel="3"><div data-ex></div></div>
+            <div data-n-panel="4">
+            <p class="lens-callout-box"><strong>Trực giác:</strong> ${escapeHtml(n.intuition)}</p>
+            ${n.whyItMatters ? `<p><strong>Dùng để:</strong> ${escapeHtml(OUTCOMES[lesson.code][2].replace(/\.$/, ''))}. ${escapeHtml(n.whyItMatters)}</p>` : ''}
 
             <h4>Định nghĩa &amp; Mô hình toán học</h4>
             <p>${escapeHtml(n.definition)}</p>
@@ -489,9 +518,11 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
               <textarea class="form-control" rows="2" placeholder="Viết 2–3 câu giải thích bằng lời của bạn trước khi xem tiêu chí đối chiếu..."></textarea>
               <p class="sv-hint mt-2 mb-0"><strong>Tiêu chí tự đối chiếu:</strong> (1) Nêu đúng câu hỏi thực tế cần giải quyết; (2) Giải thích ý nghĩa công thức/mẫu số bằng lời; (3) Nêu ít nhất 1 điều kiện hoặc giới hạn áp dụng.</p>
             </details>
+            <details class="worked-box mt-3"><summary><strong>Ví dụ mở rộng: một tình huống khác</strong></summary><div data-ex-extra></div></details>
+            ${outcomesHtml(lesson)}
+            </div>
           </div>
 
-          ${outcomesHtml(lesson)}
           <div class="lens-nav-foot">
             <button type="button" class="btn btn-secondary" data-next="E">← Quay lại E</button>
             <button type="button" class="btn btn-primary" data-next="S">Sang bước S: Giải &amp; Chuyển giao →</button>
@@ -501,7 +532,18 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       mountFormula(host.querySelector('#deep-n-formula'), lesson.id, {
         onSubmit: ({ correct }) => markStepEvidence('N', { formulaStepCorrect: correct })
       });
+      const tabKey = `statlens_n_tab:${lesson.id}`;
+      pairTabs = createTabs([...host.querySelectorAll('[data-n-tab]')], [...host.querySelectorAll('[data-n-panel]')], {
+        initial: Number(sessionStorage.getItem(tabKey) || 0),
+        onSelect: (i) => sessionStorage.setItem(tabKey, String(i))
+      });
+      host.querySelector('[data-n-all]').addEventListener('click', (e) => {
+        const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+        e.currentTarget.setAttribute('aria-pressed', String(on));
+        pairTabs.showAll(on);
+      });
       const controllers = mountNExamples([...host.querySelectorAll('[data-ex]')], lesson, {
+        onShow: (i) => pairTabs.select(i),
         renderGuided: (slot, onResult) => {
           const box = document.createElement('div');
           slot.appendChild(box);
@@ -518,7 +560,9 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           });
         }
       });
-      showRepair(controllers);
+      examples = controllers;
+      mountExample(host.querySelector('[data-ex-extra]'), extraExample(lesson));
+      showRepair();
     } else if (step === 'S') {
       // Bài đã nộp không còn là bài mới: mở sẵn biến thể chưa xem.
       const seen = (q) => Boolean(user && q && getItemExposure(q.id, q.variantId || 'v1', user.id));
@@ -526,13 +570,17 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[3].full}</p>
-          ${applyHtml(lesson.id)}
-          <div id="deep-s-case"></div>
-          <div class="mt-3 flex justify-between items-center wrap gap-2">
-            <h4 class="m-0">Bài chuyển giao độc lập (không gợi ý trước khi nộp)</h4>
-            ${lesson.solve.freshVariant ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-fresh-variant">${lesson.solve.freshVariant.level ? 'Sang bài S3 (vận dụng xa)' : 'Đổi sang biến thể mới chưa thấy (v2)'}</button>` : ''}
+          <div class="n-tabs" role="tablist" aria-label="Ba nhiệm vụ vận dụng">
+            ${['S1 · Giải case mở đầu', 'S2 · Dữ liệu mới', 'S3 · Vận dụng xa'].map((label) => `<button type="button" role="tab" class="sc-chip" data-s-tab>${label}</button>`).join('')}
           </div>
-          <div id="deep-s-transfer" class="mt-2"></div>
+          <div data-s-panel="0">
+            <div class="s-cols"><div id="deep-s-case"></div><figure class="s-fig" data-s-fig></figure></div>
+          </div>
+          <div data-s-panel="1">
+            <p class="sv-hint">Bài độc lập: không gợi ý trước khi nộp.</p>
+            <div id="deep-s-transfer"></div>
+            <details class="worked-box mt-3"><summary><strong>Gợi ý tình huống áp dụng</strong></summary>${applyHtml(lesson.id)}</details>
+          </div>
           <div id="deep-s-loop" class="lens-callout-box mt-3" hidden>
             <strong>Khép vòng ghi nhớ (D0 → D+1/3/7/14/30):</strong>
             <p class="sv-hint mt-1 mb-2" id="deep-s-loop-msg"></p>
@@ -585,13 +633,27 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           }
         });
       };
-      const toggleFresh = () => {
-        useFresh = !useFresh;
-        const btn = host.querySelector('#btn-fresh-variant');
-        const s3 = Boolean(lesson.solve.freshVariant.level);
-        if (btn) btn.textContent = useFresh ? (s3 ? 'Quay lại bài S2' : 'Quay lại biến thể v1') : (s3 ? 'Sang bài S3 (vận dụng xa)' : 'Đổi sang biến thể mới chưa thấy (v2)');
+      // S2 và S3 dùng chung một khung nên chỉ nhiệm vụ đang mở tồn tại trong DOM.
+      const taskPanel = host.querySelector('[data-s-panel="1"]');
+      const sButtons = [...host.querySelectorAll('[data-s-tab]')];
+      const sTabs = createTabs(sButtons, [host.querySelector('[data-s-panel="0"]'), taskPanel, taskPanel], {
+        onSelect: () => {}
+      });
+      const openTask = (i) => {
+        sTabs.select(i);
+        // Panel dùng chung: hiện lại sau khi vòng lặp ẩn của createTabs đã chạy.
+        host.querySelector('[data-s-panel="0"]').hidden = i !== 0;
+        taskPanel.hidden = i === 0;
+        if (i === 0) return;
+        useFresh = i === 2;
         mountTransfer();
       };
+      sButtons.forEach((b, i) => {
+        b.addEventListener('click', () => openTask(i));
+        b.addEventListener('keyup', (e) => { if (e.key.startsWith('Arrow')) openTask(sTabs.index); });
+      });
+      host.querySelector('[data-s-fig]').innerHTML = `${drawFigure(runCase(lesson.anchor).fig, { steps: caseSteps(lesson.anchor) })}
+        <figcaption class="sv-hint">Dữ kiện của case mở đầu; kết quả để trống cho bạn tự giải.</figcaption>`;
       mountRecall(host.querySelector('#deep-s-recall'), lesson.id, {
         // Lưu lần truy hồi nhưng không đổi trạng thái bước S: mở sơ đồ không phải là thành thạo.
         onObservation: ({ observation, checks }) => {
@@ -600,11 +662,8 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           recordLensStep(lesson.id, 'S', { recall: { observation, checks, at: new Date().toISOString() }, status }, user.id);
         }
       });
-      host.querySelector('#btn-fresh-variant')?.addEventListener('click', toggleFresh);
-      host.querySelector('#btn-loop-fresh')?.addEventListener('click', toggleFresh);
-      mountTransfer();
-      const label = host.querySelector('#btn-fresh-variant');
-      if (useFresh && label) label.textContent = lesson.solve.freshVariant.level ? 'Quay lại bài S2' : 'Quay lại biến thể v1';
+      host.querySelector('#btn-loop-fresh')?.addEventListener('click', () => openTask(useFresh ? 1 : 2));
+      openTask(useFresh ? 2 : 0);
     }
 
     host.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', () => go(b.dataset.next)));

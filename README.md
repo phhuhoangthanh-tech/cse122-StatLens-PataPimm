@@ -23,7 +23,8 @@ node --test tests/
 
 - Hướng dẫn cho người và trợ lý AI sửa mã: `AGENTS.md`
 - Trạng thái nghiệm thu giáo trình: `docs/CURRICULUM_AUDIT.md`
-- Đặc tả hiện hành: `docs/MASTER_PROMPT.md`
+- Đặc tả hiện hành: `docs/MASTER_PROMPT.md` (kèm đợt Learning Workspace về bố cục một trang và case mở đầu)
+- Ma trận 42 bài của đợt Learning Workspace: `docs/lw_lesson_matrix.json`
 - Học mã nguồn và chuẩn bị vấn đáp: `docs/DEVELOPER_LEARNING_GUIDE.md`
 
 - Cơ sở sư phạm & bản đồ 8 chương: `docs/archive/LENS_PEDAGOGY.md` và trang `pages/visitor/methodology.html`

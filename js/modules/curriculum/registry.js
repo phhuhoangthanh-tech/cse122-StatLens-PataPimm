@@ -8,6 +8,7 @@ import { CH01_TO_CH04 } from './ch01-ch04.js';
 import { CH05_TO_CH08 } from './ch05-ch08.js';
 import { NS81_ENRICHMENT } from './ns81-enrichment.js';
 import { CONSTRUCTED_TASKS, CHECKPOINT_TASKS } from './constructed-tasks.js';
+import { withCase } from './cases/index.js';
 
 export const CHAPTER_PLANS = {
   ...CH01_TO_CH04,
@@ -27,7 +28,7 @@ export const LEGACY_LESSON_ALIAS = {
 
 export const MICRO_LESSONS_BY_ID = {};
 Object.values(CHAPTER_PLANS).forEach((plan) => {
-  plan.lessons.forEach((lesson) => {
+  plan.lessons.forEach((lesson, index) => {
     const enrich = NS81_ENRICHMENT[lesson.id];
     if (enrich && lesson.navigate) {
       const nav = lesson.navigate;
@@ -45,7 +46,8 @@ Object.values(CHAPTER_PLANS).forEach((plan) => {
       if (existingList.length) nav.workedExamples = existingList;
     }
     if (CONSTRUCTED_TASKS[lesson.id]) Object.assign(lesson.solve, CONSTRUCTED_TASKS[lesson.id]);
-    MICRO_LESSONS_BY_ID[lesson.id] = lesson;
+    plan.lessons[index] = withCase(lesson);
+    MICRO_LESSONS_BY_ID[lesson.id] = plan.lessons[index];
   });
 });
 
