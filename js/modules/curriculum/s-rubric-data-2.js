@@ -27,7 +27,7 @@ export default {
       ['Thêm cảm biến nhưng cũng tăng yêu cầu số còn chạy. Kết luận gì?', 'Phải tính xác suất hệ hoạt động, không chỉ đếm cảm biến', 'Nhiều cảm biến luôn tốt hơn', 'Ít cảm biến luôn tốt hơn']] },
   '4.2': { fix: { K: [0, 2], C: [0, 3], T: [0, 3] },
     s2: [['Vì sao không dùng nhị thức cho lô này?', 'Lấy không hoàn lại từ lô nhỏ nên p đổi sau mỗi lần', 'Vì ổ đĩa chỉ có hai trạng thái', 'Vì n nhỏ hơn 5'],
-      ['Quy tắc loại lô khi mẫu 4 ổ có từ 2 ổ lỗi. Cần tính gì để biết tần suất loại?', 'P(X ≥ 2)', 'P(X = 2)', 'E(X)']],
+      ['Quy tắc loại lô khi mẫu 3 ổ có từ 2 ổ lỗi. Cần tính gì để biết tần suất loại?', 'P(X ≥ 2)', 'P(X = 2)', 'E(X)']],
     s3: [['Hoàn lại và không hoàn lại cho cùng kỳ vọng. Khác nhau ở đâu?', 'Độ phân tán và từng xác suất', 'Không khác gì', 'Khác kỳ vọng khi n = 3'],
       ['Lô 100.000 sản phẩm, lấy 20. Dùng mô hình nào cho gọn?', 'Nhị thức là xấp xỉ tốt của siêu bội', 'Bắt buộc siêu bội, nhị thức sai hẳn', 'Phân phối đều']] },
   '4.3': { fix: { K: [0, 3], C: [0, 2], T: [0, 3] },

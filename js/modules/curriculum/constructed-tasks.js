@@ -137,9 +137,9 @@ pair('ch04-binomial', 's41',
     'M: 5·0,9⁴·0,1 + 0,9⁵ = 0,91854. N: 3·0,81·0,1 + 0,729 = 0,972. Nguồn điện chung làm các hỏng hóc phụ thuộc nhau.']);
 
 pair('ch04-hypergeometric', 's42',
-  ['một lô 20 ổ đĩa có 5 ổ lỗi, lấy ngẫu nhiên 4 ổ không hoàn lại.',
-    [n4('p0', 'P(không có ổ lỗi)', 1365 / 4845), n4('p1', 'P(đúng 1 ổ lỗi)', 2275 / 4845), n4('p2', 'P(ít nhất 2 ổ lỗi)', 1 - 3640 / 4845), n4('e', 'E(số ổ lỗi)', 1)],
-    'C(20,4) = 4845; P(0) = C(15,4)/4845 ≈ 0,2817; P(1) = 5·C(15,3)/4845 ≈ 0,4696; P(X≥2) ≈ 0,2487; E = 4·5/20 = 1.'],
+  ['một lô 16 ổ đĩa có 4 ổ lỗi, lấy ngẫu nhiên 3 ổ không hoàn lại.',
+    [n4('p0', 'P(không có ổ lỗi)', 220 / 560), n4('p1', 'P(đúng 1 ổ lỗi)', 264 / 560), n4('p2', 'P(ít nhất 2 ổ lỗi)', 76 / 560), n4('e', 'E(số ổ lỗi)', 0.75)],
+    'C(16,3) = 560; P(0) = C(12,3)/560 = 220/560 ≈ 0,3929; P(1) = 4·C(12,2)/560 ≈ 0,4714; P(X≥2) ≈ 0,1357; E = 3·4/16 = 0,75.'],
   ['một hộp 10 thẻ có 4 thẻ đỏ, rút 3 thẻ. So sánh rút không hoàn lại với rút có hoàn lại, cùng tìm P(đúng 2 đỏ).',
     [n4('h', 'Không hoàn lại', 0.3), n4('b', 'Có hoàn lại', 0.288), n4('e', 'E(số thẻ đỏ) khi không hoàn lại', 1.2),
       pick('big', 'Khi nào hai cách cho kết quả gần nhau?', ['Khi tổng thể rất lớn so với mẫu', 'Khi mẫu gần bằng tổng thể'], 'Khi tổng thể rất lớn so với mẫu', '')],
@@ -236,7 +236,7 @@ pair('ch06-proportion-ci', 's63',
     [n4('p', 'p̂', 0.7), n4('se', 'SE', Math.sqrt(0.21 / 240)), n4('lo', 'Cận dưới', 0.7 - 1.96 * Math.sqrt(0.21 / 240), 0.002), n4('hi', 'Cận trên', 0.7 + 1.96 * Math.sqrt(0.21 / 240), 0.002)],
     'p̂ = 0,7; SE ≈ 0,0296; khoảng ≈ [0,642; 0,758].'],
   ['0 lỗi trong 25 lần thử. Cần khoảng 95% (z = 1,96).',
-    [n4('p', 'p̂', 0), pick('method', 'Phương pháp phù hợp', ['Wald', 'Wilson'], 'Wilson', ''), n4('hi', 'Cận trên Wilson', (1.96 ** 2 / 25) / (1 + 1.96 ** 2 / 25), 0.002),
+    [n4('p', 'p̂', 0), pick('method', 'Phương pháp phù hợp', ['Wald', 'Wilson'], 'Wilson', ''), n4('hi', 'Cận trên của khoảng tin cậy theo phương pháp phù hợp', (1.96 ** 2 / 25) / (1 + 1.96 ** 2 / 25), 0.002),
       pick('zero', 'Có thể kết luận tỷ lệ lỗi thật bằng 0?', ['Có', 'Không'], 'Không', '')],
     'Wald cho khoảng rộng 0 nên vô nghĩa. Wilson tại x = 0: cận trên = (z²/n)/(1 + z²/n) ≈ 0,133.']);
 
@@ -293,7 +293,7 @@ pair('ch07-one-proportion', 's74',
     [n4('p', 'p̂', 0.27), n4('se', 'SE dưới H₀', Math.sqrt(0.16 / 200)), n4('z', 'z', 0.07 / Math.sqrt(0.16 / 200), 0.01), pick('d', 'Quyết định', REJ, 'Bác bỏ H₀', '')],
     'SE theo p₀ = √(0,2·0,8/200) ≈ 0,0283; z ≈ 2,475 > 1,645.'],
   ['chỉ có 8 lượt thử độc lập, 5 lượt thành công. Kiểm định H₀: p = 0,2, H₁: p > 0,2, α = 0,05.',
-    [n4('np', 'n·p₀', 1.6), pick('m', 'Phương pháp', ['Xấp xỉ chuẩn', 'Nhị thức chính xác'], 'Nhị thức chính xác', ''), n4('pv', 'p-value = P(X ≥ 5 | p = 0,2)', 0.0104064, 0.0003, 'misread-pvalue'), pick('d', 'Quyết định', REJ, 'Bác bỏ H₀', '')],
+    [n4('np', 'n·p₀', 1.6), pick('m', 'Phương pháp', ['Xấp xỉ chuẩn', 'Nhị thức chính xác'], 'Nhị thức chính xác', ''), n4('pv', 'p-value theo phương pháp phù hợp', 0.0104064, 0.0003, 'misread-pvalue'), pick('d', 'Quyết định', REJ, 'Bác bỏ H₀', '')],
     'n·p₀ = 1,6 < 5 nên không dùng xấp xỉ chuẩn. P(X≥5) = 0,00918 + 0,00115 + 0,00008 + 0,000003 ≈ 0,0104.']);
 
 pair('ch07-ab', 's75',
@@ -313,9 +313,9 @@ const tagged = (lessonId, code, m, s2, s3) => pair(lessonId, code, [s2[0], tag(m
 const YN = ['Có', 'Không'];
 
 tagged('ch01-sample-space', 's11', 'equiprobability-bias',
-  ['cửa hàng có 70% đơn trả trực tuyến (trong đó 10% bị hủy) và 30% trả khi nhận (25% bị hủy). Tự lập sơ đồ cây cho một đơn ngẫu nhiên.',
-    [n4('leaves', 'Số lá của cây', 4, 0), n4('leaf', 'P(trả khi nhận và bị hủy)', 0.075), n4('cancel', 'P(đơn bị hủy)', 0.145), n4('ok', 'P(trả trực tuyến và không hủy)', 0.63)],
-    'Bốn lá: 0,07; 0,63; 0,075; 0,225 (tổng 1). P(hủy) = 0,07 + 0,075 = 0,145.'],
+  ['cửa hàng có 60% đơn trả trực tuyến (trong đó 5% bị hủy) và 40% trả khi nhận (20% bị hủy). Tự lập sơ đồ cây cho một đơn ngẫu nhiên.',
+    [n4('leaves', 'Số lá của cây', 4, 0), n4('leaf', 'P(trả khi nhận và bị hủy)', 0.08), n4('cancel', 'P(đơn bị hủy)', 0.11), n4('ok', 'P(trả trực tuyến và không hủy)', 0.57)],
+    'Bốn lá: 0,03; 0,57; 0,08; 0,32 (tổng 1). P(hủy) = 0,03 + 0,08 = 0,11.'],
   ['kiểm tra một linh kiện tối đa 3 lần, dừng ngay khi đạt. Mỗi lần đạt với xác suất 0,8, độc lập. Kết quả là chuỗi đạt/hỏng đã quan sát.',
     [n4('size', 'Số điểm mẫu của Ω', 4, 0), n4('second', 'P(dừng đúng ở lần thứ 2)', 0.16), n4('fail', 'P(hỏng cả 3 lần)', 0.008), n4('pass', 'P(cuối cùng đạt)', 0.992),
       pick('eq', 'Các điểm mẫu có đồng khả năng không?', YN, 'Không', '')],
@@ -323,7 +323,7 @@ tagged('ch01-sample-space', 's11', 'equiprobability-bias',
 
 tagged('ch01-event-algebra', 's12', 'union-double-count',
   ['600 đơn hàng: 150 giao trễ (T), 90 bị hỏng (H), 30 bị cả hai.',
-    [n4('u', 'Số đơn thuộc T ∪ H', 210, 0), n4('none', 'Số đơn thuộc Tᶜ ∩ Hᶜ', 390, 0, 'de-morgan-negation'), n4('one', 'Số đơn bị đúng một lỗi', 180, 0),
+    [n4('u', 'Số đơn thuộc T ∪ H', 210, 0), n4('none', 'Số đơn không trễ và cũng không hỏng', 390, 0, 'de-morgan-negation'), n4('one', 'Số đơn bị đúng một lỗi', 180, 0),
       pick('dm', '(T ∪ H)ᶜ bằng', ['Tᶜ ∪ Hᶜ', 'Tᶜ ∩ Hᶜ'], 'Tᶜ ∩ Hᶜ', 'de-morgan-negation')],
     'T ∪ H = 150 + 90 − 30 = 210; không lỗi nào 390; đúng một lỗi = 120 + 60 = 180.'],
   ['200 người dùng và ba tính năng: |A| = 90, |B| = 80, |C| = 70, |AB| = 30, |AC| = 25, |BC| = 20, |ABC| = 10.',

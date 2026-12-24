@@ -49,7 +49,7 @@ export function bars(items, { label = 'Biểu đồ cột', max } = {}) {
 
 /**
  * Mặt phẳng toạ độ chung: đường cong (có tô vùng), điểm, đoạn thẳng, hình vuông phần dư.
- * curves: [{f, cls, shade:[[a,b]]}]  points: [{x,y,cls}]  segments: [{x1,y1,x2,y2,cls,label}]
+ * curves: [{f, cls, shade:[[a,b]], name}]  points: [{x,y,cls,name}]  segments: [{x1,y1,x2,y2,cls,label,name}]
  */
 export function plot({ x, y, curves = [], points = [], segments = [], squares = [], label = 'Đồ thị', xlabel = 'x', ylabel = 'y' }) {
   const W = 560; const H = 310; const L = 46; const R = 14; const T = 30; const B = 36;
@@ -59,8 +59,10 @@ export function plot({ x, y, curves = [], points = [], segments = [], squares = 
   const samples = (a, b) => Array.from({ length: 121 }, (_, i) => a + ((b - a) * i) / 120);
   const path = (f, a, b) => samples(a, b).map((v, i) => `${i ? 'L' : 'M'}${sx(v).toFixed(1)},${sy(f(v)).toFixed(1)}`).join('');
   const ticks = (lo, hi) => Array.from({ length: 5 }, (_, i) => lo + ((hi - lo) * i) / 4);
+  // Nhãn đứng cạnh đường, ngả về phía còn chỗ, để không bị chính đường đó gạch qua.
+  const beside = (at, top, s) => (at > W / 2 ? text(at - 6, top, s, 'vl-val', 'end') : text(at + 6, top, s, 'vl-val', 'start'));
   const body = [
-    ...ticks(x[0], x[1]).map((v) => text(sx(v), H - B + 15, num(v, 2))),
+    ...ticks(x[0], x[1]).map((v, i) => (i < 4 ? text(sx(v), H - B + 15, num(v, 2)) : text(W - 2, H - B + 15, num(v, 2), '', 'end'))),
     ...ticks(y[0], y[1]).map((v) => `<line x1="${L}" y1="${sy(v)}" x2="${W - R}" y2="${sy(v)}" class="vl-grid"/>${text(L - 6, sy(v) + 4, num(v, 2), '', 'end')}`),
     // Khung <svg> lồng cắt phần vượt trục, không bẻ phẳng đường như khi kẹp giá trị.
     `<svg x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" viewBox="${L} ${T} ${W - L - R} ${H - T - B}">`,
@@ -71,7 +73,7 @@ export function plot({ x, y, curves = [], points = [], segments = [], squares = 
       const side = Math.abs(sy(s.y1) - sy(s.y2));
       return `<rect x="${sx(s.x)}" y="${Math.min(sy(s.y1), sy(s.y2))}" width="${side}" height="${side}" class="vl-shade-c"/>`;
     }),
-    ...segments.map((s) => `<line x1="${sx(s.x1)}" y1="${sy(s.y1)}" x2="${sx(s.x2)}" y2="${sy(s.y2)}" class="vl-line-${s.cls || 'd'}"/>${s.label ? text(sx(s.x1), T + 12, s.label, 'vl-val') : ''}`),
+    ...segments.map((s) => `<line x1="${sx(s.x1)}" y1="${sy(s.y1)}" x2="${sx(s.x2)}" y2="${sy(s.y2)}" class="vl-line-${s.cls || 'd'}"/>${s.label ? beside(sx(s.x1), T + 12, s.label) : ''}`),
     '</svg>',
     ...points.map((p) => `<circle cx="${sx(p.x)}" cy="${sy(clampY(p.y))}" r="${p.r || 5}" class="vl-fill-${p.cls || 'a'}"/>`),
     text((L + W - R) / 2, H - 4, xlabel, 'vl-val'),
@@ -79,16 +81,18 @@ export function plot({ x, y, curves = [], points = [], segments = [], squares = 
   ].join('');
   const pair = (a, b) => `(${num(a)}; ${num(b)})`;
   const sampled = Array.from({ length: 9 }, (_, i) => x[0] + ((x[1] - x[0]) * i) / 8);
-  return svg(W, H, label, body) + dataTable(['Thành phần', `Giá trị (${xlabel}; ${ylabel})`], [
-    ...curves.map((c, i) => [`Đường ${i + 1}`, sampled.map((v) => pair(v, c.f(v))).join(' ')]),
-    ...segments.map((s, i) => [`Đoạn ${i + 1}`, `${pair(s.x1, s.y1)} → ${pair(s.x2, s.y2)}`]),
+  const named = [...curves, ...segments.map((s) => ({ ...s, cls: s.cls || 'd' })), ...points].filter((c) => c.name).filter((c, i, all) => all.findIndex((o) => o.name === c.name) === i);
+  const legend = named.length ? `<ul class="vl-legend">${named.map((c) => `<li><span class="vl-key vl-cell-${c.cls || 'a'}"></span> ${esc(c.name)}</li>`).join('')}</ul>` : '';
+  return svg(W, H, label, body) + legend + dataTable(['Thành phần', `Giá trị (${xlabel}; ${ylabel})`], [
+    ...curves.map((c, i) => [c.name || `Đường ${i + 1}`, sampled.map((v) => pair(v, c.f(v))).join(' ')]),
+    ...segments.map((s, i) => [s.name || s.label || `Đoạn ${i + 1}`, `${pair(s.x1, s.y1)} → ${pair(s.x2, s.y2)}`]),
     ...(points.length ? [['Điểm', points.map((p) => pair(p.x, p.y)).join(' ')]] : [])
   ]);
 }
 
-/** Lưới ô, mỗi nhóm một ký hiệu riêng. groups: [{count, cls, mark, label, dim}] */
-export function cells(groups, { cols = 20, label = 'Lưới đối tượng', unit = 'đối tượng' } = {}) {
-  const items = groups.flatMap((g) => Array.from({ length: g.count }, () => g));
+/** Lưới ô, mỗi nhóm một ký hiệu riêng. groups: [{count, cls, mark, label, dim}]; `order` xếp ô theo chỉ số nhóm. */
+export function cells(groups, { cols = 20, label = 'Lưới đối tượng', unit = 'đối tượng', order } = {}) {
+  const items = order ? order.map((i) => groups[i]) : groups.flatMap((g) => Array.from({ length: g.count }, () => g));
   const size = 24;
   const rows = Math.ceil(items.length / cols) || 1;
   return `${svg(cols * size, rows * size, `${label}: ${groups.map((g) => `${g.label} ${g.count}`).join('; ')}`,

@@ -285,6 +285,8 @@ export default {
     ask: 'Dự đoán trung bình tại x₀ và dự đoán một quan sát mới khác nhau thế nào?',
     pred: ['Khoảng cho một quan sát rộng hơn khoảng cho trung bình', 'Hai khoảng như nhau', 'Khoảng cho trung bình rộng hơn'],
     reveal: 'ŷ = 4; KTC trung bình ≈ [2,727; 5,273]; khoảng dự đoán ≈ [0,882; 7,118].',
+    watch: 1,
+    watch: 1,
     in: [slide('x', 'x₀', 1, 5, 0.5, 3)],
     run: ({ x }) => {
       const yh = 2.2 + 0.6 * x; const t = tQ(0.975, 3);

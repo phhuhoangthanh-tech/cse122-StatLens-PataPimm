@@ -59,3 +59,64 @@ export function countErrors(records, key) {
   (records || []).forEach((r) => counts.set(r[key], (counts.get(r[key]) || 0) + 1));
   return [...counts.entries()].sort((a, b) => b[1] - a[1]);
 }
+
+/** Dưới mức này chỉ nêu số đếm, không gọi là điểm yếu. */
+export const MIN_ERRORS = 5;
+
+/**
+ * Cách đếm lỗi duy nhất cho Tổng quan, Error DNA và Mentor.
+ * Phạm vi: mọi lỗi đã lưu của người học (LENS, ôn thi, thi thử), không giới hạn thời gian.
+ * Một lượt sai có thể có nhiều lỗi K/C/T, nên số lượt sai (attempts) khác số lỗi (errors).
+ */
+export function errorSummary(progress) {
+  const records = progress?.errorRecords || [];
+  const byType = countErrors(records, 'type');
+  const byChapter = countErrors(records, 'chapterId');
+  const top = byType[0]?.[1] || 0;
+  const leadersOf = (list) => list.filter(([, n]) => n === list[0][1]).map(([k]) => k);
+  const leaders = leadersOf(byType);
+  // Lỗi thứ hai trở đi của cùng lượt có mã err-<thời điểm>-<thứ tự>.
+  const attempts = new Set(records.map((r) => String(r.id).replace(/^(err-\d{12,})-\d+$/, '$1'))).size;
+  const state = !records.length ? 'none' : records.length < MIN_ERRORS ? 'few' : leaders.length > 1 ? 'tie' : 'leader';
+  return { errors: records.length, attempts, byType, byChapter, leaders, chapters: leadersOf(byChapter), top, state };
+}
+
+/** Câu kết luận dùng chung; trả chữ thuần, nơi hiển thị tự escape. */
+export function errorHeadline(s) {
+  if (s.state === 'none') return 'Chưa ghi nhận lỗi nào.';
+  const size = `${s.errors} lỗi trong ${s.attempts} lượt sai`;
+  const names = s.leaders.length > 1 ? `${s.leaders.slice(0, -1).join(', ')} và ${s.leaders.at(-1)}` : s.leaders[0];
+  if (s.state === 'few') {
+    return s.leaders.length > 1
+      ? `Mới có ${size}: ${names} xuất hiện ngang nhau. Chưa đủ dữ liệu để nói bạn yếu phần nào.`
+      : `Mới có ${size}, trong đó ${names} ${s.top} lần. Chưa đủ dữ liệu để nói bạn yếu phần nào.`;
+  }
+  return s.state === 'tie'
+    ? `${names} xuất hiện ngang nhau, mỗi loại ${s.top} lần (${size}).`
+    : `${names} gặp nhiều nhất: ${s.top}/${s.errors} lỗi (${size}).`;
+}
+
+/**
+ * Việc nên làm ngay: một việc chính, một lối phụ. Thứ tự: người mới → ôn đến hạn → bản nháp → bài mở gần nhất → chương kế.
+ * `find(lessonId)` trả bài học; `due` là hàng đợi ôn; `drafts` là bản nháp chưa nộp.
+ */
+export function nextMoves(progress, { find, due = [], drafts = {}, chapters = [], reviewHref }) {
+  const lens = progress.lens || {};
+  const byTime = (key) => (a, b) => String(b[key]).localeCompare(String(a[key]));
+  const review = due.map((s) => [s, find(s.lessonId)]).find(([, l]) => l && l.chapterId <= progress.unlockedChapter);
+  const draft = Object.values(drafts).filter((d) => find(d.lessonId) || d.lessonId).sort(byTime('at'))[0];
+  const last = Object.values(lens.lastLocation || {}).filter((l) => find(l.lessonId)).sort(byTime('updatedAt'))[0];
+  const next = nextChapter(progress, chapters);
+  const newcomer = !last && !(lens.attempts || []).length && !(progress.completedExercises || []).length && !progress.completedChapters.length;
+  const name = (l) => `Bài ${l.code}: ${l.title}`;
+  const moves = [
+    newcomer && { kind: 'start', title: 'Làm quen trong 5 phút (CH00)', reason: 'Bạn chưa học bài nào. Phần này giải thích xác suất và thống kê khác nhau ra sao.', href: '#curriculum/intro', cta: 'Bắt đầu CH00' },
+    review && { kind: 'review', title: name(review[1]), reason: review[0].needsRepair ? 'Lần gần nhất bạn còn sai ở bài này. Làm một đề mới để kiểm tra lại.' : `Bài này đến hạn ôn từ ${String(review[0].nextDueDate).split('-').reverse().join('/')}.`, href: reviewHref(review[1], lens), cta: 'Ôn bằng đề mới' },
+    draft && { kind: 'draft', title: find(draft.lessonId) ? name(find(draft.lessonId)) : `${draft.lessonId.startsWith('project-') ? 'Dự án' : 'Checkpoint'} chương ${draft.chapterId}`, reason: 'Bạn có lời giải đang viết dở, chưa nộp.', href: draft.href, cta: 'Tiếp tục bản nháp' },
+    // Lối phụ phải dẫn tới bài khác, không lặp lại bài đang cần ôn.
+    last && last.lessonId !== review?.[1].id && last.lessonId !== draft?.lessonId && { kind: 'last', title: name(find(last.lessonId)), reason: `Bài bạn mở gần nhất, đang ở bước ${last.step}.`, href: `#curriculum/${find(last.lessonId).chapterId}/lens/${last.lessonId}/${last.step}`, cta: 'Mở lại bài gần nhất' },
+    next && { kind: 'chapter', title: `Chương ${next.id}: ${next.title}`, reason: 'Chương đang học, chưa đạt ngưỡng ôn thi.', href: `#curriculum/${next.id}/lens`, cta: `Vào Chương ${next.id}` },
+    !next && { kind: 'exam', title: 'Thi thử toàn giáo trình', reason: 'Bạn đã đạt ngưỡng ôn thi của mọi chương. Kiểm tra xem còn nhớ bao nhiêu.', href: '#quiz', cta: 'Vào thi thử' }
+  ].filter(Boolean);
+  return { primary: moves[0], secondary: moves[1] || null, next };
+}

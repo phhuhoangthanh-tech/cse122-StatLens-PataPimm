@@ -40,9 +40,16 @@ const lp = ols([[1, 3], [2, 12], [4, 48]].map(([x, y]) => [Math.log(x), Math.log
 const h0 = 1 / 10 + (7 - 5) ** 2 / 40;
 const NO = 'Không';
 
+// Giải hệ phương trình chuẩn bằng Cramer, không dùng công thức Sxy/Sxx của trang.
+const normalEq = (pts, pick) => {
+  const s = (f) => pts.reduce((t, [x, y]) => t + f(x, y), 0);
+  const n = pts.length, X = s((x) => x), Y = s((x, y) => y), XX = s((x) => x * x), XY = s((x, y) => x * y);
+  const det = n * XX - X * X, b = (n * XY - X * Y) / det, a = (Y * XX - X * XY) / det;
+  return pick({ a, b, sxx: det / n, sxy: (n * XY - X * Y) / n, sse: s((x, y) => (y - a - b * x) ** 2) });
+};
 const ORACLE = {
   'ch01-sample-space': [
-    [2 * 2, 0.3 * 0.25, 0.7 * 0.1 + 0.3 * 0.25, 0.7 * 0.9],
+    [2 * 2, 0.4 * 0.2, 0.6 * 0.05 + 0.4 * 0.2, 0.6 * 0.95],
     [4, 0.2 * 0.8, 0.2 ** 3, 1 - 0.2 ** 3, NO]],
   'ch01-event-algebra': [
     [150 + 90 - 30, 600 - (150 + 90 - 30), (150 - 30) + (90 - 30), 'Tᶜ ∩ Hᶜ'],
@@ -88,11 +95,19 @@ const ORACLE = {
     [0.4 / 0.25, 0.4 - 2.776 * 0.25, 0.4 + 2.776 * 0.25, 'Chưa đủ bằng chứng β₁ ≠ 0', NO]],
   'ch08-intervals': [
     [3 + 1.2 * 7, 2 * Math.sqrt(h0), 2 * Math.sqrt(1 + h0), 2.306 * 2 * Math.sqrt(1 + h0)],
-    ['Khoảng dự đoán (PI)', 2.306 * 2 * Math.sqrt(1 / 10), 2.306 * 2 * Math.sqrt(1 + 1 / 10), 'Là ngoại suy, không đáng tin']]
+    ['Khoảng dự đoán (PI)', 2.306 * 2 * Math.sqrt(1 / 10), 2.306 * 2 * Math.sqrt(1 + 1 / 10), 'Là ngoại suy, không đáng tin']],
+  'ch01-conditional': [
+    [200, 70, 70 / 200, 70 / 96],
+    [0.04 / 0.1, (0.05 - 0.04) / 0.05, (0.05 - 0.04) / (1 - 0.1)]],
+  'ch02-bayes': [
+    [300 * 0.9, 19700 * 0.04, 300 * 0.1, 19700 * 0.96, 270 / (270 + 788)],
+    [190 / (190 + 594), 160 / (160 + 99), 10 * 500 + 594 * 20, 40 * 500 + 99 * 20, 10 * 500 + 594 * 20 < 40 * 500 + 99 * 20 ? 'A' : 'B']],
+  'ch08-ols': [normalEq([[2, 5], [3, 6], [5, 10], [6, 11]], (r) => [r.sxx, r.sxy, r.b, r.a, r.sse]),
+    normalEq([[1, 12], [2, 9], [3, 8], [4, 5], [5, 1]], (r) => [r.b, r.a, r.a + 4.5 * r.b, r.sse, 'Không nên: ngoại suy ngoài miền dữ liệu'])]
 };
 
-test('16 bài CH01/02/08: đáp án khớp oracle độc lập', () => {
-  assert.equal(Object.keys(ORACLE).length, 16);
+test('19 bài CH01/02/08: đáp án khớp oracle độc lập', () => {
+  assert.equal(Object.keys(ORACLE).length, 19);
   const bad = [];
   for (const [lessonId, pairOf] of Object.entries(ORACLE)) {
     [T[lessonId].transferQuestion, T[lessonId].freshVariant].forEach((task, k) => {

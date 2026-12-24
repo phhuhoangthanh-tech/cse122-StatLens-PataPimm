@@ -129,9 +129,16 @@ export function studentTCDF(x, df) {
   return x > 0 ? Math.min(1, 0.5 + integral) : Math.max(0, 0.5 - integral);
 }
 
+// Mỗi phân vị tốn hàng chục lần tích phân; hình vẽ cả dải hỏi cùng một giá trị hàng trăm lần nên nhớ lại.
+const tQuantiles = new Map();
 export function studentTQuantile(p, df) {
   if (p <= 0.5) return -studentTQuantile(1 - p, df);
-  return invertCDF((x) => studentTCDF(x, df), p, 20, 500, 50);
+  const key = `${p}|${df}`;
+  if (!tQuantiles.has(key)) {
+    if (tQuantiles.size > 500) tQuantiles.clear();
+    tQuantiles.set(key, invertCDF((x) => studentTCDF(x, df), p, 20, 500, 50));
+  }
+  return tQuantiles.get(key);
 }
 
 /* ---------- 5. Chi-Square Distribution ---------- */

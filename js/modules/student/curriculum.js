@@ -19,6 +19,7 @@ import { CHAPTER_OUTCOMES } from '../curriculum/v10-atlas.js';
 import { mapHtml } from '../visual-lens/roles.js';
 import { renderIntroView } from '../curriculum/ch00-intro.js';
 import { getChapterProjectMilestone } from '../curriculum/projects-tlu.js';
+import { getProjectTask } from '../curriculum/project-tasks.js';
 
 let openId = null;
 let reader = null;
@@ -56,7 +57,7 @@ function renderRoadmap({ user, db }) {
   const summaryEl = document.getElementById('cur-summary');
   if (summaryEl) {
     summaryEl.textContent =
-      `Đã đạt điều kiện mở khóa ${p.completedChapters.length}/${db.chapters.length} chương. Làm đúng ít nhất 2/3 bài tập gốc trong chế độ Ôn thi để mở chương sau.`;
+      `Vào học được ${db.chapters.filter((c) => chapterStatus(p, c).state !== 'locked').length}/${db.chapters.length} chương, đạt ngưỡng ôn thi ${p.completedChapters.length}/${db.chapters.length}. Đúng ít nhất 2/3 bài tập gốc trong chế độ Ôn thi để đạt ngưỡng và mở chương sau.`;
   }
   const roadEl = document.getElementById('cur-roadmap');
   if (!roadEl) return;
@@ -71,7 +72,7 @@ function renderRoadmap({ user, db }) {
       return Object.values(st).some((v) => v?.status === 'evidence_submitted' || v?.status === 'verified');
     }).length;
     const stateText = s.state === 'completed'
-      ? (evLessons > 0 ? 'Đã mở khóa · Có minh chứng LENS' : 'Đã vượt mở khóa (2/3 gốc)')
+      ? (evLessons > 0 ? 'Đạt ngưỡng ôn thi · Đã tự làm bài' : 'Đạt ngưỡng ôn thi')
       : CHAPTER_STATES[s.state];
     return `
       <li class="is-${s.state}">
@@ -81,7 +82,7 @@ function renderRoadmap({ user, db }) {
           ${locked
             ? `<small>Mở sau khi qua Chương ${c.id - 1}</small>`
             : `<small>LENS: ${evLessons}/${lessonIds.length} bài có minh chứng</small>
-               <small>Mở khóa gốc: đúng ${s.correct}/${s.total} câu</small>`}
+               <small>Bài tập gốc: đúng ${s.correct}/${s.total} câu</small>`}
         </button>
       </li>`;
   }).join('');
@@ -128,7 +129,7 @@ function renderQuestions(chapterId) {
 }
 
 /* ---------- Deep Mode (Default — 100% PDF-free) ---------- */
-function renderDeepView(mount, { ctx, ch, plan, activeLessonId, initialStep }) {
+function renderDeepView(mount, { ctx, ch, plan, activeLessonId, initialStep, task }) {
   const { user, db } = ctx;
   const p = getStudentProgress(user.id);
   const lessons = plan.lessons || [];
@@ -213,7 +214,8 @@ function renderDeepView(mount, { ctx, ch, plan, activeLessonId, initialStep }) {
           return `
             <details class="deep-ai-card">
               <summary><strong>${escapeHtml(ms.title)}</strong></summary>
-              <p class="mb-1"><strong>TLU Case (${escapeHtml(ms.tluRef)} · Giả lập học tập):</strong> ${escapeHtml(ms.task)}</p>
+              <p class="mb-1"><strong>TLU Case (${escapeHtml(ms.tluRef)} · Giả lập học tập):</strong> ${escapeHtml(ms.fixture.description)}</p>
+              <p class="mb-1"><a href="#curriculum/${ch.id}/lens/checkpoint">Làm dự án chương, dưới checkpoint</a></p>
               <p class="sv-hint mb-0">${escapeHtml(ms.disclaimer)}</p>
             </details>`;
         })()}
@@ -242,7 +244,15 @@ function renderDeepView(mount, { ctx, ch, plan, activeLessonId, initialStep }) {
           <h3>${escapeHtml(plan.checkpoint.title)}</h3>
           <p class="sv-hint">Chế độ đánh giá độc lập — không bật gợi ý trước khi nộp. Kết quả lần đầu độc lập được tách biệt rõ với lần luyện lại.</p>
           <div id="cp-items" class="flex-col gap-3 mt-3"></div>
+        </section>
+        <section class="sv-sheet mt-3" aria-labelledby="project-title">
+          <h3 id="project-title">Dự án chương: ${escapeHtml(getChapterProjectMilestone(ch.id).title.replace(/^[^:]*:\s*/, ''))}</h3>
+          <p class="sv-hint">${escapeHtml(getChapterProjectMilestone(ch.id).disclaimer)}</p>
+          <div id="project-item"></div>
         </section>`;
+      renderV4Question(stage.querySelector('#project-item'), {
+        item: getProjectTask(ch.id), chapterId: ch.id, lessonId: `project-${ch.id}`, user, onAnswered: () => renderRoadmap(ctx)
+      });
       const cpHost = stage.querySelector('#cp-items');
       plan.checkpoint.items.forEach((item) => {
         const box = document.createElement('div');
@@ -261,12 +271,16 @@ function renderDeepView(mount, { ctx, ch, plan, activeLessonId, initialStep }) {
     }
 
     const lesson = lessons.find((l) => l.id === selectedId) || lessons[0];
+    // Nhiệm vụ trong URL chỉ dành cho lần mở đầu, không theo sang bài bấm sau đó.
+    const nextTask = task || {};
+    task = {};
     renderMicroLessonWorkspace(stage, {
       lesson,
       plan,
       db,
       user,
       initialStep: stepOverride || initialStep || 'L',
+      task: nextTask,
       onProgressChange: () => renderRoadmap(ctx)
     });
   };
@@ -380,7 +394,7 @@ function renderExamView(mount, { ctx, ch, plan, isLast }) {
     renderUnlock(getStudentProgress(user.id), ch, isLast);
     renderRoadmap(ctx);
     if (res.newlyCompleted) {
-      showToast(isLast ? 'Bạn đã đạt điều kiện mở khóa của tất cả các chương.' : `Đã qua Chương ${ch.id}. Chương ${ch.id + 1} vừa mở.`, 'success');
+      showToast(isLast ? 'Bạn đã đạt ngưỡng ôn thi ở chương cuối.' : `Đã qua Chương ${ch.id}. Chương ${ch.id + 1} vừa mở.`, 'success');
     }
   });
 
@@ -491,7 +505,7 @@ function renderReferencesPanel(mount, { ctx, ch, plan, autoOpenReader = false })
   });
 }
 
-function renderChapter(ctx, { sectionArg, lessonArg, stepArg }) {
+function renderChapter(ctx, { sectionArg, lessonArg, stepArg, task }) {
   const { user, db } = ctx;
   const ch = db.chapters.find((c) => c.id === openId);
   const plan = getChapterPlan(ch.id);
@@ -554,7 +568,7 @@ function renderChapter(ctx, { sectionArg, lessonArg, stepArg }) {
     return Object.values(st).some((v) => v?.status === 'evidence_submitted' || v?.status === 'verified');
   }).length;
   document.getElementById('chap-state').textContent = stChap.state === 'completed'
-    ? (chapEvCount > 0 ? `Đã mở khóa · ${chapEvCount}/${plan.lessons.length} bài LENS có bằng chứng` : 'Đã vượt mở khóa (2/3 gốc)')
+    ? (chapEvCount > 0 ? `Đạt ngưỡng ôn thi · ${chapEvCount}/${plan.lessons.length} bài có lượt tự làm` : 'Đạt ngưỡng ôn thi')
     : CHAPTER_STATES[stChap.state];
 
   const mountView = (view, scrollToQa = false) => {
@@ -570,7 +584,7 @@ function renderChapter(ctx, { sectionArg, lessonArg, stepArg }) {
     });
     if (view === 'deep') {
       setCurriculumMode(ch.id, 'deep', user.id);
-      renderDeepView(outlet, { ctx, ch, plan, activeLessonId: resolvedLessonId, initialStep: resolvedStep });
+      renderDeepView(outlet, { ctx, ch, plan, activeLessonId: resolvedLessonId, initialStep: resolvedStep, task });
     } else if (view === 'exam') {
       setCurriculumMode(ch.id, 'exam', user.id);
       renderExamView(outlet, { ctx, ch, plan, isLast });
@@ -607,8 +621,11 @@ function bindDrawer(root) {
   });
 }
 
-/** Hỗ trợ route #curriculum/intro (CH00) và #curriculum/<id>/<section>/<lessonId>/<step> (giữ nguyên chặn khóa chương 2/3). */
-export function renderCurriculum(root, ctx, [idArg, sectionArg, lessonArg, stepArg] = []) {
+/**
+ * Hỗ trợ route #curriculum/intro (CH00) và #curriculum/<id>/<section>/<lessonId>/<step> (giữ nguyên chặn khóa chương 2/3).
+ * Bước S nhận thêm /1../3 (nhiệm vụ) hoặc /on/<mã lượt ôn>.
+ */
+export function renderCurriculum(root, ctx, [idArg, sectionArg, lessonArg, stepArg, taskArg, reviewArg] = []) {
   const { user, db } = ctx;
   closeChapter();
   if (!db.chapters?.length) {
@@ -670,7 +687,7 @@ export function renderCurriculum(root, ctx, [idArg, sectionArg, lessonArg, stepA
     return;
   }
 
-  renderChapter(ctx, { sectionArg, lessonArg, stepArg });
+  renderChapter(ctx, { sectionArg, lessonArg, stepArg, task: taskArg === 'on' ? { review: reviewArg || 'tu-do' } : { tab: Number(taskArg) || 0 } });
   if (wanted && !locked) {
     document.getElementById('chap-title')?.focus({ preventScroll: true });
   }

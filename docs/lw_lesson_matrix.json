@@ -1,6 +1,6 @@
 {
  "date": "2026-12-24",
- "head": "sau 967d869",
+ "head": "cây làm việc trên 7b54c42 (chưa commit)",
  "lessons": [
   {
    "lessonId": "ch01-sample-space",
@@ -21,7 +21,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -39,12 +43,17 @@
    },
    "repairDrill": "Kiểm tra máy tối đa 2 lần, dừng khi đạt, mỗi lần đạt 0,9. Lá nào nặng nhất?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -69,7 +78,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -87,12 +100,17 @@
    },
    "repairDrill": "Trong 100 máy: 30 cũ, 20 thiếu bản vá, 8 cả hai. Số máy không cũ và không thiếu bản vá?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -117,6 +135,7 @@
    "pairs": 4,
    "extraExample": true,
    "upgradedMechanismFigure": true,
+   "mechanism": "2 nhóm × 6 cách phân vai (giữ từ V11 trước, kiểm hồi quy)",
    "s1Fields": [
     "K",
     "K",
@@ -134,12 +153,17 @@
    },
    "repairDrill": "Sau khi chọn chữ số đầu của một mã PIN được lặp, vị trí thứ hai còn bao nhiêu lựa chọn?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -163,7 +187,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -181,12 +209,17 @@
    },
    "repairDrill": "Đồng xu mô hình P(ngửa) = 0,5 ra 27 ngửa trong 50 lần. Kết luận hợp lý?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -209,7 +242,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -227,12 +264,17 @@
    },
    "repairDrill": "Lỗi mạng 0,2, lỗi đĩa 0,1, cả hai 0,05. P(không có lỗi nào)?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -255,7 +297,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -273,12 +319,17 @@
    },
    "repairDrill": "Trình duyệt X có 50 phiên, 10 lỗi; toàn hệ thống 200 phiên, 25 lỗi. P(lỗi | X)?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -300,7 +351,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -318,12 +373,17 @@
    },
    "repairDrill": "A, B xung khắc, P(A) = 0,3, P(B) = 0,4. Chúng có độc lập?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -346,7 +406,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -364,12 +428,17 @@
    },
    "repairDrill": "Nguồn X chiếm 90% lưu lượng, lỗi 1%; nguồn Y chiếm 10%, lỗi 5%. Nguồn nào góp lỗi nhiều hơn?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -394,7 +463,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -412,12 +485,17 @@
    },
    "repairDrill": "1000 hồ sơ, 10 gian lận, TPR 100%, FPR 10%. Trong các hồ sơ bị báo, tỷ lệ gian lận khoảng?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -438,7 +516,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -456,12 +538,17 @@
    },
    "repairDrill": "X số lần thử lại: p(0) = 0,6; p(1) = 0,3; p(2) = 0,1. P(X ≥ 1)?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -483,7 +570,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": "Ngưỡng c (giây)"
+   },
    "s1Fields": [
     "K",
     "K",
@@ -501,12 +592,17 @@
    },
    "repairDrill": "X đều trên [0; 0,2] giây nên f = 5. P(X ≤ 0,04)?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -528,7 +624,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -546,12 +646,17 @@
    },
    "repairDrill": "Ô (chậm, lỗi) = 0,15; ô (nhanh, lỗi) = 0,05. P(lỗi)?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -575,7 +680,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -593,12 +702,17 @@
    },
    "repairDrill": "Nhóm A: 30% lỗi; nhóm B: 30% lỗi; toàn bộ: 30% lỗi. Kết luận trên bảng này?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -621,7 +735,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -639,12 +757,17 @@
    },
    "repairDrill": "Phí 1 với xác suất 0,9 và 21 với xác suất 0,1. Kỳ vọng và ý nghĩa?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -667,7 +790,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -685,12 +812,17 @@
    },
    "repairDrill": "Dịch vụ X: 10, 10, 10 ms; dịch vụ Y: 0, 10, 20 ms. Chọn ổn định hơn?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -714,7 +846,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -732,12 +868,17 @@
    },
    "repairDrill": "Var(X) = 9. Var(−2X + 7)?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -760,7 +901,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -778,12 +923,17 @@
    },
    "repairDrill": "Số kem bán và số ca đuối nước cùng tăng mùa hè, r cao. Kết luận đúng?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -807,7 +957,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -825,12 +979,17 @@
    },
    "repairDrill": "3 lần thử độc lập, p = 0,5. P(đúng 1 lần thành công)?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -853,7 +1012,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -871,12 +1034,17 @@
    },
    "repairDrill": "Hộp 50 bi có 10 đỏ, lấy 5 không hoàn lại. Số bi đỏ kỳ vọng?",
    "repairFigure": true,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -900,7 +1068,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": "Ngưỡng (g)"
+   },
    "s1Fields": [
     "K",
     "K",
@@ -918,12 +1090,17 @@
    },
    "repairDrill": "X ~ N(100; 25). P(X > 110) bằng?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -946,7 +1123,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -964,12 +1145,17 @@
    },
    "repairDrill": "Trung bình 4 cuộc gọi mỗi giờ, đều. Đếm số cuộc trong 30 phút bằng mô hình nào?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -991,7 +1177,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1009,12 +1199,17 @@
    },
    "repairDrill": "Khảo sát 1 triệu người chỉ qua ứng dụng, mục tiêu là mọi khách hàng. Vấn đề?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1037,7 +1232,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1055,12 +1254,17 @@
    },
    "repairDrill": "Mẫu 2, 4, 6. s² bằng?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1083,7 +1287,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1101,12 +1309,17 @@
    },
    "repairDrill": "σ = 20, n = 100 độc lập. SE của trung bình?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1128,7 +1341,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1146,12 +1363,17 @@
    },
    "repairDrill": "Cùng 12 sinh viên làm bài trước và sau khóa học. Phân tích nào?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1175,7 +1397,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1193,12 +1419,17 @@
    },
    "repairDrill": "n = 8, tổng thể chuẩn. Bậc tự do của (n−1)s²/σ₀²?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1221,7 +1452,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1239,12 +1474,17 @@
    },
    "repairDrill": "Lấy hai mẫu từ cùng một tổng thể, được p̂ = 0,78 và 0,83. Cái gì đã thay đổi?",
    "repairFigure": true,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1268,7 +1508,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1286,12 +1530,17 @@
    },
    "repairDrill": "Đã tính KTC 95% là [10; 14]. Phát biểu nào đúng?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1315,7 +1564,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1333,12 +1586,17 @@
    },
    "repairDrill": "0 lỗi trong 10 lần thử. Kết luận đúng?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1363,7 +1621,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1381,12 +1643,17 @@
    },
    "repairDrill": "KTC 95% cho hiệu là [0,01; 0,02], ngưỡng đáng triển khai là 0,05. Đọc thế nào?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1408,7 +1675,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": "Sai số biên mong muốn E (điểm %)"
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1426,12 +1697,17 @@
    },
    "repairDrill": "Công thức cho n ≥ 96,04. Chọn n?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1452,7 +1728,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": "z quan sát"
+   },
    "s1Fields": [
     "K",
     "C",
@@ -1469,12 +1749,17 @@
    },
    "repairDrill": "p = 0,30 với α = 0,05. Kết luận?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1499,7 +1784,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1517,12 +1806,17 @@
    },
    "repairDrill": "H₁: μ < 30, σ chưa biết, n = 20. Vùng bác bỏ?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1547,7 +1841,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1565,12 +1863,17 @@
    },
    "repairDrill": "Hai nhóm độc lập n₁ = 8, n₂ = 10, giả định phương sai bằng nhau. Bậc tự do?",
    "repairFigure": true,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1594,7 +1897,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1612,12 +1919,17 @@
    },
    "repairDrill": "H₀: p = 0,1, n = 100, p̂ = 0,16. SE dùng trong z?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1641,7 +1953,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1659,12 +1975,17 @@
    },
    "repairDrill": "p = 0,001 nhưng tăng 0,01 điểm phần trăm, ngưỡng cần 1 điểm. Quyết định?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1686,7 +2007,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1704,12 +2029,17 @@
    },
    "repairDrill": "Điểm thực y = 12, đường dự đoán ŷ = 15. Phần dư?",
    "repairFigure": true,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1731,7 +2061,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": "Độ dốc thử b"
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1749,12 +2083,17 @@
    },
    "repairDrill": "Đường A có SSE = 8, đường B có SSE = 5 trên cùng dữ liệu. Đường nào khớp hơn theo OLS?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1776,7 +2115,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1794,12 +2137,17 @@
    },
    "repairDrill": "R² = 0,97 nhưng phần dư xếp hình chữ U. Kết luận?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1821,7 +2169,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1839,12 +2191,17 @@
    },
    "repairDrill": "Nghi y = A·e^{bx}. Vẽ gì để thấy đường thẳng?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1867,7 +2224,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": null
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1885,12 +2246,17 @@
    },
    "repairDrill": "n = 7. Bậc tự do cho kiểm định hệ số góc?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }
@@ -1914,7 +2280,11 @@
    },
    "pairs": 4,
    "extraExample": true,
-   "upgradedMechanismFigure": false,
+   "upgradedMechanismFigure": true,
+   "mechanism": {
+    "stages": 4,
+    "slider": "x₀"
+   },
    "s1Fields": [
     "K",
     "K",
@@ -1932,12 +2302,17 @@
    },
    "repairDrill": "Muốn khoảng cho thời gian giao của đơn hàng kế tiếp tại x₀. Dùng?",
    "repairFigure": false,
-   "mentorCases": 4,
+   "mentorCases": {
+    "cu": 4,
+    "moi": 3
+   },
+   "mixedErrorCase": "K+C cùng lúc: PASS",
+   "reviewPath": "đúng mục tiêu, giữ đề khi tải lại: PASS",
    "recall": "D+1/3/7/14/30 (không đổi)",
    "checks": {
-    "unit": "PASS: cases.test.mjs, v11-quality.test.mjs",
-    "browser": "PASS: mở L/E/N/S ở 1363×936 và 375px, không lỗi",
-    "sAnswers": "AI rà tay, không có oracle độc lập",
+    "unit": "PASS: cases, case-params, mechanisms, mentor-dna, v11-execution, v11-quality",
+    "browser": "PASS: L/E/N/S, 4 bước hình, S1–S3 đúng/sai, sửa K/C/T, lượt ôn ở 1363px; không tràn ngang ở 360, 375, 682, 1440px",
+    "sAnswers": "PASS: S2, S3 khớp lời giải tính lại độc lập",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
    }

@@ -71,7 +71,7 @@
               <div class="flex justify-between items-center list-row-item">
                 <div>
                   <strong>${escapeHtml(d.name)}</strong>
-                  <div class="text-xs text-muted font-mono">Tham số: ${(d.params || []).join(', ')}</div>
+                  <div class="text-xs text-muted font-mono">Tham số: ${escapeHtml((d.params || []).join(', '))}</div>
                 </div>
                 <label class="flex items-center gap-1 text-sm">
                   <input type="checkbox" class="dist-toggle" data-id="${escapeHtml(String(d.id))}" ${d.enabled !== false ? 'checked' : ''} /> ${d.enabled !== false ? 'Đang bật' : 'Vô hiệu hóa'}

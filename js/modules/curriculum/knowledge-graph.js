@@ -5,6 +5,7 @@
  * - Minh bạch: luôn giải thích "Vì sao gợi ý bước này?" dựa trên bằng chứng thực tế.
  */
 import { CHAPTER_PLANS } from './registry.js';
+import { reviewHref } from './review.js';
 import { getDueReviewQueue, normalizeLensState, toLocalDateKey } from '../../api.js';
 
 export const ADAPTIVE_POLICY_VERSION = 'v8-salc-rule-1';
@@ -200,7 +201,7 @@ export function recommendNextActions({
         title: `Ôn truy hồi Bài ${node.code}: ${node.title}`,
         reasonCode: 'SPACED_REVIEW_DUE',
         reasonText: `Đến hạn ôn cách quãng (${sched.nextDueDate || today}) từ lần giải đúng độc lập trước đó.`,
-        href: `#curriculum/${node.chapterId}/lens/${node.lessonId}/S`,
+        href: reviewHref({ id: node.lessonId, chapterId: node.chapterId }, progress?.lens),
         estimatedMinutes: 5,
         dueDate: sched.nextDueDate || today
       });

@@ -1,3 +1,83 @@
+# Đợt thực thi V11 trên 42 bài (24/12/2026)
+
+Nền: nhánh `dev`, trên commit `7b54c42`; **chưa commit**. Kết luận tách riêng: kỹ thuật cục bộ **PARTIAL** (còn các mục NOT_RUN bên dưới), bản công khai **PUBLIC_UNVERIFIED**, chuyên môn **NOT_RUN**, nghiên cứu **RESEARCH_NOT_RUN**. Từng bài: [lw_lesson_matrix.json](lw_lesson_matrix.json).
+
+## Lỗi A–D
+
+| Lỗi | Trước | Sau | Kiểm bằng |
+|---|---|---|---|
+| A. Error DNA mở sai bài ôn (P0) | Nút ôn mở phần chung của bài | Mở đúng mục tiêu với một đề chưa làm; tải lại, Back, hai thẻ vẫn cùng đề; nộp ở hai thẻ chỉ ghi một lượt | test 42 đường ôn; trình duyệt 1.6 và 42 bài |
+| B. Bài 1.6 lộ đáp án chéo (P0) | Phương án câu sau ghi sẵn “20% lỗi” | Câu lý do và vận dụng chỉ mở sau khi chốt phần tính, áp dụng cho mọi bài | test và quét 42 bài |
+| C. Tổng quan và Error DNA kết luận khác nhau (P1) | Mỗi trang tự tính | Dùng chung `errorSummary`; ít dữ liệu thì nói rõ là chưa đủ | test hòa, ít, dẫn đầu |
+| D. Tổng quan không rõ bước tiếp theo (P1) | Nhiều lối ngang hàng | Một việc chính, một lối phụ, có lý do | test thứ tự ưu tiên; xem trên trình duyệt |
+
+Lịch ôn dùng ngày trên máy người học: D+1, 3, 7, 14, 30 tính từ ngày đạt lần đầu; ôn trễ thì vẫn đến hạn, không mất mốc.
+
+## Kết quả theo chương
+
+Đạt nghĩa là qua kiểm máy: phép tính, 4 bước hình, S1–S3 đúng và sai, sửa K/C/T, lỗi phối hợp, lượt ôn, trợ giảng, không tràn ngang. Chưa có người chuyên môn duyệt.
+
+| Chương | Đạt/tổng |
+|---|---|
+| 1 | 8/8 |
+| 2 | 5/5 |
+| 3 | 4/4 |
+| 4 | 4/4 |
+| 5 | 5/5 |
+| 6 | 5/5 |
+| 7 | 5/5 |
+| 8 | 6/6 |
+
+Đếm riêng: 41 bài có hình cơ chế mới (164 bước), 1 bài kiểm hồi quy (1.3), 168 cặp N, 126 nhiệm vụ S, 84 đáp án S2/S3 khớp lời giải độc lập, 126 đường sửa, 42 ca sai phối hợp, 42 đường ôn, 168 câu trợ giảng cũ và 126 câu mới.
+
+## Lỗi tìm thêm khi nghiệm thu
+
+- Mở bài chậm dần theo lịch sử học: mỗi lần đọc tiến độ đều đọc lại cả kho dữ liệu mẫu, và mở bài ghi lại chế độ dù không đổi. Với 285 lượt làm, hai lần đo trước khi sửa là 445 và 537 ms; sáu bài đo sau khi sửa từ 156 đến 651 ms, trung bình khoảng 320 ms.
+- Trang cấu hình phân phối của quản trị viên chèn thẳng HTML ở ô Tham số. Đã escape, có test.
+- Tổng quan nói “đã đạt mọi chương” khi mới đạt 7/8. Đã sửa, có test.
+- Nháp bài làm bị xóa cả khi lưu thất bại. Đã sửa.
+- Đề S2 của 1.1 và 4.2 dùng lại số liệu của case mở đầu. Đã đổi số.
+- Bài 8.6 tính lại phân vị t quá nhiều lần. Đã lưu kết quả đã tính.
+- Hình: nhãn bị đường dọc gạch qua, số cuối trục bị cắt, chú giải sai màu ở 3.4, “3 + −0,1x” ở 8.1. Đã sửa.
+- 8 dự án chương trước đây chỉ để đọc. Nay làm được, chấm K/C/T và lưu, nằm dưới checkpoint.
+
+## Minh chứng đã chạy
+
+- `node --test tests/`: 122/122.
+- Trình duyệt: 42 bài × L/E/N/S cùng 4 bước hình và S1–S3 (458 màn hình mỗi cỡ) ở 360, 375, 682 (tương đương zoom 200%) và 1440px, không tràn ngang. Hai lần quét 360 và 1440px chạy sau các sửa cuối, cũng không có lỗi JS hay `NaN`.
+- 8 checkpoint (48 câu) và 8 dự án: nộp sai rồi nộp đúng, đều lưu.
+- 47 lượt mở trang theo 4 vai ở 375px, 5 lượt vào sai vai bị chặn đúng. 7 biểu mẫu giảng viên, quản trị, khách được điền và nộp thật với dữ liệu thử.
+- 24 vòng đổi bài, bước và công cụ: không còn sót trình xử lý trên `window`/`document`; đổi bước hình ghi 0 lần vào kho tiến độ và cập nhật chữ đúng 1 lần.
+- Bàn phím: Tab và Enter trên các bước của hình 8.6, viền focus nhìn thấy được.
+
+## Gate
+
+| Gate | Kết quả | Còn thiếu |
+|---|---|---|
+| LQ-01 Phạm vi | PARTIAL | Chưa đối chiếu lại mục tiêu với PDF đề cương |
+| LQ-02 Toán | PASS (máy) | Người chuyên môn chưa duyệt (LQ-14) |
+| LQ-03 L/E | PARTIAL | Đủ dự đoán, thử, đối chiếu; vẫn là thanh trượt, chưa có kéo điểm như atlas |
+| LQ-04 N | PARTIAL | Đã xem tận mắt ít nhất một bước ở hình của cả 41 bài, không phải đủ 164 bước; Mẫu 1, Mẫu 2 giữ nội dung cũ |
+| LQ-05 S | PARTIAL | 84 hình đề có test không lộ đáp án, chưa xem tận mắt đủ 84; phần viết tự do không chấm |
+| LQ-06 Error DNA | PASS (cục bộ) | |
+| LQ-07 Trợ giảng | PASS (cục bộ) | Chạy theo luật, không phải AI; câu lạ thì hỏi lại |
+| LQ-08 Giao diện, tiếp cận | PARTIAL | Trình đọc màn hình, zoom 200% bằng nút của trình duyệt, in trang và 768px: NOT_RUN |
+| LQ-09 JS | PASS (cục bộ) | |
+| LQ-10 Hệ thống | PARTIAL | Đã mở mọi trang và thử 7 biểu mẫu, chưa bấm mọi nút |
+| LQ-11 Dự án, checkpoint | PASS (cục bộ) | Dữ liệu dự án là giả lập |
+| LQ-12 CSE122 | PARTIAL | Tài liệu đã cập nhật; phần tự làm và vấn đáp NOT_RUN |
+| LQ-13 Phiên bản | PARTIAL | Chưa commit; PUBLIC_UNVERIFIED |
+| LQ-14 Người rà | NOT_RUN | Cần giảng viên |
+| LQ-15 Nghiên cứu | NOT_RUN | Kế hoạch thử 1.3, 2.1, 8.2 ở `RESEARCH.md` |
+
+Gate cũ thay đổi trong đợt này: LW-08 và V101-09 nay có K/C/T ở cả S1, S2, S3; LW-11 đã đo trình xử lý sự kiện; LW-13 và V101-12 đã mở lại mọi trang; LW-14 có dự án chương làm được. Các gate LW, FINAL và V101 còn lại giữ nguyên trạng thái ở các mục dưới, không nâng khi chưa kiểm lại.
+
+## Ba rủi ro lớn nhất
+
+1. Nội dung toán mới do AI viết và máy kiểm, chưa giảng viên nào đọc.
+2. Dữ liệu học chỉ nằm trong trình duyệt: xóa dữ liệu trình duyệt là mất.
+3. Chưa biết sinh viên có học tốt hơn không, vì chưa thử với người thật.
+
 # Đợt V11 “chất lượng học” (24/12/2026) — LQ-01…15
 
 Nền: nhánh `dev`, sau `967d869`; thay đổi của đợt này đã push lên `dev` (commit `33a708f`). Bản công khai: **PUBLIC_UNVERIFIED**. `PRODUCT_LOCAL_FULL`: **chưa đạt**. `MATH_HUMAN_REVIEW`: **NOT_RUN**. `RESEARCH_STATUS`: **RESEARCH_NOT_RUN**. `STUDENT_ORAL_STATUS`: **NOT_RUN**. Ma trận từng bài: [lw_lesson_matrix.json](lw_lesson_matrix.json).

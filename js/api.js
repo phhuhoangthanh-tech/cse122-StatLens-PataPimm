@@ -103,6 +103,10 @@ export function normalizeLensState(rawLens) {
   const chapterModes = src.chapterModes && typeof src.chapterModes === 'object' && !Array.isArray(src.chapterModes)
     ? { ...src.chapterModes }
     : {};
+  // Lượt ôn đã gán đề nào: tải lại hoặc mở thẻ thứ hai vẫn ra đúng đề đó.
+  const reviews = src.reviews && typeof src.reviews === 'object' && !Array.isArray(src.reviews)
+    ? Object.fromEntries(Object.entries(src.reviews).slice(-60))
+    : {};
   const lastLocation = src.lastLocation && typeof src.lastLocation === 'object' && !Array.isArray(src.lastLocation)
     ? { ...src.lastLocation }
     : {};
@@ -118,6 +122,7 @@ export function normalizeLensState(rawLens) {
     exposures,
     chapterModes,
     lastLocation,
+    reviews,
     schedules
   };
 }
@@ -222,6 +227,7 @@ export function saveDBSync(db) {
 export async function resetDemoData() {
   localStorage.removeItem(DB_KEY);
   localStorage.removeItem(PROGRESS_KEY);
+  localStorage.removeItem('statlens_drafts_v1');
   memorySeedCache = null;
   const seed = await fetchSeedJson();
   localStorage.setItem(DB_KEY, JSON.stringify(seed));
@@ -237,7 +243,6 @@ function resolveTargetStudentId(studentId) {
 }
 
 function getProgressMap() {
-  const db = getDBSync();
   const raw = localStorage.getItem(PROGRESS_KEY);
   if (raw) {
     try {
@@ -247,22 +252,31 @@ function getProgressMap() {
       // fall through
     }
   }
-  return ensureProgressSeeded(db || {});
+  return ensureProgressSeeded(getDBSync() || {});
 }
 
+/** Trả false khi trình duyệt từ chối ghi (đầy bộ nhớ, bị chặn) để nơi gọi báo cho người học. */
 function saveProgressMap(map) {
-  localStorage.setItem(PROGRESS_KEY, JSON.stringify(map));
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(map));
+    return true;
+  } catch (error) {
+    console.error('Không lưu được tiến độ:', error);
+    return false;
+  }
 }
 
 export function getStudentProgress(studentId) {
   const sid = resolveTargetStudentId(studentId);
   const map = getProgressMap();
+  // Chỉ đọc kho dữ liệu mẫu khi phải khởi tạo: hàm này chạy hàng chục lần mỗi lần mở bài.
+  if (map[sid]?.chapterProgress && map[sid].lens) return map[sid];
   const db = getDBSync();
   if (!map[sid]) {
     const demoSeed = db?.demoStudentProgress?.[sid];
     map[sid] = hydrateSeedProgress(demoSeed || { unlockedChapter: 1 }, db?.chapters || []);
     saveProgressMap(map);
-  } else if (!map[sid].chapterProgress || !map[sid].lens) {
+  } else {
     map[sid] = hydrateSeedProgress(map[sid], db?.chapters || []);
     saveProgressMap(map);
   }
@@ -281,7 +295,7 @@ export function saveStudentProgress(progressOrStudentId, maybeProgress) {
   }
   const map = getProgressMap();
   map[sid] = progress;
-  saveProgressMap(map);
+  return saveProgressMap(map);
 }
 
 export function getAllStudentProgress() {
@@ -676,6 +690,7 @@ export function setCurriculumMode(chapterId, mode, studentId) {
   if (sid === 'guest') return 'deep';
   const safe = mode === 'exam' ? 'exam' : 'deep';
   const p = getStudentProgress(sid);
+  if (p.lens.chapterModes?.[String(chapterId)] === safe) return safe;
   p.lens = normalizeLensState(p.lens);
   p.lens.chapterModes[String(chapterId)] = safe;
   saveStudentProgress(sid, p);
@@ -931,8 +946,42 @@ export function recordLensAttempt({
   }
 
   p.lastStudiedAt = nowIso;
-  saveStudentProgress(sid, p);
-  return attempt;
+  return saveStudentProgress(sid, p) ? attempt : null;
+}
+
+/** Đề đã gán cho một lượt ôn; lần đầu gọi thì gán bằng `choose()` rồi giữ nguyên. */
+export function assignReview(attemptId, choose, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest') return choose();
+  const p = getStudentProgress(sid);
+  p.lens = normalizeLensState(p.lens);
+  if (!p.lens.reviews[attemptId]) {
+    p.lens.reviews[attemptId] = choose();
+    saveStudentProgress(sid, p);
+  }
+  return p.lens.reviews[attemptId];
+}
+
+/* ---------- Bản nháp bài S (chưa nộp nên không phải bằng chứng) ---------- */
+
+const DRAFT_KEY = 'statlens_drafts_v1';
+const readDrafts = () => {
+  try { return JSON.parse(localStorage.getItem(DRAFT_KEY)) || {}; } catch { return {}; }
+};
+const writeDrafts = (all) => {
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(all)); } catch { /* không lưu được nháp: bài vẫn làm được */ }
+};
+
+export function getDrafts(studentId) {
+  const own = readDrafts()[resolveTargetStudentId(studentId)];
+  return own && typeof own === 'object' ? own : {};
+}
+
+/** `draft` = { lessonId, chapterId, href, values, locked }; null để xóa sau khi nộp. */
+export function saveDraft(itemKey, draft, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  const { [itemKey]: _old, ...rest } = getDrafts(sid);
+  writeDrafts({ ...readDrafts(), [sid]: draft ? { ...rest, [itemKey]: { ...draft, at: new Date().toISOString() } } : rest });
 }
 
 /** Người học tự khai đã đối chiếu lý do; không phải điểm và không đổi trạng thái nào khác. */

@@ -162,7 +162,6 @@ export function createVisualWidget(host, spec, { initial, draft, onChange = noop
       const text = find('[data-note]').value.trim();
       const msg = find('[data-observe-msg]');
       if (!checks) { msg.textContent = 'Hãy tự tính và bấm Kiểm chứng ít nhất một lần trước.'; return; }
-      if (text.length < 20) { msg.textContent = 'Viết ít nhất 20 ký tự: điều gì đổi, điều gì giữ nguyên, vì sao?'; return; }
       msg.textContent = 'Đã ghi nhận quan sát (đây là bằng chứng khám phá, chưa phải đánh giá thành thạo).';
       onObservation({ lessonId: spec.id, params: { ...params }, observation: text.slice(0, 600), checks });
     }

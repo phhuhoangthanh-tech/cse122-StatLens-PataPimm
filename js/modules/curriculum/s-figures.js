@@ -6,7 +6,7 @@ import { T, F } from '../visual-lens/examples.js';
 
 export const S_FIGURES = {
   '1.1': [
-    T(['Nhánh đơn', 'Tỷ trọng', 'Bị hủy trong nhánh', 'Lá trên cây'], [['Trả trực tuyến', '70%', '10%', '?'], ['Trả khi nhận', '30%', '25%', '?']]),
+    T(['Nhánh đơn', 'Tỷ trọng', 'Bị hủy trong nhánh', 'Lá trên cây'], [['Trả trực tuyến', '60%', '5%', '?'], ['Trả khi nhận', '40%', '20%', '?']]),
     F([['Lần kiểm 1', 'đạt 0,8 thì dừng; hỏng thì kiểm tiếp'], ['Lần kiểm 2', 'đạt 0,8 thì dừng; hỏng thì kiểm tiếp'], ['Lần kiểm 3', 'lần cuối (tối đa 3)'], ['Chuỗi quan sát', '?']])
   ],
   '1.2': [
@@ -78,7 +78,7 @@ export const S_FIGURES = {
     T(['Thiết kế', 'Số cảm biến', 'Cần hoạt động', 'Mỗi cảm biến'], [['M', '5', 'ít nhất 4', '0,9'], ['N', '3', 'ít nhất 2', '0,9']])
   ],
   '4.2': [
-    F([['Lô', '20 ổ đĩa'], ['Trong lô', '5 ổ lỗi'], ['Lấy', '4 ổ, không hoàn lại'], ['Số ổ lỗi lấy được', '?']]),
+    F([['Lô', '16 ổ đĩa'], ['Trong lô', '4 ổ lỗi'], ['Lấy', '3 ổ, không hoàn lại'], ['Số ổ lỗi lấy được', '?']]),
     F([['Hộp', '10 thẻ, 4 đỏ'], ['Rút', '3 thẻ'], ['So sánh', 'không hoàn lại / có hoàn lại'], ['P(đúng 2 đỏ)', '?']])
   ],
   '4.3': [

@@ -3,6 +3,17 @@ import { drawFigure } from '../visual-lens/examples.js';
 import { escapeHtml } from '../../main.js';
 import { runCase, defaults, caseSteps, vi } from './cases/index.js';
 
+/** Từng đại lượng của dữ kiện gốc có đổi không khi dùng bộ dữ kiện mới; null khi mô hình từ chối dữ kiện. */
+export function changedRows(c, params) {
+  try {
+    const now = new Map(runCase(c, params).out);
+    return runCase(c).out.map(([label, before]) => {
+      const after = now.has(label) ? now.get(label) : null;
+      return { label, before, after, changed: after === null || Math.abs(after - before) > 1e-9 };
+    });
+  } catch { return null; }
+}
+
 export function mountAnchorLab(host, lesson, { saved, storage = globalThis.sessionStorage, onObservation = () => {} } = {}) {
   const c = lesson.anchor;
   const key = `statlens_anchor:${lesson.id}`;
@@ -27,9 +38,11 @@ export function mountAnchorLab(host, lesson, { saved, storage = globalThis.sessi
           ${c.in.map((s) => `<label class="lab-row"><span>${escapeHtml(s.label)}: <output data-out="${s.key}"></output></span>
             <input type="range" data-param="${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" value="${params[s.key]}"></label>`).join('')}
           <button type="button" class="btn btn-secondary btn-sm" data-reset>Đặt lại dữ kiện gốc</button>
-          <label class="lab-row mt-2"><span>Quan sát của bạn (ít nhất 20 ký tự)</span>
+          <fieldset class="lab-changed mt-2"><legend>So với dữ kiện gốc, đại lượng nào đã đổi?</legend>
+            ${base.map(([label], i) => `<label class="lens-radio"><input type="checkbox" data-changed="${i}"> ${escapeHtml(label)}</label>`).join('')}</fieldset>
+          <label class="lab-row mt-2"><span>Vì sao? (không bắt buộc)</span>
             <textarea class="form-control" rows="2" data-note></textarea></label>
-          <button type="button" class="btn btn-soft btn-sm" data-observe>Ghi nhận quan sát</button>
+          <button type="button" class="btn btn-soft btn-sm" data-observe>Kiểm tra quan sát</button>
           <p class="sv-hint" data-msg aria-live="polite"></p>
         </div>
         <div>
@@ -93,10 +106,14 @@ export function mountAnchorLab(host, lesson, { saved, storage = globalThis.sessi
   find('[data-observe]').addEventListener('click', () => {
     const text = find('[data-note]').value.trim();
     const msg = find('[data-msg]');
-    if (!changes) { msg.textContent = 'Hãy đổi ít nhất một dữ kiện trước.'; return; }
-    if (text.length < 20) { msg.textContent = 'Viết ít nhất 20 ký tự: điều gì đổi, điều gì giữ nguyên, vì sao?'; return; }
-    msg.textContent = 'Đã ghi nhận quan sát (bằng chứng khám phá, chưa phải đánh giá thành thạo).';
-    onObservation({ params: { ...params }, observation: text.slice(0, 600), checks: changes });
+    if (c.in.every((s) => params[s.key] === s.value)) { msg.textContent = 'Hãy đổi ít nhất một dữ kiện trước.'; return; }
+    const rows = changedRows(c, params);
+    if (!rows) { msg.textContent = 'Dữ kiện này chưa tính được. Hãy chọn giá trị khác.'; return; }
+    const wrong = rows.filter((r, i) => find(`[data-changed="${i}"]`).checked !== r.changed);
+    if (wrong.length) { msg.textContent = `Chưa khớp ở ${wrong.length}/${rows.length} đại lượng. So lại từng dòng với dữ kiện gốc rồi kiểm tra lần nữa.`; return; }
+    const say = rows.map((r) => `${r.label}: ${r.changed ? `${vi(r.before)} → ${r.after === null ? 'không còn trong mô hình này' : vi(r.after)}` : `giữ nguyên ${vi(r.before)}`}`).join('; ');
+    msg.textContent = `Đúng. ${say}. Đã ghi nhận bước khám phá, chưa phải đánh giá thành thạo.`;
+    onObservation({ params: { ...params }, observation: `${say}${text ? ` | ${text}` : ''}`.slice(0, 600), checks: changes });
   });
   draw();
 }

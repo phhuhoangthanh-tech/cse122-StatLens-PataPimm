@@ -8,7 +8,8 @@ import {
   getDueReviewQueue, deferObjectiveReview, V6_MILESTONE_LABELS
 } from '../../api.js';
 import { escapeHtml, showToast } from '../../main.js';
-import { countErrors } from './progress.js';
+import { errorSummary, errorHeadline } from './progress.js';
+import { reviewHref } from '../curriculum/review.js';
 import { getMisconception } from '../lens-content.js';
 import { getMicroLesson } from '../curriculum/registry.js';
 import { diagnoses, DIMENSIONS, DIAGNOSIS_LABELS } from '../curriculum/s-rubric.js';
@@ -64,11 +65,11 @@ export function renderErrorDNA(root, { user, db }) {
     return;
   }
 
-  const byType = records.length ? countErrors(records, 'type') : [];
+  const summary = errorSummary(p);
+  const { byType } = summary;
   const counts = Object.fromEntries(byType);
   const names = [...byType.map(([n]) => n), ...Object.keys(CATEGORIES).filter((n) => !counts[n])];
   const max = byType[0]?.[1] || 1;
-  const leaders = byType.filter(([, n]) => n === max).map(([n]) => `<strong>${escapeHtml(n)}</strong>`);
   const chapterLink = (id) => {
     const c = db.chapters.find((x) => x.id === id);
     if (!c) return '';
@@ -94,7 +95,7 @@ export function renderErrorDNA(root, { user, db }) {
         <p class="sv-hint">${escapeHtml(record?.detail || e.choiceId)}</p></details>
       ${d.state === 'fresh_pass' ? '' : `<div class="flex wrap gap-2">
         <a class="btn btn-secondary btn-sm" data-repair="${d.dim}" data-lesson="${escapeHtml(lesson.id)}" href="#curriculum/${lesson.chapterId}/lens/${lesson.id}/N">Sửa đúng chỗ</a>
-        <a class="btn btn-primary btn-sm" href="#curriculum/${lesson.chapterId}/lens/${lesson.id}/S">Làm bài mới</a></div>`}
+        <a class="btn btn-primary btn-sm" href="${reviewHref(lesson, p.lens)}">Làm bài mới</a></div>`}
     </li>`;
   };
 
@@ -143,7 +144,7 @@ export function renderErrorDNA(root, { user, db }) {
             const lesson = item.lessonId ? getMicroLesson(item.lessonId) : null;
             const title = lesson ? `Bài ${lesson.code}: ${lesson.title}` : `Mục tiêu ${item.objectiveId}`;
             const repairHref = lesson ? `#curriculum/${lesson.chapterId}/lens/${lesson.id}/N` : `#curriculum/${item.chapterId || 1}/lens`;
-            const recheckHref = lesson ? `#curriculum/${lesson.chapterId}/lens/${lesson.id}/S` : `#curriculum/${item.chapterId || 1}/exam`;
+            const recheckHref = lesson ? reviewHref(lesson, p.lens) : `#curriculum/${item.chapterId || 1}/exam`;
             return `
               <li class="flex wrap justify-between items-center gap-2">
                 <div>
@@ -152,7 +153,7 @@ export function renderErrorDNA(root, { user, db }) {
                 </div>
                 <div class="flex wrap gap-2">
                   ${item.needsRepair ? `<a class="btn btn-secondary btn-sm" href="${repairHref}">Ôn lại phần N</a>` : ''}
-                  <a class="btn btn-primary btn-sm" href="${recheckHref}">Làm bài mới (S)</a>
+                  <a class="btn btn-primary btn-sm" href="${recheckHref}">Làm bài mới</a>
                   <button type="button" class="btn btn-soft btn-sm" data-defer-obj="${escapeHtml(item.objectiveId)}">Để hôm khác</button>
                 </div>
               </li>`;
@@ -206,10 +207,7 @@ export function renderErrorDNA(root, { user, db }) {
     <div class="sv-cols">
       <section class="sv-sheet" aria-labelledby="dna-title">
         <div class="sv-sheet-head"><h2 id="dna-title">Bạn hay sai kiểu nào</h2><span class="font-mono">${records.length} lỗi đã ghi</span></div>
-        <p>${leaders.length > 1
-          ? `${leaders.join(' và ')} xuất hiện ngang nhau.`
-          : `${leaders[0]} chiếm ${Math.round((max / records.length) * 100)}% số lỗi của bạn.`}
-          ${records.length < 5 ? 'Dữ liệu còn ít, nhận định sẽ rõ hơn khi bạn làm thêm bài.' : ''}</p>
+        <p>${escapeHtml(errorHeadline(summary))}</p>
         <dl class="dna-bars">
           ${names.map((n) => `
             <div>
@@ -222,7 +220,7 @@ export function renderErrorDNA(root, { user, db }) {
       <section class="sv-sheet" aria-labelledby="dna-where">
         <div class="sv-sheet-head"><h2 id="dna-where">Sai ở chương nào</h2></div>
         <ul class="dna-chapters">
-          ${countErrors(records, 'chapterId').slice(0, 5).map(([id, n]) => `<li>${chapterLink(id) || 'Chủ đề khác'}<span class="font-mono">${n} lỗi</span></li>`).join('')}
+          ${summary.byChapter.slice(0, 5).map(([id, n]) => `<li>${chapterLink(id) || 'Chủ đề khác'}<span class="font-mono">${n} lỗi</span></li>`).join('')}
         </ul>
         <p class="sv-hint">Chọn một chương để mở lại hành trình LENS và luyện tập chương đó.</p>
       </section>

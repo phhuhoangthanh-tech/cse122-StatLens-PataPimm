@@ -8,7 +8,7 @@ import { T, F, P } from '../visual-lens/examples.js';
 
 export const DRILLS = {
   '1.1': {
-    trap: [/dong kha nang|moi la|dem la|la cay|diem mau/, 'Các lá của cây chỉ đồng khả năng khi mọi nhánh cùng trọng số. Xác suất một lá là tích các xác suất trên đường đi, không phải 1 chia số lá.'],
+    trap: [/dong kha nang|moi la|\d la\b|dem la|la cay|diem mau/, 'Các lá của cây chỉ đồng khả năng khi mọi nhánh cùng trọng số. Xác suất một lá là tích các xác suất trên đường đi, không phải 1 chia số lá.'],
     check: ['Kiểm tra máy tối đa 2 lần, dừng khi đạt, mỗi lần đạt 0,9. Lá nào nặng nhất?', 'Đạt ngay lần 1 (0,9)', 'Ba lá bằng nhau (1/3 mỗi lá)', 'Hỏng cả hai lần (0,81)']
   },
   '1.2': {

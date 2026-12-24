@@ -14,7 +14,7 @@ export const DIMENSIONS = {
 export const dimensionOf = (field) => field.dim || (field.options ? 'T' : 'K');
 
 /** Đổi chỗ đáp án theo mã bài: cố định giữa các lần mở, đáp án đúng không luôn đứng đầu. */
-const rotate = (list, by) => list.map((_, i) => list[(i + by) % list.length]);
+export const rotate = (list, by) => list.map((_, i) => list[(i + by) % list.length]);
 
 /** Trả về bản sao của bài S kèm hai câu C, T; bài không có rubric được giữ nguyên. */
 export function withRubric(code, item, slot) {

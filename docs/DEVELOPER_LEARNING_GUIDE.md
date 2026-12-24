@@ -36,7 +36,7 @@ Bấm "Bước tiếp" → `go(i)` (`js/modules/visual-lens/examples.js:219`) �
 ### C. Nộp S → K/C/T → Error DNA → bài mới
 `renderV4Question` (`js/modules/curriculum/deep-renderer.js:86`) → người học nộp → `gradeConstructed` (`:56`) chấm từng ô → `rubricOf` (`s-rubric.js:32`) gom thành K (tính), C (hiểu), T (vận dụng) → `handleResult` (`:147`) → `recordLensAttempt` (`js/api.js:780`) lưu lượt làm → `onAnswered` → `offerRepair(rubric)` (`:380`) hiện nút tới đúng ví dụ và bước → S mở bài mới chưa xem.
 
-- Lời giải thích bằng chữ **không được chấm**; độ dài ≥ 20 ký tự chỉ chặn nộp trống.
+- Lời giải thích bằng chữ **không được chấm** và không bắt buộc; hệ thống ghi `PENDING_REVIEW`.
 
 ### D. Máy tính
 `student-stats-calculator.html`: `run()` đọc ô nhập → `parseDatasetInput` → `computeConfidenceInterval` (`js/modules/calculator.js`) → vẽ bảng, hình, lời giải. Có lỗi thì ẩn kết quả cũ và không cho lưu.
@@ -72,12 +72,42 @@ Bấm "Bước tiếp" → `go(i)` (`js/modules/visual-lens/examples.js:219`) �
 |---|---|---|
 | Mentor trả lời theo bài | `tutor.js` → `answerForLesson` | Mảng `[ý định, mẫu, hàm lấy nội dung]`; `find` chọn ý định đầu tiên khớp (callback trong dữ liệu) |
 | Trạng thái lỗi K/C/T | `s-rubric.js` → `diagnoses` | `reduce` trên lịch sử lượt làm, không lưu thêm gì |
+| Dự án chương chấm được | `project-tasks.js`, `tests/projects.test.mjs` | Dùng lại biểu mẫu bài S; tên ô phải khác nhau, trùng là không lưu được |
 | Hình đề không lộ đáp án | `s-figures.js`, test đầu trong `tests/v11-quality.test.mjs` | Dữ liệu tách khỏi hàm vẽ `drawFigure` |
 | Sửa lỗi trước khi làm bài mới | `drills.js`, `deep-renderer.js` → `drillHtml`, `bindDrill` | Luyện không tính là bằng chứng độc lập |
 
 Bẫy đã gặp thật: bỏ dấu tiếng Việt xong, “chỉnh hợp” thành `chinh hop`, chứa chuỗi `hinh`, nên Mentor tưởng đang hỏi về hình. Sửa bằng `\b` (ranh giới từ).
 
 Tự làm: (1) thêm ý định “ví dụ” cho Mentor và viết test; (2) giải thích vì sao làm lại đúng đề cũ chỉ được `practice`; (3) thêm một ca lỗi vào test rồi đoán kết quả trước khi chạy.
+
+## 2d. Đợt sửa V11: ôn đúng đề, không lộ đáp án, hình cơ chế
+
+| Muốn hiểu | Bắt đầu đọc ở | Ý chính |
+|---|---|---|
+| Đề của một lượt ôn | `review.js` → `pickReview`; `api.js` → `assignReview` | Địa chỉ `/S/on/<mã lượt>` mang ý định ôn; đề được gán một lần theo mã lượt nên tải lại, Back hay mở hai thẻ vẫn là đề đó |
+| “Đề đã xem” | `review.js` → `fingerprint` | So nội dung đã chuẩn hóa, không so mã đề; đổi thứ tự phương án vẫn là đề cũ |
+| Hai pha của bài S | `deep-renderer.js` → `formPhases` | Chốt số trước, sau đó mới dựng câu chọn; câu sau không gợi ngược câu trước |
+| Lỗi hay gặp | `progress.js` → `errorSummary` | Một hàm thuần cho Tổng quan và Error DNA; đồng hạng thì nêu đủ, dưới 5 lỗi thì nói chưa đủ dữ liệu |
+| Việc nên làm | `progress.js` → `nextMoves` | Thứ tự: ôn đến hạn → bản nháp → bài gần nhất → chương |
+| “Vì sao đúng?” | `mechanisms/index.js` → `mountMechanism` | Mỗi bài là dữ liệu `{ask, stages, view(bước, x)}`; hàm `view` thuần, trả chuỗi SVG kèm bảng số |
+
+**Quy tắc ngày ôn.** Ngày tính theo giờ địa phương của máy người học. Mốc là D+1, 3, 7, 14, 30 kể từ ngày tự làm đúng lần đầu. Ôn muộn không bị bỏ: bài vẫn nằm trong danh sách đến hạn tới khi làm. Chỉ lượt độc lập, đúng, với đề chưa xem mới đẩy lịch; sai, có gợi ý hoặc chỉ mở hình thì không.
+
+**Truy vết một lỗi thật từ giao diện tới hàm.** Triệu chứng: Error DNA → “Làm bài mới” lại mở case 1.000 ảnh đã xem.
+
+1. Nút là thẻ `<a>`; xem `href` trong Elements: `…/S`, không có gì nói đây là lượt ôn.
+2. `student-dashboard.html` tách hash, gọi `renderCurriculum` với bước `S`.
+3. Bước S mở thẻ đầu tiên là S1, dùng đúng case mở đầu. Nguyên nhân: **ý định ôn bị mất ở đường dẫn**, không phải ở hàm chọn đề.
+4. Viết test trước: `pickReview` không được trả S1 hay đề có trong lịch sử. Chạy, thấy đỏ.
+5. Sửa: `reviewHref` tạo địa chỉ có mã lượt; bước S đọc mã và gọi `assignReview`. Chạy lại, thấy xanh, rồi mở trình duyệt kiểm đúng màn hình.
+
+**Vì sao 91 test xanh mà vẫn sót lỗi này?** Mỗi test cũ nhìn một câu hỏi hoặc một hàm. Lỗi A nằm ở đường nối nút → địa chỉ → thẻ. Lỗi B nằm giữa hai câu: phương án ở câu sau ghi “20% lỗi”, đúng bằng đáp án câu trước; từng câu riêng lẻ đều đúng. Lỗi C là hai màn hình tự tính cùng một số theo hai cách. Bài học: ngoài test từng hàm, cần test quan hệ giữa các phần (`tests/v11-execution.test.mjs`).
+
+Một ví dụ khác: test cũ hỏi Mentor bằng câu viết sẵn cho bộ quy tắc. Khi thử câu tự nhiên “…thì **mô hình** sai?”, chữ `mo hinh` khớp mẫu `hinh` nên Mentor nói về hình vẽ. Test mới (`tests/mentor-dna.test.mjs`) còn tự đưa vào câu trả lời sai toán để chắc rằng bộ chấm bắt được.
+
+**Tốc độ cũng là lỗi.** Hình 8.6 từng mất 6 giây vì mỗi điểm vẽ lại tìm phân vị t bằng hàng chục lần tích phân. `studentTQuantile` giờ nhớ kết quả theo `(p, df)`: cùng đầu vào thì cùng đầu ra nên nhớ lại là an toàn.
+
+Tự làm: (1) xóa `(?<!mo )` trong `LESSON_INTENTS`, chạy test, đọc thông báo, sửa lại; (2) thêm bước 4 khác cho bài 1.1 và viết oracle; (3) giải thích vì sao khóa phần tính không phải là bảo mật (ai mở DevTools cũng đọc được đáp án).
 
 ## 3. Khái niệm: hỏi – đáp – tự làm
 
@@ -105,6 +135,8 @@ HOF là hàm **nhận hàm** làm tham số hoặc **trả về hàm**. Callback
 | `mountExample(host, ex, { onStepChange, onRegionSelect })` — `examples.js:183` | `onStepChange` | mỗi lần đổi bước (đồng bộ) | `n-stage.js:55` |
 | `mountNExamples(hosts, lesson, { renderGuided })` — `n-stage.js:51` | `renderGuided(slot, onResult)` | ngay khi dựng bài | `deep-renderer.js:555` |
 | `renderV4Question(container, { item, onAnswered })` — `deep-renderer.js:86` | `onAnswered` | sau khi người học nộp (bất đồng bộ theo sự kiện) | `deep-renderer.js:460`, `:556`, `:620` |
+| `renderV4Question(…, { onAnswered })` khi nộp lượt ôn — `deep-renderer.js` | `onAnswered({ ok, att, rubric })` | sau khi lượt đã lưu; `att` là `null` nếu trình duyệt không lưu được | `mountTransfer` |
+| `assignReview(id, choose)` — `api.js` | `choose()` chọn đề | chỉ khi lượt ôn chưa có đề | `reviewTask` |
 | `createVisualWidget(host, spec, { onObservation })` — `visual-lens/widget.js:47` | `onObservation` | khi người học ghi nhận xét | `deep-renderer.js:46`, `:449` |
 
 Đoạn nguyên văn:

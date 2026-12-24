@@ -112,7 +112,7 @@ export default {
   },
   '1.6': {
     s: 'Bộ 1.000 ảnh giả lập: 200 ảnh thiếu sáng có 40 ảnh lỗi nhận dạng; 800 ảnh đủ sáng có 40 ảnh lỗi.',
-    ask: 'Nhóm ảnh nào nên ưu tiên cải thiện: nhóm nhiều lỗi hơn hay nhóm có tỷ lệ lỗi cao hơn?',
+    ask: 'Mục tiêu là cải thiện nhóm có tỷ lệ lỗi cao nhất. Nhóm nào được ưu tiên, và tỷ lệ của nhóm đó tính trên bao nhiêu ảnh?',
     pred: ['Thiếu sáng: số lỗi bằng nhau nhưng tỷ lệ lỗi cao hơn nhiều', 'Hai nhóm như nhau vì cùng 40 lỗi', 'Đủ sáng vì có nhiều ảnh hơn'],
     reveal: 'Đổi mẫu số thì câu trả lời đổi: so tỷ lệ lỗi trong từng nhóm.',
     in: [slide('a', 'Lỗi trong 200 ảnh thiếu sáng', 0, 200, 5, 40), slide('b', 'Lỗi trong 800 ảnh đủ sáng', 0, 800, 5, 40)],
@@ -124,7 +124,7 @@ export default {
     guide: ['Hàng hoặc cột ứng với điều đã biết', 'Mẫu số là nhóm điều kiện, không phải luôn là 1.000', 'Xác định nhóm tham chiếu trước khi chia'],
     k: [0, 2],
     c: ['Vì sao P(lỗi | thiếu sáng) khác P(thiếu sáng | lỗi)?', 'Hai phép chia dùng hai nhóm điều kiện khác nhau', 'Vì tử số khác nhau', 'Vì 1.000 ảnh là mẫu nhỏ'],
-    t: ['Muốn giảm tỷ lệ lỗi của ảnh khó, nên ưu tiên gì?', 'Cải thiện nhận dạng ảnh thiếu sáng (20% lỗi)', 'Ảnh đủ sáng vì nhiều nhất', 'Không nhóm nào vì số lỗi bằng nhau'],
+    t: ['Đổi mục tiêu thành giảm nhiều lỗi nhất trong 1.000 ảnh. Cần biết thêm gì để chọn nhóm?', 'Chi phí và số lỗi giảm được khi cải thiện từng nhóm, vì hai nhóm có cùng số lỗi', 'Không cần gì thêm, nhóm có tỷ lệ cao hơn luôn giảm được nhiều lỗi hơn', 'Không cần gì thêm, nhóm có nhiều ảnh hơn luôn giảm được nhiều lỗi hơn'],
     limit: 'Điều kiện thống kê không tự chứng minh thiếu sáng là nguyên nhân.'
   },
   '1.7': {
