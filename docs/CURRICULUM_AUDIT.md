@@ -1,3 +1,57 @@
+# Đợt V11 “chất lượng học” (24/12/2026) — LQ-01…15
+
+Nền: nhánh `dev`, sau `967d869`; thay đổi của đợt này đã commit, **chưa push**. Bản công khai: **PUBLIC_UNVERIFIED**. `PRODUCT_LOCAL_FULL`: **chưa đạt**. `MATH_HUMAN_REVIEW`: **NOT_RUN**. `RESEARCH_STATUS`: **RESEARCH_NOT_RUN**. `STUDENT_ORAL_STATUS`: **NOT_RUN**. Ma trận từng bài: [lw_lesson_matrix.json](lw_lesson_matrix.json).
+
+## Lỗi P0/P1 đã xử lý
+
+| Mã | Đã sửa | Kiểm bằng |
+|---|---|---|
+| Q-MATH-01 | Quy tắc đếm hỏi cả “thứ tự?” và “được lặp?”; thẻ `fc-1-6` sửa cả ở bản đã lưu trên máy người học | đọc lại, `v11-quality` (1.3) |
+| Q-MATH-02 | Bỏ câu “sai lệch đúng k! lần” | đọc lại |
+| Q-S-01 | 84 bài S2, S3 có hình chỉ chứa dữ kiện đề (`s-figures.js`) | test không lộ đáp số; quét 42 bài |
+| Q-S-02 | Bỏ rào 20 ký tự; lý do tự viết ghi `PENDING_REVIEW`, có ô tự đối chiếu | thử trên trình duyệt ở 1.3 |
+| Q-ASSESS-01 | Ở bước S máy tính chỉ làm số học; khóa thống kê dữ liệu và nút sửa lỗi trong drawer | test và trình duyệt |
+| Q-REPAIR-01 | Câu phân biệt 3 phương án cho 42 bài; hình riêng cho 4.2, 6.1, 7.3, 8.1 | test; xem 4 hình trên trình duyệt |
+| Q-MENTOR-01 | Mentor theo luật đọc nội dung của đúng bài | 168 câu + đúng câu hỏi trong đặc tả |
+| Q-VIS-01 | 1.3: 2 nhóm × 6 cách phân vai, công tắc bỏ vai | test và ảnh chụp lúc kiểm |
+| Q-E-01 | Bước E: dự đoán trước, nhãn “Đang thử” so với dữ kiện gốc, báo rõ khi n < k | trình duyệt ở 1.3 |
+| Q-UX-01 | Menu sinh viên còn 5 mục chính, 6 công cụ gom vào “Công cụ khác”; sửa menu điện thoại bị tách hai cột và tiêu đề bị cắt | 375 và 1363px |
+
+## Minh chứng đã chạy
+
+- `node --test tests/`: 91/91, trong đó `tests/v11-quality.test.mjs` 9 test.
+- Trình duyệt: 42 bài × L, E, N, S ở 1363×936 và 375px, không lỗi JS, không `NaN`, không tràn ngang. Ở 1363px có bấm hết thẻ, bước ví dụ và kéo thanh trượt tới biên.
+- 15 trang giảng viên, quản trị, khách mở được, không ghi nhận lỗi (chỉ mở trang, không thao tác).
+- Đáp án 84 bài S2, S3: **AI rà tay**, chưa có oracle độc lập tự động.
+
+## Gate
+
+| Gate | Kết quả | Còn thiếu |
+|---|---|---|
+| LQ-01 Phạm vi | PARTIAL | 42 ID, route, khóa lưu trữ giữ nguyên; chưa đối chiếu lại mục tiêu với đề cương |
+| LQ-02 Toán P0 | PARTIAL | P0 đã biết đã sửa; S2, S3 chưa có oracle độc lập; chưa có người chuyên môn rà |
+| LQ-03 L/E | PARTIAL | Khung dự đoán→thử→đối chiếu dùng chung; chưa làm thao tác riêng từng bài theo §4; chỉ 1.3 được thử kỹ thủ công |
+| LQ-04 N | PARTIAL | Cơ chế hình chỉ nâng cho 1.3; bảng quyết định chỉ có ở 1.3; 41 bài giữ nội dung cũ |
+| LQ-05 S | PARTIAL | Đề S2, S3 không viết lại; chưa xem tận mắt đủ 84 hình |
+| LQ-06 DNA | PARTIAL | 126 đường K/C/T có test; 42 ca lỗi trộn và lịch ôn với đồng hồ giả lập chưa thêm test mới |
+| LQ-07 Mentor | PARTIAL | Nhận ý định bằng từ khóa, offline; bộ thử rò đáp án còn mỏng |
+| LQ-08 UX/A11y | PARTIAL | Zoom 200% thật, trình đọc màn hình, in trang: NOT_RUN |
+| LQ-09 JS | PARTIAL | Test HOF, callback đạt; chưa đo rò trình xử lý sự kiện khi đổi bài |
+| LQ-10 Hệ thống | PARTIAL | Trang các vai khác chỉ mở, chưa thao tác |
+| LQ-11 Dự án, checkpoint | NOT_RUN | 8 dự án chương và checkpoint không đổi, không kiểm lại đợt này |
+| LQ-12 CSE122 | PARTIAL | Tài liệu cập nhật; năng lực sinh viên chưa thử |
+| LQ-13 Phiên bản | NOT_RUN | Đã commit cục bộ; chưa push, chưa triển khai |
+| LQ-14 Người rà | NOT_RUN | Cần giảng viên |
+| LQ-15 Nghiên cứu | NOT_RUN | RESEARCH_NOT_RUN |
+
+Quyết định: **Máy tính KEEP_FIXED** (bị giới hạn ở bước S); lộ trình giữ ở đầu trang có nút ẩn/hiện.
+
+## Việc chủ dự án cần tự làm
+
+1. Tự chạy test, đọc `tutor.js` (`answerForLesson`) và `s-rubric.js` (`diagnoses`), giải thích lại bằng lời.
+2. Mời giảng viên rà công thức, hình và câu C, T.
+3. Nếu muốn chứng minh hiệu quả: chạy pilot có đồng thuận theo `RESEARCH.md`.
+
 # Đợt Learning Workspace (24/12/2026) — LW-01…15
 
 Nền: nhánh `dev`, commit ngay sau `078ddc1` (đã push `dev`). Bản công khai: **PUBLIC_UNVERIFIED** (vẫn là giao diện cũ). Kết luận: **PARTIAL**, chưa đạt PRODUCT_FULL. Nghiên cứu người học: **RESEARCH_NOT_RUN**. Ma trận từng bài: [lw_lesson_matrix.json](lw_lesson_matrix.json).

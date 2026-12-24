@@ -19,7 +19,10 @@ const LEVELS = [
 ];
 const fail = () => { throw new Error('Biểu thức không hợp lệ.'); };
 
-export function evaluateExpression(text) {
+const ARITHMETIC = new Set(['sqrt', 'exp', 'ln', 'abs']);
+
+/** `arithmeticOnly`: trong bài vận dụng độc lập, người học phải tự chọn công thức nên tắt C, A, phi, t. */
+export function evaluateExpression(text, { arithmeticOnly = false } = {}) {
   const source = String(text).replace(/−/g, '-').replace(/[×·]/g, '*').replace(/(\d),(\d)/g, '$1.$2');
   if (!source.trim() || source.length > 200) fail();
   const tokens = source.match(/\d+(?:\.\d+)?|[A-Za-z]+|\S/g);
@@ -49,6 +52,7 @@ export function evaluateExpression(text) {
     if (/^\d/.test(token ?? '')) return Number(token);
     if (Object.hasOwn(CONSTANTS, token)) return CONSTANTS[token];
     if (!Object.hasOwn(FUNCTIONS, token)) return fail();
+    if (arithmeticOnly && !ARITHMETIC.has(token)) throw new Error('Trong bước S chỉ dùng phép tính số học: hãy tự viết công thức thành phép tính.');
     take('(');
     const args = (collected) => {
       const next = [...collected, binary(0)];

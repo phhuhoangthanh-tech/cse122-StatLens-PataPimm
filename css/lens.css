@@ -942,6 +942,13 @@ body.lens-focus:has(.deep-workspace) :is(.student-topnav-wrap, [data-map]) { dis
 .ws-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 6px; }
 .n-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .n-tabs [data-n-all] { margin-left: auto; }
+.ex-group { display: grid; gap: 8px; }
+.ex-group section { border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+.ex-group section.ex-on { border-color: var(--primary); border-width: 2px; }
+.ex-group ol { margin: 4px 0; padding-left: 22px; }
+.ex-norole { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; }
+.ex-without, .ex-group:has(.ex-norole input:checked) .ex-with { display: none; }
+.ex-group:has(.ex-norole input:checked) .ex-without { display: inline; }
 .s-cols { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .s-fig { margin: 0; min-width: 0; }
 .ws-drawer { border: 2px solid var(--primary); border-radius: var(--radius-md); background: var(--surface); padding: 10px 12px; max-height: 60dvh; overflow: auto; }

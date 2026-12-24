@@ -6,7 +6,8 @@
 
 import {
   resolvePath, getStudentProgress, recordLensVisit, recordLensStep,
-  recordItemExposure, getItemExposure, recordLensAttempt, setLastMicroLesson
+  recordItemExposure,
+  recordSelfCheck, getItemExposure, recordLensAttempt, setLastMicroLesson
 } from '../../api.js';
 import { escapeHtml, renderKatexIn, optionOrder } from '../../main.js';
 import { getMisconception } from '../lens-content.js';
@@ -18,6 +19,8 @@ import { drawFigure, mountExample } from '../visual-lens/examples.js';
 import { mountTools, createTabs } from './workspace.js';
 import { mountLayoutTools } from './focus-mode.js';
 import DEEP from './n-deep.js';
+import { S_FIGURES } from './s-figures.js';
+import { DRILLS } from './drills.js';
 import { DIMENSIONS, rubricOf, failedDimensions, repairTarget, pendingRepair, withRubric } from './s-rubric.js';
 import { OUTCOMES } from './v10-atlas.js';
 import { conceptHtml, applyHtml, mountFormula, mountRecall } from '../visual-lens/roles.js';
@@ -73,7 +76,7 @@ function builtFormHtml(item) {
         : `<input id="${uid}-${f.id}" name="${f.id}" type="text" inputmode="decimal" autocomplete="off" class="form-control font-mono">`}
     </div>`).join('')}
     <div class="lens-built-row is-wide">
-      <label for="${uid}-reason">Giải thích cách làm: nhóm nào, công thức nào, kết quả nghĩa là gì</label>
+      <label for="${uid}-reason">Giải thích cách làm: nhóm nào, công thức nào, kết quả nghĩa là gì <span class="sv-hint">(không chấm tự động)</span></label>
       <textarea id="${uid}-reason" name="reason" rows="3" class="form-control"></textarea>
     </div>
     <p class="sv-hint">Số thập phân (dấu phẩy hoặc chấm), phân số (a/b) hoặc %. Không viết dấu phân cách hàng nghìn.</p>
@@ -144,8 +147,9 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
     });
   }
 
-  const handleResult = ({ ok, choiceId, detailLabel, misconceptionId, resetInputs, rubric = null }) => {
-    const [dim] = failedDimensions(rubric);
+  const handleResult = ({ ok, choiceId, detailLabel, misconceptionId, resetInputs, rubric = null, reasoning = null }) => {
+    const failed = failedDimensions(rubric);
+    const [dim] = failed;
     const misc = !ok && misconceptionId ? getMisconception(misconceptionId) : null;
     const att = user ? recordLensAttempt({
       lessonId,
@@ -156,8 +160,10 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
       choiceId,
       isCorrect: ok,
       misconceptionId: misc?.id || '',
-      errorType: misc?.errorType || DIMENSIONS[dim]?.errorType || 'Sai tính toán / suy luận',
+      // Một lượt có thể sai nhiều loại: ghi đủ, không chỉ loại đầu tiên.
+      errorType: misc?.errorType || failed.map((d) => DIMENSIONS[d].errorType).join(' · ') || 'Sai tính toán / suy luận',
       rubric,
+      reasoning,
       hintCount: allowHints ? hintLevel : 0,
       isTransfer: Boolean(item.isTransfer),
       mode,
@@ -165,7 +171,7 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
     }, user.id) : null;
 
     if (ok) {
-      const badgeTxt = att?.wasIndependent ? 'Đúng độc lập (lần đầu, không gợi ý)' : 'Đúng (có hỗ trợ / luyện lại)';
+      const badgeTxt = att?.wasIndependent ? (rubric ? 'Phần số và phần chọn đúng, làm độc lập' : 'Đúng độc lập (lần đầu, không gợi ý)') : 'Đúng (có hỗ trợ / luyện lại)';
       fb.innerHTML = `<p><strong class="ok">${badgeTxt}.</strong> ${escapeHtml(item.explanation)}</p>`;
     } else {
       fb.innerHTML = `
@@ -185,6 +191,7 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
       });
     }
     if (onAnswered) onAnswered({ ok, att, rubric });
+    return att;
   };
 
   if (isBuilt) {
@@ -203,19 +210,15 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
         form.querySelector(`[name="${bad.f.id}"]`).focus();
         return;
       }
-      if (reason.length < 20) {
-        fb.innerHTML = '<p class="form-error">Hãy viết 1–2 câu giải thích cách làm (ít nhất 20 ký tự) trước khi nộp.</p>';
-        form.elements.reason.focus();
-        return;
-      }
       const results = gradeConstructed(item, answers.map((x) => x.value));
       const wrong = results.filter((r) => !r.ok);
       locked = true;
       form.querySelectorAll('input,select,textarea,button').forEach((el) => { el.disabled = true; });
-      handleResult({
+      const att = handleResult({
         ok: wrong.length === 0,
         choiceId: answers.map((x) => `${x.f.id}=${x.raw}`).join(';'),
-        detailLabel: `Nhập: ${answers.map((x) => x.raw).join(', ')} · Lý do (chưa chấm tự động): ${reason.slice(0, 200)}`,
+        detailLabel: `Nhập: ${answers.map((x) => x.raw).join(', ')} · Lý do (chưa chấm): ${reason.slice(0, 200) || 'không ghi'}`,
+        reasoning: { status: reason ? 'PENDING_REVIEW' : 'NOT_PROVIDED', text: reason.slice(0, 600) },
         misconceptionId: wrong[0]?.field.misconceptionId || '',
         rubric: rubricOf(results),
         resetInputs: () => {
@@ -225,7 +228,11 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
       });
       const rubric = rubricOf(results);
       fb.insertAdjacentHTML('afterbegin', `<dl class="facts mb-2" data-rubric>${Object.entries(DIMENSIONS).filter(([d]) => rubric[d] !== null).map(([d, info]) => `<div><dt>${d} · ${info.label}</dt><dd class="${rubric[d] ? 'ok' : 'bad'}">${rubric[d] ? 'Đạt' : 'Chưa đạt'}</dd></div>`).join('')}</dl><ul class="lens-field-results">${results.map((r) => `<li class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓ Đúng' : '✗ Chưa đúng'}: ${escapeHtml(r.field.label)}</li>`).join('')}</ul>
-        <p class="sv-hint">Phần giải thích bằng lời chưa được chấm tự động — hãy tự đối chiếu với phần giải thích bên dưới.</p>`);
+        <p class="sv-hint" data-reasoning>${reason
+          ? 'Lập luận bằng lời: <strong>chưa được đánh giá</strong> (PENDING_REVIEW). K/C/T ở trên chỉ chấm phần số và phần chọn.'
+          : 'Bạn chưa ghi lập luận bằng lời. K/C/T ở trên chỉ chấm phần số và phần chọn.'}</p>
+        ${reason && att ? '<label class="lens-radio"><input type="checkbox" data-selfcheck> <span>Tôi đã tự đối chiếu lý do của mình với phần giải thích (tự khai, không tính điểm)</span></label>' : ''}`);
+      fb.querySelector('[data-selfcheck]')?.addEventListener('change', (ev) => recordSelfCheck(att.id, ev.target.checked, user.id));
     });
     return;
   }
@@ -291,6 +298,29 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
   });
 }
 
+/* ---------- Câu chẩn đoán khi sửa lỗi (không tính vào mastery) ---------- */
+
+function drillHtml(code) {
+  const { check: [question, ...options], fix } = DRILLS[code];
+  const order = optionOrder(`drill-${code}`, options.length);
+  return `${fix ? `<div class="s-cols mt-2"><figure class="s-fig">${drawFigure(fix.fig, { current: fix.on || '', all: true })}</figure>
+      <ul class="lens-list">${fix.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ul></div>` : ''}
+    <fieldset class="lens-built-row is-wide mt-2" data-drill><legend><strong>Thử phân biệt trước:</strong> ${escapeHtml(question)}</legend>
+      <div class="choices">${order.map((i) => `<button type="button" class="choice" data-di="${i}">${escapeHtml(options[i])}</button>`).join('')}</div>
+      <p class="sv-hint" data-drill-fb aria-live="polite"></p></fieldset>`;
+}
+
+function bindDrill(box, code) {
+  box.querySelectorAll('[data-di]').forEach((b) => b.addEventListener('click', () => {
+    const ok = b.dataset.di === '0';
+    box.querySelectorAll('[data-di]').forEach((x) => x.classList.remove('is-right', 'is-wrong'));
+    b.classList.add(ok ? 'is-right' : 'is-wrong');
+    box.querySelector('[data-drill-fb]').textContent = ok
+      ? 'Đúng. Giờ hãy làm bài mới để kiểm tra một mình.'
+      : 'Chưa đúng. Xem lại bước đang tô bên dưới rồi chọn lại.';
+  }));
+}
+
 /* ---------- Micro-Lesson Renderer (L → E → N → S) ---------- */
 
 export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, initialStep = 'L', onProgressChange }) {
@@ -352,7 +382,19 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
     go('N');
   }
 
+  let openQuestion = null;
+
+  /** Đang làm dở bài S2/S3 mà sang N hoặc E xem lời giải: ghi nhận đã tiếp xúc, lần sau nhận đề mới. */
+  function markPeeked(nextStep) {
+    if (!user || !openQuestion || step !== 'S' || !['N', 'E'].includes(nextStep)) return;
+    const draft = [...host.querySelectorAll('#deep-s-transfer :is(input, select, textarea)')]
+      .some((el) => !el.disabled && (el.type === 'radio' ? el.checked : el.value.trim()));
+    if (draft) recordItemExposure(openQuestion.id, openQuestion.variantId || 'v1', 'viewed-theory', user.id);
+  }
+
   function go(nextStep) {
+    markPeeked(nextStep);
+    openQuestion = null;
     step = nextStep;
     tools.close({ focus: false });
     // Bước đang xem nằm trên URL để tải lại và chia sẻ đúng chỗ (không tạo thêm mục lịch sử).
@@ -390,15 +432,21 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
 
   /** Lỗi còn mở đọc từ lượt làm đã lưu, nên vẫn đúng khi tải lại hoặc đi từ Error DNA. */
   function showRepair() {
-    const target = wantedRepair || (user && pendingRepair(lesson.code, lesson.id, getStudentProgress(user.id).lens?.attempts));
+    // Đi từ trang Error DNA: đúng loại lỗi đã bấm, dùng một lần.
+    const asked = sessionStorage.getItem(`statlens_repair:${lesson.id}`);
+    sessionStorage.removeItem(`statlens_repair:${lesson.id}`);
+    const target = wantedRepair || (DIMENSIONS[asked] ? repairTarget(lesson.code, asked)
+      : user && pendingRepair(lesson.code, lesson.id, getStudentProgress(user.id).lens?.attempts));
     wantedRepair = null;
     if (!target) return;
     const slot = host.querySelectorAll('[data-ex]')[target.example];
     slot.insertAdjacentHTML('beforebegin', `<div class="lens-callout-box mb-2" data-repair-note role="status">
       <strong>Đang sửa lỗi ${target.dim} · ${DIMENSIONS[target.dim].label}.</strong> ${DIMENSIONS[target.dim].advice}
       Xem bước ${target.step + 1} và hình bên cạnh, nói lại bằng lời, rồi làm bài mới.
+      ${drillHtml(lesson.code)}
       <button type="button" class="btn btn-primary btn-sm mt-2" data-next="S">Làm bài mới ở bước S →</button>
       <a class="btn btn-soft btn-sm mt-2" href="#aitutor/context/${lesson.chapterId}/${lesson.id}.${target.dim}">Hỏi Mentor về bước này</a></div>`);
+    bindDrill(host.querySelector('[data-repair-note]'), lesson.code);
     focusPair(target);
     host.querySelector('[data-repair-note]').scrollIntoView({ block: 'nearest' });
   }
@@ -500,6 +548,11 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             </div>
 
             <div id="deep-n-formula"></div>
+            ${n.decisionTable ? `<div class="table-wrap mb-3"><table class="data-table" data-decision>
+              <caption>${escapeHtml(n.decisionTable.caption)}</caption>
+              <thead><tr>${n.decisionTable.head.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join('')}</tr></thead>
+              <tbody>${n.decisionTable.rows.map((row) => `<tr>${row.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+            </table></div><p class="sv-hint">${escapeHtml(n.decisionTable.note)}</p>` : ''}
 
             <h4>Điều kiện áp dụng &amp; Phản ví dụ cần tránh</h4>
             <ul class="lens-list">${(n.assumptions || []).map((a) => `<li>${escapeHtml(a)}</li>`).join('')}</ul>
@@ -585,8 +638,8 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <div class="s-cols"><div id="deep-s-case"></div><figure class="s-fig" data-s-fig></figure></div>
           </div>
           <div data-s-panel="1">
-            <p class="sv-hint">Bài độc lập: không gợi ý trước khi nộp.</p>
-            <div id="deep-s-transfer"></div>
+            <p class="sv-hint">Bài độc lập: không gợi ý trước khi nộp. Máy tính nhanh chỉ cho phép tính số học.</p>
+            <div class="s-cols"><div id="deep-s-transfer"></div><figure class="s-fig" data-s-tfig></figure></div>
             <details class="worked-box mt-3"><summary><strong>Gợi ý tình huống áp dụng</strong></summary>${applyHtml(lesson.id)}</details>
           </div>
           <div id="deep-s-loop" class="lens-callout-box mt-3" hidden>
@@ -620,6 +673,9 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       const mountTransfer = () => {
         const fresh = useFresh && lesson.solve.freshVariant;
         const q = withRubric(lesson.code, fresh ? lesson.solve.freshVariant : lesson.solve.transferQuestion, fresh ? 's3' : 's2');
+        openQuestion = q;
+        host.querySelector('[data-s-tfig]').innerHTML = `${drawFigure(S_FIGURES[lesson.code][fresh ? 1 : 0])}
+          <figcaption class="sv-hint">Dữ kiện của đề đang làm; ô “?” là phần bạn tự tìm.</figcaption>`;
         renderV4Question(host.querySelector('#deep-s-transfer'), {
           item: { ...q, objectiveId: lesson.objectiveId },
           chapterId: lesson.chapterId,

@@ -15,7 +15,7 @@ export function lessonExamples(lesson) {
   const data = N_DATA[lesson.code];
   const worked = lesson.navigate.workedExamples || [lesson.navigate.workedExample];
   const c = lesson.anchor;
-  const anchor = { id: `${lesson.id}-vd1`, title: 'Case mở đầu', question: `${c.s} ${c.ask}`, fig: runCase(c).fig, steps: c.steps, deep: c.limit, guide: c.guide, tryStep: 'E' };
+  const anchor = { id: `${lesson.id}-vd1`, title: 'Case mở đầu', question: `${c.s} ${c.ask}`, fig: c.nfig || runCase(c).fig, steps: c.nsteps || c.steps, deep: c.limit, guide: c.guide, tryStep: 'E' };
   const samples = worked.map((w, i) => {
     const [sampleFig, hl, look] = data.w[i];
     const keys = hl.split('|');

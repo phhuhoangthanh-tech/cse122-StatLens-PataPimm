@@ -28,7 +28,7 @@ export default {
       [['Xếp lần lượt hai ghế: 5 lựa chọn rồi 4 lựa chọn.', '0 1'], ['Có vai trò: A(5,2) = 20 cách.', '2'], ['Bỏ vai trò: cặp AB và BA là một nhóm, mỗi nhóm bị đếm 2! lần.', '2 3'], ['Số nhóm: C(5,2) = 10.', '3']],
       'Tổng quát A(n,k) = n!/(n−k)!, C(n,k) = n!/[k!(n−k)!]; C(n,0) = 1 và k > n thì bằng 0. Cho phép lặp là cơ chế khác.'],
     w: [[F([['Phân 3 vai', '=5 × 4 × 3 = 60'], ['Lập đội 3', '=60 / 3! = 10'], ['Kiểm tra', '=10 × 6 = 60']]), '0|1|0 1 2', 'So số cách có vai và số đội.'],
-      [F([['Ứng viên', '8 người, 3 vị trí khác nhau'], ['Có thứ tự', '=8 × 7 × 6 = 336'], ['Cùng vai trò', 'đổi chỗ không tạo ban mới'], ['Số nhóm', '=336 / 6 = 56']]), '0|1|2|3', 'Thứ tự mất đi ở ô thứ ba.']],
+      [F([['Được lặp, có thứ tự', '=10 × 10 × 10 × 10 = 10.000'], ['Không lặp, có thứ tự', '=10 × 9 × 8 × 7 = 5.040'], ['Được lặp, không thứ tự', '★★|★|★: loại 1 lấy 2, loại 2 lấy 1, loại 3 lấy 1'], ['Sao và vạch', '=C(6, 4) = 15']]), '0|1|2|3', 'Ô nào cho chọn lại, ô nào phân biệt thứ tự.']],
     g: [F([['Chữ số 1', '0–9'], ['Chữ số 2', '0–9'], ['Chữ số 3', '0–9'], ['Chữ số 4', '0–9']]), 'Mỗi ô là một vị trí; xét xem vị trí sau có bị ô trước loại bớt không.']
   },
   '1.4': {

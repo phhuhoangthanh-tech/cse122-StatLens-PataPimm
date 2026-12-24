@@ -38,16 +38,16 @@ export const NS81_ENRICHMENT = {
     }
   },
   'ch01-counting': {
-    whyItMatters: 'Chọn sai giữa chỉnh hợp A(n,k) và tổ hợp C(n,k) làm kết quả xác suất sai lệch đúng k! lần.',
-    memoryAnchor: 'Đổi vị trí có tạo kết quả mới không? Có → A(n,k); Không → C(n,k).',
-    teachBackPrompt: 'Nêu 2 câu hỏi nhanh để phân biệt bài toán dùng chỉnh hợp A(n,k) với bài toán dùng tổ hợp C(n,k).',
+    whyItMatters: 'Chọn sai mô hình đếm (bỏ qua thứ tự hoặc điều kiện lặp) làm sai số phương án, và có thể làm sai xác suất.',
+    memoryAnchor: 'Hỏi đủ hai câu: đổi thứ tự có thành phương án mới? Có được lặp không?',
+    teachBackPrompt: 'Nêu 2 câu hỏi (thứ tự, lặp) rồi cho một ví dụ cho mỗi trường hợp A(n,k), C(n,k), n^k và C(n+k−1,k).',
     secondWorkedExample: {
-      title: 'Ví dụ 2: Phân biệt chọn vai trò (có thứ tự) vs chọn nhóm (không thứ tự)',
+      title: 'Ví dụ 2: Được lặp hay không (mã 4 chữ số và phiếu chọn loại)',
       steps: [
-        'Từ 8 ứng viên, chọn 3 người vào 3 vị trí khác nhau (Trưởng nhóm, Dev, QA): thứ tự quan trọng.',
-        'Số cách chọn có thứ tự: A(8, 3) = 8 × 7 × 6 = 336 cách.',
-        'Nếu chỉ chọn ban đại diện 3 người cùng vai trò: đổi chỗ 3 người không tạo ban mới.',
-        'Chia cho 3! = 6 cách hoán vị: C(8, 3) = 336 / 6 = 56 nhóm.'
+        'Mã 4 chữ số 0–9, được lặp và được bắt đầu bằng 0: mỗi ô vẫn 10 lựa chọn nên có 10⁴ = 10.000 mã.',
+        'Nếu 4 chữ số phải khác nhau: A(10, 4) = 10 × 9 × 8 × 7 = 5.040 mã.',
+        'Được lặp mà không xét thứ tự: lấy 4 phiếu từ 3 loại chỉ cần biết mỗi loại mấy phiếu, ví dụ ★★|★|★.',
+        'Đặt 2 vạch ngăn trong 6 ô (4 sao, 2 vạch): C(3+4−1, 4) = C(6, 4) = 15 cách.'
       ]
     }
   },

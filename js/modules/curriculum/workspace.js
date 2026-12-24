@@ -65,13 +65,15 @@ const TOOLS = {
   },
   calc: {
     label: 'Máy tính nhanh',
-    render(body) {
+    render(body, { step }) {
+      const solving = step === 'S';
       body.innerHTML = `
-        <form data-expr novalidate><label for="qc-expr">Biểu thức (vd: C(8;3) · 0,7*0,1 · sqrt(12,5) · phi(-1,5))</label>
+        ${solving ? '<p class="sv-hint">Bước S: được dùng máy tính cho phép số học (+ − × ÷ ^, sqrt, exp, ln). Công thức và thống kê dữ liệu do bạn tự làm.</p>' : ''}
+        <form data-expr novalidate><label for="qc-expr">Biểu thức (vd: ${solving ? '8*7*6/6 · 0,7*0,1 · sqrt(12,5)' : 'C(8;3) · 0,7*0,1 · sqrt(12,5) · phi(-1,5)'})</label>
           <input id="qc-expr" class="form-control font-mono" autocomplete="off">
           <button class="btn btn-primary btn-sm mt-2">Tính</button></form>
         <p class="font-mono" data-expr-out aria-live="polite"></p>
-        <form data-set novalidate><label for="qc-data">Dãy số liệu (cách nhau bằng dấu phẩy, chấm phẩy hoặc khoảng trắng)</label>
+        <form data-set novalidate ${solving ? 'hidden' : ''}><label for="qc-data">Dãy số liệu (cách nhau bằng dấu phẩy, chấm phẩy hoặc khoảng trắng)</label>
           <input id="qc-data" class="form-control font-mono" autocomplete="off">
           <button class="btn btn-secondary btn-sm mt-2">n, trung bình, s², s</button></form>
         <p class="font-mono" data-set-out aria-live="polite"></p>`;
@@ -80,7 +82,7 @@ const TOOLS = {
         const target = body.querySelector(out);
         try { target.textContent = run(e.currentTarget.querySelector('input').value); } catch (error) { target.textContent = error.message; }
       });
-      answer('[data-expr]', '[data-expr-out]', (text) => `= ${Number(evaluateExpression(text).toPrecision(8))}`);
+      answer('[data-expr]', '[data-expr-out]', (text) => `= ${Number(evaluateExpression(text, { arithmeticOnly: solving }).toPrecision(8))}`);
       answer('[data-set]', '[data-set-out]', (text) => {
         const { values, error } = parseDatasetInput(text);
         if (error) return error;
@@ -92,15 +94,15 @@ const TOOLS = {
   },
   dna: {
     label: 'Error DNA bài này',
-    render(body, { lesson, user, openRepair }) {
+    render(body, { lesson, step, user, openRepair }) {
       const attempts = user ? (getStudentProgress(user.id).lens?.attempts || []).filter((a) => a.lessonId === lesson.id) : [];
       const wrong = attempts.filter((a) => !a.isCorrect).slice(0, 5);
       if (!wrong.length) { body.innerHTML = '<p>Chưa ghi nhận lỗi nào ở bài này.</p>'; return; }
       body.innerHTML = `<ul class="lens-list">${wrong.map((a) => {
         const dims = failedDimensions(a.rubric);
         return `<li><strong>${escapeHtml(a.errorType || 'Chưa đúng')}</strong> · ${escapeHtml(String(a.timestamp || '').slice(0, 10))}
-          <div class="flex wrap gap-2 mt-1">${dims.map((d) => `<button type="button" class="btn btn-primary btn-sm" data-dim="${d}">Sửa ${d}: ${escapeHtml(DIMENSIONS[d].label)}</button>`).join('')}</div></li>`;
-      }).join('')}</ul><a class="btn btn-soft btn-sm" href="#errordna">Lịch ôn đầy đủ</a>`;
+          <div class="flex wrap gap-2 mt-1">${step === 'S' ? `<span class="sv-hint">${dims.map((d) => `${d}: ${escapeHtml(DIMENSIONS[d].label)}`).join(' · ')}</span>` : dims.map((d) => `<button type="button" class="btn btn-primary btn-sm" data-dim="${d}">Sửa ${d}: ${escapeHtml(DIMENSIONS[d].label)}</button>`).join('')}</div></li>`;
+      }).join('')}</ul>${step === 'S' ? '<p class="sv-hint">Đang ở bước S nên nút mở bài giải tạm khóa. Nộp bài xong, dùng nút “Sửa lỗi” ngay dưới bài.</p>' : ''}<a class="btn btn-soft btn-sm" href="#errordna">Lịch ôn đầy đủ</a>`;
       body.querySelectorAll('[data-dim]').forEach((b) => b.addEventListener('click', () => openRepair(repairTarget(lesson.code, b.dataset.dim))));
     }
   },

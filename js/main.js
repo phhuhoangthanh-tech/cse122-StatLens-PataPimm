@@ -78,17 +78,17 @@ const ROLE_MENUS = {
   student: [
     { section: 'Học tập' },
     { id: 'dashboard', label: 'Tổng quan', shortLabel: 'Tổng quan', href: 'student-dashboard.html', icon: 'home' },
-    { id: 'attendance', label: 'Điểm danh', shortLabel: 'Điểm danh', href: 'student-dashboard.html#attendance', icon: 'pin' },
+    { id: 'attendance', label: 'Điểm danh', shortLabel: 'Điểm danh', href: 'student-dashboard.html#attendance', icon: 'pin', more: true },
     { id: 'curriculum', label: 'Giáo trình 8 chương', shortLabel: 'Giáo trình', href: 'student-dashboard.html#curriculum', icon: 'book' },
-    { id: 'formula', label: 'Công thức tham khảo', shortLabel: 'Công thức', href: 'pages/student/student-formula-reference.html', icon: 'sigma' },
+    { id: 'formula', label: 'Công thức tham khảo', shortLabel: 'Công thức', href: 'pages/student/student-formula-reference.html', icon: 'sigma', more: true },
     { section: 'Phòng thực hành' },
-    { id: 'lab', label: 'Phòng thí nghiệm phân phối', shortLabel: 'Phân phối', href: 'student-distribution-explorer.html', icon: 'curve' },
-    { id: 'calculator', label: 'Máy tính thống kê', shortLabel: 'Máy tính', href: 'student-stats-calculator.html', icon: 'calc' },
-    { id: 'hypothesis', label: 'Kiểm định giả thuyết', shortLabel: 'Kiểm định', href: 'pages/student/student-hypothesis-test.html', icon: 'scale' },
+    { id: 'lab', label: 'Phòng thí nghiệm phân phối', shortLabel: 'Phân phối', href: 'student-distribution-explorer.html', icon: 'curve', more: true },
+    { id: 'calculator', label: 'Máy tính thống kê', shortLabel: 'Máy tính', href: 'student-stats-calculator.html', icon: 'calc', more: true },
+    { id: 'hypothesis', label: 'Kiểm định giả thuyết', shortLabel: 'Kiểm định', href: 'pages/student/student-hypothesis-test.html', icon: 'scale', more: true },
     { section: 'Luyện tập & Sửa lỗi' },
     { id: 'aitutor', label: 'AI Tutor (Demo)', shortLabel: 'AI Tutor', href: 'student-dashboard.html#aitutor', icon: 'chat' },
     { id: 'errordna', label: 'Error DNA', shortLabel: 'Error DNA', href: 'student-dashboard.html#errordna', icon: 'dna' },
-    { id: 'detective', label: 'Statistical Detective', shortLabel: 'Detective', href: 'student-dashboard.html#detective', icon: 'search' },
+    { id: 'detective', label: 'Statistical Detective', shortLabel: 'Detective', href: 'student-dashboard.html#detective', icon: 'search', more: true },
     { id: 'quiz', label: 'Flashcard & Thi thử', shortLabel: 'Flashcard & Thi', href: 'student-dashboard.html#quiz', icon: 'cards' },
     { section: 'Cá nhân', mobileOnly: true },
     { id: 'profile', label: 'Hồ sơ cá nhân', shortLabel: 'Hồ sơ', href: 'profile.html', icon: 'user', mobileOnly: true },
@@ -209,8 +209,7 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
   const existingContent = document.getElementById('page-content');
   const isStudent = role === 'student';
   let seenSection = false;
-  const navHtml = menu
-    .map((item) => {
+  const linkHtml = (item) => {
       if (item.section) {
         const sep = isStudent && seenSection && !item.mobileOnly
           ? '<span class="topnav-divider" aria-hidden="true"></span>'
@@ -223,8 +222,14 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
       const glyph = ICON_PATHS[item.icon] ? icon(item.icon, isStudent ? 16 : 18) : escapeHtml(item.icon);
       const textLabel = isStudent ? (item.shortLabel || item.label) : item.label;
       return `<a class="nav-item ${isActive}${mobileCls}" data-nav="${item.id}" title="${escapeHtml(item.label)}" ${isActive ? 'aria-current="page"' : ''} href="${resolvePath(item.href)}"><span>${glyph}</span><span>${escapeHtml(textLabel)}</span></a>`;
-    })
-    .join('');
+  };
+  // Sinh viên: chỉ mục học chính nằm trên thanh; công cụ phụ gom vào một nút.
+  const extra = isStudent ? menu.filter((item) => item.more) : [];
+  // Bỏ luôn nhãn nhóm không còn mục nào.
+  const main = menu.filter((item) => !extra.includes(item))
+    .filter((item, i, list) => !item.section || (list[i + 1] && !list[i + 1].section));
+  const navHtml = main.map(linkHtml).join('')
+    + (extra.length ? `<details class="nav-more"><summary>Công cụ khác</summary><div>${extra.map(linkHtml).join('')}</div></details>` : '');
 
   const safeName = escapeHtml(user ? user.name : 'Người dùng Demo');
   const safeRole = escapeHtml(ROLE_LABELS[role] || role);
@@ -327,13 +332,15 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
     });
 
     setShellPage(activeId, title);
-    const menuEl = document.getElementById('profile-menu');
-    document.addEventListener('click', (e) => {
-      if (menuEl && !menuEl.contains(e.target)) menuEl.open = false;
-    });
-    menuEl?.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') menuEl.open = false;
-    });
+    const popups = [document.getElementById('profile-menu'), topNav?.querySelector('.nav-more')].filter(Boolean);
+    document.addEventListener('click', (e) => popups.forEach((menuEl) => {
+      if (!menuEl.contains(e.target) || e.target.closest('.nav-more a')) menuEl.open = false;
+    }));
+    popups.forEach((menuEl) => menuEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !menuEl.open) return;
+      menuEl.open = false;
+      menuEl.querySelector('summary').focus();
+    }));
   } else {
     const sidebar = document.getElementById('app-sidebar');
     const backdrop = document.getElementById('sidebar-backdrop');

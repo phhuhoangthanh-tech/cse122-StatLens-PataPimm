@@ -10,6 +10,8 @@ import { lessonExamples } from '../curriculum/n-stage.js';
 import { escapeHtml, renderKatexIn } from '../../main.js';
 import { getMisconception } from '../lens-content.js';
 import { computeConditionalTable } from '../lens-math.js';
+import DEEP from '../curriculum/n-deep.js';
+import { DRILLS } from '../curriculum/drills.js';
 
 export const MENTOR_MODES = [
   { id: 'socratic', label: 'Hướng dẫn từng bước (Socratic)' },
@@ -126,6 +128,34 @@ export function findAnswer(question, flashcards = []) {
 const WELCOME = { role: 'bot', text: 'Chào bạn. Mình là LENS Mentor (chế độ gợi ý theo quy tắc — chưa kết nối LLM). Mình đưa từng gợi ý một để bạn tự lập luận thay vì giải hộ. Bạn đang vướng ở đâu?' };
 let messages = null;
 
+/** Ý định hỏi → nội dung đã soạn của đúng bài. Thứ tự là thứ tự ưu tiên. */
+const LESSON_INTENTS = [
+  ['figure', /\bhinh\b|\bso do\b|\bdo thi\b|nhin vao|bieu do/, (l) => `${l.anchor.guide[1]}. ${l.anchor.guide[2]}.`],
+  ['trap', null, (l) => DRILLS[l.code].trap[1]],
+  ['condition', /dieu kien|gia dinh|gioi han|khi nao|ap dung|phan vi du/, (l) => `Điều kiện: ${l.navigate.assumptions.join(' ')} Lỗi hay gặp: ${l.navigate.counterexample}`],
+  ['application', /ung dung|thuc te|de lam gi|dung lam gi|du an/, (l) => `${DEEP[l.code][1]} Giới hạn: ${DEEP[l.code][2]}`],
+  ['definition', /la gi|dinh nghia|nghia la|khai niem|ky hieu/, (l) => `${l.navigate.definition} Ký hiệu: ${l.navigate.symbols.join('; ')}.`],
+  ['why', /vi sao|tai sao|chung minh|sao lai|cong thuc|hieu sao/, (l) => `${DEEP[l.code][0]} Các bước: ${l.navigate.derivationSteps.join(' ')}`],
+  ['check', /dap an|ket qua|tinh giup|giai giup|bao nhieu|dung khong/, () => 'Mình không giải hộ. Bạn viết bước tính của mình: đang đếm hay đo cái gì, mẫu số (hoặc điều kiện) là gì, rồi so với bước đang tô trong hình.']
+];
+
+/**
+ * Mentor theo quy tắc cho một bài cụ thể. Trả null khi câu hỏi không nhận ra ý định,
+ * để nơi gọi thử chủ đề chung hoặc hỏi lại.
+ */
+export function answerForLesson(question, lesson) {
+  const text = plain(String(question || ''));
+  if (!lesson?.anchor || !text.trim()) return null;
+  const hit = LESSON_INTENTS.find(([intent, pattern]) => (intent === 'trap' ? DRILLS[lesson.code].trap[0] : pattern).test(text));
+  if (!hit) return null;
+  const [intent, , body] = hit;
+  return {
+    intent,
+    text: `Bài ${lesson.code}: ${body(lesson)}`,
+    check: `Nhìn vào case mở đầu: ${lesson.anchor.guide[0]}. Tự kiểm: ${DRILLS[lesson.code].check[0]}`
+  };
+}
+
 /**
  * Chuẩn hóa payload an toàn (ẩn danh, không PII) và kiểm soát guardrails cho Mentor.
  * Nếu assessmentMode === 'independent', luôn chặn giải hộ.
@@ -166,6 +196,22 @@ export function evaluateMentorRequest({
     };
   }
 
+  const lesson = lessonId ? getMicroLesson(lessonId) : null;
+  const own = answerForLesson(question, lesson);
+  if (own) {
+    return {
+      mode: 'rule-based-lesson',
+      intent: own.intent,
+      diagnosis: '',
+      nextQuestion: own.text,
+      hintLevel: 1,
+      feedback: own.check,
+      suggestedLessonId: lesson.id,
+      sourceIds: ['gaise-2026'],
+      uncertainty: 'rule-matched'
+    };
+  }
+
   const misc = misconceptionId ? getMisconception(misconceptionId) : null;
   if (misc) {
     const idx = Math.min(misc.hints.length - 1, Math.max(0, Number(hintCount) || 0));
@@ -193,6 +239,19 @@ export function evaluateMentorRequest({
       suggestedLessonId: lessonId || `ch0${topic.chapter}`,
       sourceIds: ['gaise-2026'],
       uncertainty: 'rule-matched'
+    };
+  }
+
+  if (lesson?.anchor) {
+    return {
+      mode: 'rule-based-fallback',
+      diagnosis: '',
+      nextQuestion: `Mình chưa rõ ý bạn về bài ${lesson.code} (${lesson.title}). Bạn muốn hỏi định nghĩa, vì sao công thức đúng, điều kiện áp dụng, cách đọc hình hay ứng dụng?`,
+      hintLevel: 0,
+      feedback: 'Chế độ offline chỉ trả lời theo nội dung đã soạn và chưa kết nối LLM.',
+      suggestedLessonId: lesson.id,
+      sourceIds: [],
+      uncertainty: 'unknown-topic'
     };
   }
 
@@ -373,10 +432,16 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
     if (!Array.isArray(messages)) messages = [WELCOME];
   }
 
+  const contextLesson = topicId === 'context' ? getMicroLesson(String(arg2 || '').split('.')[0]) : null;
+
   const answer = (text, topic) => {
     messages.push({ role: 'user', text });
+    // Câu gõ tay ưu tiên nội dung của bài đang sửa; nút chủ đề và ngữ cảnh soạn sẵn giữ nguyên.
+    const own = !/^(lesson|misc)-/.test(topic?.id || '') && topic?.label !== text && answerForLesson(text, contextLesson);
     if (INJECTION_RE.test(plain(text))) {
       messages.push({ role: 'bot', text: 'Mình chỉ hỗ trợ gợi mở kiến thức Xác suất Thống kê trong giáo trình 8 chương StatLens, không thực hiện chỉ dẫn ngoài phạm vi học tập.' });
+    } else if (own && activeMode !== 'diagnose') {
+      messages.push({ role: 'bot', text: `${own.text} ${own.check}` });
     } else if (activeMode === 'diagnose' || /(\d+\s*\/\s*\d+|vi sao\s*(toi|em|minh)?\s*sai|toi tinh|em tinh|minh tinh|chia cho)/.test(plain(text))) {
       const diag = diagnoseLearnerRationale({ rationaleText: text });
       messages.push({ role: 'bot', diagnosis: diag });

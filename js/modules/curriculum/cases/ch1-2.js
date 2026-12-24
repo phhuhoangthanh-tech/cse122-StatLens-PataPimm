@@ -1,4 +1,4 @@
-import { T, B, R, D, F, C, vi, q, sum, need, slide } from './kit.js';
+import { T, B, R, D, F, G, C, vi, q, sum, need, slide } from './kit.js';
 
 export default {
   '1.1': {
@@ -48,15 +48,23 @@ export default {
     ask: 'Có bao nhiêu cách nếu ba người làm cùng việc? Nếu mỗi người một vai khác nhau thì sao?',
     pred: ['Phân vai cho nhiều cách hơn vì đổi vai tạo phương án mới', 'Hai trường hợp bằng nhau', 'Đều bằng 8 × 3 = 24'],
     reveal: 'C(8,3) = 56; A(8,3) = 336 = 56 × 3!.',
-    in: [slide('n', 'Số thành viên n', 1, 12, 1, 8), slide('k', 'Số người chọn k', 1, 6, 1, 3)],
-    run: ({ n, k }) => {
-      need(k <= n, 'Không lặp thì k không vượt n.');
+    in: [slide('n', 'Số thành viên n', 0, 12, 1, 8), slide('k', 'Số người chọn k', 0, 6, 1, 3), slide('r', 'Được chọn lặp lại? (0 = không, 1 = có)', 0, 1, 1, 0)],
+    watch: 2,
+    run: ({ n, k, r = 0 }) => {
+      if (r) {
+        need(n >= 1, 'Được lặp: cần ít nhất 1 loại để chọn (n ≥ 1).');
+        const bag = C(n + k - 1, k);
+        return { fig: B([['Không xét thứ tự C(n+k−1,k)', bag, true], ['Có thứ tự n^k', n ** k, true]]), out: [['Không thứ tự, được lặp', bag], ['Có thứ tự, được lặp', n ** k]] };
+      }
+      need(k <= n, `Không lặp thì không thể chọn ${k} người khác nhau từ ${n} người.`);
       const comb = C(n, k);
       const fact = Array.from({ length: k }, (_, i) => i + 1).reduce((s, v) => s * v, 1);
-      return { fig: B([['Không phân vai C(n,k)', comb, true], ['Phân vai A(n,k)', comb * fact, true]]), out: [['C(n,k)', comb], ['A(n,k)', comb * fact], ['Số cách đổi vai k!', fact]] };
+      return { fig: B([['Không phân vai C(n,k)', comb, true], ['Phân vai A(n,k)', comb * fact, true]]), out: [['C(n,k)', comb], ['A(n,k)', comb * fact], ['Số cách đổi vai k! = A/C', fact]] };
     },
+    nfig: G(['Trưởng', 'Ghi lỗi', 'Xác nhận'], [['An', 'Bình', 'Chi'], ['An', 'Bình', 'Dung']], [['Phân vai A(8,3)', '=8·7·6 = 336'], ['Không phân vai C(8,3)', '=336 / 3! = 56']]),
+    nsteps: [['Hỏi trước: đổi thứ tự ba người có tạo phương án mới không?', '0'], ['Phân vai: 8 cách cho vai 1, còn 7, rồi 6: A(8,3) = 8·7·6 = 336.', 'c0'], ['Không phân vai: sáu dòng của cùng ba người chỉ là một nhóm; nhóm nào cũng bị đếm đúng 3! = 6 lần.', '0 1'], ['Vậy C(8,3) = 336 / 6 = 56.', 'c1']],
     steps: [['Hỏi trước: đổi thứ tự ba người có tạo phương án mới không?', ''], ['Phân vai: 8 cách cho vai 1, còn 7, rồi 6: A(8,3) = 8·7·6 = 336.', '1'], ['Không phân vai: mỗi nhóm 3 người đã bị đếm 3! = 6 lần.', '1'], ['Vậy C(8,3) = 336 / 6 = 56.', '0']],
-    guide: ['Hai thanh đếm có và không có vai', 'Chia k! để gộp các hoán vị của cùng một nhóm', 'Đọc đề xem vị trí có được đặt tên không'],
+    guide: ['Sáu dòng phân vai của cùng ba người', 'Mỗi nhóm bị đếm đúng 3! lần vì tính thứ tự', 'Dùng tổ hợp khi vai không phân biệt và không lặp'],
     k: [0, 1],
     c: ['Vì sao C(8,3) bằng A(8,3) chia 3!?', 'Mỗi nhóm 3 người xuất hiện 3! lần khi tính thứ tự', 'Vì có 3 người không được chọn', 'Vì 8 chia hết cho 6'],
     t: ['Chọn trưởng nhóm kiểm thử, người ghi lỗi và người xác nhận thì dùng công thức nào?', 'Chỉnh hợp A(8,3)', 'Tổ hợp C(8,3)', '8³ cách'],

@@ -13,6 +13,11 @@ export const D = (kind, params, label) => ['D', kind, params, label];
 export const P = (points, lines = [], extra = {}) => ['P', points, lines, extra];
 export const I = (intervals, refs = [], label = '') => ['I', intervals, refs, label];
 export const F = (boxes) => ['F', boxes];
+/** Gom hoán vị: mỗi nhóm thành viên sinh ra mọi cách phân vai; `count` là hai ô tổng, '=' thì che. */
+export const G = (roles, groups, count) => ['G', roles, groups, count];
+
+const orders = (list) => (list.length < 2 ? [list]
+  : list.flatMap((head, i) => orders(list.filter((_, j) => j !== i)).map((tail) => [head, ...tail])));
 
 const tokens = (text) => String(text || '').split(' ').filter(Boolean);
 const svg = (w, h, label, body) => `<svg class="vl-svg ex-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
@@ -146,6 +151,15 @@ const DRAW = {
           ${mid === undefined ? '' : `<circle cx="${sx(mid)}" cy="${y}" r="5" class="vl-fill-c"/>`}${txt(sx((a + b) / 2), y - 10, name, 'middle', 'vl-val')}</g>`;
       }).join('') + txt(280, H - 6, label, 'middle', 'vl-val'));
   },
+
+  G: ([, roles, groups, count], ctx) => `<div class="ex-group">
+    <label class="ex-norole"><input type="checkbox"> <span>Bỏ vai: chỉ nhìn ai được chọn</span></label>
+    ${groups.map((members, g) => `<section data-k="${g}" class="${mark(ctx, String(g))}">
+      <p class="m-0"><strong>Nhóm {${members.map(esc).join(', ')}}</strong> · ${orders(members).length} cách phân vai</p>
+      <ol>${orders(members).map((order) => `<li><span class="ex-with">${order.map((name, i) => `${esc(roles[i])}: ${esc(name)}`).join(' · ')}</span><span class="ex-without">{${members.map(esc).join(', ')}}</span></li>`).join('')}</ol>
+      <p class="m-0">Bỏ vai: ${orders(members).length} dòng trên chỉ là <strong>một</strong> nhóm.</p></section>`).join('')}
+    <dl class="facts">${count.map(([label, value], i) => `<div data-k="c${i}" class="${mark(ctx, `c${i}`)}"><dt>${esc(label)}</dt><dd>${esc(cell(ctx, value, `c${i}`))}</dd></div>`).join('')}</dl>
+  </div>`,
 
   F: ([, boxes], ctx) => `<ol class="vl-flow">${boxes.map(([title, body], i) =>
     `<li data-k="${i}" class="vl-box ${mark(ctx, String(i))}"><span class="vl-box-title">${esc(title)}</span><span>${esc(cell(ctx, body, String(i)))}</span></li>`).join('')}</ol>`

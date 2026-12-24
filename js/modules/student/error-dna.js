@@ -11,6 +11,7 @@ import { escapeHtml, showToast } from '../../main.js';
 import { countErrors } from './progress.js';
 import { getMisconception } from '../lens-content.js';
 import { getMicroLesson } from '../curriculum/registry.js';
+import { diagnoses, DIMENSIONS, DIAGNOSIS_LABELS } from '../curriculum/s-rubric.js';
 
 const CATEGORIES = {
   'Sai công thức': {
@@ -79,6 +80,24 @@ export function renderErrorDNA(root, { user, db }) {
   const dueQueue = getDueReviewQueue(p, { limit: 5 });
   const scheduledList = Object.values(lensEv.schedules || {}).filter(Boolean);
 
+  const bySkill = diagnoses(p.lens?.attempts || []).filter((d) => getMicroLesson(d.lessonId))
+    .sort((a, b) => Number(a.state === 'fresh_pass') - Number(b.state === 'fresh_pass'));
+  const skillHtml = (d) => {
+    const lesson = getMicroLesson(d.lessonId);
+    const e = d.evidence;
+    const record = records.find((r) => r.questionId === e.questionId && r.variantId === e.variantId && r.lessonId === e.lessonId);
+    return `<li>
+      <strong>Bài ${escapeHtml(lesson.code)} · ${d.dim}: ${escapeHtml(DIMENSIONS[d.dim].label)}</strong>
+      <div class="sv-hint">${escapeHtml(DIAGNOSIS_LABELS[d.state])}</div>
+      <details><summary>Vì sao có nhận định này?</summary>
+        <p class="sv-hint">${escapeHtml(String(e.timestamp).slice(0, 10))} · phần ${d.dim} chưa đạt (${d.fails} lần) · đề ${escapeHtml(e.variantId)} · ${e.wasIndependent ? 'làm một mình' : 'có hỗ trợ hoặc làm lại'}</p>
+        <p class="sv-hint">${escapeHtml(record?.detail || e.choiceId)}</p></details>
+      ${d.state === 'fresh_pass' ? '' : `<div class="flex wrap gap-2">
+        <a class="btn btn-secondary btn-sm" data-repair="${d.dim}" data-lesson="${escapeHtml(lesson.id)}" href="#curriculum/${lesson.chapterId}/lens/${lesson.id}/N">Sửa đúng chỗ</a>
+        <a class="btn btn-primary btn-sm" href="#curriculum/${lesson.chapterId}/lens/${lesson.id}/S">Làm bài mới</a></div>`}
+    </li>`;
+  };
+
   const stageLabel = (s) => {
     if (s.status === 'retained') return 'Duy trì qua mốc D+30';
     if (s.needsRepair) return 'Cần củng cố (Repair)';
@@ -102,6 +121,12 @@ export function renderErrorDNA(root, { user, db }) {
         <div><dt>Duy trì qua mốc D+30</dt><dd class="font-mono">${lensEv.retainedObjectives || 0}</dd></div>
       </dl>
     </section>
+
+    ${bySkill.length ? `<section class="sv-sheet" aria-labelledby="dna-skill">
+      <h2 id="dna-skill">Việc cần sửa theo bài (K tính · C hiểu · T vận dụng)</h2>
+      <p class="sv-hint">Mỗi nhận định dựa trên một lượt làm cụ thể, có thể sai; làm đúng bài mới sẽ đổi trạng thái. Lời giải thích bằng lời của bạn chưa được chấm.</p>
+      <ul class="dna-chapters dna-skills">${bySkill.slice(0, 12).map(skillHtml).join('')}</ul>
+    </section>` : ''}
 
     <section class="sv-sheet" aria-labelledby="dna-retention">
       <div class="sv-sheet-head">
@@ -232,6 +257,9 @@ export function renderErrorDNA(root, { user, db }) {
       </ol>
     </section>` : ''}`;
 
+  root.querySelectorAll('[data-repair]').forEach((link) => link.addEventListener('click', () => {
+    sessionStorage.setItem(`statlens_repair:${link.dataset.lesson}`, link.dataset.repair);
+  }));
   root.querySelectorAll('[data-defer-obj]').forEach((btn) => {
     btn.addEventListener('click', () => {
       deferObjectiveReview(btn.dataset.deferObj, 1, user.id);

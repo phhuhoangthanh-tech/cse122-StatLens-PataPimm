@@ -66,6 +66,19 @@ Bấm "Bước tiếp" → `go(i)` (`js/modules/visual-lens/examples.js:219`) �
 
 **Tự làm (trên nhánh thử):** đổi bề rộng sidebar thành 200px và đo lại; đổi chevron thành quay 90°; thêm thanh trượt thứ tư cho case 1.1 và viết oracle cho nó trong `cases.test.mjs`.
 
+## 2c. Đợt V11: bốn luồng mới
+
+| Muốn hiểu | Bắt đầu đọc ở | Ý chính |
+|---|---|---|
+| Mentor trả lời theo bài | `tutor.js` → `answerForLesson` | Mảng `[ý định, mẫu, hàm lấy nội dung]`; `find` chọn ý định đầu tiên khớp (callback trong dữ liệu) |
+| Trạng thái lỗi K/C/T | `s-rubric.js` → `diagnoses` | `reduce` trên lịch sử lượt làm, không lưu thêm gì |
+| Hình đề không lộ đáp án | `s-figures.js`, test đầu trong `tests/v11-quality.test.mjs` | Dữ liệu tách khỏi hàm vẽ `drawFigure` |
+| Sửa lỗi trước khi làm bài mới | `drills.js`, `deep-renderer.js` → `drillHtml`, `bindDrill` | Luyện không tính là bằng chứng độc lập |
+
+Bẫy đã gặp thật: bỏ dấu tiếng Việt xong, “chỉnh hợp” thành `chinh hop`, chứa chuỗi `hinh`, nên Mentor tưởng đang hỏi về hình. Sửa bằng `\b` (ranh giới từ).
+
+Tự làm: (1) thêm ý định “ví dụ” cho Mentor và viết test; (2) giải thích vì sao làm lại đúng đề cũ chỉ được `practice`; (3) thêm một ca lỗi vào test rồi đoán kết quả trước khi chạy.
+
 ## 3. Khái niệm: hỏi – đáp – tự làm
 
 | Chủ đề | Xem ở | Thầy có thể hỏi | Gợi ý ý chính (tự diễn đạt lại) | Tự làm | Đúng khi | Phản biện |

@@ -50,3 +50,29 @@ export function pendingRepair(code, lessonId, attempts = []) {
   const [dim] = failedDimensions(last?.rubric);
   return dim ? repairTarget(code, dim) : null;
 }
+
+export const DIAGNOSIS_LABELS = {
+  open: 'Cần sửa',
+  reopened: 'Sai lại sau khi đã làm đúng: mở lại',
+  practice: 'Đã làm đúng khi có hỗ trợ hoặc làm lại: còn chờ bài mới làm một mình',
+  fresh_pass: 'Đã làm đúng một mình trên bài khác (chưa phải bằng chứng nhớ lâu)'
+};
+
+/**
+ * Trạng thái từng loại lỗi K/C/T của từng bài, suy ra từ lịch sử lượt làm (không thêm dữ liệu lưu).
+ * `attempts` xếp mới nhất trước. Sửa được một loại không đóng các loại còn lại.
+ */
+export function diagnoses(attempts = []) {
+  const byKey = [...attempts].reverse().filter((a) => a.rubric).reduce((all, a) => Object.keys(DIMENSIONS).reduce((acc, dim) => {
+    const key = `${a.lessonId}|${dim}`;
+    const prev = acc[key];
+    if (a.rubric[dim] === false) {
+      const again = prev && (prev.state === 'fresh_pass' || prev.state === 'reopened');
+      return { ...acc, [key]: { lessonId: a.lessonId, dim, state: again ? 'reopened' : 'open', evidence: a, fails: (prev?.fails || 0) + 1 } };
+    }
+    if (a.rubric[dim] !== true || !prev || prev.state === 'fresh_pass') return acc;
+    const otherTask = a.questionId !== prev.evidence.questionId || a.variantId !== prev.evidence.variantId;
+    return { ...acc, [key]: { ...prev, state: otherTask && a.wasIndependent ? 'fresh_pass' : 'practice', passed: a } };
+  }, all), {});
+  return Object.values(byKey);
+}

@@ -186,6 +186,13 @@ export async function ensureDB() {
   if (existing) {
     try {
       const db = JSON.parse(existing);
+      // Bản lưu cũ còn thẻ thiếu điều kiện “không lặp”: chỉ sửa đúng câu chữ cũ của bộ mẫu.
+      const card = db.flashcards?.find((f) => f.id === 'fc-1-6');
+      if (card?.back.startsWith('Chỉnh hợp A(n,k)')) {
+        const fresh = (await fetchSeedJson()).flashcards.find((f) => f.id === card.id);
+        Object.assign(card, fresh);
+        saveDBSync(db);
+      }
       ensureProgressSeeded(db);
       return db;
     } catch {
@@ -796,6 +803,7 @@ export function recordLensAttempt({
   detail = '',
   topic = '',
   rubric = null,
+  reasoning = null,
   nowOverride = null
 }, studentId, { allowGuestPersist = false } = {}) {
   const sid = resolveTargetStudentId(studentId);
@@ -843,6 +851,8 @@ export function recordLensAttempt({
     wasIndependent: independent,
     isTransfer: Boolean(isTransfer),
     ...(rubric ? { rubric } : {}),
+    // Lời giải thích tự do chưa được ai chấm: lưu riêng, không tham gia tính độc lập hay mastery.
+    ...(reasoning ? { reasoning: { status: reasoning.status, text: String(reasoning.text || '').slice(0, 600) } } : {}),
     timestamp: nowIso
   };
   p.lens.attempts.unshift(attempt);
@@ -856,18 +866,19 @@ export function recordLensAttempt({
 
   if (!isCorrect) {
     p.errorRecords = p.errorRecords || [];
-    p.errorRecords.unshift({
-      id: `err-${now}`,
+    // Một lượt sai nhiều loại (nối bằng ' · ') thành nhiều bản ghi để thống kê từng loại.
+    attempt.errorType.split(' · ').forEach((type, i) => p.errorRecords.unshift({
+      id: i ? `err-${now}-${i}` : `err-${now}`,
       chapterId: attempt.chapterId,
       topic: topic || `Chương ${attempt.chapterId}`,
-      type: attempt.errorType,
+      type,
       misconceptionId: attempt.misconceptionId,
       questionId: attempt.questionId,
       variantId: attempt.variantId,
       lessonId: attempt.lessonId,
       detail: detail || 'Chọn phương án chưa chính xác trong hoạt động LENS.',
       timestamp: new Date(now).toLocaleString('vi-VN')
-    });
+    }));
 
     const existing = p.lens.reviewQueue.find((r) => r.questionId === attempt.questionId || (attempt.misconceptionId && r.misconceptionId === attempt.misconceptionId));
     const stage = existing ? Math.min(REVIEW_INTERVAL_DAYS.length - 1, (existing.stage || 0)) : 0;
@@ -920,6 +931,19 @@ export function recordLensAttempt({
   }
 
   p.lastStudiedAt = nowIso;
+  saveStudentProgress(sid, p);
+  return attempt;
+}
+
+/** Người học tự khai đã đối chiếu lý do; không phải điểm và không đổi trạng thái nào khác. */
+export function recordSelfCheck(attemptId, checked, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  if (sid === 'guest') return null;
+  const p = getStudentProgress(sid);
+  p.lens = normalizeLensState(p.lens);
+  const attempt = p.lens.attempts.find((a) => a.id === attemptId);
+  if (!attempt) return null;
+  attempt.selfCheck = Boolean(checked);
   saveStudentProgress(sid, p);
   return attempt;
 }

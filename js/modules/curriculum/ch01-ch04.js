@@ -289,6 +289,17 @@ export const CH01_TO_CH04 = {
           ],
           counterexample: 'Xếp 12 đội thi đấu vòng tròn 1 lượt: trận (A gặp B) giống (B gặp A) nên dùng C(12,2) = 66, KHÔNG phải A(12,2) = 132.',
           keyFormulas: ['A_n^k = \\frac{n!}{(n-k)!},\\quad C_n^k = \\frac{n!}{k!(n-k)!},\\quad \\frac{n!}{n_1!\\cdots n_r!}'],
+          decisionTable: {
+            caption: 'Chọn k từ n loại hoặc phần tử phân biệt: hỏi đủ hai câu trước khi chọn công thức',
+            head: ['Thứ tự tạo phương án mới?', 'Được lặp?', 'Số cách'],
+            rows: [
+              ['Có', 'Không', 'A(n,k) = n!/(n−k)!, 0 ≤ k ≤ n'],
+              ['Không', 'Không', 'C(n,k) = n!/[k!(n−k)!], 0 ≤ k ≤ n'],
+              ['Có', 'Có', 'n^k'],
+              ['Không', 'Có', 'C(n+k−1,k), n ≥ 1, k ≥ 0']
+            ],
+            note: 'Bảng không phủ mọi bài đếm: chữ số đầu khác 0, giới hạn số lần lặp, chỉ tiêu, điều kiện vị trí, xếp vòng tròn, phân hoạch và trường hợp chồng lấn phải xét riêng. Với xác suất còn phải kiểm các kết quả có đồng khả năng; nếu tử và mẫu cùng đếm có thứ tự thì hệ số k! có thể triệt tiêu.'
+          },
           workedExample: {
             title: 'Bài mẫu (I do): Phân 3 vai từ 5 người vs lập đội 3 người',
             steps: [
@@ -303,7 +314,7 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Mỗi vị trí có mấy lựa chọn độc lập? Có cho phép lặp không?'],
             options: [
               { id: 'n13-1', label: '10⁴ = 10.000 mã', isCorrect: true },
-              { id: 'n13-2', label: 'A(10, 4) = 5.040 mã', isCorrect: false, misconceptionId: 'counting-order' },
+              { id: 'n13-2', label: 'A(10, 4) = 5.040 mã', isCorrect: false, misconceptionId: 'counting-replacement' },
               { id: 'n13-3', label: 'C(10, 4) = 210 mã', isCorrect: false, misconceptionId: 'counting-order' }
             ],
             explanation: 'Có thứ tự và có lặp: mỗi trong 4 vị trí có 10 cách chọn ⇒ 10⁴ = 10.000.'
@@ -317,7 +328,7 @@ export const CH01_TO_CH04 = {
             options: [
               { id: 's13-1', label: 'C(9, 4) = 126 cách', isCorrect: true },
               { id: 's13-2', label: 'A(9, 4) = 3.024 cách', isCorrect: false, misconceptionId: 'counting-order' },
-              { id: 's13-3', label: '9⁴ = 6.561 cách', isCorrect: false, misconceptionId: 'counting-order' }
+              { id: 's13-3', label: '9⁴ = 6.561 cách', isCorrect: false, misconceptionId: 'counting-replacement' }
             ],
             explanation: 'Chạy song song không tính thứ tự ⇒ C(9,4) = (9×8×7×6)/(4×3×2×1) = 126.'
           },

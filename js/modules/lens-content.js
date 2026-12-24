@@ -289,13 +289,57 @@ export const MISCONCEPTIONS = {
     tutorTopicId: 'bayes',
     chapterId: 1,
     lessonId: 'ch01-counting',
-    diagnosis: 'Hoán đổi vị trí các phần tử có tạo ra phương án mới hay không quyết định dùng chỉnh hợp hay tổ hợp.',
+    diagnosis: 'Hai điều kiện quyết định mô hình đếm: đổi thứ tự có tạo phương án mới không, và một phần tử có được chọn lại không.',
     hints: [
       'Câu hỏi kiểm tra: Nhóm {An, Bình} có khác nhóm {Bình, An} không? Nếu giống nhau thì không tính thứ tự.',
       'Nếu không tính thứ tự, phải chia cho k! để loại các cách xếp trùng.',
-      'Công thức: Chọn nhóm dùng C(n,k) = n!/(k!(n−k)!); phân vai/xếp hàng dùng A(n,k) = n!/(n−k)!.'
+      'Khi KHÔNG lặp: chọn nhóm dùng C(n,k) = n!/(k!(n−k)!); phân vai/xếp hàng dùng A(n,k) = n!/(n−k)!. Được lặp thì hai công thức này không còn đúng.'
     ],
     nextAction: 'Mở bài 1.3 Quy tắc đếm để dùng cây quyết định thứ tự & hoàn lại.'
+  },
+  'counting-replacement': {
+    id: 'counting-replacement',
+    label: 'Bỏ qua điều kiện được lặp hay không được lặp',
+    errorType: 'Sai điều kiện áp dụng',
+    tutorTopicId: 'bayes',
+    chapterId: 1,
+    lessonId: 'ch01-counting',
+    diagnosis: 'A(n,k) và C(n,k) giả định không lặp. Khi một phần tử được chọn lại, số lựa chọn ở vị trí sau không giảm.',
+    hints: [
+      'Sau khi chọn phần tử đầu, phần tử đó còn được chọn ở vị trí thứ hai không?',
+      'Nếu còn: mỗi vị trí vẫn có n lựa chọn, dãy có thứ tự có n^k cách.',
+      'Được lặp nhưng không xét thứ tự (chỉ đếm mỗi loại lấy mấy): C(n+k−1,k).'
+    ],
+    nextAction: 'Mở bài 1.3, Mẫu 2: so mã được lặp với mã các chữ số khác nhau.'
+  },
+  'counting-partition-label': {
+    id: 'counting-partition-label',
+    label: 'Nhầm nhóm có tên với nhóm không tên khi phân hoạch',
+    errorType: 'Sai điều kiện áp dụng',
+    tutorTopicId: 'bayes',
+    chapterId: 1,
+    lessonId: 'ch01-counting',
+    diagnosis: 'Nhóm có tên thì đổi tên nhóm tạo cách chia mới; nhóm không tên, cùng cỡ thì các hoán vị của nhóm chỉ là một cách.',
+    hints: [
+      'Đổi hai nhóm cùng cỡ cho nhau: danh sách ai làm gì có khác không?',
+      'Nếu không khác, chia thêm cho số hoán vị của các nhóm cùng cỡ.',
+      'Chia 6 người thành 3 nhóm 2: có tên 90 cách, không tên 90/3! = 15 cách.'
+    ],
+    nextAction: 'Mở bài 1.3, phần Đào sâu: bảng quyết định và phân hoạch.'
+  },
+  'counting-overlap': {
+    id: 'counting-overlap',
+    label: 'Cộng các trường hợp còn chồng lấn',
+    errorType: 'Sai suy luận',
+    tutorTopicId: 'bayes',
+    chapterId: 1,
+    lessonId: 'ch01-counting',
+    diagnosis: 'Quy tắc cộng chỉ cộng thẳng khi các trường hợp rời nhau; phần giao bị đếm hai lần.',
+    hints: [
+      'Có cách nào thuộc đồng thời cả hai trường hợp bạn đang cộng không?',
+      'Nếu có, trừ phần giao một lần, hoặc chia lại thành các trường hợp rời nhau.'
+    ],
+    nextAction: 'Mở bài 1.3 và 1.5: kiểm tra phần giao trước khi cộng.'
   },
   'conditional-denominator': {
     id: 'conditional-denominator',

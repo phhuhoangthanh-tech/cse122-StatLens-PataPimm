@@ -9,9 +9,9 @@ export default {
     ['Giao là cột có cả hai nhãn, hợp là cột có ít nhất một', 'Lấy các cột trống để đọc phần bù của hợp'],
     ['Ô chung đã nằm trong cả hai tổng Python và SQL', 'Trừ ô chung một lần, rồi lấy 200 trừ hợp để được nhóm không dùng gì'],
     ['“Không cả hai cùng lúc” chỉ loại đúng một ô', 'Tìm ô “cả hai” trên bảng trước, rồi mô tả ba ô còn lại']] },
-  '1.3': { r: [1, 0], g: [
+  '1.3': { r: [2, 0], g: [
     ['Phân vai thì đổi chỗ tạo kết quả mới, lập đội thì không', 'Hỏi “đổi chỗ có khác không” trước khi chọn A hay C'],
-    ['56 nhóm là 336 cách xếp sau khi gộp 3! lần trùng', 'Đọc đề xem ba người được chọn có chức danh khác nhau không'],
+    ['Được lặp thì ô sau không bớt lựa chọn; bỏ thứ tự thì chỉ đếm mỗi loại mấy cái', 'Hỏi đủ hai câu “thứ tự?” và “được lặp?” trước khi chọn công thức'],
     ['Mỗi vị trí là một lần chọn riêng, được lặp', 'Đếm số lựa chọn của từng ô rồi mới quyết định phép tính']] },
   '1.4': { r: [2, 1], g: [
     ['Hằng số c bị ép bởi điều kiện tổng bằng 1', 'Cộng mọi trọng số, đặt bằng 1, rồi kiểm tra từng xác suất nằm trong [0; 1]'],
