@@ -4,15 +4,77 @@
    giao diện Giảng viên / Quản trị không bị ảnh hưởng.
    ========================================================================== */
 
-/* ---------- Khung trang Sinh viên: Menu trên đầu (Top Navigation, không để sidebar trái) ---------- */
-.app-shell.is-student {
+/* ---------- Khung 2 tầng thống nhất cho cả 3 vai trò (Top Navigation, đồng bộ Sinh viên) ---------- */
+.app-shell.is-student,
+.app-shell.is-lecturer,
+.app-shell.is-admin {
   --student-sticky-top: 112px;
+  --topnav-bg: #F8FAFE;
+  --role-pill-bg: #E8EDFF;
+  --role-pill-ink: #1D4ED8;
   flex-direction: column;
 }
 
-.is-student .app-main {
+.app-shell.is-lecturer {
+  --primary: #0F766E;
+  --primary-hover: #115E59;
+  --primary-soft: #E6F7F5;
+  --topnav-bg: #F2FBF9;
+  --role-pill-bg: #CCFBF1;
+  --role-pill-ink: #115E59;
+}
+
+.app-shell.is-admin {
+  --primary: #5B21B6;
+  --primary-hover: #4C1D95;
+  --primary-soft: #F3EEFF;
+  --topnav-bg: #F8F5FF;
+  --role-pill-bg: #EDE9FE;
+  --role-pill-ink: #5B21B6;
+}
+
+.is-student .app-main,
+.is-lecturer .app-main,
+.is-admin .app-main {
   margin-left: 0;
   width: 100%;
+}
+
+.role-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--role-pill-bg);
+  color: var(--role-pill-ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.impersonation-banner {
+  background: #FEF3C7;
+  border-bottom: 2px solid #D97706;
+  color: #78350F;
+  padding: 0.6rem 1.5rem;
+  font-size: 0.88rem;
+}
+
+.impersonation-banner-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.role-shell-active .app-content {
+  max-width: 1360px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 .student-top-shell {
@@ -60,13 +122,19 @@
   flex-shrink: 0;
 }
 
-.is-student .header-titles { min-width: 0; }
+.is-student .header-titles,
+.is-lecturer .header-titles,
+.is-admin .header-titles { min-width: 0; }
 .header-crumb { color: var(--muted); font-size: 0.75rem; font-weight: 600; line-height: 1.25; }
-.is-student .header-title { font-size: 1.02rem; line-height: 1.28; }
-.is-student .mobile-menu-btn { width: 42px; height: 42px; padding: 0; justify-content: center; background: var(--surface); display: none; }
+.is-student .header-title,
+.is-lecturer .header-title,
+.is-admin .header-title { font-size: 1.02rem; line-height: 1.28; }
+.is-student .mobile-menu-btn,
+.is-lecturer .mobile-menu-btn,
+.is-admin .mobile-menu-btn { width: 42px; height: 42px; padding: 0; justify-content: center; background: var(--surface); display: none; }
 
 .student-topnav-wrap {
-  background: #F8FAFE;
+  background: var(--topnav-bg, #F8FAFE);
   border-top: 1px solid var(--border);
 }
 
@@ -118,14 +186,14 @@
 }
 
 .student-topnav .nav-item:hover {
-  background: #EAF0FF;
+  background: var(--primary-soft);
   color: var(--primary);
 }
 
 .student-topnav .nav-item.active {
   background: var(--primary);
   color: #FFFFFF;
-  box-shadow: 0 1px 4px rgba(29, 78, 216, 0.22);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
 }
 
 .icon-btn {
@@ -200,8 +268,12 @@
 }
 .profile-pop a:hover, .profile-pop button:hover { background: var(--bg); text-decoration: none; }
 
-.is-student :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.is-student h2[tabindex="-1"]:focus { outline: none; }
+.is-student :focus-visible,
+.is-lecturer :focus-visible,
+.is-admin :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.is-student h2[tabindex="-1"]:focus,
+.is-lecturer h2[tabindex="-1"]:focus,
+.is-admin h2[tabindex="-1"]:focus { outline: none; }
 
 /* ---------- Thành phần chung ---------- */
 #panel > *:not(:last-child) { margin-bottom: 1.25rem; }
@@ -237,7 +309,9 @@
 .sv-cols > * { margin-bottom: 0; }
 
 /* Viết hoa sẽ biến n, x̄, s thành N, X̄, S: sai ký hiệu thống kê */
-.is-student table.data-table th { text-transform: none; letter-spacing: 0; font-size: 0.85rem; }
+.is-student table.data-table th,
+.is-lecturer table.data-table th,
+.is-admin table.data-table th { text-transform: none; letter-spacing: 0; font-size: 0.85rem; }
 
 .sv-meter { display: block; height: 6px; border-radius: 3px; background: #E3E8F1; overflow: hidden; }
 .sv-meter i { display: block; height: 100%; border-radius: 3px; background: var(--primary); }
@@ -733,10 +807,14 @@
 }
 
 @media (max-width: 960px) {
-  .app-shell.is-student {
+  .app-shell.is-student,
+  .app-shell.is-lecturer,
+  .app-shell.is-admin {
     --student-sticky-top: 64px;
   }
-  .is-student .mobile-menu-btn {
+  .is-student .mobile-menu-btn,
+  .is-lecturer .mobile-menu-btn,
+  .is-admin .mobile-menu-btn {
     display: inline-flex;
     align-items: center;
   }

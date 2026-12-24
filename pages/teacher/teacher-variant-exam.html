@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đề biến thể theo MSSV (G3) — StatLens</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/student.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content">
+      <div class="grid grid-3 mb-4">
+        <!-- Cấu hình sinh đề -->
+        <section class="sv-sheet" aria-labelledby="g3-cfg-title">
+          <h2 id="g3-cfg-title">G3. Sinh đề biến thể theo MSSV</h2>
+          <p class="sv-hint">Số liệu được sinh xác định từ seed <code>Mã đề + MSSV</code>: mỗi sinh viên một bộ số riêng, đáp án và lời giải tính tự động, chấm lại được bất kỳ lúc nào.</p>
+
+          <form id="g3-form" class="mt-3">
+            <div class="form-group">
+              <label class="form-label" for="g3-class">Lớp phụ trách</label>
+              <select id="g3-class" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="g3-code">Mã đợt kiểm tra</label>
+              <input id="g3-code" class="form-control font-mono" value="GK-2026-A" required placeholder="VD: GK-2026-A" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="g3-student-pick">Chọn sinh viên trong lớp</label>
+              <select id="g3-student-pick" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="g3-mssv">Hoặc nhập MSSV tùy chọn</label>
+              <input id="g3-mssv" class="form-control font-mono" required placeholder="VD: 23110123" />
+            </div>
+            <fieldset class="form-group">
+              <legend class="form-label">Chọn dạng bài trong đề</legend>
+              <div id="g3-templates" class="flex-col gap-1"></div>
+            </fieldset>
+            <div class="flex wrap gap-2">
+              <button type="submit" class="btn btn-primary btn-sm flex-1">Sinh đề cho MSSV</button>
+              <button type="button" id="btn-batch-csv" class="btn btn-secondary btn-sm">Xuất đáp án cả lớp (CSV)</button>
+            </div>
+          </form>
+          <div id="g3-flag-notice" class="mt-3" hidden></div>
+        </section>
+
+        <!-- Đề biến thể & Chấm tự động -->
+        <section class="sv-sheet col-span-2" id="g3-exam-section" aria-labelledby="g3-exam-title">
+          <div class="sv-sheet-head">
+            <div>
+              <h2 id="g3-exam-title">Đề bài cá nhân hóa &amp; Chấm tự động</h2>
+              <p class="sv-hint" id="g3-exam-meta">Chọn lớp và MSSV rồi bấm "Sinh đề cho MSSV".</p>
+            </div>
+            <label class="flex items-center gap-1 text-sm">
+              <input type="checkbox" id="g3-show-solutions" checked /> Hiện đáp án &amp; lời giải tự động
+            </label>
+          </div>
+
+          <div id="g3-exam-body">
+            <div class="state-box is-empty">Chưa có đề biến thể nào được sinh.</div>
+          </div>
+
+          <div id="g3-grade-actions" class="flex wrap gap-2 mt-3" hidden>
+            <button type="button" id="btn-fill-correct" class="btn btn-soft btn-sm">Điền thử đáp án đúng (Demo)</button>
+            <button type="button" id="btn-grade-now" class="btn btn-primary btn-sm">Chấm điểm &amp; Lưu bài làm</button>
+          </div>
+          <div id="g3-grade-result" class="mt-3" hidden></div>
+        </section>
+      </div>
+
+      <!-- Bảng đáp án tóm tắt cả lớp -->
+      <section class="sv-sheet mb-4" id="g3-class-keys-sec" aria-labelledby="g3-class-keys-title">
+        <div class="sv-sheet-head">
+          <div>
+            <h2 id="g3-class-keys-title">Bảng đối chiếu biến thể cả lớp (mỗi MSSV một bộ đáp án)</h2>
+            <p class="sv-hint">Bấm "Mở đề" để kiểm tra số liệu và lời giải riêng của từng sinh viên.</p>
+          </div>
+        </div>
+        <div class="table-wrap" id="g3-class-keys-wrap"></div>
+      </section>
+
+      <!-- Lịch sử bài đã chấm & Chấm lại được -->
+      <section class="sv-sheet" aria-labelledby="g3-history-title">
+        <div class="sv-sheet-head">
+          <div>
+            <h2 id="g3-history-title">Lịch sử bài đã lưu &amp; Chấm lại xác định (Re-grade)</h2>
+            <p class="sv-hint">Mọi bài làm lưu trữ đều có thể tái tạo đúng đề theo seed và chấm lại bất kỳ lúc nào.</p>
+          </div>
+        </div>
+        <div class="table-wrap" id="g3-history-wrap"></div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      ACTIONS, requirePermission, ensureDB, getDBSync, csvEscapeCell,
+      filterClassesForLecturer, filterStudentsForLecturer, can,
+      saveVariantExamRecord, regradeVariantExamRecord
+    } from '../../js/api.js';
+    import { renderAppShell, showToast, escapeHtml, stateBoxHtml, renderKatexIn } from '../../js/main.js';
+    import { VARIANT_TEMPLATES, generateVariantExam, gradeVariantExam } from '../../js/modules/analytics-math.js';
+
+    const user = requirePermission(ACTIONS.USE_TEACHER_G3);
+    if (user) {
+      renderAppShell({
+        role: user.role,
+        activeId: 'variant',
+        title: 'Đề biến thể theo MSSV (G3)',
+        subtitle: 'Sinh đề theo seed MSSV, lời giải tự động và chấm lại xác định'
+      });
+
+      const classSel = document.getElementById('g3-class');
+      const stuSel = document.getElementById('g3-student-pick');
+      const mssvInp = document.getElementById('g3-mssv');
+      const codeInp = document.getElementById('g3-code');
+      const tplHost = document.getElementById('g3-templates');
+      const examBody = document.getElementById('g3-exam-body');
+      const gradeActions = document.getElementById('g3-grade-actions');
+      const gradeResultEl = document.getElementById('g3-grade-result');
+      const showSolChk = document.getElementById('g3-show-solutions');
+
+      let db = null;
+      let ownedClasses = [];
+      let ownedStudents = [];
+      let currentExam = null;
+
+      tplHost.innerHTML = VARIANT_TEMPLATES.map((t) => `
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" class="g3-tpl-chk" value="${escapeHtml(t.id)}" checked />
+          <span><strong class="font-mono">${escapeHtml(t.code)}</strong> · ${escapeHtml(t.title)}</span>
+        </label>
+      `).join('');
+
+      function getSelectedTemplateIds() {
+        return [...document.querySelectorAll('.g3-tpl-chk:checked')].map((c) => c.value);
+      }
+
+      function populateStudentsForClass() {
+        const cid = classSel.value;
+        const list = ownedStudents.filter((s) => s.className === cid);
+        stuSel.innerHTML = list.length
+          ? list.map((s) => `<option value="${escapeHtml(s.code)}">${escapeHtml(s.code)} — ${escapeHtml(s.name)}</option>`).join('')
+          : '<option value="">Không có sinh viên trong lớp</option>';
+        if (list.length) {
+          mssvInp.value = list[0].code;
+        }
+      }
+
+      function renderExam() {
+        const cid = classSel.value;
+        const flagBox = document.getElementById('g3-flag-notice');
+        if (cid && !can(user, ACTIONS.USE_TEACHER_G3, { classId: cid, db })) {
+          flagBox.hidden = false;
+          flagBox.innerHTML = `<div class="notebook-callout warning"><strong>G3 đang bị tắt cho lớp ${escapeHtml(cid)}</strong> bởi Quản trị viên (A5).</div>`;
+          examBody.innerHTML = stateBoxHtml('empty', `Tính năng G3 đang tạm tắt cho lớp ${cid}.`);
+          gradeActions.hidden = true;
+          return;
+        }
+        flagBox.hidden = true;
+
+        if (!currentExam) {
+          examBody.innerHTML = stateBoxHtml('empty', 'Chọn MSSV và bấm "Sinh đề cho MSSV".');
+          gradeActions.hidden = true;
+          return;
+        }
+
+        const showSol = showSolChk.checked;
+        const matchedSv = ownedStudents.find((s) => s.code === currentExam.mssv);
+        document.getElementById('g3-exam-meta').innerHTML =
+          `Đề <strong class="font-mono">${escapeHtml(currentExam.examCode)}</strong> · MSSV <strong class="font-mono">${escapeHtml(currentExam.mssv)}</strong>${matchedSv ? ` (${escapeHtml(matchedSv.name)})` : ''} · Seed <code class="font-mono">${currentExam.seed}</code>`;
+
+        examBody.innerHTML = currentExam.questions.map((q) => `
+          <article class="card card-subtle mb-3">
+            <div class="flex justify-between items-center wrap gap-2 mb-1">
+              <strong>Câu ${q.index} (${escapeHtml(q.code)}): ${escapeHtml(q.title)}</strong>
+              <span class="badge badge-primary font-mono">${q.points} điểm • Sai số ±${q.tolerance}</span>
+            </div>
+            <p class="text-base-sm mb-2">${escapeHtml(q.prompt)}</p>
+            <div class="form-group mb-2">
+              <label class="form-label text-xs" for="ans-${escapeHtml(q.id)}">Bài làm của sinh viên (${escapeHtml(q.unit)})</label>
+              <input id="ans-${escapeHtml(q.id)}" class="form-control font-mono g3-ans-inp" data-qid="${escapeHtml(q.id)}" placeholder="Nhập đáp số sinh viên (VD: ${escapeHtml(String(q.expectedAnswer))})" />
+            </div>
+            ${showSol ? `
+              <details open class="mt-2">
+                <summary class="text-sm fw-bold">Đáp án &amp; Lời giải tự động</summary>
+                <div class="notebook-callout success mt-2 mb-2">
+                  <strong>Đáp án chuẩn:</strong> <span class="font-mono">${escapeHtml(q.expectedLabel)}</span>
+                </div>
+                <div class="side-formula mb-2" data-katex="${escapeHtml(q.formulaTex)}" data-display="true">${escapeHtml(q.formulaTex)}</div>
+                <ol class="text-sm mb-0">
+                  ${q.solutionSteps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
+                </ol>
+              </details>` : ''}
+          </article>
+        `).join('');
+        renderKatexIn(examBody);
+        gradeActions.hidden = false;
+        gradeResultEl.hidden = true;
+      }
+
+      function renderClassKeysTable() {
+        const cid = classSel.value;
+        const list = ownedStudents.filter((s) => s.className === cid);
+        const tplIds = getSelectedTemplateIds();
+        const wrap = document.getElementById('g3-class-keys-wrap');
+        if (!list.length || !tplIds.length) {
+          wrap.innerHTML = stateBoxHtml('empty', 'Chưa có sinh viên hoặc chưa chọn dạng câu hỏi.');
+          return;
+        }
+        const examCode = codeInp.value.trim() || 'GK-2026-A';
+        const rows = list.map((sv) => ({
+          sv,
+          exam: generateVariantExam({ examCode, mssv: sv.code, templateIds: tplIds })
+        }));
+        wrap.innerHTML = `
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>MSSV</th><th>Họ tên</th><th>Seed</th>
+                ${rows[0].exam.questions.map((q) => `<th class="font-mono">Câu ${q.index} (${escapeHtml(q.code)})</th>`).join('')}
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(({ sv, exam }) => `
+                <tr>
+                  <td class="font-mono"><strong>${escapeHtml(sv.code)}</strong></td>
+                  <td>${escapeHtml(sv.name)}</td>
+                  <td class="font-mono text-xs text-muted">${exam.seed}</td>
+                  ${exam.questions.map((q) => `<td class="font-mono text-sm">${escapeHtml(String(q.expectedAnswer))}</td>`).join('')}
+                  <td><button type="button" class="btn btn-soft btn-sm g3-open-sv" data-mssv="${escapeHtml(sv.code)}">Mở đề</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+
+        wrap.querySelectorAll('.g3-open-sv').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            mssvInp.value = btn.dataset.mssv;
+            stuSel.value = btn.dataset.mssv;
+            generateForCurrentInputs();
+            document.getElementById('g3-exam-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
+
+      function renderHistory() {
+        db = getDBSync() || db;
+        const ownedIds = new Set(ownedClasses.map((c) => c.id));
+        const items = (db?.variantExams || []).filter((v) => !v.classId || ownedIds.has(v.classId));
+        const wrap = document.getElementById('g3-history-wrap');
+        if (!items.length) {
+          wrap.innerHTML = stateBoxHtml('empty', 'Chưa có bài làm đề biến thể nào được chấm & lưu.');
+          return;
+        }
+        wrap.innerHTML = `
+          <table class="data-table">
+            <thead><tr><th>Mã đề</th><th>MSSV / Sinh viên</th><th>Lớp</th><th>Seed</th><th>Kết quả</th><th>Thời điểm</th><th>Chấm lại</th></tr></thead>
+            <tbody>
+              ${items.map((rec) => `
+                <tr>
+                  <td class="font-mono"><strong>${escapeHtml(rec.examCode)}</strong></td>
+                  <td><strong class="font-mono">${escapeHtml(rec.mssv)}</strong><div class="text-xs text-muted">${escapeHtml(rec.studentName)}</div></td>
+                  <td class="font-mono">${escapeHtml(rec.classId || '—')}</td>
+                  <td class="font-mono text-xs">${rec.seed}</td>
+                  <td><span class="badge ${rec.score10 >= 5 ? 'badge-success' : 'badge-danger'} font-mono">${Number(rec.score10).toFixed(2)}/10 (${rec.correctCount}/${rec.totalQuestions})</span></td>
+                  <td class="text-xs text-muted">${escapeHtml(rec.regradedAt ? `Chấm lại: ${rec.regradedAt}` : rec.savedAt)}</td>
+                  <td><button type="button" class="btn btn-secondary btn-sm g3-regrade-btn" data-id="${escapeHtml(rec.id)}">Chấm lại</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+
+        wrap.querySelectorAll('.g3-regrade-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            try {
+              const { record } = regradeVariantExamRecord(btn.dataset.id, user);
+              showToast(`Đã tái tạo đề theo seed ${record.seed} và chấm lại MSSV ${record.mssv}: ${record.score10}/10!`, 'success');
+              renderHistory();
+            } catch (err) {
+              showToast(err.message || 'Không thể chấm lại bài này.', 'danger');
+            }
+          });
+        });
+      }
+
+      function generateForCurrentInputs() {
+        try {
+          currentExam = generateVariantExam({
+            examCode: codeInp.value.trim() || 'GK-2026-A',
+            mssv: mssvInp.value.trim(),
+            templateIds: getSelectedTemplateIds()
+          });
+          renderExam();
+          renderClassKeysTable();
+        } catch (err) {
+          showToast(err.message || 'Không thể sinh đề biến thể.', 'danger');
+        }
+      }
+
+      try {
+        db = await ensureDB();
+        ownedClasses = filterClassesForLecturer(user, db);
+        ownedStudents = filterStudentsForLecturer(user, db);
+        if (ownedClasses.length) {
+          classSel.innerHTML = ownedClasses.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+          populateStudentsForClass();
+          generateForCurrentInputs();
+        } else {
+          classSel.innerHTML = '<option value="">Chưa có lớp phụ trách</option>';
+          examBody.innerHTML = stateBoxHtml('empty', 'Bạn chưa được phân công lớp học nào.');
+        }
+        renderHistory();
+      } catch {
+        examBody.innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu sinh đề biến thể.');
+        showToast('Lỗi tải trang Đề biến thể.', 'danger');
+      }
+
+      classSel.addEventListener('change', () => {
+        populateStudentsForClass();
+        generateForCurrentInputs();
+      });
+      stuSel.addEventListener('change', () => {
+        if (stuSel.value) mssvInp.value = stuSel.value;
+        generateForCurrentInputs();
+      });
+      showSolChk.addEventListener('change', renderExam);
+      document.getElementById('g3-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        generateForCurrentInputs();
+      });
+
+      document.getElementById('btn-fill-correct').addEventListener('click', () => {
+        if (!currentExam) return;
+        currentExam.questions.forEach((q) => {
+          const inp = document.querySelector(`.g3-ans-inp[data-qid="${q.id}"]`);
+          if (inp) inp.value = String(q.expectedAnswer);
+        });
+        showToast('Đã điền đáp án đúng mẫu — bấm "Chấm điểm & Lưu bài làm" để thử chấm tự động.', 'info');
+      });
+
+      document.getElementById('btn-grade-now').addEventListener('click', () => {
+        if (!currentExam) return;
+        const answers = {};
+        document.querySelectorAll('.g3-ans-inp').forEach((inp) => {
+          answers[inp.dataset.qid] = inp.value;
+        });
+        const graded = gradeVariantExam(currentExam, answers);
+        const matchedSv = ownedStudents.find((s) => s.code === currentExam.mssv);
+        try {
+          saveVariantExamRecord({
+            exam: currentExam,
+            answers,
+            gradeResult: graded,
+            classId: classSel.value,
+            studentName: matchedSv?.name || `SV ${currentExam.mssv}`
+          }, user);
+          gradeResultEl.hidden = false;
+          gradeResultEl.innerHTML = `
+            <div class="notebook-callout ${graded.score10 >= 5 ? 'success' : 'warning'}">
+              <strong>Kết quả chấm tự động MSSV ${escapeHtml(currentExam.mssv)}:</strong>
+              <span class="font-mono">${graded.score10.toFixed(2)} / 10</span> (${graded.correctCount}/${graded.totalQuestions} câu đúng)
+              <ul class="text-sm mt-2 mb-0">
+                ${graded.details.map((d) => `
+                  <li>
+                    <strong>${d.isCorrect ? '✓ Đúng' : '✕ Sai'}</strong> — ${escapeHtml(d.title)}:
+                    SV nộp <code>${escapeHtml(String(d.submittedRaw || '(trống)'))}</code> · Chuẩn <code>${escapeHtml(String(d.expectedAnswer))}</code> (±${d.tolerance})
+                  </li>`).join('')}
+              </ul>
+            </div>`;
+          renderHistory();
+          showToast(`Đã chấm và lưu điểm ${graded.score10}/10 cho MSSV ${currentExam.mssv}!`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Không thể lưu kết quả chấm.', 'danger');
+        }
+      });
+
+      document.getElementById('btn-batch-csv').addEventListener('click', () => {
+        const cid = classSel.value;
+        const list = ownedStudents.filter((s) => s.className === cid);
+        const tplIds = getSelectedTemplateIds();
+        if (!list.length || !tplIds.length) return showToast('Không có sinh viên hoặc chưa chọn dạng bài để xuất.', 'warning');
+        const examCode = codeInp.value.trim() || 'GK-2026-A';
+        const sample = generateVariantExam({ examCode, mssv: list[0].code, templateIds: tplIds });
+        const headers = ['Mã đề', 'Lớp', 'MSSV', 'Họ tên', 'Seed', ...sample.questions.map((q) => `Đáp án Câu ${q.index} (${q.code})`)];
+        const lines = [headers.map(csvEscapeCell).join(',')];
+        list.forEach((sv) => {
+          const ex = generateVariantExam({ examCode, mssv: sv.code, templateIds: tplIds });
+          lines.push([examCode, cid, sv.code, sv.name, ex.seed, ...ex.questions.map((q) => q.expectedLabel)].map(csvEscapeCell).join(','));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `statlens-dap-an-${examCode}-${cid}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Đã xuất bảng đáp án biến thể cho ${list.length} SV lớp ${cid}!`, 'success');
+      });
+    }
+  </script>
+</body>
+</html>

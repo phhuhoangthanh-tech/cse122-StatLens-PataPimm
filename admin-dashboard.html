@@ -3,125 +3,188 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản trị hệ thống — StatLens</title>
+  <title>Trung tâm Quản trị — StatLens</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/student.css" />
 </head>
 <body>
   <div id="app-shell">
     <div id="page-content">
-      <section class="grid grid-4 mb-4" id="ad-kpis" aria-label="Chỉ số hệ thống">
-        <div class="state-box is-loading is-compact col-span-2" role="status" aria-live="polite">
-          <span class="state-spinner" aria-hidden="true"></span>
-          <span>Đang tải dữ liệu quản trị...</span>
-        </div>
-      </section>
-
-      <div class="notebook-callout warning mb-4 callout-sm">
-        <strong>Nguyên tắc giám sát minh bạch:</strong> Mọi tín hiệu bất thường (như trùng IP điểm danh, chuyển tab nhiều lần hoặc nộp bài quá nhanh) chỉ đóng vai trò <strong>tín hiệu gợi ý để xem xét thủ công</strong>, tuyệt đối không phải bằng chứng kết luận gian lận.
-      </div>
-
-      <div class="grid grid-2 mb-4">
-        <section class="card" aria-labelledby="ad-att-title">
-          <h2 class="card-title mb-2" id="ad-att-title">Giám sát điểm danh</h2>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead><tr><th>Sinh viên</th><th>Buổi</th><th>Trạng thái</th><th>Tín hiệu</th></tr></thead>
-              <tbody id="ad-att"></tbody>
-            </table>
+      <div class="ov-top mb-4">
+        <section class="sv-sheet ov-continue" aria-labelledby="ad-hero-title">
+          <p class="sv-lead" id="ad-greeting">Trung tâm Quản trị — Trọng tâm: hệ thống có đúng, an toàn và vận hành ổn không?</p>
+          <h2 id="ad-hero-title">Sức khỏe vận hành StatLens</h2>
+          <div class="ov-facts" id="ad-hero-facts"></div>
+          <div class="flex wrap gap-2">
+            <a href="./pages/admin/admin-user-management.html" class="btn btn-primary">A1 · Tài khoản &amp; Lớp</a>
+            <a href="./pages/admin/admin-audit-logs.html" class="btn btn-secondary">A2 · Cỗ máy thời gian</a>
+            <a href="./pages/admin/admin-data-doctor.html" class="btn btn-soft">A3 · Bác sĩ dữ liệu</a>
+            <a href="./pages/admin/admin-rbac-sandbox.html" class="btn btn-soft">A4 · Sân thử RBAC</a>
+            <a href="./pages/admin/admin-distribution-config.html" class="btn btn-soft">A5 · Cấu hình &amp; Công tắc</a>
+            <a href="./pages/admin/admin-synthetic-data.html" class="btn btn-soft">A6 · Dữ liệu giả</a>
           </div>
         </section>
 
-        <section class="card" aria-labelledby="ad-exam-title">
-          <h2 class="card-title mb-2" id="ad-exam-title">Giám sát hoạt động thi</h2>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead><tr><th>Sinh viên</th><th>Chuyển tab</th><th>Thời gian</th><th>Tín hiệu</th></tr></thead>
-              <tbody id="ad-exam"></tbody>
-            </table>
+        <section class="sv-sheet" aria-labelledby="ad-health-title">
+          <div class="sv-sheet-head">
+            <h2 id="ad-health-title">Kiểm tra nhanh toàn vẹn hệ thống</h2>
+            <span class="badge badge-primary font-mono" id="ad-schema-ver">v2</span>
+          </div>
+          <p class="sv-hint">Quản trị viên quản lý tài khoản, vai trò, phân công lớp, cấu hình và nhật ký — không soạn bài giảng và không chấm hay sửa điểm sinh viên.</p>
+          <div id="ad-health-checks" class="flex-col gap-2 mt-2">
+            <div class="state-box is-loading is-compact" role="status">
+              <span class="state-spinner" aria-hidden="true"></span>
+              <span>Đang kiểm tra trạng thái hệ thống...</span>
+            </div>
           </div>
         </section>
       </div>
 
-      <section class="card mb-4" aria-labelledby="ad-logs-title">
-        <div class="flex justify-between items-center wrap gap-2 mb-2">
-          <h2 class="card-title" id="ad-logs-title">Nhật ký hệ thống (Audit Logs)</h2>
-          <div class="flex gap-2">
-            <a href="./pages/admin/admin-user-management.html" class="btn btn-soft btn-sm">👥 Quản lý người dùng</a>
-            <a href="./pages/admin/admin-distribution-config.html" class="btn btn-soft btn-sm">🎛️ Cấu hình phân phối</a>
+      <dl class="ov-stats mb-4" id="ad-kpis" aria-label="Chỉ số hệ thống"></dl>
+
+      <div class="sv-cols mb-4">
+        <section class="sv-sheet" aria-labelledby="ad-classes-title">
+          <div class="sv-sheet-head">
+            <div>
+              <h2 id="ad-classes-title">Phân công giảng viên theo lớp</h2>
+              <p class="sv-hint">Đảm bảo mọi lớp đều có giảng viên phụ trách để phân quyền đúng phạm vi.</p>
+            </div>
+            <a href="./pages/admin/admin-user-management.html#classes" class="btn btn-soft btn-sm">Điều chỉnh phân công</a>
           </div>
-        </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Hành động</th></tr></thead>
-            <tbody id="ad-logs"></tbody>
-          </table>
-        </div>
-      </section>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Mã lớp</th><th>Giảng viên phụ trách</th><th>Sĩ số</th><th>Trạng thái</th></tr></thead>
+              <tbody id="ad-classes-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="sv-sheet" aria-labelledby="ad-logs-title">
+          <div class="sv-sheet-head">
+            <div>
+              <h2 id="ad-logs-title">Nhật ký thao tác gần nhất</h2>
+              <p class="sv-hint">Theo dõi mọi thay đổi tài khoản, phân công và cấu hình.</p>
+            </div>
+            <a href="./pages/admin/admin-audit-logs.html" class="btn btn-soft btn-sm">Xem toàn bộ →</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Hành động</th></tr></thead>
+              <tbody id="ad-logs"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="notebook-callout warning callout-sm">
+        <strong>Nguyên tắc phân tách vai trò &amp; Minh bạch Demo:</strong> Phân quyền chạy tại <code>js/permissions.js</code> (trình duyệt / LocalStorage) để minh họa kiến trúc RBAC. Quản trị viên bị chặn trực tiếp khi mở các trang soạn bài, tiến độ lớp hay chấm điểm của Giảng viên.
+      </div>
     </div>
   </div>
 
   <script type="module">
-    import { requireRole, ensureDB } from './js/api.js';
+    import { ACTIONS, requirePermission, ensureDB, CURRENT_SCHEMA_VERSION } from './js/api.js';
     import { renderAppShell, escapeHtml, stateBoxHtml, showToast } from './js/main.js';
 
-    const user = requireRole(['admin']);
+    const user = requirePermission(ACTIONS.VIEW_ADMIN_SPACE);
     if (user) {
       renderAppShell({
         role: 'admin',
         activeId: 'dashboard',
-        title: 'Bảng điều khiển Quản trị viên',
+        title: 'Tổng quan vận hành',
         subtitle: `Phiên GitHub Demo: ${user.githubHandle || 'statlens-admin-demo'}`
       });
 
       try {
         const db = await ensureDB();
-        const attReview = (db.attendanceRecords || []).filter((a) => a.signal !== 'normal').length;
-        const examReview = (db.examActivities || []).filter((e) => e.signal !== 'normal').length;
+        const users = db.users || [];
+        const classes = db.classes || [];
+        const lecturers = users.filter((u) => u.role === 'lecturer');
+        const students = users.filter((u) => u.role === 'student');
+        const lockedUsers = users.filter((u) => u.status === 'locked');
+        const unassignedClasses = classes.filter((c) => !c.lecturerId || !lecturers.some((g) => g.id === c.lecturerId));
+        const distCfg = db.systemConfig?.distributions || {};
+        const distEnabledCount = Object.values(distCfg).filter((v) => v !== false).length;
 
-        document.getElementById('ad-kpis').innerHTML = `
-          <div class="kpi-card"><span class="kpi-label">Tổng tài khoản</span><span class="kpi-value">${(db.users || []).length}</span></div>
-          <div class="kpi-card"><span class="kpi-label">Lớp học đang mở</span><span class="kpi-value">${(db.classes || []).length}</span></div>
-          <div class="kpi-card"><span class="kpi-label">Tín hiệu điểm danh cần xem</span><span class="kpi-value text-warning">${attReview}</span></div>
-          <div class="kpi-card"><span class="kpi-label">Tín hiệu thi cần xem</span><span class="kpi-value text-warning">${examReview}</span></div>
+        // Kiểm tra trùng mã định danh
+        const codeMap = new Map();
+        let dupCodes = 0;
+        users.forEach((u) => {
+          if (!u.code) return;
+          const k = u.code.toLowerCase();
+          if (codeMap.has(k)) dupCodes++;
+          codeMap.set(k, true);
+        });
+
+        document.getElementById('ad-schema-ver').textContent = `schema v${db.schemaVersion || CURRENT_SCHEMA_VERSION}`;
+        document.getElementById('ad-hero-facts').innerHTML = `
+          <div><span>Tài khoản</span><strong>${users.length} (${students.length} SV · ${lecturers.length} GV)</strong></div>
+          <div><span>Lớp đang mở</span><strong>${classes.length} lớp</strong></div>
+          <div><span>Tài khoản tạm khóa</span><strong>${lockedUsers.length}</strong></div>
         `;
 
-        const attRows = db.attendanceRecords || [];
-        document.getElementById('ad-att').innerHTML = attRows.length
-          ? attRows.map((a) => `
-            <tr>
-              <td><strong>${escapeHtml(a.studentName)}</strong> (${escapeHtml(a.className)})</td>
-              <td>${escapeHtml(a.session)}</td>
-              <td><span class="badge ${a.status === 'present' ? 'badge-success' : 'badge-warning'}">${a.status === 'present' ? 'Đúng giờ' : 'Muộn'}</span></td>
-              <td>${a.signal === 'normal' ? '<span class="badge badge-muted">Bình thường</span>' : '<span class="badge badge-warning">Cần xem xét thủ công</span>'}</td>
-            </tr>
-          `).join('')
-          : '<tr><td colspan="4" class="text-center text-muted">Chưa có dữ liệu điểm danh.</td></tr>';
+        const checks = [
+          {
+            ok: unassignedClasses.length === 0,
+            label: 'Phân công giảng viên cho tất cả lớp',
+            detail: unassignedClasses.length === 0 ? '✓ Đạt (100% lớp có GV)' : `! ${unassignedClasses.length} lớp thiếu GV`
+          },
+          {
+            ok: dupCodes === 0,
+            label: 'Tính duy nhất của mã SV / mã GV',
+            detail: dupCodes === 0 ? '✓ Không trùng mã' : `✕ Phát hiện ${dupCodes} mã trùng`
+          },
+          {
+            ok: distEnabledCount > 0,
+            label: 'Danh mục phân phối xác suất đang bật',
+            detail: distEnabledCount > 0 ? `✓ ${distEnabledCount}/5 phân phối` : '✕ Tất cả đang tắt'
+          }
+        ];
 
-        const examRows = db.examActivities || [];
-        document.getElementById('ad-exam').innerHTML = examRows.length
-          ? examRows.map((e) => `
-            <tr>
-              <td><strong>${escapeHtml(e.studentName)}</strong></td>
-              <td class="font-mono">${Number(e.tabSwitches)}</td>
-              <td class="font-mono">${Number(e.durationMin)} phút</td>
-              <td>${e.signal === 'normal' ? '<span class="badge badge-muted">Bình thường</span>' : '<span class="badge badge-warning">Nộp nhanh / Xem xét thủ công</span>'}</td>
-            </tr>
-          `).join('')
-          : '<tr><td colspan="4" class="text-center text-muted">Chưa có dữ liệu hoạt động thi.</td></tr>';
+        document.getElementById('ad-health-checks').innerHTML = checks.map((c) => `
+          <div class="flex justify-between items-center list-row-item">
+            <span class="text-sm">${escapeHtml(c.label)}</span>
+            <span class="badge ${c.ok ? 'badge-success' : 'badge-warning'} font-mono">${escapeHtml(c.detail)}</span>
+          </div>
+        `).join('');
 
-        const logRows = (db.auditLogs || []).slice(0, 12);
+        document.getElementById('ad-kpis').innerHTML = `
+          <div><dt>Tổng tài khoản</dt><dd class="font-mono">${users.length}</dd><span>${students.length} SV · ${lecturers.length} GV · ${users.filter((u) => u.role === 'admin').length} Admin</span></div>
+          <div><dt>Lớp học đang mở</dt><dd class="font-mono">${classes.length}</dd><span>${unassignedClasses.length ? `${unassignedClasses.length} lớp chưa có GV` : 'Tất cả đã phân công'}</span></div>
+          <div><dt>Phân phối kích hoạt</dt><dd class="font-mono">${distEnabledCount}/5</dd><span><a href="./pages/admin/admin-distribution-config.html">Điều chỉnh cấu hình</a></span></div>
+          <div><dt>Nhật ký hệ thống</dt><dd class="font-mono">${(db.auditLogs || []).length}</dd><span><a href="./pages/admin/admin-audit-logs.html">Tra cứu &amp; Xuất JSON</a></span></div>
+        `;
+
+        document.getElementById('ad-classes-body').innerHTML = classes.length
+          ? classes.map((c) => {
+            const gv = lecturers.find((g) => g.id === c.lecturerId);
+            const count = students.filter((s) => s.className === c.id).length;
+            return `
+              <tr>
+                <td><strong class="font-mono">${escapeHtml(c.id)}</strong>${c.isSynthetic ? ' <span class="badge badge-violet">Giả lập</span>' : ''}<div class="text-xs text-muted">${escapeHtml(c.schedule || '')}</div></td>
+                <td>${gv ? `<strong>${escapeHtml(gv.name)}</strong> <span class="font-mono text-xs text-muted">(${escapeHtml(gv.code)})</span>` : '<span class="text-danger">Chưa phân công</span>'}</td>
+                <td class="font-mono">${count} SV</td>
+                <td>${gv ? '<span class="badge badge-success">✓ Đã gán GV</span>' : '<span class="badge badge-warning">! Thiếu GV</span>'}</td>
+              </tr>`;
+          }).join('')
+          : '<tr><td colspan="4" class="text-center text-muted">Chưa có lớp học nào.</td></tr>';
+
+        const logRows = (db.auditLogs || []).slice(0, 8);
         document.getElementById('ad-logs').innerHTML = logRows.length
           ? logRows.map((l) => `
             <tr>
-              <td class="font-mono">${escapeHtml(l.time)}</td>
+              <td class="font-mono text-xs">${escapeHtml(l.time)}</td>
               <td><strong>${escapeHtml(l.actor)}</strong></td>
               <td>${escapeHtml(l.action)}</td>
-            </tr>
-          `).join('')
+            </tr>`).join('')
           : '<tr><td colspan="3" class="text-center text-muted">Chưa có nhật ký hệ thống.</td></tr>';
       } catch {
-        document.getElementById('ad-kpis').innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu quản trị. Vui lòng thử lại.');
+        document.getElementById('ad-health-checks').innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu quản trị. Vui lòng thử lại.');
         showToast('Lỗi tải bảng điều khiển quản trị.', 'danger');
       }
     }

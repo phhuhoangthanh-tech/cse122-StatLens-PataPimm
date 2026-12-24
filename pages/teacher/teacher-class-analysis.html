@@ -3,77 +3,513 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Phân tích lớp — StatLens</title>
+  <title>Bản đồ ngộ nhận (G1) &amp; Phân tích lớp — StatLens</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/student.css" />
+  <link rel="stylesheet" href="../../css/lens.css" />
+  <style>
+    .misc-cell-btn {
+      width: 100%;
+      min-width: 52px;
+      padding: 0.35rem 0.25rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.1rem;
+    }
+    .misc-cell-btn:hover, .misc-cell-btn.is-selected { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .misc-lvl-1 { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+    .misc-lvl-2 { background: #FED7AA; color: #9A3412; border-color: #EA580C; background-image: repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(234, 88, 12, 0.08) 6px, rgba(234, 88, 12, 0.08) 12px); }
+    .misc-lvl-3 { background: #FEE2E2; color: #991B1B; border-color: #DC2626; background-image: repeating-linear-gradient(-45deg, transparent, transparent 5px, rgba(220, 38, 38, 0.12) 5px, rgba(220, 38, 38, 0.12) 10px); }
+    .misc-row-btn {
+      text-align: left;
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .misc-row-btn:hover strong { color: var(--primary); text-decoration: underline; }
+    .sim-box { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1rem; background: var(--surface-subtle); }
+  </style>
 </head>
 <body>
   <div id="app-shell">
     <div id="page-content">
-      <div class="grid grid-2">
-        <section class="card" aria-labelledby="class-bars-title">
-          <h2 class="card-title mb-3" id="class-bars-title">Tỷ lệ hoàn thành theo lớp</h2>
-          <div id="class-bars" class="flex-col gap-3">
-            <div class="state-box is-loading is-compact" role="status" aria-live="polite">
-              <span class="state-spinner" aria-hidden="true"></span>
-              <span>Đang tải tiến độ các lớp...</span>
-            </div>
+      <!-- Bộ lọc lớp & trạng thái cờ G1 -->
+      <section class="sv-sheet mb-4" aria-label="Bộ lọc Bản đồ ngộ nhận">
+        <div class="sv-sheet-head">
+          <div>
+            <h2>G1. Bản đồ ngộ nhận theo chương</h2>
+            <p class="sv-hint">Mỗi đáp án sai của sinh viên được gắn với một hiểu lầm cụ thể (VD: đảo P(A|B) với P(B|A), hiểu sai p-value, nhầm độc lập với xung khắc) để gợi ý mô phỏng dạy lại.</p>
           </div>
+          <div class="flex wrap gap-2 items-center">
+            <label class="form-label m-0 text-sm" for="g1-class-filter">Lớp phụ trách:</label>
+            <select id="g1-class-filter" class="form-control filter-select-auto">
+              <option value="all">Tất cả lớp phụ trách</option>
+            </select>
+            <a href="./teacher-exercise-build.html" class="btn btn-soft btn-sm">Gắn ngộ nhận cho câu hỏi</a>
+          </div>
+        </div>
+        <div id="g1-flag-notice" hidden></div>
+      </section>
+
+      <!-- Heatmap Ngộ nhận x 8 Chương -->
+      <section class="sv-sheet mb-4" id="g1-main-section" aria-labelledby="g1-heat-title">
+        <div class="sv-sheet-head">
+          <div>
+            <h2 id="g1-heat-title">Heatmap Ngộ nhận × 8 Chương</h2>
+            <p class="sv-hint">Biểu đồ dùng cả <strong>ký hiệu + họa tiết + số lượt</strong> (không chỉ phân biệt bằng màu). Bấm vào bất kỳ ngộ nhận nào để xem chẩn đoán và mở mô phỏng dạy lại.</p>
+          </div>
+          <div class="flex wrap gap-2 text-xs">
+            <span class="badge badge-muted font-mono">— : 0 lượt</span>
+            <span class="badge misc-lvl-1 font-mono">· Thấp</span>
+            <span class="badge misc-lvl-2 font-mono">▲ Trung bình</span>
+            <span class="badge misc-lvl-3 font-mono">■ Cao</span>
+          </div>
+        </div>
+
+        <div id="g1-heatmap-wrap" class="table-wrap">
+          <div class="state-box is-loading is-compact" role="status">
+            <span class="state-spinner" aria-hidden="true"></span>
+            <span>Đang dựng bản đồ ngộ nhận...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chi tiết ngộ nhận & Mô phỏng dạy lại trực tiếp -->
+      <section class="sv-sheet mb-4" id="g1-reteach-section" aria-labelledby="g1-reteach-title">
+        <div class="sv-sheet-head">
+          <div>
+            <h2 id="g1-reteach-title">Chẩn đoán &amp; Mô phỏng gợi ý để dạy lại trên lớp</h2>
+            <p class="sv-hint" id="g1-reteach-sub">Chọn một ngộ nhận ở bảng trên để mở mô phỏng tương tác tương ứng.</p>
+          </div>
+          <a id="g1-full-tool-link" href="../../student-distribution-explorer.html" class="btn btn-secondary btn-sm">Mở công cụ toàn màn hình →</a>
+        </div>
+        <div class="sv-cols" id="g1-reteach-body"></div>
+      </section>
+
+      <!-- Phân tích tiến độ & Thống kê mô tả lớp -->
+      <div class="sv-cols">
+        <section class="sv-sheet" aria-labelledby="class-bars-title">
+          <h2 id="class-bars-title">Tiến độ hoàn thành thực tế theo lớp</h2>
+          <p class="sv-hint">Tính trực tiếp từ số chương hoàn thành của sinh viên thuộc lớp bạn phụ trách.</p>
+          <div id="class-bars" class="flex-col gap-3 mt-3"></div>
         </section>
-        <section class="card" aria-labelledby="class-stats-title">
-          <h2 class="card-title mb-3" id="class-stats-title">Thống kê điểm trung bình mẫu</h2>
-          <div id="class-stats">
-            <div class="state-box is-loading is-compact" role="status" aria-live="polite">
-              <span class="state-spinner" aria-hidden="true"></span>
-              <span>Đang tính thống kê...</span>
-            </div>
-          </div>
+
+        <section class="sv-sheet" aria-labelledby="class-stats-title">
+          <h2 id="class-stats-title">Thống kê mô tả điểm lớp phụ trách</h2>
+          <p class="sv-hint">Tính bằng module chuẩn <code>calculator.js</code>.</p>
+          <div id="class-stats" class="mt-3"></div>
         </section>
       </div>
     </div>
   </div>
+
   <script type="module">
-    import { requireRole, ensureDB } from '../../js/api.js';
+    import {
+      ACTIONS, requirePermission, ensureDB, getAllStudentProgress, resolvePath,
+      filterClassesForLecturer, filterStudentsForLecturer, can
+    } from '../../js/api.js';
     import { renderAppShell, escapeHtml, stateBoxHtml, showToast } from '../../js/main.js';
     import { computeDescriptiveStats } from '../../js/modules/calculator.js';
+    import { renderDistributionSVG, studentTCDF, studentTQuantile, intervalProbability } from '../../js/modules/distribution.js';
+    import { MISCONCEPTIONS } from '../../js/modules/lens-content.js';
+    import { mountBayesLab } from '../../js/modules/lens-renderer.js';
+    import { buildMisconceptionHeatmap, heatmapCellLevel } from '../../js/modules/analytics-math.js';
 
-    const user = requireRole(['lecturer', 'admin']);
+    const user = requirePermission(ACTIONS.VIEW_CLASS_DATA);
     if (user) {
-      renderAppShell({ role: user.role, activeId: 'analysis', title: 'Phân tích năng lực lớp', subtitle: 'Báo cáo tổng hợp theo lớp và kết quả bài tập' });
-      const barsEl = document.getElementById('class-bars');
-      const statsEl = document.getElementById('class-stats');
-      try {
-        const db = await ensureDB();
-        const students = (db.users || []).filter((u) => u.role === 'student');
-        const scores = students.map((s) => s.assignmentScore || 0);
-        const st = scores.length ? computeDescriptiveStats(scores) : null;
-        const classes = db.classes || [];
+      renderAppShell({
+        role: user.role,
+        activeId: 'analysis',
+        title: 'Bản đồ ngộ nhận (G1)',
+        subtitle: 'Phát hiện hiểu lầm phổ biến theo chương và gợi ý mô phỏng dạy lại'
+      });
 
-        barsEl.innerHTML = classes.length
-          ? classes.map((c, idx) => {
-            const pct = idx === 0 ? 78 : 65;
+      const classSel = document.getElementById('g1-class-filter');
+      const heatWrap = document.getElementById('g1-heatmap-wrap');
+      const reteachBody = document.getElementById('g1-reteach-body');
+      const flagNotice = document.getElementById('g1-flag-notice');
+      const mainSec = document.getElementById('g1-main-section');
+      const reteachSec = document.getElementById('g1-reteach-section');
+
+      let db = null;
+      let ownedClasses = [];
+      let ownedStudents = [];
+      let selectedMiscId = null;
+
+      function mountReteachSimulation(container, sim) {
+        if (!sim) {
+          container.innerHTML = stateBoxHtml('empty', 'Không có mô phỏng gợi ý cho mục này.');
+          return;
+        }
+        if (sim.simType === 'bayes') {
+          container.innerHTML = `<div class="sim-box"><h3 class="mb-2">${escapeHtml(sim.title)}</h3><div id="g1-bayes-host"></div></div>`;
+          mountBayesLab(container.querySelector('#g1-bayes-host'), sim.defaultParams);
+          return;
+        }
+
+        if (sim.simType === 'venn-independence') {
+          const pA0 = sim.defaultParams?.pA ?? 0.4;
+          const pB0 = sim.defaultParams?.pB ?? 0.5;
+          container.innerHTML = `
+            <div class="sim-box">
+              <h3 class="mb-1">${escapeHtml(sim.title)}</h3>
+              <p class="text-xs text-muted mb-2">${escapeHtml(sim.summary)}</p>
+              <div class="grid grid-2 gap-sm mb-2">
+                <div>
+                  <label class="form-label text-xs" for="sim-pa">P(A) = <strong id="sim-pa-out">${pA0.toFixed(2)}</strong></label>
+                  <input id="sim-pa" type="range" min="0.1" max="0.8" step="0.05" value="${pA0}" class="slider" />
+                </div>
+                <div>
+                  <label class="form-label text-xs" for="sim-pb">P(B) = <strong id="sim-pb-out">${pB0.toFixed(2)}</strong></label>
+                  <input id="sim-pb" type="range" min="0.1" max="0.8" step="0.05" value="${pB0}" class="slider" />
+                </div>
+              </div>
+              <div id="sim-venn-out"></div>
+            </div>`;
+          const drawVenn = () => {
+            const pA = parseFloat(container.querySelector('#sim-pa').value);
+            const pB = parseFloat(container.querySelector('#sim-pb').value);
+            container.querySelector('#sim-pa-out').textContent = pA.toFixed(2);
+            container.querySelector('#sim-pb-out').textContent = pB.toFixed(2);
+            const pIndep = pA * pB;
+            const pUnionIndep = pA + pB - pIndep;
+            const possibleExclusive = pA + pB <= 1.0001;
+            container.querySelector('#sim-venn-out').innerHTML = `
+              <table class="data-table font-mono text-sm">
+                <thead><tr><th>Trường hợp</th><th>P(A ∩ B)</th><th>P(B | A)</th><th>P(A ∪ B)</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Độc lập</strong></td>
+                    <td>${pIndep.toFixed(3)}</td>
+                    <td>${pB.toFixed(3)} (= P(B))</td>
+                    <td>${pUnionIndep.toFixed(3)}</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Xung khắc</strong></td>
+                    <td>0.000</td>
+                    <td>0.000 (≠ P(B))</td>
+                    <td>${possibleExclusive ? (pA + pB).toFixed(3) : 'Không thể (>1)'}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="text-xs text-muted mt-2 mb-0">Khi hai biến cố xung khắc (P(A)&gt;0, P(B)&gt;0), biết A xảy ra lập tức đẩy P(B|A) về 0 — tức là chúng <strong>phụ thuộc chặt</strong>, KHÔNG độc lập!</p>`;
+          };
+          container.querySelector('#sim-pa').addEventListener('input', drawVenn);
+          container.querySelector('#sim-pb').addEventListener('input', drawVenn);
+          drawVenn();
+          return;
+        }
+
+        if (sim.simType === 't-vs-z') {
+          const df0 = sim.defaultParams?.df ?? 6;
+          container.innerHTML = `
+            <div class="sim-box">
+              <h3 class="mb-1">${escapeHtml(sim.title)}</h3>
+              <p class="text-xs text-muted mb-2">${escapeHtml(sim.summary)}</p>
+              <label class="form-label text-xs" for="sim-df">Bậc tự do df = n − 1: <strong id="sim-df-out">${df0}</strong></label>
+              <input id="sim-df" type="range" min="2" max="40" step="1" value="${df0}" class="slider mb-2" />
+              <div id="sim-tz-chart"></div>
+              <div id="sim-tz-readout" class="font-mono text-xs mt-2"></div>
+            </div>`;
+          const drawTZ = () => {
+            const df = Number(container.querySelector('#sim-df').value);
+            container.querySelector('#sim-df-out').textContent = df;
+            const tCrit = studentTQuantile(0.975, df);
+            renderDistributionSVG(container.querySelector('#sim-tz-chart'), {
+              type: 't',
+              params: { df },
+              compare: { type: 'normal', params: { mu: 0, sigma: 1 } },
+              domain: [-4.5, 4.5],
+              yMax: 0.44,
+              shadeRanges: [[-Infinity, -tCrit], [tCrit, Infinity]],
+              showMeanLabel: false
+            });
+            container.querySelector('#sim-tz-readout').textContent =
+              `Đường liền: Student t(df=${df}) có t* = ±${tCrit.toFixed(3)} · Đường nét đứt: Chuẩn Z có z* = ±1.960 (chênh +${(((tCrit / 1.96) - 1) * 100).toFixed(1)}% độ rộng CI).`;
+          };
+          container.querySelector('#sim-df').addEventListener('input', drawTZ);
+          drawTZ();
+          return;
+        }
+
+        if (sim.simType === 'pvalue') {
+          const t0 = sim.defaultParams?.statVal ?? -2.35;
+          const df = sim.defaultParams?.df ?? 15;
+          container.innerHTML = `
+            <div class="sim-box">
+              <h3 class="mb-1">${escapeHtml(sim.title)}</h3>
+              <p class="text-xs text-muted mb-2">${escapeHtml(sim.summary)}</p>
+              <label class="form-label text-xs" for="sim-tstat">Thống kê t của mẫu (df=${df}): <strong id="sim-tstat-out">${t0.toFixed(2)}</strong></label>
+              <input id="sim-tstat" type="range" min="-4" max="4" step="0.05" value="${t0}" class="slider mb-2" />
+              <div id="sim-pval-chart"></div>
+              <div id="sim-pval-readout" class="text-sm mt-2"></div>
+            </div>`;
+          const drawPval = () => {
+            const tVal = parseFloat(container.querySelector('#sim-tstat').value);
+            container.querySelector('#sim-tstat-out').textContent = tVal.toFixed(2);
+            const cdf = studentTCDF(tVal, df);
+            const pTwo = 2 * Math.min(cdf, 1 - cdf);
+            const absT = Math.abs(tVal);
+            renderDistributionSVG(container.querySelector('#sim-pval-chart'), {
+              type: 't',
+              params: { df },
+              domain: [-4.5, 4.5],
+              yMax: 0.44,
+              shadeRanges: [[-Infinity, -absT], [absT, Infinity]],
+              markers: [{ x: tVal, label: `t = ${tVal.toFixed(2)}` }]
+            });
+            container.querySelector('#sim-pval-readout').innerHTML = `
+              <strong class="font-mono">p-value (2 phía) = ${pTwo < 0.0001 ? '< 0.0001' : pTwo.toFixed(4)}</strong> —
+              ${pTwo <= 0.05
+                ? '<span class="badge badge-danger">p ≤ 0.05 → Bác bỏ H₀</span>'
+                : '<span class="badge badge-muted">p > 0.05 → Chưa đủ bằng chứng bác bỏ H₀ (không chứng minh H₀ đúng)</span>'}`;
+          };
+          container.querySelector('#sim-tstat').addEventListener('input', drawPval);
+          drawPval();
+          return;
+        }
+
+        // Mặc định: Normal / CLT
+        const mu0 = sim.defaultParams?.mu ?? 7.0;
+        const sig0 = sim.defaultParams?.sigma ?? 1.5;
+        const n0 = sim.defaultParams?.n ?? 25;
+        const isClt = sim.simType === 'clt';
+        container.innerHTML = `
+          <div class="sim-box">
+            <h3 class="mb-1">${escapeHtml(sim.title)}</h3>
+            <p class="text-xs text-muted mb-2">${escapeHtml(sim.summary)}</p>
+            ${isClt
+              ? `<label class="form-label text-xs" for="sim-n">Cỡ mẫu n = <strong id="sim-n-out">${n0}</strong> (σ tổng thể cố định = ${sig0})</label>
+                 <input id="sim-n" type="range" min="1" max="64" step="1" value="${n0}" class="slider mb-2" />`
+              : `<label class="form-label text-xs" for="sim-sig">Độ lệch chuẩn σ = <strong id="sim-sig-out">${sig0}</strong></label>
+                 <input id="sim-sig" type="range" min="0.5" max="4" step="0.1" value="${sig0}" class="slider mb-2" />`}
+            <div id="sim-norm-chart"></div>
+            <div id="sim-norm-readout" class="font-mono text-xs mt-2"></div>
+          </div>`;
+        const drawNorm = () => {
+          if (isClt) {
+            const n = Number(container.querySelector('#sim-n').value);
+            container.querySelector('#sim-n-out').textContent = n;
+            const se = sig0 / Math.sqrt(n);
+            renderDistributionSVG(container.querySelector('#sim-norm-chart'), {
+              type: 'normal',
+              params: { mu: mu0, sigma: se },
+              compare: { type: 'normal', params: { mu: mu0, sigma: sig0 } },
+              domain: [mu0 - 4 * sig0, mu0 + 4 * sig0],
+              shadeRange: [mu0 - se, mu0 + se]
+            });
+            container.querySelector('#sim-norm-readout').textContent =
+              `Đường nét đứt: dữ liệu gốc σ = ${sig0.toFixed(2)} · Đường liền: trung bình mẫu x̄ có SE = σ/√${n} = ${se.toFixed(3)}.`;
+          } else {
+            const s = parseFloat(container.querySelector('#sim-sig').value);
+            container.querySelector('#sim-sig-out').textContent = s.toFixed(1);
+            const a = sim.defaultParams?.a ?? (mu0 - s);
+            const b = sim.defaultParams?.b ?? (mu0 + s);
+            const p = intervalProbability('normal', { mu: mu0, sigma: s }, a, b);
+            renderDistributionSVG(container.querySelector('#sim-norm-chart'), {
+              type: 'normal',
+              params: { mu: mu0, sigma: s },
+              domain: [mu0 - 4 * Math.max(sig0, s), mu0 + 4 * Math.max(sig0, s)],
+              shadeRange: [a, b]
+            });
+            container.querySelector('#sim-norm-readout').textContent =
+              `P(${a} ≤ X ≤ ${b}) theo mô hình chuẩn N(${mu0}, ${s.toFixed(1)}²) = ${(p * 100).toFixed(2)}%.`;
+          }
+        };
+        const ctrl = container.querySelector(isClt ? '#sim-n' : '#sim-sig');
+        ctrl.addEventListener('input', drawNorm);
+        drawNorm();
+      }
+
+      function renderReteachPanel(row) {
+        if (!row) {
+          document.getElementById('g1-reteach-sub').textContent = 'Chưa có ngộ nhận nào để hiển thị mô phỏng dạy lại.';
+          reteachBody.innerHTML = stateBoxHtml('empty', 'Khi sinh viên làm bài tập/quiz và chọn đáp án sai, hệ thống sẽ tự động tổng hợp ngộ nhận tại đây.');
+          return;
+        }
+        document.getElementById('g1-reteach-sub').textContent = `Đang xem: ${row.label} (${row.total} lượt, chiếm ${row.sharePct}% tổng số lỗi lớp).`;
+        document.getElementById('g1-full-tool-link').href = resolvePath(row.reteachSim?.toolHref || 'student-distribution-explorer.html');
+
+        reteachBody.innerHTML = `
+          <div>
+            <div class="mb-2">
+              <span class="badge badge-danger">${escapeHtml(row.errorType)}</span>
+              <span class="badge badge-primary font-mono">CH0${Number(row.primaryChapterId)}</span>
+              <span class="badge badge-muted font-mono">${row.total} lượt (${row.sharePct}%)</span>
+            </div>
+            <h3 class="mb-2">${escapeHtml(row.label)}</h3>
+            <div class="notebook-callout warning mb-3">
+              <strong>Bản chất hiểu lầm:</strong> ${escapeHtml(row.diagnosis)}
+            </div>
+            <h4 class="mb-1">Gợi ý các bước giảng lại trên lớp</h4>
+            <ol class="text-sm mb-3">
+              ${row.hints.map((h) => `<li class="mb-1">${escapeHtml(h)}</li>`).join('')}
+            </ol>
+            <h4 class="mb-1">Sinh viên mắc ngộ nhận này (${row.affectedStudents.length} SV)</h4>
+            <div class="flex wrap gap-1">
+              ${row.affectedStudents.map((sv) => `<span class="badge badge-muted">${escapeHtml(sv.name)} (${escapeHtml(sv.code)} · ${escapeHtml(sv.className)}) ×${sv.count}</span>`).join('')}
+            </div>
+          </div>
+          <div id="g1-sim-mount"></div>
+        `;
+        mountReteachSimulation(document.getElementById('g1-sim-mount'), row.reteachSim);
+      }
+
+      function renderAll() {
+        if (!db) return;
+        const selectedCls = classSel.value;
+
+        // Kiểm tra công tắc tính năng G1 (A5)
+        if (selectedCls !== 'all' && !can(user, ACTIONS.USE_TEACHER_G1, { classId: selectedCls, db })) {
+          flagNotice.hidden = false;
+          flagNotice.innerHTML = `<div class="notebook-callout warning mt-2 mb-0"><strong>Tính năng G1 (Bản đồ ngộ nhận) đang tắt cho lớp ${escapeHtml(selectedCls)}.</strong> Quản trị viên có thể bật lại tại mục Công tắc tính năng (A5).</div>`;
+          mainSec.hidden = true;
+          reteachSec.hidden = true;
+          return;
+        }
+        flagNotice.hidden = true;
+        mainSec.hidden = false;
+        reteachSec.hidden = false;
+
+        const students = selectedCls === 'all'
+          ? ownedStudents
+          : ownedStudents.filter((s) => s.className === selectedCls);
+        const progressMap = getAllStudentProgress();
+        const matrix = buildMisconceptionHeatmap({
+          students,
+          progressMap,
+          chapters: db.chapters || [],
+          misconceptions: MISCONCEPTIONS
+        });
+
+        if (!matrix.rows.length) {
+          heatWrap.innerHTML = stateBoxHtml('empty', ownedClasses.length
+            ? 'Chưa ghi nhận ngộ nhận nào trong bộ lọc lớp hiện tại.'
+            : 'Bạn chưa được phân công lớp học nào.');
+          renderReteachPanel(null);
+        } else {
+          if (!selectedMiscId || !matrix.rows.some((r) => r.id === selectedMiscId)) {
+            selectedMiscId = matrix.rows[0].id;
+          }
+          heatWrap.innerHTML = `
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="min-width:240px;">Hiểu lầm / Ngộ nhận</th>
+                  ${matrix.chapterIds.map((cid) => `<th class="text-center font-mono">CH0${cid}</th>`).join('')}
+                  <th class="text-center">Tổng</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${matrix.rows.map((row) => `
+                  <tr>
+                    <td>
+                      <button type="button" class="misc-row-btn" data-misc="${escapeHtml(row.id)}">
+                        <strong>${escapeHtml(row.label)}</strong>
+                        <div class="text-xs text-muted">${escapeHtml(row.errorType)} • ${row.affectedStudents.length} SV</div>
+                      </button>
+                    </td>
+                    ${matrix.chapterIds.map((cid) => {
+                      const cnt = row.chapterCounts[cid] || 0;
+                      const lv = heatmapCellLevel(cnt, matrix.maxCell);
+                      const selCls = row.id === selectedMiscId && cnt > 0 ? ' is-selected' : '';
+                      return `
+                        <td class="text-center">
+                          <button type="button" class="misc-cell-btn misc-lvl-${lv.level}${selCls}" data-misc="${escapeHtml(row.id)}" title="${escapeHtml(row.label)} — Chương ${cid}: ${cnt} lượt (${lv.label})">
+                            <span>${lv.symbol}</span>
+                            <span>${cnt}</span>
+                          </button>
+                        </td>`;
+                    }).join('')}
+                    <td class="text-center font-mono"><strong>${row.total}</strong><div class="text-xs text-muted">${row.sharePct}%</div></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+
+          heatWrap.querySelectorAll('[data-misc]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              selectedMiscId = btn.dataset.misc;
+              const targetRow = matrix.rows.find((r) => r.id === selectedMiscId);
+              renderAll();
+              if (targetRow) document.getElementById('g1-reteach-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+          });
+
+          renderReteachPanel(matrix.rows.find((r) => r.id === selectedMiscId) || matrix.rows[0]);
+        }
+
+        // Phần 2: Tiến độ hoàn thành & Thống kê mô tả thực tế
+        const totalChapters = Math.max(1, (db.chapters || []).length);
+        const visibleClasses = selectedCls === 'all' ? ownedClasses : ownedClasses.filter((c) => c.id === selectedCls);
+        document.getElementById('class-bars').innerHTML = visibleClasses.length
+          ? visibleClasses.map((c) => {
+            const list = ownedStudents.filter((s) => s.className === c.id);
+            const avgCompleted = list.length
+              ? list.reduce((sum, s) => sum + ((progressMap[s.id]?.completedChapters || []).length / totalChapters), 0) / list.length
+              : 0;
+            const pct = Math.round(avgCompleted * 100);
             return `
               <div>
                 <div class="flex justify-between text-sm mb-1">
-                  <strong>${escapeHtml(c.name)}</strong><span class="font-mono">${pct}%</span>
+                  <strong>${escapeHtml(c.name)} <span class="text-muted">(${list.length} SV)</span></strong>
+                  <span class="font-mono">${pct}% hoàn thành</span>
                 </div>
                 <progress class="progress-native" max="100" value="${pct}">${pct}%</progress>
-              </div>
-            `;
+              </div>`;
           }).join('')
-          : stateBoxHtml('empty', 'Chưa có lớp học nào được cấu hình.');
+          : stateBoxHtml('empty', 'Bạn chưa được phân công lớp học nào.');
 
-        statsEl.innerHTML = st ? `
-          <div class="grid grid-2 gap-md">
-            <div class="kpi-card"><span class="kpi-label">Điểm TB bài tập</span><span class="kpi-value">${st.mean.toFixed(2)}</span></div>
-            <div class="kpi-card"><span class="kpi-label">Độ lệch chuẩn</span><span class="kpi-value">${st.sampleSD.toFixed(2)}</span></div>
-          </div>
-        ` : stateBoxHtml('empty', 'Chưa có dữ liệu điểm.');
-      } catch {
-        barsEl.innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu lớp.');
-        statsEl.innerHTML = stateBoxHtml('error', 'Không tính được thống kê điểm.');
-        showToast('Lỗi tải phân tích năng lực lớp.', 'danger');
+        const assignScores = students.map((s) => s.assignmentScore).filter((v) => typeof v === 'number');
+        const quizScores = students.map((s) => s.quizScore).filter((v) => typeof v === 'number');
+        const stAssign = assignScores.length ? computeDescriptiveStats(assignScores) : null;
+        const stQuiz = quizScores.length ? computeDescriptiveStats(quizScores) : null;
+        document.getElementById('class-stats').innerHTML = stAssign || stQuiz ? `
+          <dl class="facts">
+            <div><dt>Số sinh viên có điểm</dt><dd class="font-mono">${assignScores.length}</dd></div>
+            <div><dt>Điểm BT trung bình (x̄)</dt><dd class="font-mono">${stAssign ? stAssign.mean.toFixed(2) : '—'}</dd></div>
+            <div><dt>Độ lệch chuẩn BT (s)</dt><dd class="font-mono">${stAssign ? stAssign.sampleSD.toFixed(2) : '—'}</dd></div>
+            <div><dt>Điểm Quiz TB (x̄)</dt><dd class="font-mono">${stQuiz ? stQuiz.mean.toFixed(2) : '—'}</dd></div>
+            <div><dt>Trung vị Quiz</dt><dd class="font-mono">${stQuiz ? stQuiz.median.toFixed(2) : '—'}</dd></div>
+            <div><dt>Độ lệch chuẩn Quiz (s)</dt><dd class="font-mono">${stQuiz ? stQuiz.sampleSD.toFixed(2) : '—'}</dd></div>
+          </dl>` : stateBoxHtml('empty', 'Chưa có dữ liệu điểm trong lớp đã chọn.');
       }
+
+      try {
+        db = await ensureDB();
+        ownedClasses = filterClassesForLecturer(user, db);
+        ownedStudents = filterStudentsForLecturer(user, db);
+        ownedClasses.forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = c.name;
+          classSel.appendChild(opt);
+        });
+        renderAll();
+      } catch {
+        heatWrap.innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu Bản đồ ngộ nhận. Vui lòng thử lại.');
+        showToast('Lỗi tải Bản đồ ngộ nhận.', 'danger');
+      }
+
+      classSel.addEventListener('change', () => { selectedMiscId = null; renderAll(); });
     }
   </script>
 </body>

@@ -4,16 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Xây bộ dữ liệu mẫu — StatLens</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/student.css" />
 </head>
 <body>
   <div id="app-shell">
     <div id="page-content">
-      <div class="grid grid-2">
-        <section class="card" aria-labelledby="ds-form-title">
-          <h2 class="card-title mb-3" id="ds-form-title">Tạo bộ dữ liệu mẫu mới</h2>
-          <form id="ds-form">
+      <div class="sv-cols">
+        <section class="sv-sheet" aria-labelledby="ds-form-title">
+          <h2 id="ds-form-title">Tạo bộ dữ liệu mẫu mới</h2>
+          <p class="sv-hint">Dữ liệu sau khi lưu sẽ xuất hiện ngay trong Máy tính thống kê &amp; Kiểm định giả thuyết.</p>
+          <form id="ds-form" class="mt-3">
             <div class="form-group">
               <label class="form-label" for="ds-name">Tên bộ dữ liệu</label>
               <input id="ds-name" class="form-control" required placeholder="VD: Thời gian tự học của SV lớp 23CT1" />
@@ -23,16 +29,16 @@
               <input id="ds-desc" class="form-control" required placeholder="VD: Khảo sát 12 sinh viên về số giờ tự học/tuần" />
             </div>
             <div class="form-group">
-              <label class="form-label" for="ds-vals">Dãy số liệu (cách nhau bởi dấu phẩy)</label>
+              <label class="form-label" for="ds-vals">Dãy số liệu (cách nhau bởi dấu phẩy hoặc khoảng trắng)</label>
               <textarea id="ds-vals" class="form-control font-mono" rows="3" required>10, 12, 8, 15, 11, 9, 14, 13, 10, 12</textarea>
             </div>
             <button type="submit" class="btn btn-primary">Lưu bộ dữ liệu</button>
           </form>
         </section>
 
-        <section class="card" aria-labelledby="ds-list-title">
-          <h2 class="card-title mb-3" id="ds-list-title">Danh sách bộ dữ liệu hiện có</h2>
-          <div id="ds-list" class="flex-col gap-2">
+        <section class="sv-sheet" aria-labelledby="ds-list-title">
+          <h2 id="ds-list-title">Danh sách bộ dữ liệu hiện có</h2>
+          <div id="ds-list" class="flex-col gap-2 mt-3">
             <div class="state-box is-loading is-compact" role="status" aria-live="polite">
               <span class="state-spinner" aria-hidden="true"></span>
               <span>Đang tải bộ dữ liệu mẫu...</span>
@@ -44,22 +50,28 @@
   </div>
 
   <script type="module">
-    import { requireRole, ensureDB, saveDBSync } from '../../js/api.js';
+    import { ACTIONS, requirePermission, ensureDB, getDBSync, createLecturerDataset } from '../../js/api.js';
     import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from '../../js/main.js';
     import { parseDatasetInput } from '../../js/modules/calculator.js';
 
-    const user = requireRole(['lecturer', 'admin']);
+    const user = requirePermission(ACTIONS.WRITE_DATASETS);
     if (user) {
-      renderAppShell({ role: user.role, activeId: 'dataset', title: 'Quản lý bộ dữ liệu mẫu', subtitle: 'Dữ liệu này sẽ xuất hiện trong Máy tính thống kê của Sinh viên' });
+      renderAppShell({
+        role: user.role,
+        activeId: 'dataset',
+        title: 'Bộ dữ liệu mẫu',
+        subtitle: 'Quản lý tập số liệu dùng cho giảng dạy và thực hành'
+      });
       const listEl = document.getElementById('ds-list');
       let db = null;
 
       function renderList() {
+        db = getDBSync() || db;
         const items = db?.datasets || [];
         listEl.innerHTML = items.length
           ? items.map((d) => `
             <div class="notebook-callout">
-              <div class="fw-bold">${escapeHtml(d.name)} <span class="badge badge-muted">n=${d.values.length}</span></div>
+              <div class="fw-bold">${escapeHtml(d.name)} <span class="badge badge-muted font-mono">n=${d.values.length}</span></div>
               <div class="text-sm text-muted">${escapeHtml(d.description)}</div>
               <div class="font-mono text-xs mt-1">[${escapeHtml(d.values.slice(0, 8).join(', '))}${d.values.length > 8 ? ', ...' : ''}]</div>
             </div>
@@ -80,17 +92,18 @@
         if (!db) return;
         const parsed = parseDatasetInput(document.getElementById('ds-vals').value);
         if (parsed.error) return showToast(parsed.error, 'danger');
-        db.datasets.unshift({
-          id: 'ds-' + Date.now(),
-          name: document.getElementById('ds-name').value.trim(),
-          description: document.getElementById('ds-desc').value.trim(),
-          unit: 'đơn vị',
-          values: parsed.values
-        });
-        saveDBSync(db);
-        e.target.reset();
-        renderList();
-        showToast('Đã thêm bộ dữ liệu mới vào hệ thống!', 'success');
+        try {
+          createLecturerDataset({
+            name: document.getElementById('ds-name').value.trim(),
+            description: document.getElementById('ds-desc').value.trim(),
+            values: parsed.values
+          }, user);
+          e.target.reset();
+          renderList();
+          showToast('Đã thêm bộ dữ liệu mới vào hệ thống!', 'success');
+        } catch (err) {
+          showToast(err.message || 'Không có quyền tạo bộ dữ liệu.', 'danger');
+        }
       });
     }
   </script>

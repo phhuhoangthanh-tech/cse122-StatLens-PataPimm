@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sân thử phân quyền (A4) — StatLens</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/student.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content">
+      <div class="grid grid-3 mb-4">
+        <section class="sv-sheet" aria-labelledby="a4-form-title">
+          <h2 id="a4-form-title">A4. Sân thử phân quyền RBAC</h2>
+          <p class="sv-hint">Chọn vai trò, thao tác và ngữ cảnh tài nguyên — gọi trực tiếp hàm <code>explainPermission(user, action, resource)</code> từ <code>js/permissions.js</code> để kiểm chứng quy tắc được phép hay bị chặn và lý do.</p>
+
+          <form id="a4-form" class="mt-3">
+            <div class="form-group">
+              <label class="form-label" for="a4-actor">Tài khoản / Vai trò thử nghiệm</label>
+              <select id="a4-actor" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="a4-action">Hành động cần kiểm tra</label>
+              <select id="a4-action" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="a4-class">Ngữ cảnh lớp (khi kiểm tra thao tác theo lớp)</label>
+              <select id="a4-class" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" id="a4-locked" /> Mô phỏng tài khoản bị tạm khóa (locked)
+              </label>
+            </div>
+            <div class="form-group">
+              <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" id="a4-readonly" /> Mô phỏng chế độ chỉ đọc A1 (Xem với tư cách)
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary w-full">Kiểm tra quyền ngay</button>
+          </form>
+        </section>
+
+        <section class="sv-sheet col-span-2" aria-labelledby="a4-res-title">
+          <h2 id="a4-res-title">Kết quả đánh giá từ <code>permissions.js</code></h2>
+          <div id="a4-verdict-box" class="mt-3" aria-live="polite"></div>
+
+          <h3 class="mt-4 mb-2">Ma trận đối chiếu nhanh 3 vai trò (quyền chính)</h3>
+          <p class="sv-hint">Hiển thị đồng thời ký hiệu (<code>✓</code> / <code>✕</code>) và nhãn chữ (không chỉ dùng màu).</p>
+          <div class="table-wrap mt-2" id="a4-matrix-wrap"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { ACTIONS, requirePermission, ensureDB } from '../../js/api.js';
+    import { ACTION_CATALOG, explainPermission, can } from '../../js/permissions.js';
+    import { renderAppShell, escapeHtml } from '../../js/main.js';
+
+    const user = requirePermission(ACTIONS.USE_RBAC_SANDBOX);
+    if (user) {
+      renderAppShell({
+        role: 'admin',
+        activeId: 'rbac',
+        title: 'Sân thử phân quyền (A4)',
+        subtitle: 'Kiểm thử trực tiếp hàm can(user, action, resource) và giải thích quy tắc RBAC'
+      });
+
+      const db = await ensureDB();
+      const actorSel = document.getElementById('a4-actor');
+      const actionSel = document.getElementById('a4-action');
+      const classSel = document.getElementById('a4-class');
+
+      const sampleActors = [
+        db.users.find((u) => u.id === 'ad-01') || { id: 'ad-01', role: 'admin', name: 'Quản trị viên', status: 'active' },
+        db.users.find((u) => u.id === 'gv-01') || { id: 'gv-01', role: 'lecturer', code: 'GV001', name: 'GV001', status: 'active' },
+        db.users.find((u) => u.id === 'gv-02') || { id: 'gv-02', role: 'lecturer', code: 'GV002', name: 'GV002', status: 'active' },
+        db.users.find((u) => u.id === 'sv-01') || { id: 'sv-01', role: 'student', code: '23110123', className: '23CT1', name: 'SV 23CT1', status: 'active' },
+        { id: 'guest', role: 'guest', name: 'Khách chưa đăng nhập', status: 'active' }
+      ];
+
+      actorSel.innerHTML = sampleActors.map((a, idx) =>
+        `<option value="${idx}">${escapeHtml(a.name)} [${escapeHtml(a.role)}${a.code ? ' · ' + escapeHtml(a.code) : ''}]</option>`
+      ).join('');
+
+      actionSel.innerHTML = ACTION_CATALOG.map((item) =>
+        `<option value="${escapeHtml(item.action)}">[${escapeHtml(item.group)}] ${escapeHtml(item.label)} (${escapeHtml(item.action)})</option>`
+      ).join('');
+
+      classSel.innerHTML = '<option value="">-- Không chỉ định lớp cụ thể --</option>' +
+        (db.classes || []).map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.id)} (GV: ${escapeHtml(c.lecturerId || 'trống')})</option>`).join('');
+
+      function evaluate() {
+        const baseActor = sampleActors[Number(actorSel.value)] || sampleActors[0];
+        const testUser = {
+          ...baseActor,
+          status: document.getElementById('a4-locked').checked ? 'locked' : 'active',
+          _readOnly: document.getElementById('a4-readonly').checked
+        };
+        const action = actionSel.value;
+        const classId = classSel.value;
+        const resource = classId ? { classId, db } : { db };
+        const verdict = explainPermission(testUser, action, resource);
+
+        document.getElementById('a4-verdict-box').innerHTML = `
+          <div class="notebook-callout ${verdict.allowed ? 'success' : 'danger'}">
+            <div class="flex justify-between items-center wrap gap-2 mb-2">
+              <strong style="font-size:1.05rem;">${verdict.allowed ? '✓ ĐƯỢC PHÉP (ALLOW)' : '✕ BỊ TỪ CHỐI (DENY)'}</strong>
+              <span class="badge ${verdict.allowed ? 'badge-success' : 'badge-danger'} font-mono">${escapeHtml(verdict.ruleId)}</span>
+            </div>
+            <p class="mb-2">${escapeHtml(verdict.reason)}</p>
+            <div class="text-xs text-muted font-mono">
+              can({ role: "${escapeHtml(testUser.role)}", status: "${escapeHtml(testUser.status)}", readOnly: ${testUser._readOnly} }, "${escapeHtml(action)}", { classId: "${escapeHtml(classId || '')}" }) === ${verdict.allowed}
+            </div>
+          </div>`;
+      }
+
+      const keyActions = [
+        ACTIONS.VIEW_STUDENT_DASHBOARD,
+        ACTIONS.VIEW_STUDENT_TOOLS,
+        ACTIONS.VIEW_TEACHER_SPACE,
+        ACTIONS.WRITE_LESSON_CONTENT,
+        ACTIONS.WRITE_GRADING,
+        ACTIONS.VIEW_ADMIN_SPACE,
+        ACTIONS.MANAGE_USERS,
+        ACTIONS.MANAGE_CLASSES,
+        ACTIONS.MANAGE_DATA_DOCTOR,
+        ACTIONS.VIEW_AUDIT_LOGS
+      ];
+      const svSample = sampleActors.find((a) => a.role === 'student');
+      const gvSample = sampleActors.find((a) => a.id === 'gv-01');
+      const adSample = sampleActors.find((a) => a.role === 'admin');
+      const badge = (ok) => ok ? '<span class="badge badge-success">✓ Cho phép</span>' : '<span class="badge badge-danger">✕ Chặn</span>';
+
+      document.getElementById('a4-matrix-wrap').innerHTML = `
+        <table class="data-table">
+          <thead><tr><th>Hành động</th><th>Sinh viên</th><th>Giảng viên (GV001 · 23CT1)</th><th>Quản trị viên</th></tr></thead>
+          <tbody>
+            ${keyActions.map((act) => {
+              const meta = ACTION_CATALOG.find((x) => x.action === act);
+              return `
+                <tr>
+                  <td><strong>${escapeHtml(meta?.label || act)}</strong><div class="font-mono text-xs text-muted">${escapeHtml(act)}</div></td>
+                  <td>${badge(can(svSample, act, { classId: '23CT1', db }))}</td>
+                  <td>${badge(can(gvSample, act, { classId: '23CT1', db }))}</td>
+                  <td>${badge(can(adSample, act, { classId: '23CT1', db }))}</td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+
+      // Mặc định đặt thử trường hợp thú vị: Admin thử chấm điểm (WRITE_GRADING) -> Bị chặn
+      actionSel.value = ACTIONS.WRITE_GRADING;
+      evaluate();
+
+      document.getElementById('a4-form').addEventListener('submit', (e) => { e.preventDefault(); evaluate(); });
+      ['a4-actor', 'a4-action', 'a4-class', 'a4-locked', 'a4-readonly'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', evaluate);
+      });
+    }
+  </script>
+</body>
+</html>

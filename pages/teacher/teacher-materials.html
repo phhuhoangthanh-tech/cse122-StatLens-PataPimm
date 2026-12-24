@@ -4,8 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quản lý tài liệu theo chương — StatLens</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/student.css" />
 </head>
 <body>
   <div id="app-shell">
@@ -116,13 +121,13 @@
 
   <script type="module">
     import {
-      requireRole, ensureDB, resolvePath,
+      ACTIONS, requirePermission, ensureDB, getDBSync, resolvePath,
       addChapterMaterial, updateChapterMaterial, deleteChapterMaterial,
       moveChapterMaterial, updateChapterContent
     } from '../../js/api.js';
     import { renderAppShell, showToast, escapeHtml, sanitizeUrl, stateBoxHtml } from '../../js/main.js';
 
-    const user = requireRole(['lecturer', 'admin']);
+    const user = requirePermission(ACTIONS.WRITE_MATERIALS);
     if (user) {
       renderAppShell({
         role: user.role,
@@ -204,9 +209,14 @@
         const cid = Number(chapSel.value);
         const openAt = document.getElementById('sched-open').value;
         const dueAt = document.getElementById('sched-due').value;
-        updateChapterContent(cid, { openAt, dueAt }, actor);
-        showToast(`Đã lưu lịch mở / hạn nộp cho Chương ${cid}!`, 'success');
-        renderMaterials();
+        try {
+          updateChapterContent(cid, { openAt, dueAt }, actor, user);
+          db = getDBSync() || db;
+          showToast(`Đã lưu lịch mở / hạn nộp cho Chương ${cid}!`, 'success');
+          renderMaterials();
+        } catch (err) {
+          showToast(err.message || 'Không có quyền cập nhật lịch chương.', 'danger');
+        }
       });
 
       function resetForm() {
@@ -231,6 +241,7 @@
       };
 
       function renderMaterials() {
+        db = getDBSync() || db;
         if (!db) return;
         const selectedChap = filterChap.value;
         const selectedStatus = filterStatus.value;
@@ -311,8 +322,12 @@
 
         container.querySelectorAll('.mat-move').forEach((btn) => {
           btn.addEventListener('click', () => {
-            moveChapterMaterial(Number(btn.dataset.chap), btn.dataset.id, btn.dataset.dir);
-            renderMaterials();
+            try {
+              moveChapterMaterial(Number(btn.dataset.chap), btn.dataset.id, btn.dataset.dir, user);
+              renderMaterials();
+            } catch (err) {
+              showToast(err.message || 'Không có quyền sắp xếp tài liệu.', 'danger');
+            }
           });
         });
 
@@ -323,9 +338,13 @@
             const m = ch?.materials?.find((x) => x.id === btn.dataset.id);
             if (!m) return;
             const nextStatus = m.status === 'published' ? 'draft' : 'published';
-            updateChapterMaterial(cid, m.id, { status: nextStatus }, actor);
-            showToast(nextStatus === 'published' ? 'Đã xuất bản tài liệu cho sinh viên!' : 'Đã chuyển tài liệu về bản nháp.', 'success');
-            renderMaterials();
+            try {
+              updateChapterMaterial(cid, m.id, { status: nextStatus }, actor, user);
+              showToast(nextStatus === 'published' ? 'Đã xuất bản tài liệu cho sinh viên!' : 'Đã chuyển tài liệu về bản nháp.', 'success');
+              renderMaterials();
+            } catch (err) {
+              showToast(err.message || 'Không có quyền đổi trạng thái tài liệu.', 'danger');
+            }
           });
         });
 
@@ -355,9 +374,13 @@
         container.querySelectorAll('.mat-del').forEach((btn) => {
           btn.addEventListener('click', () => {
             if (!confirm('Xác nhận xóa tài liệu này khỏi chương?')) return;
-            deleteChapterMaterial(Number(btn.dataset.chap), btn.dataset.id, actor);
-            showToast('Đã xóa tài liệu.', 'info');
-            renderMaterials();
+            try {
+              deleteChapterMaterial(Number(btn.dataset.chap), btn.dataset.id, actor, user);
+              showToast('Đã xóa tài liệu.', 'info');
+              renderMaterials();
+            } catch (err) {
+              showToast(err.message || 'Không có quyền xóa tài liệu.', 'danger');
+            }
           });
         });
       }

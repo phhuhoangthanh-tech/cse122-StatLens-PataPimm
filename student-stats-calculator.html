@@ -75,13 +75,13 @@
   </div>
 
   <script type="module">
-    import { requireRole, ensureDB, resolvePath } from './js/api.js';
+    import { ACTIONS, requirePermission, ensureDB, resolvePath } from './js/api.js';
     import { renderAppShell, renderKatexIn, escapeHtml } from './js/main.js';
     import { parseDatasetInput, computeConfidenceInterval } from './js/modules/calculator.js';
     import { renderDotPlot } from './js/modules/plots.js';
     import { getMicroLesson } from './js/modules/curriculum/registry.js';
 
-    const user = requireRole(['student', 'lecturer', 'admin']);
+    const user = requirePermission(ACTIONS.VIEW_STUDENT_TOOLS);
     if (user) {
       renderAppShell({ role: user.role, activeId: 'calculator', title: 'Máy tính thống kê' });
       const db = await ensureDB();

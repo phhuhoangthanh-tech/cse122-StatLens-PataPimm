@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dự đoán rồi mô phỏng (G2) — StatLens</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/student.css" />
+  <style>
+    .bar-track { height: 22px; background: #E5E7EB; border-radius: 6px; overflow: hidden; position: relative; }
+    .bar-fill-pred { height: 100%; background: #0F766E; }
+    .bar-fill-sim { height: 100%; background: #1D4ED8; background-image: repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(255,255,255,0.22) 6px, rgba(255,255,255,0.22) 12px); }
+    .bar-fill-theory { height: 100%; background: #7A5AF8; background-image: repeating-linear-gradient(-45deg, transparent, transparent 5px, rgba(255,255,255,0.25) 5px, rgba(255,255,255,0.25) 10px); }
+    .live-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #0E9384; margin-right: 0.35rem; }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content">
+      <div class="grid grid-3 mb-4">
+        <!-- Cấu hình phiên G2 -->
+        <section class="sv-sheet" aria-labelledby="g2-cfg-title">
+          <h2 id="g2-cfg-title">G2. Dự đoán rồi mô phỏng</h2>
+          <p class="sv-hint">Giảng viên phát bài toán trực giác (Monty Hall / Ngày sinh trùng nhau), sinh viên đoán trước ở tab của mình (đồng bộ qua <code>BroadcastChannel</code>), sau đó chạy mô phỏng đối chiếu.</p>
+
+          <form id="g2-form" class="mt-3">
+            <div class="form-group">
+              <label class="form-label" for="g2-class">Lớp phụ trách</label>
+              <select id="g2-class" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="g2-scenario">Tình huống nghịch lý</label>
+              <select id="g2-scenario" class="form-control">
+                <option value="monty_hall">Monty Hall — Nên đổi hay giữ cửa?</option>
+                <option value="birthday">Nghịch lý ngày sinh trùng nhau (nhóm 23 người)</option>
+              </select>
+            </div>
+            <div class="form-group" id="g2-bday-n-group" hidden>
+              <label class="form-label" for="g2-bday-n">Cỡ nhóm sinh viên (n)</label>
+              <input id="g2-bday-n" type="number" min="5" max="80" value="23" class="form-control font-mono" />
+            </div>
+            <div class="grid grid-2 gap-sm">
+              <div class="form-group">
+                <label class="form-label" for="g2-trials">Số lần mô phỏng</label>
+                <input id="g2-trials" type="number" min="50" max="20000" value="1000" class="form-control font-mono" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="g2-seed">Seed ngẫu nhiên</label>
+                <input id="g2-seed" type="number" value="2026" class="form-control font-mono" />
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <button type="submit" class="btn btn-primary btn-sm">1. Mở &amp; Phát câu hỏi tới tab Sinh viên</button>
+              <button type="button" id="btn-sim-votes" class="btn btn-soft btn-sm">Thêm 8 phiếu đoán mẫu (Demo 1 tab)</button>
+              <button type="button" id="btn-run-sim" class="btn btn-secondary btn-sm">2. Chạy mô phỏng &amp; So sánh kết quả</button>
+            </div>
+          </form>
+          <div id="g2-flag-notice" class="mt-3" hidden></div>
+        </section>
+
+        <!-- Phân bố dự đoán & Kết quả mô phỏng -->
+        <section class="sv-sheet col-span-2" aria-labelledby="g2-live-title">
+          <div class="sv-sheet-head">
+            <div>
+              <h2 id="g2-live-title">Phân bố dự đoán của lớp vs Kết quả mô phỏng</h2>
+              <p class="sv-hint" id="g2-status-line">Chưa mở phiên. Bấm nút 1 để phát câu hỏi sang tab Sinh viên.</p>
+            </div>
+            <span class="badge badge-muted font-mono" id="g2-vote-badge">0 phiếu đoán</span>
+          </div>
+
+          <div id="g2-question-box" class="notebook-callout mb-3"></div>
+          <div id="g2-predictions-wrap" class="mb-4" aria-live="polite"></div>
+          <div id="g2-sim-wrap" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <section class="sv-sheet" aria-labelledby="g2-sync-title">
+        <h2 id="g2-sync-title">Cách thử đồng bộ trực tiếp giữa hai tab (BroadcastChannel)</h2>
+        <ol class="text-sm mb-0">
+          <li>Ở tab này (Giảng viên), chọn lớp (VD: <code>23CT1</code>) rồi bấm <strong>1. Mở &amp; Phát câu hỏi tới tab Sinh viên</strong>.</li>
+          <li>Mở thêm một tab khác và đăng nhập tài khoản Sinh viên lớp <code>23CT1</code> (VD: <code>23110123</code>) tại <code>student-dashboard.html</code> — khung <em>Dự đoán nhanh từ Giảng viên</em> sẽ tự xuất hiện.</li>
+          <li>Bấm chọn phương án ở tab Sinh viên → biểu đồ dự đoán ở tab Giảng viên tự cập nhật tức thì qua <code>BroadcastChannel</code> (hoặc dùng nút <em>Thêm 8 phiếu đoán mẫu</em> để xem nhanh ngay trong 1 tab).</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      ACTIONS, requirePermission, ensureDB, getDBSync, can,
+      filterClassesForLecturer, saveLivePollSession
+    } from '../../js/api.js';
+    import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from '../../js/main.js';
+    import { simulateMontyHall, simulateBirthdayParadox } from '../../js/modules/analytics-math.js';
+
+    const SCENARIOS = {
+      monty_hall: {
+        title: 'Nghịch lý Monty Hall (3 cánh cửa)',
+        prompt: 'Có 3 cánh cửa: sau 1 cửa là xe, sau 2 cửa là dê. Bạn chọn cửa #1. MC biết vị trí xe và mở cửa #3 có dê, rồi hỏi bạn có ĐỔI sang cửa #2 không. Chiến lược nào có xác suất thắng cao hơn?',
+        options: [
+          { id: 'switch', label: 'Đổi cửa thắng nhiều hơn (~66.7%)', isCorrect: true },
+          { id: 'equal', label: 'Giữ hay đổi đều 50% / 50%', isCorrect: false },
+          { id: 'stay', label: 'Giữ cửa ban đầu thắng nhiều hơn', isCorrect: false }
+        ],
+        demoWeights: ['equal', 'equal', 'equal', 'equal', 'switch', 'switch', 'stay', 'equal']
+      },
+      birthday: {
+        title: 'Nghịch lý ngày sinh trùng nhau',
+        prompt: 'Trong một phòng học có ngẫu nhiên n = 23 sinh viên (bỏ qua năm nhuận, giả sử 365 ngày đồng khả năng). Xác suất có ÍT NHẤT HAI người trùng ngày-tháng sinh nằm ở khoảng nào?',
+        options: [
+          { id: 'low', label: 'Dưới 20% (rất hiếm khi trùng)', isCorrect: false },
+          { id: 'mid', label: 'Khoảng 20% – 40%', isCorrect: false },
+          { id: 'over50', label: 'Trên 50% (lớn hơn tung đồng xu)', isCorrect: true }
+        ],
+        demoWeights: ['low', 'low', 'low', 'mid', 'mid', 'low', 'over50', 'over50']
+      }
+    };
+
+    const user = requirePermission(ACTIONS.USE_TEACHER_G2);
+    if (user) {
+      renderAppShell({
+        role: user.role,
+        activeId: 'livesim',
+        title: 'Dự đoán rồi mô phỏng (G2)',
+        subtitle: 'Đồng bộ dự đoán của lớp qua BroadcastChannel và đối chiếu với mô phỏng'
+      });
+
+      const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('statlens_live_sim_v1') : null;
+      const classSel = document.getElementById('g2-class');
+      const scSel = document.getElementById('g2-scenario');
+      const bdayGroup = document.getElementById('g2-bday-n-group');
+      const flagBox = document.getElementById('g2-flag-notice');
+      let db = null;
+      let ownedClasses = [];
+      let activePoll = null;
+      let lastSimResult = null;
+
+      function renderQuestionPreview() {
+        const sc = SCENARIOS[scSel.value];
+        const nVal = Number(document.getElementById('g2-bday-n').value) || 23;
+        const prompt = scSel.value === 'birthday' ? sc.prompt.replace('n = 23', `n = ${nVal}`) : sc.prompt;
+        document.getElementById('g2-question-box').innerHTML = `
+          <strong>${escapeHtml(sc.title)}</strong>
+          <p class="text-sm mt-1 mb-0">${escapeHtml(prompt)}</p>
+        `;
+      }
+
+      function renderPredictions() {
+        const wrap = document.getElementById('g2-predictions-wrap');
+        const badge = document.getElementById('g2-vote-badge');
+        if (!activePoll) {
+          badge.textContent = '0 phiếu đoán';
+          wrap.innerHTML = stateBoxHtml('empty', 'Chưa có phiên dự đoán nào được phát. Hãy bấm "1. Mở & Phát câu hỏi tới tab Sinh viên".');
+          return;
+        }
+        const sc = SCENARIOS[activePoll.scenarioId] || SCENARIOS.monty_hall;
+        const votes = activePoll.votes || [];
+        badge.textContent = `${votes.length} phiếu đoán`;
+        document.getElementById('g2-status-line').innerHTML =
+          `<span class="live-dot" aria-hidden="true"></span>Đang đồng bộ trực tiếp cho lớp <strong class="font-mono">${escapeHtml(activePoll.classId)}</strong> (Mã phiên: <code>${escapeHtml(activePoll.id)}</code>)`;
+
+        if (!votes.length) {
+          wrap.innerHTML = stateBoxHtml('empty', 'Đang chờ sinh viên gửi dự đoán từ tab Sinh viên (hoặc bấm "Thêm 8 phiếu đoán mẫu").');
+          return;
+        }
+
+        const counts = Object.fromEntries(sc.options.map((o) => [o.id, 0]));
+        votes.forEach((v) => { if (counts[v.choice] !== undefined) counts[v.choice]++; });
+
+        wrap.innerHTML = `
+          <h3 class="mb-2">Phân bố dự đoán của lớp (${votes.length} sinh viên)</h3>
+          <div class="flex-col gap-2">
+            ${sc.options.map((o) => {
+              const cnt = counts[o.id] || 0;
+              const pct = votes.length ? Math.round((cnt / votes.length) * 100) : 0;
+              return `
+                <div>
+                  <div class="flex justify-between text-sm mb-1">
+                    <span>${o.isCorrect && lastSimResult ? '✓ ' : ''}${escapeHtml(o.label)}</span>
+                    <span class="font-mono"><strong>${cnt}</strong> SV (${pct}%)</span>
+                  </div>
+                  <div class="bar-track" role="img" aria-label="${escapeHtml(o.label)}: ${pct}%">
+                    <div class="bar-fill-pred" style="width:${pct}%"></div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      function renderSimComparison() {
+        const host = document.getElementById('g2-sim-wrap');
+        if (!lastSimResult) {
+          host.innerHTML = '';
+          return;
+        }
+        const scId = scSel.value;
+        const votes = activePoll && activePoll.scenarioId === scId ? (activePoll.votes || []) : [];
+        const sc = SCENARIOS[scId];
+        const correctOpt = sc.options.find((o) => o.isCorrect);
+        const classRightPct = votes.length
+          ? Math.round((votes.filter((v) => v.choice === correctOpt.id).length / votes.length) * 100)
+          : 0;
+
+        if (scId === 'monty_hall') {
+          const simPct = Number((lastSimResult.switchRate * 100).toFixed(2));
+          const thPct = Number((lastSimResult.theoreticalSwitch * 100).toFixed(2));
+          const stayPct = Number((lastSimResult.stayRate * 100).toFixed(2));
+          host.innerHTML = `
+            <div class="notebook-callout success mb-3">
+              <strong>Kết quả ${lastSimResult.trials} lượt mô phỏng Monty Hall (seed ${lastSimResult.seed}):</strong>
+              Đổi cửa thắng <strong class="font-mono">${lastSimResult.switchWins}/${lastSimResult.trials} (${simPct}%)</strong> vs
+              Giữ cửa thắng <strong class="font-mono">${lastSimResult.stayWins}/${lastSimResult.trials} (${stayPct}%)</strong>.
+              Lý thuyết chính xác: <strong class="font-mono">2/3 = ${thPct}%</strong>.
+            </div>
+            <h3 class="mb-2">Đối chiếu trực quan (Màu + Họa tiết + Số liệu)</h3>
+            <div class="flex-col gap-2">
+              <div>
+                <div class="flex justify-between text-sm mb-1"><span>■ Tỷ lệ lớp đoán đúng "Đổi cửa thắng nhiều hơn"</span><strong class="font-mono">${classRightPct}%</strong></div>
+                <div class="bar-track"><div class="bar-fill-pred" style="width:${classRightPct}%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1"><span>▨ Tỷ lệ thắng thực nghiệm khi Đổi cửa (${lastSimResult.trials} lượt)</span><strong class="font-mono">${simPct}%</strong></div>
+                <div class="bar-track"><div class="bar-fill-sim" style="width:${simPct}%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1"><span>▧ Xác suất lý thuyết khi Đổi cửa (2/3)</span><strong class="font-mono">${thPct}%</strong></div>
+                <div class="bar-track"><div class="bar-fill-theory" style="width:${thPct}%"></div></div>
+              </div>
+            </div>`;
+        } else {
+          const simPct = Number((lastSimResult.empiricalRate * 100).toFixed(2));
+          const thPct = Number((lastSimResult.theoreticalRate * 100).toFixed(2));
+          host.innerHTML = `
+            <div class="notebook-callout success mb-3">
+              <strong>Kết quả ${lastSimResult.trials} lượt mô phỏng nhóm n = ${lastSimResult.groupSize} (seed ${lastSimResult.seed}):</strong>
+              Có ít nhất 1 cặp trùng ngày sinh trong <strong class="font-mono">${lastSimResult.matches}/${lastSimResult.trials} (${simPct}%)</strong> lần thử.
+              Công thức giải tích: <strong class="font-mono">${thPct}%</strong>.
+            </div>
+            <h3 class="mb-2">Đối chiếu trực quan (Màu + Họa tiết + Số liệu)</h3>
+            <div class="flex-col gap-2">
+              <div>
+                <div class="flex justify-between text-sm mb-1"><span>■ Tỷ lệ lớp đoán đúng "Trên 50%"</span><strong class="font-mono">${classRightPct}%</strong></div>
+                <div class="bar-track"><div class="bar-fill-pred" style="width:${classRightPct}%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1"><span>▨ Tần suất trùng ngày sinh thực nghiệm (${lastSimResult.trials} lượt)</span><strong class="font-mono">${simPct}%</strong></div>
+                <div class="bar-track"><div class="bar-fill-sim" style="width:${simPct}%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1"><span>▧ Xác suất lý thuyết 1 − 365! / ((365−n)! · 365ⁿ)</span><strong class="font-mono">${thPct}%</strong></div>
+                <div class="bar-track"><div class="bar-fill-theory" style="width:${thPct}%"></div></div>
+              </div>
+            </div>`;
+        }
+      }
+
+      function checkFeatureFlag() {
+        const cid = classSel.value;
+        if (cid && !can(user, ACTIONS.USE_TEACHER_G2, { classId: cid, db })) {
+          flagBox.hidden = false;
+          flagBox.innerHTML = `<div class="notebook-callout warning"><strong>Tính năng G2 đang bị tắt cho lớp ${escapeHtml(cid)}</strong> bởi Quản trị viên (A5).</div>`;
+          return false;
+        }
+        flagBox.hidden = true;
+        return true;
+      }
+
+      try {
+        db = await ensureDB();
+        ownedClasses = filterClassesForLecturer(user, db);
+        if (ownedClasses.length) {
+          classSel.innerHTML = ownedClasses.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+          const ownedIds = new Set(ownedClasses.map((c) => c.id));
+          activePoll = (db.livePolls || []).find((p) => p.status === 'open' && ownedIds.has(p.classId)) || null;
+        } else {
+          classSel.innerHTML = '<option value="">Chưa có lớp phụ trách</option>';
+        }
+        renderQuestionPreview();
+        checkFeatureFlag();
+        renderPredictions();
+      } catch {
+        document.getElementById('g2-predictions-wrap').innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu G2.');
+      }
+
+      scSel.addEventListener('change', () => {
+        bdayGroup.hidden = scSel.value !== 'birthday';
+        renderQuestionPreview();
+      });
+      document.getElementById('g2-bday-n').addEventListener('input', renderQuestionPreview);
+      classSel.addEventListener('change', checkFeatureFlag);
+
+      document.getElementById('g2-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!checkFeatureFlag()) return showToast('Tính năng G2 đang tắt cho lớp này.', 'danger');
+        const cid = classSel.value;
+        if (!cid) return showToast('Bạn chưa có lớp phụ trách.', 'danger');
+        const scId = scSel.value;
+        const sc = SCENARIOS[scId];
+        const groupSize = Number(document.getElementById('g2-bday-n').value) || 23;
+        const poll = {
+          id: 'poll-' + Date.now(),
+          classId: cid,
+          scenarioId: scId,
+          title: sc.title,
+          prompt: scId === 'birthday' ? sc.prompt.replace('n = 23', `n = ${groupSize}`) : sc.prompt,
+          groupSize,
+          options: sc.options,
+          status: 'open',
+          votes: [],
+          createdBy: user.code || user.name,
+          createdAt: new Date().toLocaleTimeString('vi-VN')
+        };
+        try {
+          activePoll = saveLivePollSession(poll, user);
+          lastSimResult = null;
+          channel?.postMessage({ type: 'POLL_UPDATED', poll: activePoll });
+          renderPredictions();
+          renderSimComparison();
+          showToast(`Đã phát câu hỏi G2 tới lớp ${cid} qua BroadcastChannel!`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Không thể phát phiên dự đoán.', 'danger');
+        }
+      });
+
+      document.getElementById('btn-sim-votes').addEventListener('click', () => {
+        if (!activePoll) return showToast('Hãy bấm nút 1 để mở phiên dự đoán trước.', 'warning');
+        if (!checkFeatureFlag()) return;
+        const sc = SCENARIOS[activePoll.scenarioId];
+        sc.demoWeights.forEach((choice, idx) => {
+          const sid = `demo-vote-${idx + 1}`;
+          if (!activePoll.votes.some((v) => v.studentId === sid)) {
+            activePoll.votes.push({ studentId: sid, studentCode: `DEMO0${idx + 1}`, studentName: `SV mẫu ${idx + 1}`, choice, at: new Date().toLocaleTimeString('vi-VN') });
+          }
+        });
+        try {
+          saveLivePollSession(activePoll, user);
+          channel?.postMessage({ type: 'POLL_UPDATED', poll: activePoll });
+          renderPredictions();
+          if (lastSimResult) renderSimComparison();
+          showToast('Đã thêm 8 phiếu dự đoán mẫu để minh họa trực quan!', 'info');
+        } catch (err) {
+          showToast(err.message || 'Không thể cập nhật phiếu mẫu.', 'danger');
+        }
+      });
+
+      document.getElementById('btn-run-sim').addEventListener('click', () => {
+        if (!checkFeatureFlag()) return;
+        const scId = scSel.value;
+        const trials = Number(document.getElementById('g2-trials').value) || 1000;
+        const seed = Number(document.getElementById('g2-seed').value) || 2026;
+        if (scId === 'monty_hall') {
+          lastSimResult = simulateMontyHall({ trials, seed });
+        } else {
+          const groupSize = Number(document.getElementById('g2-bday-n').value) || 23;
+          lastSimResult = simulateBirthdayParadox({ groupSize, trials, seed });
+        }
+        renderPredictions();
+        renderSimComparison();
+        showToast('Đã chạy mô phỏng và đối chiếu với dự đoán của lớp!', 'success');
+      });
+
+      channel?.addEventListener('message', (ev) => {
+        if (ev.data?.type === 'VOTE_SUBMITTED' && activePoll && ev.data.pollId === activePoll.id) {
+          const latestDb = getDBSync();
+          const refreshed = (latestDb?.livePolls || []).find((p) => p.id === activePoll.id);
+          if (refreshed) {
+            activePoll = refreshed;
+            renderPredictions();
+            if (lastSimResult) renderSimComparison();
+            showToast(`Vừa nhận dự đoán mới từ ${ev.data.studentName || 'sinh viên'}!`, 'info');
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

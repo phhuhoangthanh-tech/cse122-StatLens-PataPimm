@@ -1,9 +1,28 @@
 {
+  "schemaVersion": 2,
   "meta": {
     "appName": "StatLens",
     "slogan": "Học thống kê bằng cách nhìn, thực hành và khám phá.",
-    "version": "1.1.0-demo"
+    "version": "1.2.0-demo"
   },
+  "systemConfig": {
+    "distributions": {
+      "normal": true,
+      "binomial": true,
+      "poisson": true,
+      "t": true,
+      "chisquare": true
+    },
+    "updatedAt": "2026-12-22 20:00"
+  },
+  "featureFlagsByClass": {
+    "23CT1": { "G1": true, "G2": true, "G3": true, "G4": true, "G5": true },
+    "23CT2": { "G1": true, "G2": true, "G3": true, "G4": true, "G5": true },
+    "23CT3": { "G1": true, "G2": true, "G3": true, "G4": true, "G5": true }
+  },
+  "interventionNotes": [],
+  "variantExams": [],
+  "livePolls": [],
   "users": [
     {
       "id": "sv-01",
@@ -150,6 +169,42 @@
       "quizScore": 0
     },
     {
+      "id": "sv-13",
+      "role": "student",
+      "name": "Lâm Gia Bảo",
+      "code": "23110301",
+      "className": "23CT3",
+      "email": "giabao.23110301@sv.edu.vn",
+      "status": "active",
+      "attendanceScore": 9.0,
+      "assignmentScore": 8.2,
+      "quizScore": 8.0
+    },
+    {
+      "id": "sv-14",
+      "role": "student",
+      "name": "Ngô Thanh Trúc",
+      "code": "23110312",
+      "className": "23CT3",
+      "email": "thanhtruc.23110312@sv.edu.vn",
+      "status": "active",
+      "attendanceScore": 7.5,
+      "assignmentScore": 6.4,
+      "quizScore": 5.8
+    },
+    {
+      "id": "sv-15",
+      "role": "student",
+      "name": "Tô Hoàng Nam",
+      "code": "23110324",
+      "className": "23CT3",
+      "email": "hoangnam.23110324@sv.edu.vn",
+      "status": "active",
+      "attendanceScore": 6.0,
+      "assignmentScore": 4.2,
+      "quizScore": 3.8
+    },
+    {
       "id": "gv-01",
       "role": "lecturer",
       "name": "Nguyễn Quang Huy",
@@ -157,6 +212,16 @@
       "phone": "0912345678",
       "department": "Khoa Toán - Thống kê",
       "email": "huy.nguyen@gv.edu.vn",
+      "status": "active"
+    },
+    {
+      "id": "gv-02",
+      "role": "lecturer",
+      "name": "Trần Minh Tuấn",
+      "code": "GV002",
+      "phone": "0987654321",
+      "department": "Khoa Toán - Thống kê",
+      "email": "tuan.tran@gv.edu.vn",
       "status": "active"
     },
     {
@@ -170,7 +235,8 @@
   ],
   "classes": [
     { "id": "23CT1", "name": "Lớp 23CT1 - Xác suất Thống kê", "lecturerId": "gv-01", "studentCount": 6, "schedule": "Thứ 2 (Tiết 1-3)" },
-    { "id": "23CT2", "name": "Lớp 23CT2 - Xác suất Thống kê", "lecturerId": "gv-01", "studentCount": 6, "schedule": "Thứ 4 (Tiết 4-6)" }
+    { "id": "23CT2", "name": "Lớp 23CT2 - Xác suất Thống kê", "lecturerId": "gv-01", "studentCount": 6, "schedule": "Thứ 4 (Tiết 4-6)" },
+    { "id": "23CT3", "name": "Lớp 23CT3 - Xác suất Thống kê", "lecturerId": "gv-02", "studentCount": 3, "schedule": "Thứ 6 (Tiết 7-9)" }
   ],
   "chapters": [
     {
@@ -1014,7 +1080,9 @@
       "detectivePoints": 100,
       "attendanceCheckedToday": false,
       "errorRecords": [
-        { "id": "err-sv02-1", "chapterId": 5, "topic": "Mẫu & Thống kê mẫu", "type": "Sai công thức", "detail": "Quên chia σ cho √n khi tính sai số chuẩn", "timestamp": "2026-12-01 20:10" }
+        { "id": "err-sv02-1", "chapterId": 5, "topic": "Mẫu & Thống kê mẫu", "type": "Sai công thức", "misconceptionId": "sampling-vs-data-spread", "detail": "Quên chia σ cho √n khi tính sai số chuẩn", "timestamp": "2026-12-01 20:10" },
+        { "id": "err-sv02-2", "chapterId": 2, "topic": "Xác suất có điều kiện", "type": "Sai suy luận", "misconceptionId": "bayes-inversion", "detail": "Nhầm P(A|B) với P(B|A) khi giải bài toán Bayes lọc spam", "timestamp": "2026-12-02 18:45" },
+        { "id": "err-sv02-3", "chapterId": 6, "topic": "Ước lượng tham số", "type": "Sai điều kiện áp dụng", "misconceptionId": "use-z-unknown-sigma", "detail": "Dùng chuẩn Z (1.96) dù chưa biết σ tổng thể với n = 16", "timestamp": "2026-12-03 09:20" }
       ],
       "chapterProgress": {
         "1": { "viewedPages": [1,2,3,4,5], "totalPages": 7, "readingSeconds": 520, "daysAgo": 13, "quizScore": 6.7, "completedExercises": ["ex-1-1","ex-1-2"], "completed": true },
@@ -1058,7 +1126,8 @@
       "detectivePoints": 220,
       "attendanceCheckedToday": true,
       "errorRecords": [
-        { "id": "err-sv04-1", "chapterId": 7, "topic": "Kiểm định giả thuyết", "type": "Sai điều kiện áp dụng", "detail": "Nhầm miền bác bỏ hai phía và một phía phải", "timestamp": "2026-12-03 16:40" }
+        { "id": "err-sv04-1", "chapterId": 7, "topic": "Kiểm định giả thuyết", "type": "Sai suy luận", "misconceptionId": "misread-pvalue", "detail": "Hiểu nhầm p-value là xác suất H₀ đúng và nhầm miền bác bỏ hai phía", "timestamp": "2026-12-03 16:40" },
+        { "id": "err-sv04-2", "chapterId": 2, "topic": "Xác suất có điều kiện", "type": "Sai suy luận", "misconceptionId": "bayes-inversion", "detail": "Đảo ngược chiều điều kiện P(B|A) thành P(A|B)", "timestamp": "2026-12-02 11:15" }
       ],
       "chapterProgress": {
         "1": { "viewedPages": [1,2,3,4,5,6,7], "totalPages": 7, "readingSeconds": 760, "daysAgo": 14, "quizScore": 10.0, "completedExercises": ["ex-1-1","ex-1-2","ex-1-3"], "completed": true },
@@ -1081,7 +1150,8 @@
       "detectivePoints": 100,
       "attendanceCheckedToday": false,
       "errorRecords": [
-        { "id": "err-sv05-1", "chapterId": 3, "topic": "Số đặc trưng BNN", "type": "Sai công thức", "detail": "Quên bình phương hệ số a trong σ²(aX+b)", "timestamp": "2026-12-02 10:20" }
+        { "id": "err-sv05-1", "chapterId": 3, "topic": "Số đặc trưng BNN", "type": "Sai công thức", "misconceptionId": "sampling-vs-data-spread", "detail": "Quên bình phương hệ số a trong σ²(aX+b)", "timestamp": "2026-12-02 10:20" },
+        { "id": "err-sv05-2", "chapterId": 1, "topic": "Xác suất & Định lý", "type": "Sai điều kiện áp dụng", "misconceptionId": "mutually-exclusive-vs-independent", "detail": "Nhầm biến cố xung khắc (AB = ∅) với biến cố độc lập", "timestamp": "2026-12-01 15:00" }
       ],
       "chapterProgress": {
         "1": { "viewedPages": [1,2,3,4,5,6], "totalPages": 7, "readingSeconds": 580, "daysAgo": 12, "quizScore": 6.7, "completedExercises": ["ex-1-1","ex-1-3"], "completed": true },
@@ -1251,6 +1321,75 @@
         "7": { "viewedPages": [], "totalPages": 7, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false },
         "8": { "viewedPages": [], "totalPages": 7, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false }
       }
+    },
+    "sv-13": {
+      "unlockedChapter": 5,
+      "completedChapters": [1, 2, 3, 4],
+      "completedExercises": ["ex-1-1","ex-1-2","ex-2-1","ex-2-2","ex-3-1","ex-3-2","ex-4-1","ex-4-2"],
+      "recentLessons": [5, 4, 3],
+      "daysAgo": 1,
+      "detectiveCompleted": ["mission-1"],
+      "detectivePoints": 100,
+      "attendanceCheckedToday": true,
+      "errorRecords": [
+        { "id": "err-sv13-1", "chapterId": 2, "topic": "Xác suất có điều kiện", "type": "Sai suy luận", "misconceptionId": "bayes-inversion", "detail": "Đảo P(A|B) thành P(B|A) trong bài toán lọc thư rác", "timestamp": "2026-12-03 19:10" }
+      ],
+      "chapterProgress": {
+        "1": { "viewedPages": [1,2,3,4,5,6,7], "totalPages": 7, "readingSeconds": 640, "daysAgo": 12, "quizScore": 8.5, "completedExercises": ["ex-1-1","ex-1-2"], "completed": true },
+        "2": { "viewedPages": [1,2,3,4,5,6,7], "totalPages": 8, "readingSeconds": 590, "daysAgo": 9, "quizScore": 7.8, "completedExercises": ["ex-2-1","ex-2-2"], "completed": true },
+        "3": { "viewedPages": [1,2,3,4,5], "totalPages": 6, "readingSeconds": 480, "daysAgo": 6, "quizScore": 8.0, "completedExercises": ["ex-3-1","ex-3-2"], "completed": true },
+        "4": { "viewedPages": [1,2,3,4], "totalPages": 4, "readingSeconds": 410, "daysAgo": 3, "quizScore": 8.2, "completedExercises": ["ex-4-1","ex-4-2"], "completed": true },
+        "5": { "viewedPages": [1,2], "totalPages": 4, "readingSeconds": 210, "daysAgo": 1, "quizScore": null, "completedExercises": [], "completed": false },
+        "6": { "viewedPages": [], "totalPages": 6, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false },
+        "7": { "viewedPages": [], "totalPages": 7, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false },
+        "8": { "viewedPages": [], "totalPages": 7, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false }
+      }
+    },
+    "sv-14": {
+      "unlockedChapter": 3,
+      "completedChapters": [1, 2],
+      "completedExercises": ["ex-1-1","ex-1-2","ex-2-1","ex-2-2"],
+      "recentLessons": [3, 2],
+      "daysAgo": 4,
+      "detectiveCompleted": [],
+      "detectivePoints": 0,
+      "attendanceCheckedToday": false,
+      "errorRecords": [
+        { "id": "err-sv14-1", "chapterId": 1, "topic": "Xác suất cơ bản", "type": "Sai điều kiện áp dụng", "misconceptionId": "mutually-exclusive-vs-independent", "detail": "Nhầm hai biến cố xung khắc với độc lập", "timestamp": "2026-12-01 16:40" }
+      ],
+      "chapterProgress": {
+        "1": { "viewedPages": [1,2,3,4,5], "totalPages": 7, "readingSeconds": 420, "daysAgo": 10, "quizScore": 6.7, "completedExercises": ["ex-1-1","ex-1-2"], "completed": true },
+        "2": { "viewedPages": [1,2,3,4], "totalPages": 8, "readingSeconds": 360, "daysAgo": 7, "quizScore": 6.0, "completedExercises": ["ex-2-1","ex-2-2"], "completed": true },
+        "3": { "viewedPages": [1,2], "totalPages": 6, "readingSeconds": 150, "daysAgo": 4, "quizScore": 5.0, "completedExercises": [], "completed": false },
+        "4": { "viewedPages": [], "totalPages": 4, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false },
+        "5": { "viewedPages": [], "totalPages": 4, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false },
+        "6": { "viewedPages": [], "totalPages": 6, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false },
+        "7": { "viewedPages": [], "totalPages": 7, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false },
+        "8": { "viewedPages": [], "totalPages": 7, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false }
+      }
+    },
+    "sv-15": {
+      "unlockedChapter": 2,
+      "completedChapters": [1],
+      "completedExercises": ["ex-1-1","ex-1-2"],
+      "recentLessons": [2, 1],
+      "daysAgo": 11,
+      "detectiveCompleted": [],
+      "detectivePoints": 0,
+      "attendanceCheckedToday": false,
+      "errorRecords": [
+        { "id": "err-sv15-1", "chapterId": 2, "topic": "Xác suất có điều kiện", "type": "Sai suy luận", "misconceptionId": "bayes-inversion", "detail": "Lấy độ nhạy P(dương tính|bệnh) làm P(bệnh|dương tính)", "timestamp": "2026-11-24 20:05" }
+      ],
+      "chapterProgress": {
+        "1": { "viewedPages": [1,2,3], "totalPages": 7, "readingSeconds": 240, "daysAgo": 15, "quizScore": 5.0, "completedExercises": ["ex-1-1","ex-1-2"], "completed": true },
+        "2": { "viewedPages": [1], "totalPages": 8, "readingSeconds": 90, "daysAgo": 11, "quizScore": 3.3, "completedExercises": [], "completed": false },
+        "3": { "viewedPages": [], "totalPages": 6, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false },
+        "4": { "viewedPages": [], "totalPages": 4, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false },
+        "5": { "viewedPages": [], "totalPages": 4, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false },
+        "6": { "viewedPages": [], "totalPages": 6, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false },
+        "7": { "viewedPages": [], "totalPages": 7, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false },
+        "8": { "viewedPages": [], "totalPages": 7, "readingSeconds": 0, "daysAgo": null, "quizScore": null, "completedExercises": [], "completed": false }
+      }
     }
   },
   "notifications": [
@@ -1303,6 +1442,18 @@
       "status": "pending",
       "score": null,
       "feedback": ""
+    },
+    {
+      "id": "sub-3",
+      "studentId": "sv-13",
+      "studentName": "Lâm Gia Bảo",
+      "className": "23CT3",
+      "title": "Bài tập Chương 2: Công thức Bayes lọc thư rác",
+      "answer": "P(Spam|Alert) = (0.1*0.9) / (0.1*0.9 + 0.9*0.05) = 0.09 / 0.135 = 66.67%",
+      "submittedAt": "2026-12-03 18:10",
+      "status": "pending",
+      "score": null,
+      "feedback": ""
     }
   ],
   "attendanceRecords": [
@@ -1344,6 +1495,20 @@
       "time": "2026-11-30 10:01",
       "ip": "171.244.19.88",
       "gps": { "lat": 10.7720, "lng": 106.6981, "distanceMeters": 24 },
+      "status": "present",
+      "signal": "normal",
+      "reviewNote": ""
+    },
+    {
+      "id": "att-4",
+      "studentId": "sv-13",
+      "studentName": "Lâm Gia Bảo",
+      "studentCode": "23110301",
+      "className": "23CT3",
+      "session": "Buổi 8 - Ước lượng tham số",
+      "time": "2026-12-02 13:15",
+      "ip": "14.161.44.91",
+      "gps": { "lat": 10.7721, "lng": 106.6982, "distanceMeters": 12 },
       "status": "present",
       "signal": "normal",
       "reviewNote": ""

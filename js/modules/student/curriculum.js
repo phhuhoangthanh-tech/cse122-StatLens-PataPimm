@@ -315,6 +315,7 @@ function renderExamView(mount, { ctx, ch, plan, isLast }) {
       exerciseId: ex.id,
       isCorrect,
       errorType: ex.errorType,
+      misconceptionId: isCorrect ? '' : (ex.distractorMisconceptions?.[picked] || ex.misconceptionId || ''),
       detail: `${ex.question} (Chọn: ${ex.options[picked]})`,
       totalExercises: ch.exercises.length
     }, user.id);

@@ -3,15 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chấm bài & Phản hồi — StatLens</title>
+  <title>Chấm bài &amp; Phản hồi — StatLens</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/student.css" />
 </head>
 <body>
   <div id="app-shell">
     <div id="page-content">
-      <section class="card" aria-labelledby="grading-title">
-        <h2 class="card-title mb-3" id="grading-title">Danh sách bài nộp của Sinh viên</h2>
+      <section class="sv-sheet" aria-labelledby="grading-title">
+        <div class="sv-sheet-head">
+          <div>
+            <h2 id="grading-title">Bài nộp của sinh viên thuộc lớp phụ trách</h2>
+            <p class="sv-hint" id="grading-scope-hint">Chỉ giảng viên phụ trách lớp mới có quyền chấm và phản hồi điểm.</p>
+          </div>
+          <select id="grading-class-filter" class="form-control filter-select-auto" aria-label="Lọc bài nộp theo lớp">
+            <option value="all">Tất cả lớp phụ trách</option>
+          </select>
+        </div>
         <div id="sub-list" class="flex-col gap-3">
           <div class="state-box is-loading" role="status" aria-live="polite">
             <span class="state-spinner" aria-hidden="true"></span>
@@ -23,19 +36,35 @@
   </div>
 
   <script type="module">
-    import { requireRole, ensureDB, saveDBSync, addAuditLog } from '../../js/api.js';
+    import {
+      ACTIONS, requirePermission, ensureDB,
+      filterClassesForLecturer, gradeStudentSubmission
+    } from '../../js/api.js';
     import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from '../../js/main.js';
 
-    const user = requireRole(['lecturer', 'admin']);
+    const user = requirePermission(ACTIONS.WRITE_GRADING);
     if (user) {
-      renderAppShell({ role: user.role, activeId: 'grading', title: 'Chấm bài & Phản hồi', subtitle: 'Xem bài nộp, chấm điểm và nhận xét lập luận của sinh viên' });
+      renderAppShell({
+        role: user.role,
+        activeId: 'grading',
+        title: 'Chấm bài & Phản hồi',
+        subtitle: 'Xem bài nộp, chấm điểm và nhận xét lập luận của sinh viên trong lớp phụ trách'
+      });
+
       const list = document.getElementById('sub-list');
+      const classFilter = document.getElementById('grading-class-filter');
       let db = null;
+      let ownedClassIds = new Set();
 
       function renderSubs() {
-        const subs = db?.submissions || [];
+        const selected = classFilter.value;
+        const subs = (db?.submissions || []).filter(
+          (s) => ownedClassIds.has(s.className) && (selected === 'all' || s.className === selected)
+        );
         if (!subs.length) {
-          list.innerHTML = stateBoxHtml('empty', 'Chưa có bài nộp nào từ sinh viên.');
+          list.innerHTML = stateBoxHtml('empty', ownedClassIds.size
+            ? 'Chưa có bài nộp nào trong bộ lọc lớp hiện tại.'
+            : 'Bạn chưa được phân công lớp học nào nên không có bài nộp để chấm.');
           return;
         }
         list.innerHTML = subs.map((s) => `
@@ -45,7 +74,7 @@
                 <strong>${escapeHtml(s.studentName)} (${escapeHtml(s.className)})</strong> — ${escapeHtml(s.title)}
                 <div class="text-xs text-muted">Nộp lúc: ${escapeHtml(s.submittedAt)}</div>
               </div>
-              <span class="badge ${s.status === 'graded' ? 'badge-success' : 'badge-warning'}">${s.status === 'graded' ? 'Đã chấm: ' + Number(s.score) + 'đ' : 'Chờ chấm'}</span>
+              <span class="badge ${s.status === 'graded' ? 'badge-success' : 'badge-warning'}">${s.status === 'graded' ? '✓ Đã chấm: ' + Number(s.score) + 'đ' : '⏳ Chờ chấm'}</span>
             </div>
             <div class="notebook-callout font-mono text-sm">${escapeHtml(s.answer)}</div>
             <div class="grid grid-3 mt-2 gap-sm">
@@ -59,30 +88,41 @@
         document.querySelectorAll('.gr-save').forEach((btn) => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.id;
-            const sub = db.submissions.find((x) => x.id === id);
             const scoreVal = parseFloat(document.querySelector(`.gr-score[data-id="${id}"]`).value);
             const fbVal = document.querySelector(`.gr-fb[data-id="${id}"]`).value.trim();
-            if (Number.isNaN(scoreVal) || scoreVal < 0 || scoreVal > 10) {
-              return showToast('Điểm phải nằm trong khoảng 0 đến 10.', 'danger');
+            try {
+              const updated = gradeStudentSubmission(id, { score: scoreVal, feedback: fbVal }, user);
+              const idx = db.submissions.findIndex((x) => x.id === id);
+              if (idx >= 0) db.submissions[idx] = updated;
+              showToast('Đã lưu điểm & phản hồi!', 'success');
+              renderSubs();
+            } catch (err) {
+              showToast(err.message || 'Không thể lưu điểm.', 'danger');
             }
-            sub.score = scoreVal;
-            sub.feedback = fbVal;
-            sub.status = 'graded';
-            saveDBSync(db);
-            addAuditLog(`${user.code || user.name}`, `Chấm bài ${sub.studentName}: ${scoreVal}đ`);
-            showToast('Đã lưu điểm & phản hồi!', 'success');
-            renderSubs();
           });
         });
       }
 
       try {
         db = await ensureDB();
+        const ownedClasses = filterClassesForLecturer(user, db);
+        ownedClassIds = new Set(ownedClasses.map((c) => c.id));
+        ownedClasses.forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = c.name;
+          classFilter.appendChild(opt);
+        });
+        document.getElementById('grading-scope-hint').textContent = ownedClasses.length
+          ? `Phạm vi chấm bài: ${ownedClasses.map((c) => c.id).join(', ')}.`
+          : 'Tài khoản này chưa được phân công lớp nào.';
         renderSubs();
       } catch {
         list.innerHTML = stateBoxHtml('error', 'Không tải được danh sách bài nộp.');
         showToast('Lỗi tải dữ liệu bài nộp.', 'danger');
       }
+
+      classFilter.addEventListener('change', renderSubs);
     }
   </script>
 </body>

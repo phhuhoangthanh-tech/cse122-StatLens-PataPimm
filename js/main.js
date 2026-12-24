@@ -2,7 +2,8 @@
  * StatLens Shared UI Shell & Utilities (js/main.js)
  */
 
-import { getCurrentUser, getNotificationsForUser, logout, resetDemoData, resolvePath } from './api.js';
+import { getCurrentUser, getNotificationsForUser, logout, resetDemoData, resolvePath, adminStopImpersonation } from './api.js';
+import { ACTIONS, ROLE_HOME_PAGES, ROLE_LABELS, can } from './permissions.js';
 
 export const BELL_CURVE_SVG = `
 <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
@@ -11,6 +12,21 @@ export const BELL_CURVE_SVG = `
   <line x1="18" y1="8" x2="18" y2="28" stroke="#7A5AF8" stroke-width="1.5" stroke-dasharray="2.5 2.5"/>
   <line x1="5" y1="27" x2="31" y2="27" stroke="#94A3B8" stroke-width="1.4" stroke-linecap="round"/>
 </svg>`;
+
+function brandSvgForRole(role) {
+  const palette = {
+    student: { bg: '#E8EDFF', stroke: '#1D4ED8', axis: '#7A5AF8' },
+    lecturer: { bg: '#CCFBF1', stroke: '#0F766E', axis: '#0E9384' },
+    admin: { bg: '#EDE9FE', stroke: '#5B21B6', axis: '#7A5AF8' }
+  }[role] || { bg: '#E8EDFF', stroke: '#1D4ED8', axis: '#7A5AF8' };
+  return `
+<svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+  <rect width="36" height="36" rx="10" fill="${palette.bg}"/>
+  <path d="M5 27C10 27 12.5 10 18 10C23.5 10 26 27 31 27" stroke="${palette.stroke}" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="18" y1="8" x2="18" y2="28" stroke="${palette.axis}" stroke-width="1.5" stroke-dasharray="2.5 2.5"/>
+  <line x1="5" y1="27" x2="31" y2="27" stroke="#94A3B8" stroke-width="1.4" stroke-linecap="round"/>
+</svg>`;
+}
 
 const ICON_PATHS = {
   home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
@@ -25,6 +41,7 @@ const ICON_PATHS = {
   search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
   cards: '<rect x="3" y="7" width="13" height="13" rx="2"/><path d="M8 4h11a2 2 0 012 2v11"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>',
+  users: '<path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>',
   bell: '<path d="M6 17V11a6 6 0 0112 0v6l2 1H4zM10 21h4"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -32,7 +49,13 @@ const ICON_PATHS = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   flag: '<path d="M6 21V4h11l-2 4 2 4H6"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
-  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  shield: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/>',
+  sliders: '<path d="M4 7h16M4 17h16M9 4v6M15 14v6"/>',
+  activity: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+  database: '<ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.66 3.13 3 7 3s7-1.34 7-3V5"/><path d="M5 12c0 1.66 3.13 3 7 3s7-1.34 7-3"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>'
 };
 
 export function icon(name, size = 18) {
@@ -74,61 +97,106 @@ export function optionOrder(id, count) {
   return order;
 }
 
-const ROLE_MENUS = {
+const ROLE_SPACE_META = {
+  student: {
+    spaceName: 'Không gian Sinh viên',
+    badgeLabel: 'Bản demo',
+    navAria: 'Điều hướng chính sinh viên',
+    homeHref: 'student-dashboard.html'
+  },
+  lecturer: {
+    spaceName: 'Không gian Giảng dạy',
+    badgeLabel: 'Giảng viên · Demo',
+    navAria: 'Điều hướng chính giảng viên',
+    homeHref: 'teacher-dashboard.html'
+  },
+  admin: {
+    spaceName: 'Trung tâm Quản trị',
+    badgeLabel: 'Quản trị viên · Demo',
+    navAria: 'Điều hướng chính quản trị viên',
+    homeHref: 'admin-dashboard.html'
+  }
+};
+
+export const ROLE_MENUS = {
   student: [
     { section: 'Học tập' },
-    { id: 'dashboard', label: 'Tổng quan', shortLabel: 'Tổng quan', href: 'student-dashboard.html', icon: 'home' },
-    { id: 'attendance', label: 'Điểm danh', shortLabel: 'Điểm danh', href: 'student-dashboard.html#attendance', icon: 'pin' },
-    { id: 'curriculum', label: 'Giáo trình 8 chương', shortLabel: 'Giáo trình', href: 'student-dashboard.html#curriculum', icon: 'book' },
-    { id: 'formula', label: 'Công thức tham khảo', shortLabel: 'Công thức', href: 'pages/student/student-formula-reference.html', icon: 'sigma' },
+    { id: 'dashboard', label: 'Tổng quan', shortLabel: 'Tổng quan', href: 'student-dashboard.html', icon: 'home', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
+    { id: 'attendance', label: 'Điểm danh', shortLabel: 'Điểm danh', href: 'student-dashboard.html#attendance', icon: 'pin', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
+    { id: 'curriculum', label: 'Giáo trình 8 chương', shortLabel: 'Giáo trình', href: 'student-dashboard.html#curriculum', icon: 'book', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
+    { id: 'formula', label: 'Công thức tham khảo', shortLabel: 'Công thức', href: 'pages/student/student-formula-reference.html', icon: 'sigma', permission: ACTIONS.VIEW_STUDENT_TOOLS },
     { section: 'Phòng thực hành' },
-    { id: 'lab', label: 'Phòng thí nghiệm phân phối', shortLabel: 'Phân phối', href: 'student-distribution-explorer.html', icon: 'curve' },
-    { id: 'calculator', label: 'Máy tính thống kê', shortLabel: 'Máy tính', href: 'student-stats-calculator.html', icon: 'calc' },
-    { id: 'hypothesis', label: 'Kiểm định giả thuyết', shortLabel: 'Kiểm định', href: 'pages/student/student-hypothesis-test.html', icon: 'scale' },
+    { id: 'lab', label: 'Phòng thí nghiệm phân phối', shortLabel: 'Phân phối', href: 'student-distribution-explorer.html', icon: 'curve', permission: ACTIONS.VIEW_STUDENT_TOOLS },
+    { id: 'calculator', label: 'Máy tính thống kê', shortLabel: 'Máy tính', href: 'student-stats-calculator.html', icon: 'calc', permission: ACTIONS.VIEW_STUDENT_TOOLS },
+    { id: 'hypothesis', label: 'Kiểm định giả thuyết', shortLabel: 'Kiểm định', href: 'pages/student/student-hypothesis-test.html', icon: 'scale', permission: ACTIONS.VIEW_STUDENT_TOOLS },
     { section: 'Luyện tập & Sửa lỗi' },
-    { id: 'aitutor', label: 'AI Tutor (Demo)', shortLabel: 'AI Tutor', href: 'student-dashboard.html#aitutor', icon: 'chat' },
-    { id: 'errordna', label: 'Error DNA', shortLabel: 'Error DNA', href: 'student-dashboard.html#errordna', icon: 'dna' },
-    { id: 'detective', label: 'Statistical Detective', shortLabel: 'Detective', href: 'student-dashboard.html#detective', icon: 'search' },
-    { id: 'quiz', label: 'Flashcard & Thi thử', shortLabel: 'Flashcard & Thi', href: 'student-dashboard.html#quiz', icon: 'cards' },
+    { id: 'aitutor', label: 'AI Tutor (Demo)', shortLabel: 'AI Tutor', href: 'student-dashboard.html#aitutor', icon: 'chat', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
+    { id: 'errordna', label: 'Error DNA', shortLabel: 'Error DNA', href: 'student-dashboard.html#errordna', icon: 'dna', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
+    { id: 'detective', label: 'Statistical Detective', shortLabel: 'Detective', href: 'student-dashboard.html#detective', icon: 'search', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
+    { id: 'quiz', label: 'Flashcard & Thi thử', shortLabel: 'Flashcard & Thi', href: 'student-dashboard.html#quiz', icon: 'cards', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
     { section: 'Cá nhân', mobileOnly: true },
-    { id: 'profile', label: 'Hồ sơ cá nhân', shortLabel: 'Hồ sơ', href: 'profile.html', icon: 'user', mobileOnly: true },
-    { id: 'notifications', label: 'Thông báo', shortLabel: 'Thông báo', href: 'notifications.html', icon: 'bell', mobileOnly: true }
+    { id: 'profile', label: 'Hồ sơ cá nhân', shortLabel: 'Hồ sơ', href: 'profile.html', icon: 'user', mobileOnly: true, permission: ACTIONS.VIEW_PROFILE },
+    { id: 'notifications', label: 'Thông báo', shortLabel: 'Thông báo', href: 'notifications.html', icon: 'bell', mobileOnly: true, permission: ACTIONS.VIEW_NOTIFICATIONS }
   ],
   lecturer: [
-    { section: 'Giảng dạy' },
-    { id: 'dashboard', label: 'Bảng điều khiển GV', href: 'teacher-dashboard.html', icon: '📊' },
-    { id: 'materials', label: 'Quản lý tài liệu', href: 'pages/teacher/teacher-materials.html', icon: '📚' },
-    { id: 'progress', label: 'Theo dõi tiến độ SV', href: 'pages/teacher/teacher-progress.html', icon: '📉' },
-    { id: 'attendance', label: 'Điểm danh & IP/GPS', href: 'pages/teacher/teacher-attendance.html', icon: '📍' },
-    { id: 'dataset', label: 'Xây bộ dữ liệu mẫu', href: 'pages/teacher/teacher-dataset-builder.html', icon: '🗄️' },
-    { id: 'exercise', label: 'Xây bài tập & Quiz', href: 'pages/teacher/teacher-exercise-build.html', icon: '✍️' },
-    { id: 'grading', label: 'Chấm bài & Phản hồi', href: 'pages/teacher/teacher-grading.html', icon: '✅' },
-    { id: 'analysis', label: 'Phân tích năng lực lớp', href: 'pages/teacher/teacher-class-analysis.html', icon: '📈' },
-    { section: 'Cá nhân' },
-    { id: 'notifications', label: 'Thông báo & Nhắc nhở', href: 'notifications.html', icon: '🔔' },
-    { id: 'profile', label: 'Hồ sơ giảng viên', href: 'profile.html', icon: '👤' },
-    { id: 'settings', label: 'Cài đặt', href: 'settings.html', icon: '⚙️' }
+    { section: 'Lớp của tôi' },
+    { id: 'dashboard', label: 'Tổng quan lớp dạy', shortLabel: 'Tổng quan', href: 'teacher-dashboard.html', icon: 'home', permission: ACTIONS.VIEW_TEACHER_SPACE },
+    { id: 'progress', label: 'Tiến độ & Cảnh báo', shortLabel: 'Tiến độ & Cảnh báo', href: 'pages/teacher/teacher-progress.html', icon: 'activity', permission: ACTIONS.VIEW_CLASS_DATA },
+    { id: 'analysis', label: 'Bản đồ ngộ nhận & Phân tích lớp (G1)', shortLabel: 'Bản đồ ngộ nhận', href: 'pages/teacher/teacher-class-analysis.html', icon: 'dna', permission: ACTIONS.VIEW_CLASS_DATA },
+    { id: 'livesim', label: 'Dự đoán rồi mô phỏng (G2)', shortLabel: 'Dự đoán & Mô phỏng', href: 'pages/teacher/teacher-live-sim.html', icon: 'flag', permission: ACTIONS.USE_TEACHER_G2 },
+    { id: 'attendance', label: 'Điểm danh lớp', shortLabel: 'Điểm danh', href: 'pages/teacher/teacher-attendance.html', icon: 'pin', permission: ACTIONS.WRITE_ATTENDANCE },
+    { section: 'Học liệu & Đánh giá' },
+    { id: 'materials', label: 'Tài liệu & Lịch mở', shortLabel: 'Tài liệu', href: 'pages/teacher/teacher-materials.html', icon: 'book', permission: ACTIONS.WRITE_MATERIALS },
+    { id: 'dataset', label: 'Bộ dữ liệu mẫu', shortLabel: 'Dữ liệu mẫu', href: 'pages/teacher/teacher-dataset-builder.html', icon: 'database', permission: ACTIONS.WRITE_DATASETS },
+    { id: 'exercise', label: 'Bài tập & Ngân hàng', shortLabel: 'Bài tập & Quiz', href: 'pages/teacher/teacher-exercise-build.html', icon: 'edit', permission: ACTIONS.WRITE_EXERCISES },
+    { id: 'variant', label: 'Đề biến thể theo MSSV (G3)', shortLabel: 'Đề biến thể MSSV', href: 'pages/teacher/teacher-variant-exam.html', icon: 'cards', permission: ACTIONS.USE_TEACHER_G3 },
+    { id: 'examsandbox', label: 'Phòng thử đề (G4)', shortLabel: 'Phòng thử đề', href: 'pages/teacher/teacher-exam-sandbox.html', icon: 'scale', permission: ACTIONS.USE_TEACHER_G4 },
+    { id: 'grading', label: 'Chấm bài & Phản hồi', shortLabel: 'Chấm bài', href: 'pages/teacher/teacher-grading.html', icon: 'check', permission: ACTIONS.WRITE_GRADING },
+    { section: 'Minh họa giảng dạy' },
+    { id: 'lab', label: 'Phòng thí nghiệm phân phối', shortLabel: 'Phân phối', href: 'student-distribution-explorer.html', icon: 'curve', permission: ACTIONS.VIEW_STUDENT_TOOLS },
+    { id: 'calculator', label: 'Máy tính thống kê', shortLabel: 'Máy tính', href: 'student-stats-calculator.html', icon: 'calc', permission: ACTIONS.VIEW_STUDENT_TOOLS },
+    { section: 'Cá nhân', mobileOnly: true },
+    { id: 'profile', label: 'Hồ sơ giảng viên', shortLabel: 'Hồ sơ', href: 'profile.html', icon: 'user', mobileOnly: true, permission: ACTIONS.VIEW_PROFILE },
+    { id: 'notifications', label: 'Nhắc nhở đã gửi', shortLabel: 'Thông báo', href: 'notifications.html', icon: 'bell', mobileOnly: true, permission: ACTIONS.VIEW_NOTIFICATIONS },
+    { id: 'settings', label: 'Cài đặt', shortLabel: 'Cài đặt', href: 'settings.html', icon: 'settings', mobileOnly: true, permission: ACTIONS.VIEW_SETTINGS }
   ],
   admin: [
-    { section: 'Quản trị hệ thống' },
-    { id: 'dashboard', label: 'Tổng quan Admin', href: 'admin-dashboard.html', icon: '🛡️' },
-    { id: 'users', label: 'Quản lý người dùng', href: 'pages/admin/admin-user-management.html', icon: '👥' },
-    { id: 'config', label: 'Cấu hình phân phối', href: 'pages/admin/admin-distribution-config.html', icon: '🎛️' },
-    { id: 'materials', label: 'Quản lý tài liệu', href: 'pages/teacher/teacher-materials.html', icon: '📚' },
-    { id: 'progress', label: 'Theo dõi tiến độ SV', href: 'pages/teacher/teacher-progress.html', icon: '📉' },
-    { section: 'Cá nhân' },
-    { id: 'notifications', label: 'Thông báo', href: 'notifications.html', icon: '🔔' },
-    { id: 'profile', label: 'Hồ sơ quản trị', href: 'profile.html', icon: '👤' },
-    { id: 'settings', label: 'Cài đặt', href: 'settings.html', icon: '⚙️' }
+    { section: 'Vận hành hệ thống' },
+    { id: 'dashboard', label: 'Sức khỏe hệ thống', shortLabel: 'Tổng quan vận hành', href: 'admin-dashboard.html', icon: 'shield', permission: ACTIONS.VIEW_ADMIN_SPACE },
+    { id: 'users', label: 'Tài khoản, Vai trò & Lớp học', shortLabel: 'Tài khoản & Lớp', href: 'pages/admin/admin-user-management.html', icon: 'users', permission: ACTIONS.MANAGE_USERS },
+    { id: 'config', label: 'Cấu hình, Công tắc G1–G5 (A5) & Sao lưu', shortLabel: 'Cấu hình & Công tắc', href: 'pages/admin/admin-distribution-config.html', icon: 'sliders', permission: ACTIONS.MANAGE_SYSTEM_CONFIG },
+    { id: 'logs', label: 'Cỗ máy thời gian — Nhật ký & Hoàn tác (A2)', shortLabel: 'Cỗ máy thời gian', href: 'pages/admin/admin-audit-logs.html', icon: 'clock', permission: ACTIONS.VIEW_AUDIT_LOGS },
+    { id: 'doctor', label: 'Bác sĩ dữ liệu (A3)', shortLabel: 'Bác sĩ dữ liệu', href: 'pages/admin/admin-data-doctor.html', icon: 'activity', permission: ACTIONS.MANAGE_DATA_DOCTOR },
+    { id: 'rbac', label: 'Sân thử phân quyền (A4)', shortLabel: 'Sân thử RBAC', href: 'pages/admin/admin-rbac-sandbox.html', icon: 'lock', permission: ACTIONS.USE_RBAC_SANDBOX },
+    { id: 'synthetic', label: 'Máy tạo dữ liệu giả (A6)', shortLabel: 'Tạo dữ liệu giả', href: 'pages/admin/admin-synthetic-data.html', icon: 'database', permission: ACTIONS.MANAGE_SYNTHETIC_DATA },
+    { section: 'Cá nhân', mobileOnly: true },
+    { id: 'profile', label: 'Hồ sơ quản trị', shortLabel: 'Hồ sơ', href: 'profile.html', icon: 'user', mobileOnly: true, permission: ACTIONS.VIEW_PROFILE },
+    { id: 'notifications', label: 'Cảnh báo vận hành', shortLabel: 'Thông báo', href: 'notifications.html', icon: 'bell', mobileOnly: true, permission: ACTIONS.VIEW_NOTIFICATIONS },
+    { id: 'settings', label: 'Cài đặt quản trị', shortLabel: 'Cài đặt', href: 'settings.html', icon: 'settings', mobileOnly: true, permission: ACTIONS.VIEW_SETTINGS }
   ]
 };
 
-const ROLE_LABELS = {
-  student: 'Sinh viên',
-  lecturer: 'Giảng viên',
-  admin: 'Quản trị viên',
-  guest: 'Khách'
-};
+/** Lọc menu theo permissions.js — bỏ cả tiêu đề mục nếu không có mục con nào được phép */
+export function getAuthorizedMenu(role, user) {
+  const raw = ROLE_MENUS[role] || [];
+  const filtered = [];
+  let pendingSection = null;
+  for (const item of raw) {
+    if (item.section) {
+      pendingSection = item;
+      continue;
+    }
+    if (item.permission && user && !can(user, item.permission, { allowReadOnlyView: true })) {
+      continue;
+    }
+    if (pendingSection) {
+      filtered.push(pendingSection);
+      pendingSection = null;
+    }
+    filtered.push(item);
+  }
+  return filtered;
+}
 
 export function showToast(message, type = 'info') {
   let container = document.querySelector('.toast-container');
@@ -160,28 +228,41 @@ export function stateBoxHtml(kind, message) {
 }
 
 /** Cập nhật mục đang mở, breadcrumb và tiêu đề khi trang đổi mục mà không tải lại. */
-export function setShellPage(activeId, title) {
+export function setShellPage(activeId, title, roleOverride = null) {
   const titleEl = document.querySelector('.header-title');
   if (titleEl) titleEl.textContent = title;
   const crumb = document.getElementById('header-crumb');
-  if (!crumb) return; // giảng viên / quản trị xem trang sinh viên: giữ nguyên menu của họ
+  if (!crumb) return;
+  const shell = document.getElementById('app-shell');
+  const activeRole = roleOverride || shell?.dataset?.role || 'student';
   document.querySelectorAll('.sidebar-nav .nav-item, .student-topnav .nav-item').forEach((link) => {
     const isActive = link.dataset.nav === activeId;
     link.classList.toggle('active', isActive);
     if (isActive) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  const menu = ROLE_MENUS.student;
+  const menu = ROLE_MENUS[activeRole] || [];
   const idx = menu.findIndex((m) => m.id === activeId);
-  crumb.textContent = menu.slice(0, idx + 1).reverse().find((m) => m.section)?.section || 'StatLens';
+  const foundSection = idx >= 0
+    ? menu.slice(0, idx + 1).reverse().find((m) => m.section)?.section
+    : null;
+  crumb.textContent = foundSection || ROLE_SPACE_META[activeRole]?.spaceName || 'StatLens';
 }
 
-function studentHeaderTools(user) {
+function headerToolsForRole(user, role) {
   const unread = getNotificationsForUser(user).filter((n) => !n.read).length;
-  const name = user?.name || 'Sinh viên';
-  const initials = name.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
+  const name = user?.name || ROLE_LABELS[role] || 'Người dùng Demo';
+  const initials = name.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase() || 'SL';
+  const space = ROLE_SPACE_META[role] || ROLE_SPACE_META.student;
+  const metaLine = role === 'student'
+    ? [user?.code, user?.className].filter(Boolean).join(' • ')
+    : (role === 'lecturer'
+      ? [user?.code, user?.department || 'Giảng viên'].filter(Boolean).join(' • ')
+      : [user?.githubHandle || 'admin', 'Quản trị hệ thống'].filter(Boolean).join(' • '));
+  const canResetDemo = role === 'admin' || role === 'student';
+
   return `
-    <span class="badge badge-muted hide-mobile" title="Đăng nhập và dữ liệu chỉ chạy trên trình duyệt này">Bản demo</span>
+    <span class="role-pill-badge hide-mobile" title="Đăng nhập và phân quyền chạy trên trình duyệt này (chỉ minh họa)">${escapeHtml(space.badgeLabel)}</span>
     <a class="icon-btn" href="${resolvePath('notifications.html')}" aria-label="Thông báo${unread ? `, ${unread} chưa đọc` : ''}">
       ${icon('bell', 20)}${unread ? `<span class="icon-dot">${unread}</span>` : ''}
     </a>
@@ -190,29 +271,34 @@ function studentHeaderTools(user) {
       <div class="profile-pop">
         <div class="profile-id">
           <strong>${escapeHtml(name)}</strong>
-          <span>${escapeHtml([user?.code, user?.className].filter(Boolean).join(' • '))}</span>
+          <span>${escapeHtml(metaLine)}</span>
         </div>
         <a href="${resolvePath('profile.html')}">Hồ sơ cá nhân</a>
+        ${role !== 'student' ? `<a href="${resolvePath('settings.html')}">Cài đặt</a>` : ''}
         <a href="${resolvePath('index.html')}">Trang công khai</a>
-        <button type="button" id="btn-reset-demo">Khôi phục dữ liệu mẫu</button>
+        ${canResetDemo ? '<button type="button" id="btn-reset-demo">Khôi phục dữ liệu mẫu</button>' : ''}
         <button type="button" id="btn-logout">Đăng xuất</button>
       </div>
     </details>`;
 }
 
 export function renderAppShell({ role, activeId, title, subtitle }) {
-  const user = getCurrentUser();
-  const menu = ROLE_MENUS[role] || [];
+  const rawSession = getCurrentUser();
+  const user = rawSession?.impersonating && rawSession.role === 'admin'
+    ? { ...rawSession.impersonating, _readOnly: true, _impersonatedBy: { id: rawSession.id, name: rawSession.name, githubHandle: rawSession.githubHandle } }
+    : rawSession;
+  const effectiveRole = role || user?.role || 'student';
+  const menu = getAuthorizedMenu(effectiveRole, rawSession);
   const root = document.getElementById('app-shell');
   if (!root) return;
 
   const existingContent = document.getElementById('page-content');
-  const isStudent = role === 'student';
+  const space = ROLE_SPACE_META[effectiveRole] || ROLE_SPACE_META.student;
   let seenSection = false;
   const navHtml = menu
     .map((item) => {
       if (item.section) {
-        const sep = isStudent && seenSection && !item.mobileOnly
+        const sep = seenSection && !item.mobileOnly
           ? '<span class="topnav-divider" aria-hidden="true"></span>'
           : '';
         seenSection = true;
@@ -220,88 +306,56 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
       }
       const isActive = item.id === activeId ? 'active' : '';
       const mobileCls = item.mobileOnly ? ' is-mobile-only' : '';
-      const glyph = ICON_PATHS[item.icon] ? icon(item.icon, isStudent ? 16 : 18) : escapeHtml(item.icon);
-      const textLabel = isStudent ? (item.shortLabel || item.label) : item.label;
+      const glyph = ICON_PATHS[item.icon] ? icon(item.icon, 16) : escapeHtml(item.icon);
+      const textLabel = item.shortLabel || item.label;
       return `<a class="nav-item ${isActive}${mobileCls}" data-nav="${item.id}" title="${escapeHtml(item.label)}" ${isActive ? 'aria-current="page"' : ''} href="${resolvePath(item.href)}"><span>${glyph}</span><span>${escapeHtml(textLabel)}</span></a>`;
     })
     .join('');
 
-  const safeName = escapeHtml(user ? user.name : 'Người dùng Demo');
-  const safeRole = escapeHtml(ROLE_LABELS[role] || role);
-  const safeClass = user?.className ? ' • ' + escapeHtml(user.className) : '';
   const safeTitle = escapeHtml(title);
   const safeSubtitle = subtitle ? escapeHtml(subtitle) : '';
+  const impBy = user?._impersonatedBy || null;
 
-  const shellHtml = isStudent ? `
+  const shellHtml = `
     <header class="student-top-shell" id="student-top-shell">
       <div class="student-topbar">
         <div class="student-topbar-left">
-          <a class="student-brand" href="${resolvePath('student-dashboard.html')}">
-            ${BELL_CURVE_SVG}
+          <a class="student-brand" href="${resolvePath(space.homeHref)}">
+            ${brandSvgForRole(effectiveRole)}
             <div class="student-brand-copy">
               <div class="brand-title">StatLens</div>
-              <div class="brand-subtitle">Không gian Sinh viên</div>
+              <div class="brand-subtitle">${escapeHtml(space.spaceName)}</div>
             </div>
           </a>
           <span class="student-head-sep" aria-hidden="true"></span>
           <div class="header-titles">
             <div class="header-crumb" id="header-crumb"></div>
-            <h1 class="header-title">${safeTitle}</h1>
+            <h1 class="header-title" title="${safeSubtitle}">${safeTitle}</h1>
           </div>
         </div>
         <div class="header-right">
-          ${studentHeaderTools(user)}
+          ${headerToolsForRole(user, effectiveRole)}
           <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Mở menu điều hướng" aria-controls="student-topnav" aria-expanded="false">${icon('menu', 20)}</button>
         </div>
       </div>
       <div class="student-topnav-wrap">
-        <nav class="student-topnav" id="student-topnav" aria-label="Điều hướng chính sinh viên">${navHtml}</nav>
+        <nav class="student-topnav" id="student-topnav" aria-label="${escapeHtml(space.navAria)}">${navHtml}</nav>
       </div>
     </header>
+    ${impBy ? `
+      <div class="impersonation-banner" role="status" aria-live="polite">
+        <div class="impersonation-banner-inner">
+          <div><strong>Chế độ Xem với tư cách người dùng (Chỉ đọc):</strong> Bạn đang xem giao diện với tư cách <strong>${escapeHtml(user?.name || '')}</strong>. Mọi thao tác ghi đều bị khóa.</div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-exit-impersonation">Thoát chế độ xem</button>
+        </div>
+      </div>` : ''}
     <div class="app-main">
-      <main class="app-content" id="main-outlet"></main>
-    </div>
-  ` : `
-    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
-    <aside class="app-sidebar" id="app-sidebar">
-      <div class="sidebar-brand">
-        ${BELL_CURVE_SVG}
-        <div>
-          <div class="brand-title">StatLens</div>
-          <div class="brand-subtitle">Modern Statistics Notebook</div>
-        </div>
-      </div>
-      <nav class="sidebar-nav" aria-label="Điều hướng chính">${navHtml}</nav>
-      <div class="sidebar-footer">
-        <div class="sidebar-user-meta">
-          <div class="sidebar-user-name">${safeName}</div>
-          <div class="sidebar-user-role">${safeRole}${safeClass}</div>
-        </div>
-        <div class="flex gap-2">
-          <button class="btn btn-secondary btn-sm flex-1" id="btn-reset-demo" title="Khôi phục dữ liệu mẫu mặc định">Reset Demo</button>
-          <button class="btn btn-soft btn-sm flex-1" id="btn-logout">Đăng xuất</button>
-        </div>
-      </div>
-    </aside>
-    <div class="app-main">
-      <header class="app-header">
-        <div class="header-left">
-          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Mở menu" aria-controls="app-sidebar" aria-expanded="false">☰ Menu</button>
-          <div class="header-titles">
-            <h1 class="header-title">${safeTitle}</h1>
-            ${safeSubtitle ? `<div class="header-subtitle">${safeSubtitle}</div>` : ''}
-          </div>
-        </div>
-        <div class="header-right">
-          <span class="badge badge-primary hide-mobile">${safeRole} (Demo)</span>
-          <a href="${resolvePath('index.html')}" class="btn btn-secondary btn-sm hide-mobile">Trang công khai</a>
-        </div>
-      </header>
       <main class="app-content" id="main-outlet"></main>
     </div>
   `;
 
-  root.className = `app-shell${isStudent ? ' is-student' : ''}`;
+  root.dataset.role = effectiveRole;
+  root.className = `app-shell is-${effectiveRole} role-shell-active`;
   root.innerHTML = shellHtml;
   const outlet = document.getElementById('main-outlet');
   if (existingContent && outlet) {
@@ -310,54 +364,46 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
   }
 
   const menuBtn = document.getElementById('mobile-menu-btn');
-  if (isStudent) {
-    const topNav = document.getElementById('student-topnav');
-    const toggleTopMenu = (open) => {
-      topNav?.classList.toggle('open', open);
-      menuBtn?.setAttribute('aria-expanded', String(open));
-      menuBtn?.setAttribute('aria-label', open ? 'Đóng menu điều hướng' : 'Mở menu điều hướng');
-      if (menuBtn) menuBtn.innerHTML = icon(open ? 'close' : 'menu', 20);
-    };
-    menuBtn?.addEventListener('click', () => toggleTopMenu(!topNav?.classList.contains('open')));
-    topNav?.addEventListener('click', (e) => {
-      if (e.target.closest('a')) toggleTopMenu(false);
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') toggleTopMenu(false);
-    });
+  const topNav = document.getElementById('student-topnav');
+  const toggleTopMenu = (open) => {
+    topNav?.classList.toggle('open', open);
+    menuBtn?.setAttribute('aria-expanded', String(open));
+    menuBtn?.setAttribute('aria-label', open ? 'Đóng menu điều hướng' : 'Mở menu điều hướng');
+    if (menuBtn) menuBtn.innerHTML = icon(open ? 'close' : 'menu', 20);
+  };
+  menuBtn?.addEventListener('click', () => toggleTopMenu(!topNav?.classList.contains('open')));
+  topNav?.addEventListener('click', (e) => {
+    if (e.target.closest('a')) toggleTopMenu(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') toggleTopMenu(false);
+  });
 
-    setShellPage(activeId, title);
-    const menuEl = document.getElementById('profile-menu');
-    document.addEventListener('click', (e) => {
-      if (menuEl && !menuEl.contains(e.target)) menuEl.open = false;
-    });
-    menuEl?.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') menuEl.open = false;
-    });
-  } else {
-    const sidebar = document.getElementById('app-sidebar');
-    const backdrop = document.getElementById('sidebar-backdrop');
-    const toggleMenu = (open) => {
-      sidebar?.classList.toggle('open', open);
-      backdrop?.classList.toggle('open', open);
-      menuBtn?.setAttribute('aria-expanded', String(open));
-    };
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') toggleMenu(false);
-    });
-    menuBtn?.addEventListener('click', () => toggleMenu(true));
-    backdrop?.addEventListener('click', () => toggleMenu(false));
-    document.querySelectorAll('.sidebar-nav .nav-item').forEach((link) => {
-      link.addEventListener('click', () => toggleMenu(false));
-    });
-  }
+  setShellPage(activeId, title, effectiveRole);
+  const menuEl = document.getElementById('profile-menu');
+  document.addEventListener('click', (e) => {
+    if (menuEl && !menuEl.contains(e.target)) menuEl.open = false;
+  });
+  menuEl?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') menuEl.open = false;
+  });
+
+  document.getElementById('btn-exit-impersonation')?.addEventListener('click', () => {
+    adminStopImpersonation();
+    showToast('Đã thoát chế độ Xem với tư cách người dùng.', 'info');
+    window.location.href = resolvePath('pages/admin/admin-user-management.html');
+  });
 
   document.getElementById('btn-logout')?.addEventListener('click', () => logout());
   document.getElementById('btn-reset-demo')?.addEventListener('click', async () => {
     if (!window.confirm('Xóa toàn bộ tiến độ và dữ liệu đã nhập trên trình duyệt này, rồi nạp lại dữ liệu mẫu?')) return;
-    await resetDemoData();
-    showToast('Đã khôi phục dữ liệu mẫu mặc định!', 'success');
-    setTimeout(() => window.location.reload(), 600);
+    try {
+      await resetDemoData();
+      showToast('Đã khôi phục dữ liệu mẫu mặc định!', 'success');
+      setTimeout(() => window.location.reload(), 600);
+    } catch (err) {
+      showToast(err.message || 'Không có quyền khôi phục dữ liệu.', 'danger');
+    }
   });
 }
 
@@ -368,11 +414,7 @@ const PUBLIC_LINKS = [
   { id: 'feedback', label: 'Góp ý chủ đề', href: 'pages/visitor/visitor-topic-feedback.html' }
 ];
 
-const ROLE_HOME = {
-  student: 'student-dashboard.html',
-  lecturer: 'teacher-dashboard.html',
-  admin: 'admin-dashboard.html'
-};
+const ROLE_HOME = ROLE_HOME_PAGES;
 
 function detectPublicActiveId(explicitId) {
   const path = window.location.pathname.replace(/\\/g, '/').toLowerCase();

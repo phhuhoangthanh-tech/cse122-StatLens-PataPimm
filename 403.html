@@ -4,20 +4,59 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>403 Không có quyền truy cập — StatLens</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/responsive.css" />
 </head>
 <body>
   <main class="app-content status-main">
     <section class="card" aria-labelledby="err-403-title">
-      <div class="badge badge-danger mb-2">Lỗi 403</div>
+      <div class="badge badge-danger mb-2">Lỗi 403 · Phân quyền RBAC</div>
       <h1 id="err-403-title">Không có quyền truy cập</h1>
-      <p class="text-muted">Tài khoản hiện tại của bạn không có quyền mở trang này. Vui lòng đăng nhập bằng đúng vai trò hoặc quay lại trang chủ.</p>
-      <div class="flex justify-between gap-2 mt-4">
-        <a href="./index.html" class="btn btn-secondary flex-1">Trang chủ</a>
-        <a href="./login.html" class="btn btn-primary flex-1">Đổi vai trò đăng nhập</a>
+      <p class="text-muted" id="err-403-reason">
+        Tài khoản hiện tại của bạn không có quyền mở trang này. Vui lòng quay về đúng không gian của vai trò hoặc đổi vai trò đăng nhập.
+      </p>
+      <div class="notebook-callout warning callout-sm mt-3" id="err-403-meta" hidden></div>
+      <div class="flex wrap gap-2 mt-4">
+        <a href="./index.html" id="btn-home-role" class="btn btn-primary flex-1">Về không gian của tôi</a>
+        <a href="./login.html" class="btn btn-secondary flex-1">Đổi vai trò đăng nhập</a>
       </div>
     </section>
   </main>
+  <script type="module">
+    import { getCurrentUser, resolvePath } from './js/api.js';
+    import { ROLE_HOME_PAGES, ROLE_LABELS } from './js/permissions.js';
+    import { escapeHtml } from './js/main.js';
+
+    const user = getCurrentUser();
+    const homeBtn = document.getElementById('btn-home-role');
+    if (user && ROLE_HOME_PAGES[user.role]) {
+      homeBtn.href = resolvePath(ROLE_HOME_PAGES[user.role]);
+      homeBtn.textContent = `Về không gian ${ROLE_LABELS[user.role] || user.role}`;
+    } else {
+      homeBtn.href = resolvePath('index.html');
+      homeBtn.textContent = 'Về trang chủ';
+    }
+
+    try {
+      const raw = window.sessionStorage.getItem('statlens_last_403');
+      if (raw) {
+        const info = JSON.parse(raw);
+        if (info.reason) {
+          document.getElementById('err-403-reason').textContent = info.reason;
+        }
+        const metaEl = document.getElementById('err-403-meta');
+        metaEl.hidden = false;
+        metaEl.innerHTML = `
+          <div><strong>Vai trò hiện tại:</strong> ${escapeHtml(ROLE_LABELS[info.role] || info.role || 'Không xác định')}</div>
+          ${info.action ? `<div><strong>Quyền yêu cầu:</strong> <code>${escapeHtml(info.action)}</code></div>` : ''}
+          ${info.from ? `<div><strong>Đường dẫn bị chặn:</strong> <code>${escapeHtml(info.from)}</code></div>` : ''}
+        `;
+      }
+    } catch { /* ignore */ }
+  </script>
 </body>
 </html>

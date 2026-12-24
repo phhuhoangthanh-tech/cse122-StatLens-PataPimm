@@ -169,6 +169,7 @@ function finishExam(ctx, timedOut) {
       chapterId: q.chapterId,
       topic: db.chapters.find((c) => c.id === q.chapterId)?.shortTitle || '',
       type: q.errorType,
+      misconceptionId: q.distractorMisconceptions?.[exam.answers[q.id]] || q.misconceptionId || '',
       detail: `Thi thử: ${q.question} (Chọn: ${q.options[exam.answers[q.id]]})`
     }))
   }, user.id);

@@ -58,7 +58,7 @@
         <div class="form-group">
           <label class="form-label" for="gv-code">Mã giảng viên</label>
           <input id="gv-code" class="form-control" type="text" value="GV001" placeholder="VD: GV001" required />
-          <span class="form-hint">Tài khoản mẫu: <code>GV001</code> (Nguyễn Quang Huy)</span>
+          <span class="form-hint">Tài khoản mẫu: <code>GV001</code> / <code>0912345678</code> (lớp 23CT1, 23CT2) hoặc <code>GV002</code> / <code>0987654321</code> (lớp 23CT3).</span>
         </div>
         <div class="form-group">
           <label class="form-label" for="gv-phone">Số điện thoại</label>
@@ -123,8 +123,12 @@
       const code = document.getElementById('sv-code').value.trim();
       const cls = document.getElementById('sv-class').value.trim();
       if (!code || !cls) return showToast('Vui lòng nhập đủ Mã sinh viên và Lớp.', 'danger');
-      await loginStudent(code, cls);
-      window.location.href = studentTarget;
+      try {
+        await loginStudent(code, cls);
+        window.location.href = studentTarget;
+      } catch (err) {
+        showToast(err.message || 'Không thể đăng nhập.', 'danger');
+      }
     });
 
     forms.lecturer.addEventListener('submit', async (e) => {
@@ -132,14 +136,22 @@
       const code = document.getElementById('gv-code').value.trim();
       const phone = document.getElementById('gv-phone').value.trim();
       if (!code || !phone) return showToast('Vui lòng nhập đủ Mã giảng viên và Số điện thoại.', 'danger');
-      await loginLecturer(code, phone);
-      window.location.href = './teacher-dashboard.html';
+      try {
+        await loginLecturer(code, phone);
+        window.location.href = './teacher-dashboard.html';
+      } catch (err) {
+        showToast(err.message || 'Không thể đăng nhập.', 'danger');
+      }
     });
 
     document.getElementById('btn-admin-github').addEventListener('click', async () => {
       const handle = document.getElementById('admin-handle').value.trim() || 'statlens-admin-demo';
-      await loginAdminGithubDemo(handle);
-      window.location.href = './admin-dashboard.html';
+      try {
+        await loginAdminGithubDemo(handle);
+        window.location.href = './admin-dashboard.html';
+      } catch (err) {
+        showToast(err.message || 'Không thể đăng nhập.', 'danger');
+      }
     });
   </script>
 </body>

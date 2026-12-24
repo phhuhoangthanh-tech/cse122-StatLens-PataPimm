@@ -1,8 +1,8 @@
 /**
  * Tổng quan: hôm nay làm gì, học dở ở đâu, đang thế nào, cần cải thiện gì.
  */
-import { getStudentProgress, getNotificationsForUser, getLensEvidenceSummary } from '../../api.js';
-import { escapeHtml, icon } from '../../main.js';
+import { getStudentProgress, getNotificationsForUser, getLensEvidenceSummary, getDBSync, submitStudentLivePrediction } from '../../api.js';
+import { escapeHtml, icon, showToast } from '../../main.js';
 import { renderDistributionSVG, normalQuantile } from '../distribution.js';
 import { chapterStatus, nextChapter, countErrors, checkedInToday } from './progress.js';
 
@@ -51,8 +51,11 @@ export function renderOverview(root, { user, db }) {
   const lastExam = p.quizHistory?.[0];
   const lensSummary = getLensEvidenceSummary(p);
   const firstName = user.name.trim().split(/\s+/).pop();
+  const livePolls = (db.livePolls || []).filter((pl) => pl.status === 'open' && (!pl.classId || pl.classId === user.className));
+  const activePoll = livePolls[0] || null;
 
   root.innerHTML = `
+    <div id="sv-live-poll-host"></div>
     ${notifs.length ? `
       <a class="sv-notice" href="./notifications.html">
         ${icon('bell')}
@@ -149,5 +152,60 @@ export function renderOverview(root, { user, db }) {
     params: { mu: 0, sigma: 1 },
     domain: [-3.6, 3.6],
     shadeRange: [-Infinity, share >= 1 ? Infinity : normalQuantile(share)]
+  });
+
+  // G2: Đồng bộ phiên Dự đoán rồi mô phỏng từ Giảng viên qua BroadcastChannel
+  const pollHost = document.getElementById('sv-live-poll-host');
+  const liveChan = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('statlens_live_sim_v1') : null;
+  const renderLivePoll = (poll) => {
+    if (!pollHost) return;
+    if (!poll || poll.status !== 'open' || (poll.classId && poll.classId !== user.className)) {
+      pollHost.innerHTML = '';
+      return;
+    }
+    const myVote = (poll.votes || []).find((v) => v.studentId === user.id);
+    pollHost.innerHTML = `
+      <section class="sv-sheet" aria-labelledby="sv-g2-title">
+        <div class="sv-sheet-head">
+          <div>
+            <h2 id="sv-g2-title">Dự đoán nhanh trên lớp (G2): ${escapeHtml(poll.title)}</h2>
+            <p class="sv-hint">Giảng viên ${escapeHtml(poll.createdBy || '')} đang mở phiên dự đoán trực tiếp cho lớp ${escapeHtml(poll.classId)}.</p>
+          </div>
+          <span class="badge badge-primary">Đang mở</span>
+        </div>
+        <p class="text-sm mb-2">${escapeHtml(poll.prompt)}</p>
+        <div class="flex wrap gap-2">
+          ${(poll.options || []).map((o) => `
+            <button type="button" class="btn ${myVote?.choice === o.id ? 'btn-primary' : 'btn-secondary'} btn-sm sv-g2-choice" data-choice="${escapeHtml(o.id)}">
+              ${myVote?.choice === o.id ? '✓ ' : ''}${escapeHtml(o.label)}
+            </button>`).join('')}
+        </div>
+        ${myVote ? `<p class="sv-hint mt-2 mb-0">✓ Đã gửi dự đoán của bạn lúc ${escapeHtml(myVote.at)}. Kết quả sẽ đồng bộ trực tiếp sang màn hình giảng viên.</p>` : ''}
+      </section>`;
+    pollHost.querySelectorAll('.sv-g2-choice').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        try {
+          const updated = submitStudentLivePrediction(poll.id, {
+            studentId: user.id,
+            studentCode: user.code,
+            studentName: user.name,
+            choice: btn.dataset.choice
+          }, user);
+          liveChan?.postMessage({ type: 'VOTE_SUBMITTED', pollId: poll.id, studentName: user.name });
+          renderLivePoll(updated);
+          showToast('Đã gửi dự đoán tới phiên trực tiếp của giảng viên!', 'success');
+        } catch (err) {
+          showToast(err.message || 'Không thể gửi dự đoán.', 'danger');
+        }
+      });
+    });
+  };
+  renderLivePoll(activePoll);
+  liveChan?.addEventListener('message', (ev) => {
+    if (ev.data?.type === 'POLL_UPDATED') {
+      const latestDb = getDBSync();
+      const freshPoll = (latestDb?.livePolls || []).find((pl) => pl.status === 'open' && pl.classId === user.className) || ev.data.poll;
+      renderLivePoll(freshPoll);
+    }
   });
 }

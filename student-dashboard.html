@@ -28,7 +28,7 @@
   </div>
 
   <script type="module">
-    import { requireRole, ensureDB, getDBSync } from './js/api.js';
+    import { ACTIONS, requirePermission, ensureDB, getDBSync } from './js/api.js';
     import { renderAppShell, setShellPage } from './js/main.js';
     import { renderOverview } from './js/modules/student/overview.js';
     import { renderAttendance, stopCamera } from './js/modules/student/attendance.js';
@@ -48,7 +48,7 @@
       quiz: { title: 'Flashcard & Thi thử', render: renderQuiz }
     };
 
-    const user = requireRole(['student', 'lecturer', 'admin']);
+    const user = requirePermission(ACTIONS.VIEW_STUDENT_DASHBOARD);
     if (user) {
       renderAppShell({ role: user.role, activeId: 'dashboard', title: 'Tổng quan' });
       const loaded = await ensureDB();
