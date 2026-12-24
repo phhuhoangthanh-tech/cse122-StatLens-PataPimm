@@ -6,6 +6,8 @@
 const task = (id, variantId, level, prompt, fields, explanation, extra = {}) => ({
   id, variantId, level, kind: 'constructed', isTransfer: true, prompt, fields, explanation, ...extra
 });
+/** Câu nhắc lại kết luận của câu chọn trước nó: chỉ mở sau khi câu trước đã chốt. */
+const after = (field) => ({ ...field, after: true });
 const num = (id, label, answer, tolerance, misconceptionId) => ({ id, label, answer, tolerance, misconceptionId });
 const pick = (id, label, options, answer, misconceptionId) => ({ id, label, options, answer, misconceptionId });
 
@@ -95,7 +97,7 @@ pair('ch03-expectation', 's31',
   ['Tỷ lệ công suất sử dụng X có mật độ f(x) = 3x² trên [0; 1]. Phương án A trả phí cố định 125 nghìn; phương án B trả 200X² nghìn. Tự lập tích phân.',
     [n4('ex', 'E(X)', 0.75), n4('ex2', 'E(X²)', 0.6), n4('b', 'Chi phí kỳ vọng của B (nghìn)', 120, 0.1),
       pick('choose', 'Phương án có chi phí kỳ vọng thấp hơn', ['A', 'B'], 'B', ''),
-      pick('risk', 'Vậy B có chắc chắn rẻ hơn A trong mỗi lần dùng?', ['Có', 'Không'], 'Không', '')],
+      after(pick('risk', 'Vậy B có chắc chắn rẻ hơn A trong mỗi lần dùng?', ['Có', 'Không'], 'Không', ''))],
     'E(X) = ∫3x³dx = 3/4; E(X²) = ∫3x⁴dx = 3/5; E(200X²) = 120 < 125. Khi X gần 1, B tốn gần 200 nghìn: kỳ vọng thấp hơn không có nghĩa lần nào cũng rẻ hơn.']);
 
 pair('ch03-variance', 's32',
@@ -170,7 +172,7 @@ pair('ch05-sampling', 's51',
     'W = 0,5; 0,3; 0,2 ⇒ 0,5·12 + 0,3·20 + 0,2·30 = 18. Trung bình thô 20,67 lệch vì khối nhỏ bị đại diện quá mức. Phân bổ tỷ lệ: 75; 45; 30.'],
   ['khảo sát tự nguyện trên ứng dụng thu 100.000 phản hồi, 82% hài lòng. Mẫu ngẫu nhiên 400 người từ danh sách người dùng ứng dụng cho 61%. Công ty còn nhiều khách chỉ mua tại quầy.',
     [pick('which', 'Ước lượng đáng tin hơn cho người dùng ứng dụng', ['Phản hồi tự nguyện (100.000)', 'Mẫu ngẫu nhiên (400)'], 'Mẫu ngẫu nhiên (400)', ''),
-      pick('bias', 'Vấn đề của khảo sát tự nguyện', ['Thiên lệch tự chọn', 'Sai số chuẩn quá lớn'], 'Thiên lệch tự chọn', ''),
+      after(pick('bias', 'Vấn đề của khảo sát tự nguyện', ['Thiên lệch tự chọn', 'Sai số chuẩn quá lớn'], 'Thiên lệch tự chọn', '')),
       pick('pop', 'Mẫu 400 người suy rộng được cho ai?', ['Mọi khách hàng', 'Chỉ người dùng ứng dụng'], 'Chỉ người dùng ứng dụng', ''),
       n4('se', 'Sai số chuẩn của tỷ lệ từ mẫu ngẫu nhiên', Math.sqrt(0.61 * 0.39 / 400), 0.001)],
     'n lớn không chữa thiên lệch tự chọn. Khung mẫu chỉ gồm người dùng ứng dụng. SE = √(0,61·0,39/400) ≈ 0,0244.']);
@@ -200,11 +202,11 @@ pair('ch05-difference', 's54',
     'Phương sai của hiệu = 1 + 2,25 = 3,25 ⇒ SE ≈ 1,803. Cộng phương sai, không cộng độ lệch chuẩn.'],
   ['5 người (mã 1–5) làm việc trước và sau khi đổi công cụ, thời gian (phút). Trước: 20; 25; 22; 30; 28. Sau (cùng thứ tự): 18; 22; 21; 25; 24. D = sau − trước.',
     [pick('design', 'Thiết kế', ['Hai mẫu độc lập', 'Ghép cặp'], 'Ghép cặp', 'paired-vs-independent'), n4('d', 'Trung bình D', -3), n4('s2', 's² của D', 2.5), n4('se', 'SE của D trung bình', Math.sqrt(0.5), 0.005),
-      pick('noid', 'Nếu mất mã người và thứ tự, còn ghép cặp được không?', ['Được', 'Không: thiếu thông tin ghép cặp'], 'Không: thiếu thông tin ghép cặp', 'paired-vs-independent')],
+      after(pick('noid', 'Nếu mất mã người và thứ tự, còn ghép cặp được không?', ['Được', 'Không: thiếu thông tin ghép cặp'], 'Không: thiếu thông tin ghép cặp', 'paired-vs-independent'))],
     'D = −2; −3; −1; −5; −4 ⇒ trung bình −3, s² = 2,5, SE = √(2,5/5) ≈ 0,707.']);
 
 pair('ch05-chi-square', 's55',
-  ['mẫu n = 21 từ tổng thể chuẩn, phương sai thiết kế σ₀² = 5, đo được s² = 8. Cho χ²₀,₉₅(20) = 31,41.',
+  ['mẫu n = 21 từ tổng thể chuẩn, phương sai thiết kế σ₀² = 5, đo được s² = 8. Cho χ²₀,₉₅(20) = 31,41; χ²₀,₉₅(21) = 32,67.',
     [n4('df', 'Bậc tự do', 20, 0, 'wrong-df-n'), n4('chi', 'Thống kê χ²', 32, 0.01, 'wrong-df-n'), pick('over', 'χ² có vượt phân vị 95% không?', ['Có', 'Không'], 'Có', '')],
     'df = 20; χ² = 20·8/5 = 32 > 31,41.'],
   ['năm số đo 4; 6; 8; 10; 12, giá trị đối chiếu σ₀² = 4.',
@@ -222,7 +224,7 @@ pair('ch06-point-estimate', 's61',
     'SE_A = 12/12 = 1; SE_B = 6/5 = 1,2 — phải xét cả σ và n. p̂ = 45/60 = 0,75. n lớn không sửa chệch.']);
 
 pair('ch06-mean-ci', 's62',
-  ['16 lần đo độc lập (tổng thể gần chuẩn): x̄ = 52,4; s = 4; chưa biết σ. Cho t₀,₉₇₅(15) = 2,131; z₀,₉₇₅ = 1,96. Dựng khoảng tin cậy 95%.',
+  ['16 lần đo độc lập (tổng thể gần chuẩn): x̄ = 52,4; s = 4; chưa biết σ. Cho t₀,₉₇₅(15) = 2,131; t₀,₉₇₅(16) = 2,120; z₀,₉₇₅ = 1,96. Dựng khoảng tin cậy 95%.',
     [pick('dist', 'Phân phối dùng để lấy giá trị tới hạn', ['Z', 't với df = 15', 't với df = 16'], 't với df = 15', 'use-z-unknown-sigma'), n4('se', 'SE', 1), n4('me', 'Biên sai số', 2.131, 0.005, 'use-z-unknown-sigma'),
       n4('lo', 'Cận dưới', 50.269, 0.01, 'use-z-unknown-sigma'), n4('hi', 'Cận trên', 54.531, 0.01, 'use-z-unknown-sigma')],
     'Chưa biết σ ⇒ t(15). SE = 4/4 = 1; khoảng 52,4 ± 2,131 = [50,269; 54,531].'],
@@ -271,16 +273,16 @@ pair('ch07-hypothesis-logic', 's71',
     'R1: 1/64 ≈ 0,0156 ≤ 0,05; R2: 7/64 ≈ 0,109 > 0,05. Lực của R1 tại p = 0,8 là 0,8⁶ ≈ 0,262, β ≈ 0,738.']);
 
 pair('ch07-one-mean', 's72',
-  ['n = 25 mẫu (gần chuẩn) có x̄ = 495, s = 10. Kiểm định H₀: μ = 500, H₁: μ ≠ 500, α = 0,05. Cho t₀,₉₇₅(24) = 2,064; z₀,₉₇₅ = 1,96.',
+  ['n = 25 mẫu (gần chuẩn) có x̄ = 495, s = 10. Kiểm định H₀: μ = 500, H₁: μ ≠ 500, α = 0,05. Cho t₀,₉₇₅(24) = 2,064; t₀,₉₇₅(25) = 2,060; z₀,₉₇₅ = 1,96.',
     [n4('t', 'Thống kê kiểm định', -2.5, 0.01, 'use-z-unknown-sigma'), n4('df', 'Bậc tự do', 24, 0, 'wrong-df-n'), pick('d', 'Quyết định', REJ, 'Bác bỏ H₀', '')],
     't = (495 − 500)/(10/5) = −2,5; |t| > 2,064 nên bác bỏ H₀.'],
   ['biết σ = 6; n = 36, x̄ = 81,5. Kiểm định H₀: μ = 80, H₁: μ > 80, α = 0,05. Cho Φ(1,5) = 0,9332.',
     [n4('z', 'Thống kê kiểm định', 1.5, 0.01), n4('p', 'p-value', 0.0668, 0.0006, 'misread-pvalue'), pick('d', 'Quyết định', REJ, 'Chưa bác bỏ H₀', 'accept-h0-fallacy'), n4('eff', 'Chênh lệch quan sát so với 80', 1.5),
-      pick('meaning', 'Kết luận này có chứng minh μ = 80?', ['Có', 'Không'], 'Không', 'accept-h0-fallacy')],
+      after(pick('meaning', 'Kết luận này có chứng minh μ = 80?', ['Có', 'Không'], 'Không', 'accept-h0-fallacy'))],
     'z = 1,5/(6/6) = 1,5; p = 1 − 0,9332 = 0,0668 > 0,05. Chưa đủ bằng chứng không đồng nghĩa H₀ đúng.']);
 
 pair('ch07-two-means', 's73',
-  ['6 người dùng làm cùng tác vụ trên giao diện cũ và mới; D = điểm mới − điểm cũ: 3; 1; 4; 2; 5; 3. Kiểm định H₀: μ_D = 0, H₁: μ_D ≠ 0, α = 0,05. Cho t₀,₉₇₅(5) = 2,571.',
+  ['6 người dùng làm cùng tác vụ trên giao diện cũ và mới; D = điểm mới − điểm cũ: 3; 1; 4; 2; 5; 3. Kiểm định H₀: μ_D = 0, H₁: μ_D ≠ 0, α = 0,05. Cho t₀,₉₇₅(5) = 2,571; t₀,₉₇₅(6) = 2,447.',
     [n4('m', 'D trung bình', 3), n4('s2', 's² của D', 2), n4('t', 't', 3 / Math.sqrt(2 / 6), 0.01, 'paired-vs-independent'), n4('df', 'df', 5, 0, 'wrong-df-n'), pick('d', 'Quyết định', REJ, 'Bác bỏ H₀', '')],
     'D̄ = 3, s² = 10/5 = 2, t = 3/√(2/6) ≈ 5,196 > 2,571.'],
   ['hai nhóm KHÁC NGƯỜI, tự chọn lớp học. Lớp 1: x̄ = 72, s = 10, n = 25. Lớp 2: x̄ = 66, s = 12, n = 36. Không giả định phương sai bằng nhau.',
@@ -433,7 +435,7 @@ tagged('ch08-transform', 's84', 'extrapolation-causation',
     'Trở lại thang gốc bằng mũ: ŷ = e^(1,5); A = e^(0,5); mỗi đơn vị t nhân 1,2214. ln 0 không xác định.']);
 
 tagged('ch08-coefficient-inference', 's85', 'wrong-df-n',
-  ['n = 12, b = 1,5, s = 2, Sxx = 100. Cho t₀,₉₇₅(10) = 2,228.',
+  ['n = 12, b = 1,5, s = 2, Sxx = 100. Cho t₀,₉₇₅(10) = 2,228; t₀,₉₇₅(12) = 2,179.',
     [n4('se', 'SE(b)', 0.2), n4('t', 't cho H₀: β₁ = 0', 7.5, 0.01), n4('df', 'df', 10, 0), n4('lo', 'Cận dưới KTC 95%', 1.0544, 0.002), n4('hi', 'Cận trên KTC 95%', 1.9456, 0.002)],
     'SE = 2/√100 = 0,2; t = 7,5; df = n − 2 = 10; 1,5 ± 0,4456.'],
   ['nghiên cứu quan sát n = 6 cho b = 0,4, SE(b) = 0,25. Cho t₀,₉₇₅(4) = 2,776; t₀,₉₇₅(5) = 2,571.',
@@ -488,7 +490,7 @@ export const CHECKPOINT_TASKS = {
   'cp5-q2': cp('wrong-df-n', 'mẫu n = 15 từ tổng thể chuẩn có σ² = 9 cho s² = 12.',
     [n4('chi', 'Giá trị (n−1)s²/σ²', 56 / 3, 0.01), n4('df', 'Bậc tự do', 14, 0), n4('e', 'Kỳ vọng của phân phối χ² tương ứng', 14, 0)],
     '14·12/9 ≈ 18,667; df = 14; E(χ²) = df.'),
-  'cp6-q1': cp('use-z-unknown-sigma', 'đo n = 16 yêu cầu (gần chuẩn, chưa biết σ): x̄ = 120 ms, s = 8 ms. Cho t₀,₉₇₅(15) = 2,131; z₀,₉₇₅ = 1,96.',
+  'cp6-q1': cp('use-z-unknown-sigma', 'đo n = 16 yêu cầu (gần chuẩn, chưa biết σ): x̄ = 120 ms, s = 8 ms. Cho t₀,₉₇₅(15) = 2,131; t₀,₉₇₅(16) = 2,120; z₀,₉₇₅ = 1,96.',
     [pick('dist', 'Phân phối cần dùng', ['Z', 'Student t, df = 15', 'Student t, df = 16'], 'Student t, df = 15'), n4('se', 'Sai số chuẩn', 2), n4('lo', 'Cận dưới KTC 95%', 115.738, 0.01), n4('hi', 'Cận trên KTC 95%', 124.262, 0.01)],
     'SE = 8/4 = 2; 120 ± 2,131·2.'),
   'cp6-q2': cp('', 'cần ước lượng trung bình với σ = 15, sai số biên tối đa 3. Cho z(95%) = 1,96; z(99%) = 2,576.',

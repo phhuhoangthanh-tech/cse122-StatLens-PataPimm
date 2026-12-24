@@ -90,6 +90,8 @@ function createEmptyChapterMap(chapters = []) {
   return map;
 }
 
+const RENAMED_OBJECTIVES = { 'ch5.difference': 'ch5.two-sample-diff', 'ch7.hypothesis-logic': 'ch7.logic' };
+
 export function normalizeLensState(rawLens) {
   const src = rawLens && typeof rawLens === 'object' ? rawLens : {};
   const lessons = src.lessons && typeof src.lessons === 'object' && !Array.isArray(src.lessons)
@@ -113,6 +115,12 @@ export function normalizeLensState(rawLens) {
   const schedules = src.schedules && typeof src.schedules === 'object' && !Array.isArray(src.schedules)
     ? { ...src.schedules }
     : {};
+  // Hai câu checkpoint từng ghi mã mục tiêu không thuộc bài nào: chuyển lịch cũ sang mã đúng, không bỏ.
+  Object.entries(RENAMED_OBJECTIVES).filter(([old]) => schedules[old]).forEach(([old, id]) => {
+    const pair = [schedules[id], schedules[old]].filter(Boolean);
+    schedules[id] = { ...(pair.find((s) => s.needsRepair) || pair[0]), objectiveId: id };
+    delete schedules[old];
+  });
   return {
     version: 2,
     reviewPolicyVersion: V6_REVIEW_POLICY_VERSION,
@@ -544,6 +552,7 @@ export function updateObjectiveSchedule(prevState, {
       lastQualifiedSuccessAt: base?.lastQualifiedSuccessAt || null,
       lastReviewedAt: today,
       nextDueDate: base?.nextDueDate || today,
+      deferredUntil: null,
       paused: false,
       needsRepair: true,
       resetOnNextIndependent: true,
@@ -624,13 +633,14 @@ export function updateObjectiveSchedule(prevState, {
   };
 }
 
-/** Lấy hàng đợi ôn hôm nay (ưu tiên mục needsRepair và quá hạn lâu nhất, giới hạn 3–5 câu mặc định). */
+/** Hàng đợi ôn hôm nay: mục needsRepair và quá hạn lâu nhất trước. Mặc định 5 mục; `limit: Infinity` để đếm đủ. */
 export function getDueReviewQueue(progress, { now = new Date(), limit = 5 } = {}) {
   const lens = normalizeLensState(progress?.lens);
   const today = toLocalDateKey(now);
-  const cap = Math.max(1, Math.min(12, Number(limit) || 5));
+  const cap = Math.max(1, Number(limit) || 5);
   const due = Object.values(lens.schedules || {})
     .filter((s) => s && !s.paused && s.status !== 'retained' && (s.needsRepair || (s.nextDueDate && s.nextDueDate <= today)))
+    .filter((s) => !(s.deferredUntil > today))
     .sort((a, b) => {
       if (Boolean(b.needsRepair) !== Boolean(a.needsRepair)) return a.needsRepair ? -1 : 1;
       const da = a.nextDueDate || '9999-12-31';
@@ -660,6 +670,8 @@ export function deferObjectiveReview(objectiveId, days = 1, studentId, now = new
   const rec = p.lens.schedules[objectiveId];
   if (!rec) return null;
   rec.nextDueDate = addLocalDays(toLocalDateKey(now), Math.max(1, Number(days) || 1));
+  // Bài cần sửa luôn nằm trong hàng đợi, nên phải ghi riêng ngày hoãn.
+  rec.deferredUntil = rec.nextDueDate;
   saveStudentProgress(sid, p);
   return rec;
 }
@@ -802,6 +814,8 @@ export function recordLensStep(lessonId, step, payload = {}, studentId, { allowG
 export function recordLensAttempt({
   attemptId = '',
   lessonId,
+  /** Bài mà lịch ôn trỏ tới, khi lượt làm thuộc checkpoint hoặc đề thi chứ không thuộc một bài. */
+  scheduleLessonId = '',
   chapterId,
   objectiveId = '',
   questionId,
@@ -939,7 +953,7 @@ export function recordLensAttempt({
       wasIndependent: attempt.wasIndependent,
       now: new Date(now),
       objectiveId: attempt.objectiveId,
-      lessonId: attempt.lessonId,
+      lessonId: scheduleLessonId || attempt.lessonId,
       chapterId: attempt.chapterId,
       misconceptionId: attempt.misconceptionId
     });
@@ -1030,8 +1044,10 @@ export function getLensEvidenceSummary(progress) {
   let hintedCorrect = 0;
   let needsSupport = 0;
   let transferPassed = 0;
+  let transferTried = 0;
 
   byQuestion.forEach((q) => {
+    if (q.isTransfer) transferTried++;
     if (q.everIndependentCorrect) {
       independentCorrect++;
       if (q.isTransfer) transferPassed++;
@@ -1043,7 +1059,7 @@ export function getLensEvidenceSummary(progress) {
   });
 
   const activeReviews = lens.reviewQueue.filter((r) => !r.resolved);
-  const dueObjectives = getDueReviewQueue({ lens });
+  const dueObjectives = getDueReviewQueue({ lens }, { limit: Infinity });
   const retainedObjectives = Object.values(lens.schedules || {}).filter((s) => s?.status === 'retained').length;
   const lessonsStarted = Object.keys(lens.lessons).length;
   const lessonsCompleted = Object.values(lens.lessons).filter((l) =>
@@ -1057,6 +1073,7 @@ export function getLensEvidenceSummary(progress) {
     hintedCorrect,
     needsSupport,
     transferPassed,
+    transferTried,
     legacyUnverified,
     lessonsStarted,
     lessonsCompleted,

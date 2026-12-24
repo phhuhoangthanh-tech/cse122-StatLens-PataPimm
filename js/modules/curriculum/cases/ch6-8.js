@@ -32,7 +32,7 @@ export default {
     },
     steps: [['Ước lượng điểm p̂ = số đúng / n = 0,8 ở cả hai bộ.', ''], ['Var(p̂) = p(1 − p)/n = 0,16/n.', ''], ['n = 100: SE = 0,04.', '0'], ['n = 1000: SE ≈ 0,0126. Mẫu lệch thì tăng n không sửa được. Không chệch nghĩa là trung bình của p̂ qua nhiều mẫu bằng p, không phải mọi mẫu đều đúng.', '1']],
     guide: ['Hai thanh sai số chuẩn', 'Cùng ước lượng điểm, độ bất định khác nhau', 'Báo p̂ kèm n và SE'],
-    k: [0, 1],
+    k: [1, 2],
     c: ['Ước lượng không chệch nghĩa là gì?', 'Trung bình của ước lượng qua nhiều mẫu bằng tham số', 'Mỗi mẫu đều cho đúng p', 'Phương sai bằng 0'],
     t: ['Tăng n có khử được thiên lệch chọn mẫu không?', 'Không', 'Có, khi n > 1000', 'Có, luôn luôn'],
     limit: 'Không coi p giả định là p thật; sai lệch mẫu không tự giảm theo n.'
@@ -223,7 +223,7 @@ export default {
     limit: 'Ngoại lai và ngoại suy có thể làm đường sai; SSE nhỏ không chứng minh nhân quả.'
   },
   '8.3': {
-    s: 'Tiếp đường OLS của x = 1, 2, 3 và y = 2, 4, 5: SSE = 1/6, SST = 14/3.',
+    s: 'Tiếp đường OLS của x = 1, 2, 3 và y = 2, 4, 5: ŷ = 2/3 + 1,5x.',
     ask: 'R² cao thế này đã đủ kết luận mô hình tốt chưa?',
     pred: ['Chưa: mới có 3 điểm, phải xem phần dư', 'Rồi, vì R² trên 0,9', 'R² = 1'],
     reveal: 'R² = 27/28 ≈ 0,9643; df = 1; s² = 1/6.',
@@ -243,21 +243,21 @@ export default {
     limit: 'Một biểu đồ phần dư không chứng minh được mọi giả định.'
   },
   '8.4': {
-    s: 'Lượt truy cập theo ngày (giả lập): ngày 0, 1, 2, 3 có 100; 120; 144; 172,8.',
+    s: 'Lượt truy cập theo ngày (giả lập): ngày 0, 1, 2, 3 có 100; 120; 144; 172,8. Cần dự đoán ngày 4.',
     ask: 'Quan hệ này nên khớp bằng đường thẳng trên y hay trên ln y?',
     pred: ['Trên ln y, vì mỗi ngày nhân 1,2', 'Trên y, vì luôn tăng', 'Trên x²'],
     reveal: 'ln y = ln 100 + x·ln 1,2, độ dốc ≈ 0,1823.',
-    in: [slide('g', 'Hệ số tăng mỗi ngày', 1.05, 1.5, 0.05, 1.2), slide('x', 'Ngày cần dự đoán', 0, 3, 1, 2)],
+    in: [slide('g', 'Hệ số tăng mỗi ngày', 1.05, 1.5, 0.05, 1.2), slide('x', 'Ngày muốn xem', 0, 3, 1, 2)],
     run: ({ g, x }) => {
       const days = [0, 1, 2, 3];
       return {
         fig: T(['Ngày x', 'y', 'ln y', 'Tỷ số y(x)/y(x−1)'], days.map((d) => [vi(d), vi(100 * g ** d, 2), q(Math.log(100 * g ** d)), d ? q(g) : '—'])),
-        out: [['Độ dốc của ln y', Math.log(g)], [`ŷ ngày ${x}`, 100 * g ** x]]
+        out: [['Độ dốc của ln y', Math.log(g)], [`ŷ ngày ${x}`, 100 * g ** x], ['Dự đoán ngày 4', 100 * g ** 4]]
       };
     },
-    steps: [['Tỷ số liên tiếp không đổi bằng 1,2: dấu hiệu dạng mũ.', 'c3'], ['Lấy ln: biến y dương thành ln y.', 'c2'], ['ln y tăng đều 0,1823 mỗi ngày.', 'c2'], ['Đổi ngược: ngày 2 dự đoán 100·1,2² = 144; không ngoại suy tăng mãi.', '2.1']],
+    steps: [['Tỷ số liên tiếp không đổi bằng 1,2: dấu hiệu dạng mũ.', 'c3'], ['Lấy ln: biến y dương thành ln y.', 'c2'], ['ln y tăng đều 0,1823 mỗi ngày.', 'c2'], ['Đổi ngược: ngày 2 là 100·1,2² = 144, khớp dữ liệu; ngày 4 dự đoán 100·1,2⁴ = 207,36. Không ngoại suy tăng mãi.', '2.1']],
     guide: ['Cột tỷ số và cột ln y', 'Tăng theo cấp số nhân thành đường thẳng sau khi lấy ln', 'Kiểm miền y > 0 và phần dư trước khi dùng'],
-    k: [0, 1],
+    k: [0, 2],
     c: ['Khi nào không lấy được ln y?', 'Khi y ≤ 0', 'Khi y > 100', 'Khi x = 0'],
     t: ['Dịch vụ sắp chạm trần người dùng thì mô hình mũ còn hợp không?', 'Không, cần mô hình có bão hòa', 'Vẫn hợp', 'Hợp hơn'],
     limit: 'Đổi ngược từ thang log có thể gây chệch khi có nhiễu.'

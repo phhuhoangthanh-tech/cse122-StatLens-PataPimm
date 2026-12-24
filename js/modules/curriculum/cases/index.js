@@ -2,7 +2,8 @@
 import part1 from './ch1-2.js';
 import part2 from './ch3-5.js';
 import part3 from './ch6-8.js';
-import { runCase, vi } from './kit.js';
+import { defaults, runCase, vi } from './kit.js';
+import { tableText } from './tables.js';
 
 export { runCase, defaults, vi } from './kit.js';
 export const CASES = { ...part1, ...part2, ...part3 };
@@ -39,7 +40,7 @@ export function withCase(lesson) {
         variantId: 'v1',
         level: 'S1',
         kind: 'constructed',
-        prompt: `${c.s} ${c.ask}`,
+        prompt: `${c.s} ${c.ask}${tableText(lesson.code, defaults(c), out)}`,
         fields: [
           ...c.k.map((index, i) => ({
             id: `s1k${i}`, dim: 'K', label: out[index][0], answer: out[index][1],

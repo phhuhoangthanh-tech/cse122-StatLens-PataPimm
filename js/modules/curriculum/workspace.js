@@ -88,7 +88,7 @@ const TOOLS = {
         if (error) return error;
         const r = computeDescriptiveStats(values);
         const f = (v) => Number(v.toPrecision(7));
-        return `n = ${r.n} · x̄ = ${f(r.mean)} · s² = ${f(r.sampleVariance)} · s = ${f(r.sampleSD)}`;
+        return `n = ${r.n} · x̄ = ${f(r.mean)} · ${r.n > 1 ? `s² = ${f(r.sampleVariance)} · s = ${f(r.sampleSD)}` : 's² và s cần n ≥ 2'}`;
       });
     }
   },

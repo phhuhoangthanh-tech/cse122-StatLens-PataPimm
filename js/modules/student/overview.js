@@ -1,11 +1,11 @@
 /**
  * Tổng quan: hôm nay làm gì, học dở ở đâu, đang thế nào, cần cải thiện gì.
  */
-import { getStudentProgress, getNotificationsForUser, getLensEvidenceSummary, getDueReviewQueue, getDrafts } from '../../api.js';
+import { getStudentProgress, getNotificationsForUser, getLensEvidenceSummary, getDrafts } from '../../api.js';
 import { escapeHtml, icon } from '../../main.js';
 import { chapterStatus, checkedInToday, errorSummary, errorHeadline, nextMoves } from './progress.js';
 import { getMicroLesson } from '../curriculum/registry.js';
-import { reviewHref } from '../curriculum/review.js';
+import { reviewHref, dueReviews } from '../curriculum/review.js';
 
 function buildTasks(progress, db, next) {
   const tasks = [];
@@ -36,7 +36,8 @@ function buildTasks(progress, db, next) {
 export function renderOverview(root, { user, db }) {
   const p = getStudentProgress(user.id);
   const chapters = db.chapters || [];
-  const moves = nextMoves(p, { find: getMicroLesson, due: getDueReviewQueue(p), drafts: getDrafts(user.id), chapters, reviewHref });
+  const due = dueReviews(p);
+  const moves = nextMoves(p, { find: getMicroLesson, due, drafts: getDrafts(user.id), chapters, reviewHref });
   const { primary, secondary, next } = moves;
   const reachable = chapters.filter((c) => chapterStatus(p, c).state !== 'locked');
   const passed = chapters.filter((c) => p.completedChapters.includes(c.id));
@@ -72,7 +73,8 @@ export function renderOverview(root, { user, db }) {
         ${secondary ? `<p class="sv-hint">Hoặc: ${escapeHtml(secondary.title)}. ${escapeHtml(secondary.reason)}</p>` : ''}
         <div class="ov-facts mt-3 mb-0">
           <div><span>Tự làm đúng, không gợi ý</span><strong>${evidence(lensSummary.independentCorrect, 'đề')}</strong></div>
-          <div><span>Đúng ở tình huống mới</span><strong>${lensSummary.transferPassed ? `${lensSummary.transferPassed} đề` : 'Chưa đủ dữ liệu'}</strong></div>
+          <div><span>Đúng ở tình huống mới</span><strong>${lensSummary.transferTried ? `${lensSummary.transferPassed}/${lensSummary.transferTried} đề` : 'Chưa đủ dữ liệu'}</strong></div>
+          <div><span>Đến hạn ôn hôm nay</span><strong>${due.length ? `<a href="#errordna">${due.length} bài</a>` : '0 bài'}</strong></div>
           <div><span>Còn nhớ sau 30 ngày</span><strong>${lensSummary.retainedObjectives ? `${lensSummary.retainedObjectives}/42 bài` : 'Chưa đủ dữ liệu'}</strong></div>
         </div>
       </section>

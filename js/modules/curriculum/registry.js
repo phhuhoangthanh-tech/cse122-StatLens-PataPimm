@@ -62,6 +62,10 @@ export function getMicroLesson(lessonId) {
   return alias ? MICRO_LESSONS_BY_ID[alias.lessonId] || null : null;
 }
 
+const LESSON_BY_OBJECTIVE = Object.fromEntries(Object.values(MICRO_LESSONS_BY_ID).map((l) => [l.objectiveId, l]));
+/** Bài học của một mục tiêu; checkpoint và đề thi dùng để đưa lịch ôn về đúng bài. */
+export const lessonOfObjective = (objectiveId) => LESSON_BY_OBJECTIVE[objectiveId] || null;
+
 export function getChapterMicroLessons(chapterId) {
   return getChapterPlan(chapterId)?.lessons || [];
 }

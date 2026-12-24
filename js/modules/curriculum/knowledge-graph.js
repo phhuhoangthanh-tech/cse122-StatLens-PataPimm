@@ -173,7 +173,7 @@ export function recommendNextActions({
   };
 
   // 1. Ưu tiên sửa lỗi & ôn đến hạn từ scheduler V6
-  const dueList = getDueReviewQueue(progress, { now: asOfDate, limit: 5 });
+  const dueList = getDueReviewQueue(progress, { now: asOfDate, limit: Infinity });
   dueList.forEach((sched) => {
     const node = graph.nodes.get(sched.objectiveId);
     if (!node || node.chapterId > unlockedChapter) return;

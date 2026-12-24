@@ -151,11 +151,11 @@ export default {
     run: ({ l, t }) => ({
       fig: D('exp', [l], 'Thời gian chờ T (phút)'),
       cut: `${t}:`,
-      out: [['P(N(t) = 0)', Math.exp(-l * t)], ['P(T > t)', Math.exp(-l * t)], ['Số request kỳ vọng λt', l * t]]
+      out: [['P(N(t) = 0)', Math.exp(-l * t)], ['P(T > t)', Math.exp(-l * t)], ['Số request kỳ vọng λt', l * t], ['P(N(t) = 1)', l * t * Math.exp(-l * t)]]
     }),
-    steps: [['Đếm số sự kiện trong khoảng cố định: dùng Poisson với λt = 3. Giờ cao điểm làm tốc độ đổi thì phải chia khung giờ hoặc đổi mô hình.', ''], ['P(N(1) = 0) = e⁻³ ≈ 0,0498.', '1:'], ['Hỏi thời gian chờ sự kiện đầu: T mũ với cùng tốc độ.', ''], ['T > 1 phút đúng khi phút đầu không có sự kiện nên cùng xác suất 0,0498.', '1:']],
+    steps: [['Đếm số sự kiện trong khoảng cố định: dùng Poisson với λt = 3. Giờ cao điểm làm tốc độ đổi thì phải chia khung giờ hoặc đổi mô hình.', ''], ['P(N(1) = 0) = e⁻³ ≈ 0,0498; đúng một request: P(N(1) = 1) = 3·e⁻³ ≈ 0,1494.', '1:'], ['Hỏi thời gian chờ sự kiện đầu: T mũ với cùng tốc độ.', ''], ['T > 1 phút đúng khi phút đầu không có sự kiện nên cùng xác suất 0,0498.', '1:']],
     guide: ['Diện tích đuôi từ t trở đi', 'Đếm và chờ là hai cách nhìn cùng một tiến trình', 'Xem giả định tốc độ không đổi trước khi đặt SLA'],
-    k: [0, 2],
+    k: [0, 3],
     c: ['Câu “bao nhiêu request trong một phút” dùng mô hình nào?', 'Poisson', 'Mũ', 'Siêu bội'],
     t: ['Traffic dồn theo giờ cao điểm thì sao?', 'Tốc độ không còn cố định, phải chia khung giờ hoặc đổi mô hình', 'Vẫn dùng λ trung bình cho mọi giờ', 'Đổi sang nhị thức với n = 3'],
     limit: 'Cần sự kiện độc lập và tốc độ ổn định; không suy e⁻³ thành SLA thật.'

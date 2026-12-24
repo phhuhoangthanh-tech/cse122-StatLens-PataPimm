@@ -28,8 +28,8 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="calc-data">Các giá trị</label>
-            <textarea id="calc-data" class="form-control font-mono" rows="4" aria-describedby="calc-data-hint">7.5, 8.0, 6.5, 9.0, 7.0, 8.5, 7.5, 6.0, 8.0, 7.5</textarea>
-            <span class="form-hint" id="calc-data-hint">Cách nhau bằng dấu phẩy, dấu chấm phẩy hoặc khoảng trắng.</span>
+            <textarea id="calc-data" class="form-control font-mono" rows="4" aria-describedby="calc-data-hint calc-error">7.5, 8.0, 6.5, 9.0, 7.0, 8.5, 7.5, 6.0, 8.0, 7.5</textarea>
+            <span class="form-hint" id="calc-data-hint">Ngăn các số bằng khoảng trắng hoặc dấu chấm phẩy: 7,5 8,0 6,5. Dùng dấu chấm thập phân thì ngăn bằng dấu phẩy cũng được: 7.5, 8.0. Không viết dấu phân cách hàng nghìn.</span>
           </div>
           <div class="form-group">
             <label class="form-label" for="calc-conf">Độ tin cậy</label>
@@ -41,7 +41,7 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="calc-sigma">σ của tổng thể</label>
-            <input id="calc-sigma" type="number" step="any" min="0" class="form-control font-mono" aria-describedby="calc-sigma-hint" />
+            <input id="calc-sigma" type="number" step="any" min="0" class="form-control font-mono" aria-describedby="calc-sigma-hint calc-error" />
             <span class="form-hint" id="calc-sigma-hint">Để trống nếu đề không cho σ. Khi đó dùng Student t với s tính từ mẫu.</span>
           </div>
           <p class="form-error" id="calc-error" role="alert"></p>
@@ -146,9 +146,9 @@
         const stateEl = $('calc-state');
         if (!raw) {
           $('calc-error').textContent = '';
+          $('calc-data').setAttribute('aria-invalid', 'false');
           $('calc-out').hidden = true;
           stateEl.className = 'state-box is-empty';
-          stateEl.removeAttribute('role');
           stateEl.textContent = 'Nhập dãy số liệu hoặc chọn bộ dữ liệu mẫu để xem mô tả và khoảng tin cậy.';
           return;
         }
@@ -168,11 +168,12 @@
           }
         }
         $('calc-error').textContent = error;
+        $('calc-data').setAttribute('aria-invalid', String(Boolean(error) && !/σ phải/.test(error)));
+        $('calc-sigma').setAttribute('aria-invalid', String(/σ phải/.test(error)));
         // Không để kết quả cũ nằm cạnh dữ liệu lỗi
         $('calc-out').hidden = Boolean(error);
         if (error) {
           stateEl.className = 'state-box is-error';
-          stateEl.setAttribute('role', 'alert');
           stateEl.textContent = error;
           return;
         }
@@ -197,8 +198,9 @@
           ['Mode', s.modes.length ? s.modes.map((v) => num(v)).join('; ') : 'Không có'],
           ['Nhỏ nhất, lớn nhất', `${num(s.min)}; ${num(s.max)}`],
           ['Khoảng biến thiên', num(s.range)],
-          ['Phương sai mẫu s²', spread(s.sampleVariance)],
-          ['Độ lệch chuẩn s', spread(s.sampleSD)]
+          ['Phương sai mẫu s² (chia n − 1)', spread(s.sampleVariance)],
+          ['Độ lệch chuẩn mẫu s', spread(s.sampleSD)],
+          ['Phương sai tổng thể (chia n)', num(s.populationVariance)]
         ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
 
         $('calc-table').innerHTML = `
@@ -260,10 +262,15 @@
       sample.addEventListener('change', () => useSample(sample.value));
       $('calc-data').addEventListener('input', () => { sample.value = ''; });
       $('calc-form').addEventListener('change', run);
+      // Đang gõ dở thì kết quả cũ không được nằm lại cạnh dữ liệu mới.
+      let typingTimer;
+      $('calc-form').addEventListener('input', () => {
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(run, 400);
+      });
       $('calc-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        renderHistory();
-      run();
+        run();
       });
       let resizeTimer;
       window.addEventListener('resize', () => {

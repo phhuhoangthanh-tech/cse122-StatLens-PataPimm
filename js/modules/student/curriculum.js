@@ -312,7 +312,7 @@ function renderExamView(mount, { ctx, ch, plan, isLast }) {
     <div class="exam-workspace">
       <section class="sv-sheet">
         <h3>1. Hệ thống hóa công thức &amp; điều kiện (${escapeHtml(plan.code)})</h3>
-        <p class="sv-hint">Trích trực tiếp từ cùng nguồn giáo trình web. Bấm “Học lại khái niệm” để quay về đúng bài N tương ứng.</p>
+        <p class="sv-hint">Trích trực tiếp từ cùng nguồn giáo trình web. Bấm “Học lại khái niệm” để quay về đúng phần Lý thuyết của bài.</p>
         <div class="exam-concepts-grid mt-2">
           ${plan.lessons.map((l) => `
             <article class="exam-concept-card">
@@ -453,8 +453,8 @@ function renderReferencesPanel(mount, { ctx, ch, plan, autoOpenReader = false })
 
       ${pdfs.length ? `
         <div class="mt-3 flex wrap items-center gap-2">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-lazy-pdf">Mở trình đọc PDF tham khảo (Lazy load)</button>
-          <span class="sv-hint" id="reading-timer">Lịch sử tham khảo: <strong class="font-mono">${clock(s.readingSeconds)}</strong> (không tính mastery)</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-lazy-pdf">Mở trình đọc PDF tham khảo </button>
+          <span class="sv-hint" id="reading-timer">Lịch sử tham khảo: <strong class="font-mono">${clock(s.readingSeconds)}</strong> (không tính vào kết quả học)</span>
         </div>
         <div id="lazy-pdf-stage" class="mt-3" hidden></div>` : ''}
     </section>

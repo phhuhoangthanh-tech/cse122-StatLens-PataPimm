@@ -66,7 +66,7 @@
         statsEl.innerHTML = st ? `
           <div class="grid grid-2 gap-md">
             <div class="kpi-card"><span class="kpi-label">Điểm TB bài tập</span><span class="kpi-value">${st.mean.toFixed(2)}</span></div>
-            <div class="kpi-card"><span class="kpi-label">Độ lệch chuẩn</span><span class="kpi-value">${st.sampleSD.toFixed(2)}</span></div>
+            <div class="kpi-card"><span class="kpi-label">Độ lệch chuẩn</span><span class="kpi-value">${scores.length > 1 ? st.sampleSD.toFixed(2) : '—'}</span></div>
           </div>
         ` : stateBoxHtml('empty', 'Chưa có dữ liệu điểm.');
       } catch {

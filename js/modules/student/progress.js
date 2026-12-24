@@ -103,11 +103,11 @@ export function errorHeadline(s) {
 export function nextMoves(progress, { find, due = [], drafts = {}, chapters = [], reviewHref }) {
   const lens = progress.lens || {};
   const byTime = (key) => (a, b) => String(b[key]).localeCompare(String(a[key]));
-  const review = due.map((s) => [s, find(s.lessonId)]).find(([, l]) => l && l.chapterId <= progress.unlockedChapter);
+  const review = due.map((s) => [s, s.lesson || find(s.lessonId)]).find(([, l]) => l && l.chapterId <= progress.unlockedChapter);
   const draft = Object.values(drafts).filter((d) => find(d.lessonId) || d.lessonId).sort(byTime('at'))[0];
   const last = Object.values(lens.lastLocation || {}).filter((l) => find(l.lessonId)).sort(byTime('updatedAt'))[0];
   const next = nextChapter(progress, chapters);
-  const newcomer = !last && !(lens.attempts || []).length && !(progress.completedExercises || []).length && !progress.completedChapters.length;
+  const newcomer = !last && !due.length && !(lens.attempts || []).length && !(progress.completedExercises || []).length && !progress.completedChapters.length;
   const name = (l) => `Bài ${l.code}: ${l.title}`;
   const moves = [
     newcomer && { kind: 'start', title: 'Làm quen trong 5 phút (CH00)', reason: 'Bạn chưa học bài nào. Phần này giải thích xác suất và thống kê khác nhau ra sao.', href: '#curriculum/intro', cta: 'Bắt đầu CH00' },

@@ -11,7 +11,9 @@ export { createSeededRng };
  */
 export function parseNumericAnswer(raw, { expectPercent = false } = {}) {
   if (raw == null) return null;
-  const cleaned = String(raw).trim().replace(/\s+/g, '').replace(/−/g, '-').replace(/,/g, '.');
+  // Khoảng trắng chỉ được đứng cạnh / và %, sau dấu âm, hoặc ngăn nhóm ba chữ số ("12 000"); "1 5" không phải 15.
+  const cleaned = String(raw).trim().replace(/−/g, '-').replace(/\s*([/%])\s*/g, '$1').replace(/^-\s+/, '-')
+    .replace(/^(-?[1-9]\d{0,2})((?:\s\d{3})+)(?=[.,]\d+$|$)/, (_, head, rest) => head + rest.replace(/\s/g, '')).replace(/,/g, '.');
   if (!cleaned) return null;
   const hasPct = cleaned.endsWith('%');
   const core = hasPct ? cleaned.slice(0, -1) : cleaned;

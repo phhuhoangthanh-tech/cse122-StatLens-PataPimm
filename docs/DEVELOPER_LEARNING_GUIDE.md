@@ -86,7 +86,9 @@ Tự làm: (1) thêm ý định “ví dụ” cho Mentor và viết test; (2) g
 |---|---|---|
 | Đề của một lượt ôn | `review.js` → `pickReview`; `api.js` → `assignReview` | Địa chỉ `/S/on/<mã lượt>` mang ý định ôn; đề được gán một lần theo mã lượt nên tải lại, Back hay mở hai thẻ vẫn là đề đó |
 | “Đề đã xem” | `review.js` → `fingerprint` | So nội dung đã chuẩn hóa, không so mã đề; đổi thứ tự phương án vẫn là đề cũ |
-| Hai pha của bài S | `deep-renderer.js` → `formPhases` | Chốt số trước, sau đó mới dựng câu chọn; câu sau không gợi ngược câu trước |
+| Các lớp của bài S | `deep-renderer.js` → `formPhases` | Trả mảng các nhóm: số → kết luận → câu dựa trên kết luận (`after`) → vì sao, vận dụng. Lớp sau chỉ được dựng khi lớp trước đã chốt |
+| Câu C, T của đề sinh | `review.js` → `modelQuestions` | Đổi một dữ kiện, chạy lại mô hình, so dấu của hiệu; không viết tay đáp án |
+| Bảng tra trong đề | `cases/tables.js` → `tableText` | Bước S chỉ có máy tính số học nên phân vị, diện tích phải cho sẵn, kèm giá trị nhiễu |
 | Lỗi hay gặp | `progress.js` → `errorSummary` | Một hàm thuần cho Tổng quan và Error DNA; đồng hạng thì nêu đủ, dưới 5 lỗi thì nói chưa đủ dữ liệu |
 | Việc nên làm | `progress.js` → `nextMoves` | Thứ tự: ôn đến hạn → bản nháp → bài gần nhất → chương |
 | “Vì sao đúng?” | `mechanisms/index.js` → `mountMechanism` | Mỗi bài là dữ liệu `{ask, stages, view(bước, x)}`; hàm `view` thuần, trả chuỗi SVG kèm bảng số |

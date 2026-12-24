@@ -158,7 +158,7 @@ const values = (text) => (String(text).replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1').m
   return (b ? a / b : a) / (raw.endsWith('%') ? 100 : 1);
 });
 const leaks = (item) => {
-  const { first } = formPhases(item);
+  const [first] = formPhases(item);
   const given = values(item.prompt);
   // Đối số của hàm như P(đúng 1 lỗi) hay f(0,5) là câu hỏi, không phải kết quả; ngoặc thường vẫn bị xét.
   const strip = (s) => s.replace(/(?<=[\p{L}ₓ])\([^()]*\)/gu, '');
@@ -183,8 +183,9 @@ test('B: 126 nhiệm vụ, mọi đề ôn và checkpoint không lộ đáp số
 
 test('B: câu chọn chỉ mở sau phần tính; nhãn phần tính không gọi tên phương pháp phải chọn', () => {
   lessons.forEach((l) => ['transferQuestion', 'freshVariant'].forEach((key, i) => {
-    const { first, later } = formPhases(withRubric(l.code, l.solve[key], `s${i + 2}`));
-    if (!later.length) return;
+    const [first, ...rest] = formPhases(withRubric(l.code, l.solve[key], `s${i + 2}`));
+    const later = rest.flat();
+    if (first[0].options) return;
     assert.ok(first.every((f) => !f.options) && later.every((f) => f.options), l.code);
     // Lộ khi nhãn phần tính nêu đúng phương án đúng mà không nêu phương án nào khác.
     const shown = first.map((f) => f.label).join(' | ');

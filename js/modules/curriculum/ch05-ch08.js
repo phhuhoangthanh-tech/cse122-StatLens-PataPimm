@@ -559,7 +559,7 @@ export const CH05_TO_CH08 = {
           explanation: 'Tăng n thu hẹp phương sai quanh trung bình của nhóm bị lệch chứ không đưa ước lượng về đúng tổng thể.'
         },
         {
-          id: 'cp5-q6', variantId: 'v1', objectiveId: 'ch5.difference', isTransfer: true,
+          id: 'cp5-q6', variantId: 'v1', objectiveId: 'ch5.two-sample-diff', isTransfer: true,
           prompt: 'Chọn thiết kế: Để so sánh tốc độ 2 thuật toán A và B, nhóm chạy CẢ HAI thuật toán trên cùng 20 bộ dữ liệu giống hệt nhau. Đây là thiết kế nào?',
           options: [
             { id: 'cp5-6a', label: 'Mẫu ghép cặp (paired): phân tích chênh lệch từng cặp Dᵢ = Aᵢ − Bᵢ', isCorrect: true },
@@ -1690,7 +1690,7 @@ export const CH05_TO_CH08 = {
           explanation: 'p̂ = 0,85; SE₀ = √(0,9×0,1/100) = 0,03 ⇒ z = (0,85 − 0,90)/0,03 = −5/3 ≈ −1,667.'
         },
         {
-          id: 'cp7-q4', variantId: 'v1', objectiveId: 'ch7.hypothesis-logic', isTransfer: true,
+          id: 'cp7-q4', variantId: 'v1', objectiveId: 'ch7.logic', isTransfer: true,
           prompt: 'Diễn giải kết quả: Kiểm định thu được p-value = 0,18 với mức ý nghĩa α = 0,05. Kết luận nào ĐÚNG?',
           options: [
             { id: 'cp7-4a', label: 'Chưa đủ bằng chứng bác bỏ H₀ ở mức α = 0,05 (KHÔNG kết luận H₀ chắc chắn đúng)', isCorrect: true },

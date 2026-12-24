@@ -21,6 +21,7 @@ import { mountTools, createTabs } from './workspace.js';
 import { mountLayoutTools } from './focus-mode.js';
 import DEEP from './n-deep.js';
 import { DRILLS } from './drills.js';
+import { lessonOfObjective } from './registry.js';
 import { pickReview, reviewPool, reviewIdFor, reviewAttemptId } from './review.js';
 import { DIMENSIONS, rubricOf, failedDimensions, repairTarget, pendingRepair } from './s-rubric.js';
 import { OUTCOMES } from './v10-atlas.js';
@@ -65,12 +66,26 @@ export function gradeConstructed(item, values) {
 }
 
 /**
- * Câu chọn thường nhắc lại con số hoặc ngữ cảnh suy ra được đáp án phần tính, nên chỉ mở sau khi chốt phần tính.
- * Hai phần rỗng một bên thì hiện chung một lần.
+ * Các lớp câu hỏi của một đề; lớp sau chỉ vào DOM khi lớp trước đã chốt, vì câu sau hay nhắc lại kết quả câu trước.
+ * Thứ tự: phần tính → câu kết luận của đề → câu dựa trên kết luận đó (`after`) → câu vì sao và vận dụng (C, T).
  */
-export function formPhases(item) {
-  const [numeric, choices] = [item.fields.filter((f) => !f.options), item.fields.filter((f) => f.options)];
-  return numeric.length && choices.length ? { first: numeric, later: choices } : { first: item.fields, later: [] };
+const layerOf = (f) => (!f.options ? 0 : /^(rb|s1|rv)[CT]$/.test(f.id) ? 3 : f.after ? 2 : 1);
+export const formPhases = (item) => [0, 1, 2, 3].map((layer) => item.fields.filter((f) => layerOf(f) === layer)).filter((group) => group.length);
+
+/** Câu ở E, N và S1 dựa trên case đã giải sẵn trong bài, nên đúng cũng chỉ là củng cố, không phải làm độc lập. */
+export const practiceFlags = (item, mode) => (item.isTransfer || mode === 'exam' ? [] : ['practice-context']);
+
+const isShare = (label) => /^(P\(|F\(|p̂|p-value|R²|Precision|Accuracy)|xác suất|tỷ lệ/i.test(label);
+
+/** Câu nhắc khi đơn vị hoặc dấu phân cách chưa rõ; chỉ nói về cách viết, không nói đúng hay sai. Rỗng = chấm được. */
+export function inputProblem(raw, value, { label = '', answer }) {
+  const text = String(raw).trim();
+  if (Math.abs(answer) >= 1000 && /^-?[1-9]\d{0,2}[.,]\d{3}$/.test(text)) {
+    return `Cách viết này có thể đọc là ${String(value).replace('.', ',')} hoặc ${text.replace(/[.,]/, '')}. Hãy viết lại, không dùng dấu phân cách hàng nghìn.`;
+  }
+  if (text.endsWith('%') && Math.abs(answer) > 1) return 'Ô này không nhận dấu %. Hãy nhập một số.';
+  if (isShare(label) && answer >= 0 && answer <= 1 && (value < 0 || value > 1)) return 'Đại lượng này nằm trong khoảng từ 0 đến 1. Nếu bạn nghĩ theo phần trăm, hãy thêm dấu %.';
+  return '';
 }
 
 function fieldRows(item, fields) {
@@ -91,13 +106,24 @@ const reasonRow = (uid) => `<div class="lens-built-row is-wide">
       <textarea id="${uid}-reason" name="reason" rows="3" class="form-control"></textarea>
     </div>`;
 
+/** Các lớp đã mở (0..at) cùng dòng báo còn gì phía sau. */
+function layersHtml(item, at) {
+  const phases = formPhases(item);
+  const left = phases.slice(at + 1).flat().length;
+  return `${phases.slice(0, at + 1).map((group) => fieldRows(item, group)).join('')}
+    ${left ? `<p class="sv-hint is-wide m-0">Chốt phần này để mở ${left} câu tiếp theo. Sau khi chốt, phần đã làm không sửa được nữa.</p>` : reasonRow(escapeHtml(item.id))}`;
+}
+
+const submitLabel = (item, at) => {
+  const phases = formPhases(item);
+  return at === phases.length - 1 ? 'Nộp lời giải' : phases[at][0].options ? 'Chốt câu trả lời' : 'Chốt phần tính';
+};
+
 function builtFormHtml(item) {
-  const { first, later } = formPhases(item);
   return `<form class="lens-built" data-vbuilt novalidate>
-    ${fieldRows(item, first)}
-    <div class="lens-later" data-later>${later.length ? `<p class="sv-hint is-wide m-0">Chốt phần tính để mở ${later.length} câu giải thích và vận dụng. Sau khi chốt, các số không sửa được nữa.</p>` : reasonRow(escapeHtml(item.id))}</div>
+    <div class="lens-later" data-layers>${layersHtml(item, 0)}</div>
     <p class="sv-hint">Số thập phân (dấu phẩy hoặc chấm), phân số (a/b) hoặc %. Không viết dấu phân cách hàng nghìn.</p>
-    <button type="submit" class="btn btn-primary btn-sm">${later.length ? 'Chốt phần tính' : 'Nộp lời giải'}</button>
+    <button type="submit" class="btn btn-primary btn-sm">${submitLabel(item, 0)}</button>
   </form>`;
 }
 
@@ -105,6 +131,7 @@ function builtFormHtml(item) {
 
 export function renderV4Question(container, { item, chapterId, lessonId, user, allowHints = false, mode = 'deep', attemptId = '', onAnswered = null }) {
   const variantId = item.variantId || 'v1';
+  const flags = practiceFlags(item, mode);
   const isNumeric = item.kind === 'numeric';
   const isBuilt = item.kind === 'constructed';
   const order = isNumeric || isBuilt ? [] : optionOrder(`${item.id}-${variantId}`, item.options.length);
@@ -173,6 +200,7 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
     const att = user ? recordLensAttempt({
       attemptId: onceId,
       lessonId,
+      scheduleLessonId: lessonOfObjective(item.objectiveId)?.id || '',
       chapterId,
       objectiveId: item.objectiveId || '',
       questionId: item.id,
@@ -185,6 +213,7 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
       rubric,
       reasoning,
       hintCount: allowHints ? hintLevel : 0,
+      assistanceFlags: flags,
       isTransfer: Boolean(item.isTransfer),
       mode,
       detail: `${lessonId}: ${item.prompt} (${detailLabel})`
@@ -193,7 +222,8 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
     onceId = '';
 
     if (ok) {
-      const badgeTxt = att?.wasIndependent ? (rubric ? 'Phần số và phần chọn đúng, làm độc lập' : 'Đúng độc lập (lần đầu, không gợi ý)') : 'Đúng (có hỗ trợ / luyện lại)';
+      const badgeTxt = att?.wasIndependent ? (rubric ? 'Phần số và phần chọn đúng, làm độc lập' : 'Đúng độc lập (lần đầu, không gợi ý)') 
+        : att && flags.length && att.firstSubmission && !att.hintCount ? 'Đúng. Đây là câu củng cố nên chưa tính là làm độc lập' : 'Đúng (có hỗ trợ / luyện lại)';
       fb.innerHTML = `<p><strong class="ok">${badgeTxt}.</strong> ${escapeHtml(item.explanation)}</p>`;
     } else {
       fb.innerHTML = `
@@ -220,35 +250,40 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
 
   if (isBuilt) {
     const form = container.querySelector('[data-vbuilt]');
-    const later = container.querySelector('[data-later]');
+    const layers = container.querySelector('[data-layers]');
     const submit = form.querySelector('button[type="submit"]');
-    const initialLater = later.innerHTML;
     const phases = formPhases(item);
+    const last = phases.length - 1;
     const draftId = `${item.id}::${variantId}`;
-    let settled = !phases.later.length;
-    const openLater = () => {
-      settled = true;
-      phases.first.forEach((f) => { form.elements[f.id].readOnly = true; });
-      later.innerHTML = fieldRows(item, phases.later) + reasonRow(escapeHtml(item.id));
-      submit.textContent = 'Nộp lời giải';
+    let at = 0;
+    const valuesNow = () => Object.fromEntries([...item.fields.map((f) => f.id), 'reason'].map((name) => [name, form.elements[name]?.value]).filter(([, v]) => v));
+    /** Mở tới lớp `to`; các lớp trước giữ câu trả lời nhưng khóa lại. */
+    const openLayer = (to, values = valuesNow()) => {
+      at = Math.min(to, last);
+      layers.innerHTML = layersHtml(item, at);
+      submit.textContent = submitLabel(item, at);
+      Object.entries(values).forEach(([name, value]) => { if (form.elements[name]) form.elements[name].value = value; });
+      phases.slice(0, at).flat().forEach((f) => form.querySelectorAll(`[name="${f.id}"]`).forEach((el) => {
+        if (f.options) el.disabled = true; else el.readOnly = true;
+      }));
     };
     const keepDraft = () => {
       if (!user || locked) return;
-      const values = Object.fromEntries([...new FormData(form)].filter(([, v]) => v));
-      saveDraft(draftId, Object.keys(values).length ? { lessonId, chapterId, href: location.hash, values, settled } : null, user.id);
+      const values = valuesNow();
+      saveDraft(draftId, Object.keys(values).length ? { lessonId, chapterId, href: location.hash, values, layer: at } : null, user.id);
     };
     const draft = user ? getDrafts(user.id)[draftId] : null;
     if (draft?.values) {
-      if (draft.settled && !settled) openLater();
-      Object.entries(draft.values).forEach(([name, value]) => { if (form.elements[name]) form.elements[name].value = value; });
+      // Nháp bản cũ chỉ ghi `settled`: phần tính đã chốt, tức đang ở lớp 1.
+      openLayer(Number(draft.layer ?? (draft.settled ? 1 : 0)) || 0, draft.values);
       fb.innerHTML = '<p class="sv-hint">Đã khôi phục bản nháp chưa nộp.</p>';
     }
     form.addEventListener('input', keepDraft);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (locked) return;
-      const reason = settled ? form.elements.reason.value.trim() : '';
-      const answers = (settled ? item.fields : phases.first).map((f) => {
+      const reason = at === last ? form.elements.reason.value.trim() : '';
+      const answers = (at === last ? item.fields : phases[at]).map((f) => {
         const raw = form.elements[f.id].value.trim();
         return { f, raw, value: f.options ? raw : parseNumericAnswer(raw) };
       });
@@ -258,11 +293,18 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
         form.querySelector(`[name="${bad.f.id}"]`).focus();
         return;
       }
-      if (!settled) {
-        openLater();
+      const unclear = answers.map((x) => (x.f.options ? '' : inputProblem(x.raw, x.value, x.f))).findIndex(Boolean);
+      if (unclear >= 0) {
+        const { f, raw, value } = answers[unclear];
+        fb.innerHTML = `<p class="form-error">Ô “${escapeHtml(f.label)}”: ${escapeHtml(inputProblem(raw, value, f))} Lần này chưa chấm.</p>`;
+        form.elements[f.id].focus();
+        return;
+      }
+      if (at < last) {
+        openLayer(at + 1);
         keepDraft();
-        fb.innerHTML = '<p class="sv-hint">Đã chốt phần tính (chưa chấm). Trả lời các câu còn lại rồi nộp.</p>';
-        later.querySelector('input, select, textarea')?.focus();
+        fb.innerHTML = '<p class="sv-hint">Đã chốt (chưa chấm). Trả lời phần vừa mở.</p>';
+        form.querySelector(`[name="${phases[at][0].id}"]`).focus();
         return;
       }
       const results = gradeConstructed(item, answers.map((x) => x.value));
@@ -277,11 +319,8 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
         misconceptionId: wrong[0]?.field.misconceptionId || '',
         rubric: rubricOf(results),
         resetInputs: () => {
-          form.reset();
-          form.querySelectorAll('input,select,textarea,button').forEach((el) => { el.disabled = false; el.readOnly = false; });
-          settled = !phases.later.length;
-          later.innerHTML = initialLater;
-          submit.textContent = settled ? 'Nộp lời giải' : 'Chốt phần tính';
+          submit.disabled = false;
+          openLayer(0, {});
         }
       });
       // Chỉ bỏ nháp khi lượt nộp đã lưu được.
@@ -289,7 +328,7 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
       const rubric = rubricOf(results);
       fb.insertAdjacentHTML('afterbegin', `<dl class="facts mb-2" data-rubric>${Object.entries(DIMENSIONS).filter(([d]) => rubric[d] !== null).map(([d, info]) => `<div><dt>${d} · ${info.label}</dt><dd class="${rubric[d] ? 'ok' : 'bad'}">${rubric[d] ? 'Đạt' : 'Chưa đạt'}</dd></div>`).join('')}</dl><ul class="lens-field-results">${results.map((r) => `<li class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓ Đúng' : '✗ Chưa đúng'}: ${escapeHtml(r.field.label)}</li>`).join('')}</ul>
         <p class="sv-hint" data-reasoning>${reason
-          ? 'Lập luận bằng lời: <strong>chưa được đánh giá</strong> (PENDING_REVIEW). K/C/T ở trên chỉ chấm phần số và phần chọn.'
+          ? 'Lập luận bằng lời: <strong>chưa được đánh giá</strong>. K/C/T ở trên chỉ chấm phần số và phần chọn.'
           : 'Bạn chưa ghi lập luận bằng lời. K/C/T ở trên chỉ chấm phần số và phần chọn.'}</p>
         ${reason && att ? '<label class="lens-radio"><input type="checkbox" data-selfcheck> <span>Tôi đã tự đối chiếu lý do của mình với phần giải thích (tự khai, không tính điểm)</span></label>' : ''}`);
       fb.querySelector('[data-selfcheck]')?.addEventListener('change', (ev) => recordSelfCheck(att.id, ev.target.checked, user.id));
@@ -307,6 +346,11 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
       const parsed = parseNumericAnswer(input.value, { expectPercent: Boolean(item.expectPercent) });
       if (parsed === null) {
         fb.innerHTML = '<p class="form-error">Vui lòng nhập một số hợp lệ (ví dụ 0,14 hoặc 1/6).</p>';
+        return;
+      }
+      const problem = item.expectPercent || item.acceptedValues ? '' : inputProblem(input.value, parsed, item);
+      if (problem) {
+        fb.innerHTML = `<p class="form-error">${escapeHtml(problem)} Lần này chưa chấm.</p>`;
         return;
       }
       const tol = item.tolerance ?? 0.01;
@@ -459,9 +503,10 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
   /** Đang làm dở bài S2/S3 mà sang N hoặc E xem lời giải: ghi nhận đã tiếp xúc, lần sau nhận đề mới. */
   function markPeeked(nextStep) {
     if (!user || !openQuestion || step !== 'S' || !['N', 'E'].includes(nextStep)) return;
+    // Nộp rồi thì nút nộp bị khóa; câu đã chốt cũng bị khóa nên không dựa vào từng ô.
     const draft = [...host.querySelectorAll('#deep-s-transfer :is(input, select, textarea)')]
-      .some((el) => !el.disabled && (el.type === 'radio' ? el.checked : el.value.trim()));
-    if (draft) recordItemExposure(openQuestion.id, openQuestion.variantId || 'v1', 'viewed-theory', user.id);
+      .some((el) => (el.type === 'radio' ? el.checked : el.value.trim()));
+    if (draft && !host.querySelector('#deep-s-transfer [type="submit"]')?.disabled) recordItemExposure(openQuestion.id, openQuestion.variantId || 'v1', 'viewed-theory', user.id);
   }
 
   function go(nextStep) {
@@ -716,12 +761,12 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           </div>
           <div data-s-panel="1">
             <p class="lens-callout-box mb-2" data-review-note role="status" hidden></p>
-            <p class="sv-hint">Bài độc lập: không gợi ý trước khi nộp. Máy tính nhanh chỉ cho phép tính số học.</p>
+            <p class="sv-hint">Bài độc lập: không gợi ý trước khi nộp. Máy tính nhanh chỉ cho phép tính số học. Phần tình huống áp dụng và truy hồi mở sau khi nộp.</p>
             <div class="s-cols"><div id="deep-s-transfer"></div><figure class="s-fig" data-s-tfig></figure></div>
-            <details class="worked-box mt-3"><summary><strong>Gợi ý tình huống áp dụng</strong></summary>${applyHtml(lesson.id)}</details>
+            <details class="worked-box mt-3" data-after><summary><strong>Tình huống áp dụng</strong></summary>${applyHtml(lesson.id)}</details>
           </div>
           <div id="deep-s-loop" class="lens-callout-box mt-3" hidden>
-            <strong>Khép vòng ghi nhớ (D0 → D+1/3/7/14/30):</strong>
+            <strong>Lịch ôn sau 1, 3, 7, 14 và 30 ngày:</strong>
             <p class="sv-hint mt-1 mb-2" id="deep-s-loop-msg"></p>
             <div class="flex wrap gap-2">
               <button type="button" class="btn btn-secondary btn-sm" data-next="N">Ôn lại phần N này</button>
@@ -729,7 +774,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
               <a class="btn btn-soft btn-sm" href="#errordna">Để hôm khác (Xem lịch ôn)</a>
             </div>
           </div>
-          <details class="worked-box mt-3" data-role="R">
+          <details class="worked-box mt-3" data-role="R" data-after>
             <summary><strong>Truy hồi sau khi học: dựng lại sơ đồ với dữ kiện mới</strong></summary>
             <div id="deep-s-recall" class="mt-2"></div>
           </details>
@@ -758,8 +803,12 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           return { id: item.id, variantId: item.variantId, exhausted };
         }, user?.id);
         const submitted = getStudentProgress(user?.id).lens?.attempts?.some((a) => a.id === id);
-        return { ...(find(kept) || pool[0]), exhausted: kept.exhausted, attemptId: submitted ? '' : id, submitted };
+        const chosen = find(kept) || pickReview(lesson, reviewId, seen);
+        return { ...chosen, exhausted: kept.exhausted, attemptId: submitted ? '' : id, submitted };
       };
+
+      /** Phần nêu tên phương pháp và kết luận của bài chỉ hiện khi không còn đề độc lập đang làm dở. */
+      const showAfter = (on) => host.querySelectorAll('[data-after]').forEach((el) => { el.hidden = !on; });
 
       const mountTransfer = (i) => {
         const chosen = i === 3 ? reviewTask() : reviewPool(lesson)[i - 1];
@@ -781,6 +830,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           allowHints: false,
           attemptId: chosen.attemptId,
           onAnswered: ({ ok, att, rubric }) => {
+            showAfter(true);
             offerRepair(rubric);
             markStepEvidence('S', { transferSubmitted: true, transferCorrect: ok });
             const loopEl = host.querySelector('#deep-s-loop');
@@ -788,7 +838,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             if (loopEl && msgEl) {
               loopEl.hidden = false;
               msgEl.textContent = ok && att?.wasIndependent
-                ? 'Bạn đã tự giải đúng độc lập bài mới! Mục tiêu này đã được xếp vào lịch ôn D+1 / +3 / +7 / +14 / +30.'
+                ? 'Bạn đã tự giải đúng độc lập bài mới! Mục tiêu này đã được xếp vào lịch ôn sau 1, 3, 7, 14 và 30 ngày.'
                 : (ok
                   ? 'Bạn đã giải đúng (có hỗ trợ / luyện lại). Hãy thử một biến thể mới chưa thấy để xác nhận làm độc lập.'
                   : 'Chưa đúng — hãy xem lại đúng phần N để sửa cơ chế sai rồi thử biến thể mới.');
@@ -808,6 +858,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
         host.querySelector('[data-s-panel="0"]').hidden = i !== 0;
         taskPanel.hidden = i === 0;
         showTask(i === 3 ? `/on/${reviewId}` : `/${i + 1}`);
+        showAfter(i === 0);
         if (i === 0) return;
         mountTransfer(i);
       };

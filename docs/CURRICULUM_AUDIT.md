@@ -1,6 +1,55 @@
+# V11 đợt 1/8: đánh giá, Error DNA, điều hướng (24/12/2026)
+
+Nhánh `dev`, làm trên `c73bd0b`. Kết luận: **đạt chốt đợt ở mức máy kiểm, tại máy cục bộ**. Đợt này không ghi công cho chiều sâu N và không phải là hoàn thành V11. Từng bài: trường `v11p0` trong [lw_lesson_matrix.json](lw_lesson_matrix.json).
+
+| Hạng mục | Đạt/tổng | Trạng thái |
+|---|---|---|
+| Bài có dòng nghiệm thu | 42/42 | PASS (cục bộ) |
+| Nhiệm vụ S1–S3 không lộ câu sau và đáp số | 126/126 | PASS (cục bộ) |
+| Đề ôn sinh từ mô hình | 159/159 | PASS (cục bộ) |
+| Lỗi S1 → đề ôn chưa làm → ghi một lượt, lịch sang ngày mai | 42/42 | PASS (cục bộ) |
+| Checkpoint: câu nhiều lớp làm trên trình duyệt | 15/15 | PASS; 33 câu còn lại chỉ kiểm bằng test |
+| MC-01, MC-02 máy tính thống kê | | KEEP_FIXED |
+| RM-01, RM-02 lộ trình 8 chương | | ALREADY_FIXED_VERIFIED |
+
+Mười chỗ nghi lộ ở S1 (1.6, 1.7, 2.3, 2.5, 3.1, 3.4, 4.3, 7.1, 7.3, 8.3): ALREADY_FIXED_VERIFIED, vì đợt trước đã tách phần tính.
+
+## Lỗi tìm thấy và đã sửa
+
+| Lỗi | Trước | Sau |
+|---|---|---|
+| Lộ kết luận | Câu vì sao nhắc lại kết luận của câu chọn ngay trên nó | Tối đa 4 lớp, lớp sau chỉ vào DOM khi lớp trước đã chốt; phần “Tình huống áp dụng” và truy hồi mở sau khi nộp |
+| Đáp số nằm trong đề | 4.4, 6.1, 8.3, 8.4 hỏi lại số đã cho | Đổi câu hỏi hoặc dữ kiện |
+| Đề không đủ dữ kiện | 12 bài cần z, p-value hoặc phân vị t mà không có bảng | Thêm bảng tra kèm giá trị nhiễu vào S1 và đề sinh |
+| Đề sinh lặp câu cũ | Dùng lại câu phân biệt lúc sửa lỗi | Hai câu C, T riêng cho từng đề, đáp án tính lại từ mô hình |
+| Củng cố bị tính là độc lập | S1, N, E đúng thì vào lịch ôn | Chỉ đề ở tình huống mới mới được tính |
+| Đếm bài đến hạn | Dừng ở 5, hai trang khác nhau | Đếm đủ, Tổng quan và Error DNA dùng chung một hàm |
+| “Để hôm khác” | Không có tác dụng với bài cần sửa | Ẩn tới ngày mai; sai lại thì hiện lại |
+| Lịch từ checkpoint | Trỏ sai bài, 2 mục tiêu mồ côi | Trỏ đúng bài; lịch cũ tự chuyển, không mất |
+| Chương chưa mở | Nút ôn dẫn tới trang bị chặn | Ghi rõ ôn được khi vào chương nào |
+| Máy tính | Dữ liệu hằng cho p-value giả; n = 1 có s² = 0; “1 5” đọc thành 15; dấu phẩy mơ hồ | Báo lỗi rõ tại ô; thêm phương sai chia n; kết quả cũ ẩn khi đang sửa dữ liệu |
+
+## Minh chứng
+
+- `node --test tests/`: baseline 122/122. Test mới viết trước khi sửa: 14 đỏ, 2 xanh. Sau khi sửa: 141/141.
+- Trình duyệt, bản mã cuối: S1–S3 của 42 bài, 159 đề sinh, 15 câu checkpoint; không lỗi JS. Bảy lần bộ dò thấy số trùng đáp số đều ở chỗ khác của trang (mã bài 5.4, ví dụ cách nhập 0,25, hình của bước khác).
+- Trước khi thêm bảng tra: tải lại ở từng lớp của 126 nhiệm vụ, nháp còn đủ; 42 đường ôn; 84 đề ở 360px không tràn ngang.
+- Hồ sơ rỗng, hòa 1–1, quá hạn, chưa đến hạn, chương chưa mở, lịch cũ: hai trang cùng số.
+- Máy tính: 17 ca nhập, lưu, nạp, lưu trữ, tải lại, Back/Forward, mở từ menu và từ bài học, 6 bề rộng.
+- Lộ trình: mở, đóng ở 9 bề rộng từ 360 đến 1920px; Enter, Space, Tab; bấm chương chưa mở; nháp còn khi đổi chế độ, bước, tập trung, Back, tải lại.
+- 31 trang theo 4 vai ở 375px: không lỗi JS, không `NaN`.
+
+## Còn lại
+
+- NOT_RUN: trình đọc màn hình, zoom 200% bằng nút của trình duyệt (chỉ thử bề rộng tương đương 682px), giảng viên duyệt, sinh viên thử.
+- Phần giải thích bằng lời không được chấm tự động.
+- Bảng tra có một ô dùng được; người học vẫn có thể đoán một trong ba ô.
+- `teacher-progress.html` tràn ngang 1px ở 375px, chưa sửa vì ngoài phạm vi.
+- Bản công khai chưa có V11: `review.js` trả 404 và `student-dashboard.html` trùng commit `a5d59e3`. Không deploy trong đợt này.
+
 # Đợt thực thi V11 trên 42 bài (24/12/2026)
 
-Nền: nhánh `dev`, trên commit `7b54c42`; **chưa commit**. Kết luận tách riêng: kỹ thuật cục bộ **PARTIAL** (còn các mục NOT_RUN bên dưới), bản công khai **PUBLIC_UNVERIFIED**, chuyên môn **NOT_RUN**, nghiên cứu **RESEARCH_NOT_RUN**. Từng bài: [lw_lesson_matrix.json](lw_lesson_matrix.json).
+Nền: nhánh `dev`, trên commit `7b54c42`; đã commit `c73bd0b`. Kết luận tách riêng: kỹ thuật cục bộ **PARTIAL** (còn các mục NOT_RUN bên dưới), bản công khai **PUBLIC_UNVERIFIED**, chuyên môn **NOT_RUN**, nghiên cứu **RESEARCH_NOT_RUN**. Từng bài: [lw_lesson_matrix.json](lw_lesson_matrix.json).
 
 ## Lỗi A–D
 
