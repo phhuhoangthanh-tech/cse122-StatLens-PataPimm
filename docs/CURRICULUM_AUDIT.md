@@ -1,6 +1,6 @@
 # Đợt V11 “chất lượng học” (24/12/2026) — LQ-01…15
 
-Nền: nhánh `dev`, sau `967d869`; thay đổi của đợt này đã commit, **chưa push**. Bản công khai: **PUBLIC_UNVERIFIED**. `PRODUCT_LOCAL_FULL`: **chưa đạt**. `MATH_HUMAN_REVIEW`: **NOT_RUN**. `RESEARCH_STATUS`: **RESEARCH_NOT_RUN**. `STUDENT_ORAL_STATUS`: **NOT_RUN**. Ma trận từng bài: [lw_lesson_matrix.json](lw_lesson_matrix.json).
+Nền: nhánh `dev`, sau `967d869`; thay đổi của đợt này đã push lên `dev` (commit `33a708f`). Bản công khai: **PUBLIC_UNVERIFIED**. `PRODUCT_LOCAL_FULL`: **chưa đạt**. `MATH_HUMAN_REVIEW`: **NOT_RUN**. `RESEARCH_STATUS`: **RESEARCH_NOT_RUN**. `STUDENT_ORAL_STATUS`: **NOT_RUN**. Ma trận từng bài: [lw_lesson_matrix.json](lw_lesson_matrix.json).
 
 ## Lỗi P0/P1 đã xử lý
 
@@ -40,7 +40,7 @@ Nền: nhánh `dev`, sau `967d869`; thay đổi của đợt này đã commit, *
 | LQ-10 Hệ thống | PARTIAL | Trang các vai khác chỉ mở, chưa thao tác |
 | LQ-11 Dự án, checkpoint | NOT_RUN | 8 dự án chương và checkpoint không đổi, không kiểm lại đợt này |
 | LQ-12 CSE122 | PARTIAL | Tài liệu cập nhật; năng lực sinh viên chưa thử |
-| LQ-13 Phiên bản | NOT_RUN | Đã commit cục bộ; chưa push, chưa triển khai |
+| LQ-13 Phiên bản | NOT_RUN | Đã push `dev`; chưa kiểm bản công khai |
 | LQ-14 Người rà | NOT_RUN | Cần giảng viên |
 | LQ-15 Nghiên cứu | NOT_RUN | RESEARCH_NOT_RUN |
 
