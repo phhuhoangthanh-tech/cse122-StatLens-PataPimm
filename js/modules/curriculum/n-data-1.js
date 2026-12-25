@@ -16,10 +16,10 @@ export default {
   '1.2': {
     c: ['Trong 60 sinh viên: 30 vào CLB AI, 25 vào CLB Web, 10 vào cả hai. Gửi thông báo cho ai? (dữ liệu giả lập)',
       T(['', 'Web', 'không Web', 'Tổng'], [['AI', '10', '=20', '30'], ['không AI', '=15', '=15', '30'], ['Tổng', '25', '35', '60']]),
-      [['Giao AI ∩ Web là một ô: 10 người.', '0.1'], ['Điền các miền còn lại: chỉ AI 20, chỉ Web 15, không CLB nào 15.', '0.2 1.1 1.2'], ['Hợp AI ∪ Web = 10 + 20 + 15 = 45; phần bù của hợp là ô 15.', '0.1 0.2 1.1'], ['Chỉ một CLB = 35. “Không đồng thời cả hai” = 60 − 10 = 50, khác “không CLB nào” = 15.', '0.2 1.1 1.2']],
+      [['Giao AI ∩ Web là một ô: 10 người.', '0.1'], ['Điền các miền còn lại từ các tổng: chỉ AI 30 − 10 = 20, chỉ Web 25 − 10 = 15, không CLB nào 15.', '0.2 1.1 1.2 0.3 2.1'], ['Hợp AI ∪ Web = 10 + 20 + 15 = 45; phần bù của hợp là ô 15.', '0.1 0.2 1.1'], ['Chỉ một CLB = 35. “Không đồng thời cả hai” = 60 − 10 = 50, khác “không CLB nào” = 15.', '0.2 1.1 1.2']],
       'OR bao gồm cả giao, XOR thì không. De Morgan: phần bù của hợp bằng giao hai phần bù. Chọn đều một sinh viên thì xác suất là số người chia 60.'],
     w: [[T(['Phần tử', '1', '2', '3', '4', '5', '6'], [['A chẵn', '·', 'A', '·', 'A', '·', 'A'], ['B > 3', '·', '·', '·', 'B', 'B', 'B']]), 'c4 c6|c1 c3|c2 c5', 'Mỗi cột là một phần tử; hàng cho biết thuộc tập nào.'],
-      [T(['', 'SQL', 'không SQL', 'Tổng'], [['Python', '40', '=70', '110'], ['không Python', '=40', '=50', '90'], ['Tổng', '80', '120', '200']]), '0.3 2.1 0.1|0.1 0.2 1.1|1.2|1.2', 'Bốn ô rời nhau cộng đúng 200.']],
+      [T(['', 'SQL', 'không SQL', 'Tổng'], [['Python', '40', '=70', '110'], ['không Python', '=40', '=50', '90'], ['Tổng', '80', '120', '200']]), '0.3 2.1 0.1|0.1 0.2 1.1|1.2|1.2 2.3', 'Bốn ô rời nhau cộng đúng 200.']],
     g: [AB('chỉ L₁', 'cả hai', 'chỉ L₂', 'không lỗi', ['L₂', 'không L₂'], ['L₁', 'không L₁']), 'Bốn miền của hai loại lỗi.']
   },
   '1.3': {
@@ -36,8 +36,8 @@ export default {
       T(['Trạng thái', '1', '2', '3', '4', 'Tổng'], [['Trọng số', '1', '2', '3', '4', '10'], ['Xác suất', '=0,1', '=0,2', '=0,3', '=0,4', '=1']]),
       [['Cộng trọng số: 1 + 2 + 3 + 4 = 10.', 'r0'], ['Chia từng trọng số cho 10 để được xác suất.', 'r1'], ['Trạng thái 1 hoặc 4 rời nhau: 0,1 + 0,4 = 0,5.', '1.1 1.4']],
       'Tần suất quan sát trong log dao động quanh xác suất mô hình, không hội tụ đơn điệu. Trọng số 0 hợp lệ; âm hoặc toàn 0 thì không.'],
-    w: [[B([['c', 1], ['2c', 2], ['3c', 3], ['4c', 4]]), '0 1 2 3|0 1 2 3|0 1 2 3', 'Bốn cột tỉ lệ 1:2:3:4.'],
-      [B([['Bình thường', 7], ['Cảnh báo', 2], ['Lỗi', 1]]), '0 1 2|0 1 2|0 1 2|1 2', 'Chiều dài cột là trọng số, chưa phải xác suất.']],
+    w: [[T(['Kết quả', '1', '2', '3', '4', 'Tổng'], [['Trọng số', 'c', '2c', '3c', '4c', '=10c'], ['Xác suất', '=0,1', '=0,2', '=0,3', '=0,4', '=1']]), '0.1 0.2 0.3 0.4|0.5|r1', 'Hàng trọng số cộng ra 10c, rồi mỗi ô chia cho tổng đó.'],
+      [T(['', 'Trọng số', 'Xác suất'], [['Bình thường', '7', '=0,7'], ['Cảnh báo', '2', '=0,2'], ['Lỗi', '1', '=0,1'], ['Tổng', '=10', '=1']]), '0.1 1.1 2.1|3.1|c2|1.2 2.2', 'Cột trọng số chưa phải xác suất; cột bên phải đã chia cho tổng.']],
     g: [B([['1', 1], ['2', 2], ['3', 1], ['4', 2], ['5', 1], ['6', 2]]), 'Cột là trọng số từng mặt.']
   },
   '1.5': {
@@ -54,7 +54,7 @@ export default {
       T(['', 'có link', 'không link', 'Tổng'], [['rác', '120', '=80', '200'], ['thường', '=30', '=770', '800'], ['Tổng', '150', '850', '1000']]),
       [['Chọn nhóm đã biết: chỉ cột “có link”, 150 email.', '2.1 0.1 1.1'], ['Đếm phần giao trong cột đó: 120 email rác.', '0.1'], ['P(rác | link) = 120 / 150 = 0,8.', '0.1 2.1'], ['Đảo điều kiện: P(link | rác) = 120 / 200 = 0,6, mẫu số đổi.', '0.1 0.3']],
       'P(A|B) = P(A∩B)/P(B) với P(B) > 0. Còn 30 thư có link không phải rác nên không nên xóa tất cả; link cũng không phải nguyên nhân.'],
-    w: [[T(['', 'có link', 'không link', 'Tổng'], [['spam', '120', '80', '200'], ['thường', '30', '770', '800'], ['Tổng', '150', '850', '1000']]), '2.1 0.1|0.1 2.1|0.1 0.3', 'Ô giao 120 giữ nguyên, tổng dùng làm mẫu đổi.'],
+    w: [[T(['', 'có link', 'không link', 'Tổng'], [['spam', '120', '80', '200'], ['thường', '30', '770', '800'], ['Tổng', '150', '850', '1000']]), 'c1|0.1 2.1|0.1 0.3', 'Ô giao 120 giữ nguyên, tổng dùng làm mẫu đổi.'],
       [T(['', 'đến đúng giờ B', 'đến trễ', 'Tổng'], [['khởi hành đúng A', '0,78', '=0,05', '0,83'], ['khởi hành trễ', '=0,04', '=0,13', '0,17'], ['Tổng', '0,82', '0,18', '1']]), '0.3 2.1 0.1|0.1 0.3|1.1 1.3', 'Hàng cho trước là mẫu số.']],
     g: [T(['', 'lỗi thật', 'không lỗi', 'Tổng'], [['gắn tag', '40', '=60', '100'], ['không tag', '=40', '=260', '300'], ['Tổng', '80', '320', '400']]), 'Xác định nhóm “đã biết” trước khi chia.']
   },
@@ -73,7 +73,7 @@ export default {
       [['Chia theo nguồn: 600 và 400 linh kiện.', '0 1'], ['Nhánh A góp 0,6 × 0,01 = 0,006, tức 6 cái.', '0 0.0'], ['Nhánh B góp 0,4 × 0,04 = 0,016, tức 16 cái.', '1 1.0'], ['Cộng hai nhánh rời nhau: 22/1000 = 0,022, không phải (1% + 4%)/2.', '0.0 1.0']],
       'A và B phải rời nhau và phủ hết. Thiếu tỷ trọng thì không có đáp số chung. Biết linh kiện lỗi, khả năng từ B là 16/22 ≈ 0,727 (cầu nối Bayes).'],
     w: [[R([['Nội bộ', '0,4', [['cảnh báo', '0,02', '=0,008']]], ['Bên ngoài', '0,6', [['cảnh báo', '0,10', '=0,060']]]]), '0.0|1.0|0.0 1.0', 'Hai lá cảnh báo cộng thành P(cảnh báo).'],
-      [R([['Dây A', '0,6', [['lỗi', '0,02', '=0,012']]], ['Dây B', '0,4', [['lỗi', '0,05', '=0,020']]]]), '0 1|0 1|0.0 1.0|0.0 1.0', 'Mỗi nhánh cân theo tỷ trọng dây.']],
+      [T(['', 'Tỷ trọng', 'Tỷ lệ lỗi', 'Phần góp'], [['Dây A', '60%', '2%', '=0,012'], ['Dây B', '40%', '5%', '=0,020'], ['Chung', '=100%', '', '=0,032']]), '0.1 0.2 1.1 1.2|0.1 1.1 2.1|0.3 1.3|2.3', 'Phần góp = tỷ trọng × tỷ lệ lỗi của từng dây; cộng cột cuối.']],
     g: [R([['Dây 1', '0,7', [['lỗi', '0,01']]], ['Dây 2', '0,3', [['lỗi', '0,04']]]]), 'Tỷ trọng và tỷ lệ lỗi từng dây.']
   },
   '2.1': {
@@ -91,16 +91,16 @@ export default {
       [['Bốn kết quả, mỗi kết quả 0,25.', 'r0'], ['Gán X = số bài trượt cho từng kết quả.', 'r1'], ['P(X = 1) gộp hai cột 01 và 10 thành 0,5.', 'c2 c3'], ['F(1) = P(X ≤ 1) = 0,75; P(X > 1) = 0,25.', 'c1 c2 c3']],
       'Nếu xác suất trượt là 0,2 thì các kết quả không còn đồng khả năng. CDF không giảm và tăng bậc thang tại các giá trị của X.'],
     w: [[B([['x = 0', 0.1], ['x = 1', 0.3], ['x = 2 (k)', 0.4, true], ['x = 3', 0.2]]), '0 1 2 3|2|1 2 3', 'Tổng bốn cột phải bằng 1.'],
-      [T(['x', '0', '1', '2'], [['p(x)', '0,6', '0,3', '0,1'], ['F(x)', '=0,6', '=0,9', '=1']]), 'r0|r0|r1|1.2', 'Hàng F cộng dồn từ trái sang.']],
+      [T(['x', '0', '1', '2', 'Tổng'], [['p(x)', '0,6', '0,3', '0,1', '=1'], ['F(x)', '=0,6', '=0,9', '=1', '']]), '0.1 0.2 0.3|0.4|1.1 1.2 1.3|1.2 0.2 0.3', 'Hàng F cộng dồn từ trái sang.']],
     g: [B([['x = 1', 0.2], ['x = 2', 0.5], ['x = 3', 0.3]]), 'Khối lượng tại từng điểm; 2,5 nằm giữa 2 và 3.']
   },
   '2.3': {
     c: ['Xe buýt đến đều trong chu kỳ 10 phút, bạn tới bến ở thời điểm ngẫu nhiên. Xác suất chờ từ 2 đến 5 phút? (giả định)',
       D('unif', [0, 10], 'thời gian chờ (phút), mật độ 0,1 mỗi phút'),
-      [['Mật độ đều 0,1 mỗi phút trên [0; 10].', '0:10'], ['Khoảng cần tìm rộng 5 − 2 = 3 phút.', '2:5'], ['Diện tích = 3 × 0,1 = 0,3.', '2:5'], ['Cũng bằng F(5) − F(2) = 0,5 − 0,2.', ':5']],
+      [['Mật độ đều 0,1 mỗi phút trên [0; 10].', '0:10 f'], ['Khoảng cần tìm rộng 5 − 2 = 3 phút.', '2:5'], ['Diện tích = 3 × 0,1 = 0,3.', '2:5 S f'], ['Cũng bằng F(5) − F(2) = 0,5 − 0,2: bỏ đoạn đầu đi.', '0:2 2:5 S']],
       'Trong mô hình liên tục, một điểm có xác suất 0. Mật độ có đơn vị 1/phút, không phải xác suất. Xe chạy theo lịch thì không được tự gán phân phối đều.'],
-    w: [[D('unif', [0, 2], 'f(x) = 0,5 trên [0; 2]'), '0:2|0.5:1.5|0.5:1.5', 'Phần tô dài bằng nửa đoạn.'],
-      [D('unif', [0, 4], 'thời gian chờ thang (phút), f = 0,25'), '0:4|0:4|1:3|2:2', 'Khoảng rộng 0 thì không có diện tích.']],
+    w: [[D('unif', [0, 2], 'f(x) = 0,5 trên [0; 2]'), '0:2 f|0.5:1.5 S|0:0.5 1.5:2 S', 'Phần tô dài bằng nửa đoạn.'],
+      [D('unif', [0, 4], 'thời gian chờ thang (phút), f = 0,25'), '0:4 f|0:4 S|1:3 S|2:2', 'Khoảng rộng 0 thì không có diện tích.']],
     g: [D('pow', [3, 2], 'dạng f(x) = c·x² trên [0; 1]'), 'Hằng số c làm diện tích dưới đường bằng 1.']
   },
   '2.4': {
@@ -109,7 +109,7 @@ export default {
       [['Mỗi ô là xác suất đồng thời.', '0.1 0.2 1.1 1.2'], ['Cộng theo hàng để khử Y: p_X = 0,5 và 0,5.', '0.3 1.3'], ['Cộng theo cột để khử X: p_Y = 0,6 và 0,4.', '2.1 2.2'], ['Chỉ biết hai biên thì không dựng lại được bảng.', '0.3 1.3 2.1 2.2']],
       'Với miền liên tục, cộng được thay bằng tích phân theo lát cắt, cận phụ thuộc miền support.'],
     w: [[D('tri', [], 'f = 2'), 'x:1 y:0|x:0.6|y:0.4', 'Lát đứng dài x, lát ngang dài 1 − y.'],
-      [T(['', 'Y = 0', 'Y = 1', 'p_X'], [['X = 0', '0,50', '0,20', '=0,70'], ['X = 1', '0,15', '0,15', '=0,30'], ['p_Y', '=0,65', '=0,35', '1']]), '0.1 0.2 1.1 1.2|1.3 2.2|1.3 2.2|1.2', 'So ô (1,1) với tích hai biên.']],
+      [T(['', 'Y = 0', 'Y = 1', 'p_X'], [['X = 0', '0,50', '0,20', '=0,70'], ['X = 1', '0,15', '0,15', '=0,30'], ['p_Y', '=0,65', '=0,35', '1']]), '0.1 0.2 1.1 1.2|r1 c2|1.3 2.2|1.2', 'So ô (1,1) với tích hai biên.']],
     g: [D('tri', [], 'f = 8xy'), 'Miền 0 < y < x < 1; giữ x cố định xem y chạy tới đâu.']
   },
   '2.5': {
@@ -117,8 +117,8 @@ export default {
       T(['', 'Y = 0', 'Y = 1', 'X | Y = 1'], [['X = 0', '0,4', '0,1', '=0,25'], ['X = 1', '0,2', '0,3', '=0,75'], ['Tổng', '0,6', '0,4', '=1']]),
       [['Giữ riêng cột Y = 1.', 'c2'], ['Tổng cột là 0,4, đây là mẫu số mới.', '2.2'], ['Chia cả cột cho 0,4: (0,25; 0,75).', 'c3'], ['Khác biên (0,5; 0,5), và 0,3 ≠ 0,5 × 0,4 nên không độc lập.', '1.2 1.3']],
       'Tổng cột bằng 0 thì phân phối điều kiện không xác định. Biết chậm không chứng minh nguyên nhân gây lỗi.'],
-    w: [[T(['', 'Y = 0', 'Y = 1', 'p_X'], [['X = 0', '0,3', '0,2', '0,5'], ['X = 1', '0,3', '0,2', '0,5'], ['p_Y', '0,6', '0,4', '1']]), '0.3 1.3 2.1 2.2|0.1 0.2 1.1 1.2|0.1 0.2 1.1 1.2', 'Mỗi ô so với tích hàng × cột.'],
-      [T(['', 'Y = 0', 'Y = 1', 'p_X'], [['X = 0', '0,50', '0,20', '0,70'], ['X = 1', '0,15', '0,15', '0,30']]), 'r1|1.2 1.3|1.1 1.3|r1', 'Chỉ hàng X = 1 được giữ.']],
+    w: [[T(['', 'Y = 0', 'Y = 1', 'p_X'], [['X = 0', '0,3', '0,2', '0,5'], ['X = 1', '0,3', '0,2', '0,5'], ['p_Y', '0,6', '0,4', '1']]), '0.3 1.3 2.1 2.2|0.1 0.2 1.1 1.2|r0 r1', 'Mỗi ô so với tích hàng × cột; hai hàng giống hệt nhau.'],
+      [T(['', 'Y = 0', 'Y = 1', 'p_X'], [['X = 0', '0,50', '0,20', '0,70'], ['X = 1', '0,15', '0,15', '0,30'], ['p_Y', '0,65', '0,35', '1']]), 'r1|1.2 1.3|1.1 1.3|1.2 1.3 2.2', 'Chỉ hàng X = 1 được giữ.']],
     g: [T(['', 'Y = 0', 'Y = 1'], [['X = 0', '0,2', '0,3'], ['X = 1', '0,3', '0,2']]), 'Tính hai biên rồi so một ô với tích.']
   }
 };

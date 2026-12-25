@@ -139,6 +139,13 @@ Bốn luồng callback thật: `onAttempt` ghi lượt làm và trạng thái tr
 
 Tự làm: (1) đổi `compare` để chấp nhận lệch 10%, đoán test nào đỏ rồi chạy; (2) đặt `LADDERS` cho một mã lỗi về `{ contrast: 1 }` và giải thích màn hình đổi ra sao; (3) thêm một mẫu S1 cho bài 1.7 theo bốn bước trên.
 
+### Đợt 02: thí nghiệm và đồng bộ trực quan
+
+- `js/modules/visual-lens/lab.js`, `lab-widget.js`: thí nghiệm mở rộng có hai chế độ Khám phá và Tự kiểm tra; một `model` là nguồn chung cho hình, bảng và lời.
+- `js/modules/adaptive/templates/ch0*.js`: 9 mẫu S và 3 bài nền mỗi bài; đăng ký ở `catalog.js`; đáp số đối chiếu bằng `tests/oracles-ch1-2.mjs`.
+- Thang cột: `B(items, top)` cố định `top` để số không đổi thì cột không đổi cỡ.
+- Phương án trắc nghiệm có thể mang `why`, lời giải thích riêng khi chọn sai.
+
 ## 3. Khái niệm: hỏi – đáp – tự làm
 
 | Chủ đề | Xem ở | Thầy có thể hỏi | Gợi ý ý chính (tự diễn đạt lại) | Tự làm | Đúng khi | Phản biện |

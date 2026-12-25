@@ -1,3 +1,23 @@
+# V11 đợt 02: đồng bộ trực quan và luyện thích ứng chương 1–2 (25/12/2026)
+
+Nhánh `dev`, làm trên `d59f3a9`. Kết luận: **PASS phạm vi máy kiểm tại máy cục bộ cho 13 bài 1.1–2.5; V11 chưa hoàn thành.** Ma trận từng bài: `docs/lw_lesson_matrix.json` (khóa `v11_02`). Ảnh trước/sau bài 1.2: `docs/evidence/v11-02/`.
+
+| Hạng mục | Đạt/tổng | Trạng thái |
+|---|---|---|
+| Bài trong phạm vi (12 đào sâu + 1.3 hồi quy) | 13/13 (cộng dồn 13/42) | PASS |
+| Mẫu S soạn riêng | 117 (cộng dồn 117/378), thêm 39 bài nền | PASS |
+| Chuyển đề theo lỗi / đường lỗi / ca trộn | 195/195, 39/39, 13/13 | PASS |
+| Cặp ví dụ N, bước nào cũng đổi hình | 52/52 | PASS |
+| Thí nghiệm chính và mở rộng | 13/13 và 13/13 | PASS |
+| Checkpoint, dự án chương 1–2 | 2/2, 2/2 | PASS (bỏ trống, sai, nộp) |
+| Toàn bộ test | 196/196 | PASS (`node --test tests/`) |
+
+Lỗi tìm thấy và đã sửa: bài 1.2 và thí nghiệm mở rộng chưa đồng bộ; thang cột tự đổi làm số không đổi mà cột đổi cỡ; 16 cặp ví dụ có bước không đổi hình; nhãn đè/cắt trong cây và CDF; phương án sai nhận lời giải thích chung hoặc lạc chủ đề; mã lần làm trùng khi mất trạng thái luyện (câu trả lời bị bỏ im lặng); phân số lớn hơn 1 bị hỏi lại thay vì chấm sai.
+
+Giới hạn: một số bộ số làm hai mã lỗi cho cùng giá trị, khi đó lõi hỏi câu phân biệt. Nháp S cũ chưa nộp vẫn giữ dạng cũ.
+
+**NOT_RUN:** trình đọc màn hình, zoom 200% thật (mới thử khung 640×400), điện thoại thật, giảng viên và người học đánh giá.
+
 # V11 đợt 01B: luyện từng câu theo lỗi và máy tính khoa học (24/12/2026)
 
 Nhánh `dev`, làm trên `e36c93f`. Kết luận: **PASS phạm vi 01B ở mức máy kiểm, tại máy cục bộ**: lõi cho 42 ID, máy tính, hai bài 1.6 và 8.6. **40 bài còn lại chưa có bộ 9 mẫu** nên không được tính là đạt; chúng chạy lõi bằng 5–7 đề đã kiểm sẵn mỗi bài. Từng bài: trường `v11b` trong [lw_lesson_matrix.json](lw_lesson_matrix.json).

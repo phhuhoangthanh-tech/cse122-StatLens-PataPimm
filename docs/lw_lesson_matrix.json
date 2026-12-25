@@ -1,6 +1,6 @@
 {
- "date": "2026-12-24",
- "head": "V11 đợt 01B, nhánh dev, làm trên e36c93f",
+ "date": "2026-12-25",
+ "head": "V11 đợt 02, nhánh dev, làm trên d59f3a9",
  "lessons": [
   {
    "lessonId": "ch01-sample-space",
@@ -91,6 +91,199 @@
     "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
+   },
+   "v11_02": {
+    "version": "V11 đợt 02",
+    "caseId": "1.1",
+    "route": "#curriculum/1/lens/ch01-sample-space",
+    "status": "PASS (cục bộ, kiểm máy); SR, zoom thật, điện thoại thật, người dạy/học: NOT_RUN",
+    "checks": [
+     {
+      "control": "S1–S3",
+      "mode": "tự làm / có gợi ý",
+      "viewport": "1366×768, 360×800",
+      "action": "bỏ trống, sai, xem từng bước giải, máy tính, ví dụ mới, đổi bài rồi quay lại",
+      "expected": "trống không chấm; sai được ghi; mỗi bước đổi hình; giữ đề",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "trình duyệt 25/12; tests/v11b-templates, v11-02-adaptive"
+     },
+     {
+      "control": "N: 4 cặp ví dụ + Đào sâu",
+      "mode": "khám phá",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "bấm từng bước, quay lại, mở rộng hình",
+      "expected": "bước nào cũng đổi hình so với bước trước",
+      "actual": "khớp 52/52 cặp toàn đợt",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "event, s, trials, seed",
+      "mode": "Khám phá / Tự kiểm tra",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "đầu, giữa, cuối, A→B→A, đặt lại, bỏ trống, sai",
+      "expected": "phản hồi đúng số; không lộ đáp án trước khi nộp",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "câu E và N",
+      "mode": "luyện",
+      "viewport": "1366×768",
+      "action": "bấm từng phương án sai",
+      "expected": "mỗi phương án có lời giải thích riêng",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     }
+    ],
+    "mapping": [
+     {
+      "error": "missing-leaf",
+      "evidence": "lỗi ở 1.1-S1-b",
+      "nextTask": "1.1-S1-c",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "leaf-count",
+      "evidence": "lỗi ở 1.1-S1-a",
+      "nextTask": "1.1-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "path-add",
+      "evidence": "lỗi ở 1.1-S1-a",
+      "nextTask": "1.1-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     }
+    ],
+    "transitions": [
+     {
+      "level": "S1",
+      "moves": [
+       {
+        "from": "1.1-S1-a",
+        "code": "branch-only",
+        "stage": "peer",
+        "to": "1.1-S2-a"
+       },
+       {
+        "from": "1.1-S2-a",
+        "code": "branch-only",
+        "stage": "contrast",
+        "to": "1.1-S1-a"
+       },
+       {
+        "from": "1.1-S1-a",
+        "code": "branch-only",
+        "stage": "split",
+        "to": "1.1-S2-a"
+       },
+       {
+        "from": "1.1-S2-a",
+        "code": "branch-only",
+        "stage": "theory",
+        "to": "1.1-S1-a"
+       },
+       {
+        "from": "1.1-S1-a",
+        "code": "branch-only",
+        "stage": "base",
+        "to": "1.1-F-a"
+       }
+      ]
+     },
+     {
+      "level": "S2",
+      "moves": [
+       {
+        "from": "1.1-S2-a",
+        "code": "rate-vs-share",
+        "stage": "peer",
+        "to": "1.1-S2-c"
+       },
+       {
+        "from": "1.1-S2-c",
+        "code": "leaf-count",
+        "stage": "peer",
+        "to": "1.1-S1-a"
+       },
+       {
+        "from": "1.1-S1-a",
+        "code": "branch-only",
+        "stage": "peer",
+        "to": "1.1-S2-a"
+       },
+       {
+        "from": "1.1-S2-a",
+        "code": "rate-vs-share",
+        "stage": "contrast",
+        "to": "1.1-S3-b"
+       },
+       {
+        "from": "1.1-S3-b",
+        "code": "rate-vs-share",
+        "stage": "split",
+        "to": "1.1-S3-c"
+       }
+      ]
+     },
+     {
+      "level": "S3",
+      "moves": [
+       {
+        "from": "1.1-S3-a",
+        "code": "stop-rule",
+        "stage": "peer",
+        "to": "1.1-S3-c"
+       },
+       {
+        "from": "1.1-S3-c",
+        "code": "leaf-count",
+        "stage": "peer",
+        "to": "1.1-S3-a"
+       },
+       {
+        "from": "1.1-S3-a",
+        "code": "stop-rule",
+        "stage": "contrast",
+        "to": "1.1-S2-b"
+       },
+       {
+        "from": "1.1-S2-b",
+        "code": "stop-rule",
+        "stage": "split",
+        "to": "1.1-S3-a"
+       },
+       {
+        "from": "1.1-S3-a",
+        "code": "stop-rule",
+        "stage": "theory",
+        "to": "1.1-S2-b"
+       }
+      ]
+     }
+    ],
+    "mixed": [
+     "branch-only",
+     "path-add",
+     "branch-only"
+    ],
+    "templates": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "F": 3
+    },
+    "remaining": ""
    }
   },
   {
@@ -183,6 +376,199 @@
     "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
+   },
+   "v11_02": {
+    "version": "V11 đợt 02",
+    "caseId": "1.2",
+    "route": "#curriculum/1/lens/ch01-event-algebra",
+    "status": "PASS (cục bộ, kiểm máy); SR, zoom thật, điện thoại thật, người dạy/học: NOT_RUN",
+    "checks": [
+     {
+      "control": "S1–S3",
+      "mode": "tự làm / có gợi ý",
+      "viewport": "1366×768, 360×800",
+      "action": "bỏ trống, sai, xem từng bước giải, máy tính, ví dụ mới, đổi bài rồi quay lại",
+      "expected": "trống không chấm; sai được ghi; mỗi bước đổi hình; giữ đề",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "trình duyệt 25/12; tests/v11b-templates, v11-02-adaptive"
+     },
+     {
+      "control": "N: 4 cặp ví dụ + Đào sâu",
+      "mode": "khám phá",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "bấm từng bước, quay lại, mở rộng hình",
+      "expected": "bước nào cũng đổi hình so với bước trước",
+      "actual": "khớp 52/52 cặp toàn đợt",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "joint, expr, scene",
+      "mode": "Khám phá / Tự kiểm tra",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "đầu, giữa, cuối, A→B→A, đặt lại, bỏ trống, sai",
+      "expected": "phản hồi đúng số; không lộ đáp án trước khi nộp",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "câu E và N",
+      "mode": "luyện",
+      "viewport": "1366×768",
+      "action": "bấm từng phương án sai",
+      "expected": "mỗi phương án có lời giải thích riêng",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     }
+    ],
+    "mapping": [
+     {
+      "error": "double-count",
+      "evidence": "lỗi ở 1.2-S1-a",
+      "nextTask": "1.2-S1-c",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "demorgan",
+      "evidence": "lỗi ở 1.2-S1-c",
+      "nextTask": "1.2-S2-a",
+      "level": "S2",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "union-as-intersection",
+      "evidence": "lỗi ở 1.2-S1-a",
+      "nextTask": "1.2-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     }
+    ],
+    "transitions": [
+     {
+      "level": "S1",
+      "moves": [
+       {
+        "from": "1.2-S1-a",
+        "code": "double-count",
+        "stage": "peer",
+        "to": "1.2-S1-c"
+       },
+       {
+        "from": "1.2-S1-c",
+        "code": "double-count",
+        "stage": "contrast",
+        "to": "1.2-S2-a"
+       },
+       {
+        "from": "1.2-S2-a",
+        "code": "double-count",
+        "stage": "split",
+        "to": "1.2-S2-b"
+       },
+       {
+        "from": "1.2-S2-b",
+        "code": "disjoint-assumed",
+        "stage": "peer",
+        "to": "1.2-S1-a"
+       },
+       {
+        "from": "1.2-S1-a",
+        "code": "double-count",
+        "stage": "theory",
+        "to": "1.2-S2-c"
+       }
+      ]
+     },
+     {
+      "level": "S2",
+      "moves": [
+       {
+        "from": "1.2-S2-a",
+        "code": "demorgan",
+        "stage": "peer",
+        "to": "1.2-S1-c"
+       },
+       {
+        "from": "1.2-S1-c",
+        "code": "demorgan",
+        "stage": "contrast",
+        "to": "1.2-S3-a"
+       },
+       {
+        "from": "1.2-S3-a",
+        "code": "demorgan",
+        "stage": "split",
+        "to": "1.2-S3-b"
+       },
+       {
+        "from": "1.2-S3-b",
+        "code": "demorgan",
+        "stage": "theory",
+        "to": "1.2-S3-c"
+       },
+       {
+        "from": "1.2-S3-c",
+        "code": "demorgan",
+        "stage": "base",
+        "to": "1.2-F-a"
+       }
+      ]
+     },
+     {
+      "level": "S3",
+      "moves": [
+       {
+        "from": "1.2-S3-a",
+        "code": "union-as-intersection",
+        "stage": "peer",
+        "to": "1.2-S2-c"
+       },
+       {
+        "from": "1.2-S2-c",
+        "code": "union-as-intersection",
+        "stage": "contrast",
+        "to": "1.2-S3-a"
+       },
+       {
+        "from": "1.2-S3-a",
+        "code": "union-as-intersection",
+        "stage": "split",
+        "to": "1.2-S2-c"
+       },
+       {
+        "from": "1.2-S2-c",
+        "code": "union-as-intersection",
+        "stage": "theory",
+        "to": "1.2-S3-a"
+       },
+       {
+        "from": "1.2-S3-a",
+        "code": "union-as-intersection",
+        "stage": "base",
+        "to": "1.2-F-a"
+       }
+      ]
+     }
+    ],
+    "mixed": [
+     "double-count",
+     "union-as-intersection",
+     "double-count"
+    ],
+    "templates": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "F": 3
+    },
+    "remaining": ""
    }
   },
   {
@@ -271,6 +657,199 @@
     "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
+   },
+   "v11_02": {
+    "version": "V11 đợt 02",
+    "caseId": "1.3",
+    "route": "#curriculum/1/lens/ch01-counting",
+    "status": "PASS (cục bộ, kiểm máy); SR, zoom thật, điện thoại thật, người dạy/học: NOT_RUN",
+    "checks": [
+     {
+      "control": "S1–S3",
+      "mode": "tự làm / có gợi ý",
+      "viewport": "1366×768, 360×800",
+      "action": "bỏ trống, sai, xem từng bước giải, máy tính, ví dụ mới, đổi bài rồi quay lại",
+      "expected": "trống không chấm; sai được ghi; mỗi bước đổi hình; giữ đề",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "trình duyệt 25/12; tests/v11b-templates, v11-02-adaptive"
+     },
+     {
+      "control": "N: 4 cặp ví dụ + Đào sâu",
+      "mode": "khám phá",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "bấm từng bước, quay lại, mở rộng hình",
+      "expected": "bước nào cũng đổi hình so với bước trước",
+      "actual": "khớp 52/52 cặp toàn đợt",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "n, k, order, repeat",
+      "mode": "Khám phá / Tự kiểm tra",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "đầu, giữa, cuối, A→B→A, đặt lại, bỏ trống, sai",
+      "expected": "phản hồi đúng số; không lộ đáp án trước khi nộp",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "câu E và N",
+      "mode": "luyện",
+      "viewport": "1366×768",
+      "action": "bấm từng phương án sai",
+      "expected": "mỗi phương án có lời giải thích riêng",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     }
+    ],
+    "mapping": [
+     {
+      "error": "count-order",
+      "evidence": "lỗi ở 1.3-S1-a",
+      "nextTask": "1.3-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "count-replacement",
+      "evidence": "lỗi ở 1.3-S1-a",
+      "nextTask": "1.3-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "count-overlap",
+      "evidence": "lỗi ở 1.3-S1-c",
+      "nextTask": "1.3-S2-a",
+      "level": "S2",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     }
+    ],
+    "transitions": [
+     {
+      "level": "S1",
+      "moves": [
+       {
+        "from": "1.3-S1-a",
+        "code": "count-order",
+        "stage": "peer",
+        "to": "1.3-S1-b"
+       },
+       {
+        "from": "1.3-S1-b",
+        "code": "count-order",
+        "stage": "contrast",
+        "to": "1.3-S1-c"
+       },
+       {
+        "from": "1.3-S1-c",
+        "code": "count-order",
+        "stage": "split",
+        "to": "1.3-S2-a"
+       },
+       {
+        "from": "1.3-S2-a",
+        "code": "count-order",
+        "stage": "theory",
+        "to": "1.3-S2-b"
+       },
+       {
+        "from": "1.3-S2-b",
+        "code": "count-order",
+        "stage": "base",
+        "to": "1.3-F-b"
+       }
+      ]
+     },
+     {
+      "level": "S2",
+      "moves": [
+       {
+        "from": "1.3-S2-a",
+        "code": "count-order",
+        "stage": "peer",
+        "to": "1.3-S2-b"
+       },
+       {
+        "from": "1.3-S2-b",
+        "code": "count-order",
+        "stage": "contrast",
+        "to": "1.3-S2-c"
+       },
+       {
+        "from": "1.3-S2-c",
+        "code": "count-order",
+        "stage": "split",
+        "to": "1.3-S1-a"
+       },
+       {
+        "from": "1.3-S1-a",
+        "code": "count-order",
+        "stage": "theory",
+        "to": "1.3-S1-b"
+       },
+       {
+        "from": "1.3-S1-b",
+        "code": "count-order",
+        "stage": "base",
+        "to": "1.3-F-b"
+       }
+      ]
+     },
+     {
+      "level": "S3",
+      "moves": [
+       {
+        "from": "1.3-S3-a",
+        "code": "count-order",
+        "stage": "peer",
+        "to": "1.3-S3-b"
+       },
+       {
+        "from": "1.3-S3-b",
+        "code": "count-order",
+        "stage": "contrast",
+        "to": "1.3-S3-c"
+       },
+       {
+        "from": "1.3-S3-c",
+        "code": "count-order",
+        "stage": "split",
+        "to": "1.3-S2-a"
+       },
+       {
+        "from": "1.3-S2-a",
+        "code": "count-order",
+        "stage": "theory",
+        "to": "1.3-S2-b"
+       },
+       {
+        "from": "1.3-S2-b",
+        "code": "count-order",
+        "stage": "base",
+        "to": "1.3-F-b"
+       }
+      ]
+     }
+    ],
+    "mixed": [
+     "count-order",
+     "count-replacement",
+     "count-order"
+    ],
+    "templates": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "F": 3
+    },
+    "remaining": "1.3 là bài hồi quy; mã lỗi viết kebab-case (count-order = COUNT_ORDER…)"
    }
   },
   {
@@ -362,6 +941,199 @@
     "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
+   },
+   "v11_02": {
+    "version": "V11 đợt 02",
+    "caseId": "1.4",
+    "route": "#curriculum/1/lens/ch01-probability-model",
+    "status": "PASS (cục bộ, kiểm máy); SR, zoom thật, điện thoại thật, người dạy/học: NOT_RUN",
+    "checks": [
+     {
+      "control": "S1–S3",
+      "mode": "tự làm / có gợi ý",
+      "viewport": "1366×768, 360×800",
+      "action": "bỏ trống, sai, xem từng bước giải, máy tính, ví dụ mới, đổi bài rồi quay lại",
+      "expected": "trống không chấm; sai được ghi; mỗi bước đổi hình; giữ đề",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "trình duyệt 25/12; tests/v11b-templates, v11-02-adaptive"
+     },
+     {
+      "control": "N: 4 cặp ví dụ + Đào sâu",
+      "mode": "khám phá",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "bấm từng bước, quay lại, mở rộng hình",
+      "expected": "bước nào cũng đổi hình so với bước trước",
+      "actual": "khớp 52/52 cặp toàn đợt",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "w1, w2, w3, w4, trials, seed",
+      "mode": "Khám phá / Tự kiểm tra",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "đầu, giữa, cuối, A→B→A, đặt lại, bỏ trống, sai",
+      "expected": "phản hồi đúng số; không lộ đáp án trước khi nộp",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "câu E và N",
+      "mode": "luyện",
+      "viewport": "1366×768",
+      "action": "bấm từng phương án sai",
+      "expected": "mỗi phương án có lời giải thích riêng",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     }
+    ],
+    "mapping": [
+     {
+      "error": "equal-share",
+      "evidence": "lỗi ở 1.4-S1-a",
+      "nextTask": "1.4-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "not-normalized",
+      "evidence": "lỗi ở 1.4-S1-a",
+      "nextTask": "1.4-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "freq-as-prob",
+      "evidence": "lỗi ở 1.4-S1-a",
+      "nextTask": "1.4-S1-c",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     }
+    ],
+    "transitions": [
+     {
+      "level": "S1",
+      "moves": [
+       {
+        "from": "1.4-S1-a",
+        "code": "not-normalized",
+        "stage": "peer",
+        "to": "1.4-S1-b"
+       },
+       {
+        "from": "1.4-S1-b",
+        "code": "equal-share",
+        "stage": "peer",
+        "to": "1.4-S1-c"
+       },
+       {
+        "from": "1.4-S1-c",
+        "code": "not-normalized",
+        "stage": "contrast",
+        "to": "1.4-S2-a"
+       },
+       {
+        "from": "1.4-S2-a",
+        "code": "not-normalized",
+        "stage": "split",
+        "to": "1.4-S2-c"
+       },
+       {
+        "from": "1.4-S2-c",
+        "code": "not-normalized",
+        "stage": "theory",
+        "to": "1.4-S1-a"
+       }
+      ]
+     },
+     {
+      "level": "S2",
+      "moves": [
+       {
+        "from": "1.4-S2-a",
+        "code": "not-normalized",
+        "stage": "peer",
+        "to": "1.4-S2-c"
+       },
+       {
+        "from": "1.4-S2-c",
+        "code": "not-normalized",
+        "stage": "contrast",
+        "to": "1.4-S1-a"
+       },
+       {
+        "from": "1.4-S1-a",
+        "code": "not-normalized",
+        "stage": "split",
+        "to": "1.4-S1-b"
+       },
+       {
+        "from": "1.4-S1-b",
+        "code": "equal-share",
+        "stage": "peer",
+        "to": "1.4-S2-a"
+       },
+       {
+        "from": "1.4-S2-a",
+        "code": "not-normalized",
+        "stage": "theory",
+        "to": "1.4-S3-a"
+       }
+      ]
+     },
+     {
+      "level": "S3",
+      "moves": [
+       {
+        "from": "1.4-S3-a",
+        "code": "not-normalized",
+        "stage": "peer",
+        "to": "1.4-S3-c"
+       },
+       {
+        "from": "1.4-S3-c",
+        "code": "equal-share",
+        "stage": "peer",
+        "to": "1.4-S3-a"
+       },
+       {
+        "from": "1.4-S3-a",
+        "code": "not-normalized",
+        "stage": "contrast",
+        "to": "1.4-S2-a"
+       },
+       {
+        "from": "1.4-S2-a",
+        "code": "not-normalized",
+        "stage": "split",
+        "to": "1.4-S2-c"
+       },
+       {
+        "from": "1.4-S2-c",
+        "code": "not-normalized",
+        "stage": "theory",
+        "to": "1.4-S3-c"
+       }
+      ]
+     }
+    ],
+    "mixed": [
+     "not-normalized",
+     "equal-share",
+     "not-normalized"
+    ],
+    "templates": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "F": 3
+    },
+    "remaining": ""
    }
   },
   {
@@ -452,6 +1224,199 @@
     "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
+   },
+   "v11_02": {
+    "version": "V11 đợt 02",
+    "caseId": "1.5",
+    "route": "#curriculum/1/lens/ch01-addition",
+    "status": "PASS (cục bộ, kiểm máy); SR, zoom thật, điện thoại thật, người dạy/học: NOT_RUN",
+    "checks": [
+     {
+      "control": "S1–S3",
+      "mode": "tự làm / có gợi ý",
+      "viewport": "1366×768, 360×800",
+      "action": "bỏ trống, sai, xem từng bước giải, máy tính, ví dụ mới, đổi bài rồi quay lại",
+      "expected": "trống không chấm; sai được ghi; mỗi bước đổi hình; giữ đề",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "trình duyệt 25/12; tests/v11b-templates, v11-02-adaptive"
+     },
+     {
+      "control": "N: 4 cặp ví dụ + Đào sâu",
+      "mode": "khám phá",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "bấm từng bước, quay lại, mở rộng hình",
+      "expected": "bước nào cũng đổi hình so với bước trước",
+      "actual": "khớp 52/52 cặp toàn đợt",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "a, b, joint",
+      "mode": "Khám phá / Tự kiểm tra",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "đầu, giữa, cuối, A→B→A, đặt lại, bỏ trống, sai",
+      "expected": "phản hồi đúng số; không lộ đáp án trước khi nộp",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "câu E và N",
+      "mode": "luyện",
+      "viewport": "1366×768",
+      "action": "bấm từng phương án sai",
+      "expected": "mỗi phương án có lời giải thích riêng",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     }
+    ],
+    "mapping": [
+     {
+      "error": "double-count",
+      "evidence": "lỗi ở 1.5-S1-a",
+      "nextTask": "1.5-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "complement-miss",
+      "evidence": "lỗi ở 1.5-S1-a",
+      "nextTask": "1.5-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "independence-assumed",
+      "evidence": "lỗi ở 1.5-S1-c",
+      "nextTask": "1.5-S2-a",
+      "level": "S2",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     }
+    ],
+    "transitions": [
+     {
+      "level": "S1",
+      "moves": [
+       {
+        "from": "1.5-S1-a",
+        "code": "double-count",
+        "stage": "peer",
+        "to": "1.5-S1-b"
+       },
+       {
+        "from": "1.5-S1-b",
+        "code": "double-count",
+        "stage": "contrast",
+        "to": "1.5-S1-c"
+       },
+       {
+        "from": "1.5-S1-c",
+        "code": "double-count",
+        "stage": "split",
+        "to": "1.5-S2-a"
+       },
+       {
+        "from": "1.5-S2-a",
+        "code": "double-count",
+        "stage": "theory",
+        "to": "1.5-S2-b"
+       },
+       {
+        "from": "1.5-S2-b",
+        "code": "double-count",
+        "stage": "base",
+        "to": "1.5-F-c"
+       }
+      ]
+     },
+     {
+      "level": "S2",
+      "moves": [
+       {
+        "from": "1.5-S2-a",
+        "code": "needless-subtract",
+        "stage": "peer",
+        "to": "1.5-S2-c"
+       },
+       {
+        "from": "1.5-S2-c",
+        "code": "needless-subtract",
+        "stage": "contrast",
+        "to": "1.5-S2-a"
+       },
+       {
+        "from": "1.5-S2-a",
+        "code": "needless-subtract",
+        "stage": "split",
+        "to": "1.5-S2-c"
+       },
+       {
+        "from": "1.5-S2-c",
+        "code": "needless-subtract",
+        "stage": "theory",
+        "to": "1.5-S2-a"
+       },
+       {
+        "from": "1.5-S2-a",
+        "code": "needless-subtract",
+        "stage": "base",
+        "to": "1.5-F-b"
+       }
+      ]
+     },
+     {
+      "level": "S3",
+      "moves": [
+       {
+        "from": "1.5-S3-a",
+        "code": "double-count",
+        "stage": "peer",
+        "to": "1.5-S3-b"
+       },
+       {
+        "from": "1.5-S3-b",
+        "code": "double-count",
+        "stage": "contrast",
+        "to": "1.5-S3-c"
+       },
+       {
+        "from": "1.5-S3-c",
+        "code": "double-count",
+        "stage": "split",
+        "to": "1.5-S2-a"
+       },
+       {
+        "from": "1.5-S2-a",
+        "code": "double-count",
+        "stage": "theory",
+        "to": "1.5-S2-b"
+       },
+       {
+        "from": "1.5-S2-b",
+        "code": "double-count",
+        "stage": "base",
+        "to": "1.5-F-c"
+       }
+      ]
+     }
+    ],
+    "mixed": [
+     "double-count",
+     "at-least-one",
+     "double-count"
+    ],
+    "templates": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "F": 3
+    },
+    "remaining": ""
    }
   },
   {
@@ -542,6 +1507,199 @@
     "evidence": "tests/v11b-templates.test.mjs, tests/v11b-adaptive.test.mjs; trình duyệt 360, 640, 1280px",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
+   },
+   "v11_02": {
+    "version": "V11 đợt 02",
+    "caseId": "1.6",
+    "route": "#curriculum/1/lens/ch01-conditional",
+    "status": "PASS (cục bộ, kiểm máy); SR, zoom thật, điện thoại thật, người dạy/học: NOT_RUN",
+    "checks": [
+     {
+      "control": "S1–S3",
+      "mode": "tự làm / có gợi ý",
+      "viewport": "1366×768, 360×800",
+      "action": "bỏ trống, sai, xem từng bước giải, máy tính, ví dụ mới, đổi bài rồi quay lại",
+      "expected": "trống không chấm; sai được ghi; mỗi bước đổi hình; giữ đề",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "trình duyệt 25/12; tests/v11b-templates, v11-02-adaptive"
+     },
+     {
+      "control": "N: 4 cặp ví dụ + Đào sâu",
+      "mode": "khám phá",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "bấm từng bước, quay lại, mở rộng hình",
+      "expected": "bước nào cũng đổi hình so với bước trước",
+      "actual": "khớp 52/52 cặp toàn đợt",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "scene, given, countB, joint",
+      "mode": "Khám phá / Tự kiểm tra",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "đầu, giữa, cuối, A→B→A, đặt lại, bỏ trống, sai",
+      "expected": "phản hồi đúng số; không lộ đáp án trước khi nộp",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "câu E và N",
+      "mode": "luyện",
+      "viewport": "1366×768",
+      "action": "bấm từng phương án sai",
+      "expected": "mỗi phương án có lời giải thích riêng",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     }
+    ],
+    "mapping": [
+     {
+      "error": "total-denominator",
+      "evidence": "lỗi ở 1.6-S1-a",
+      "nextTask": "1.6-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "reverse-condition",
+      "evidence": "lỗi ở 1.6-S1-a",
+      "nextTask": "1.6-S1-c",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "wrong-numerator",
+      "evidence": "lỗi ở 1.6-S1-a",
+      "nextTask": "1.6-S1-c",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     }
+    ],
+    "transitions": [
+     {
+      "level": "S1",
+      "moves": [
+       {
+        "from": "1.6-S1-a",
+        "code": "total-denominator",
+        "stage": "peer",
+        "to": "1.6-S1-b"
+       },
+       {
+        "from": "1.6-S1-b",
+        "code": "total-denominator",
+        "stage": "contrast",
+        "to": "1.6-S1-c"
+       },
+       {
+        "from": "1.6-S1-c",
+        "code": "total-denominator",
+        "stage": "split",
+        "to": "1.6-S2-a"
+       },
+       {
+        "from": "1.6-S2-a",
+        "code": "total-denominator",
+        "stage": "theory",
+        "to": "1.6-S2-b"
+       },
+       {
+        "from": "1.6-S2-b",
+        "code": "total-denominator",
+        "stage": "base",
+        "to": "1.6-F-a"
+       }
+      ]
+     },
+     {
+      "level": "S2",
+      "moves": [
+       {
+        "from": "1.6-S2-a",
+        "code": "total-denominator",
+        "stage": "peer",
+        "to": "1.6-S2-b"
+       },
+       {
+        "from": "1.6-S2-b",
+        "code": "total-denominator",
+        "stage": "contrast",
+        "to": "1.6-S2-c"
+       },
+       {
+        "from": "1.6-S2-c",
+        "code": "total-denominator",
+        "stage": "split",
+        "to": "1.6-S1-a"
+       },
+       {
+        "from": "1.6-S1-a",
+        "code": "total-denominator",
+        "stage": "theory",
+        "to": "1.6-S1-b"
+       },
+       {
+        "from": "1.6-S1-b",
+        "code": "total-denominator",
+        "stage": "base",
+        "to": "1.6-F-a"
+       }
+      ]
+     },
+     {
+      "level": "S3",
+      "moves": [
+       {
+        "from": "1.6-S3-a",
+        "code": "reverse-condition",
+        "stage": "peer",
+        "to": "1.6-S3-c"
+       },
+       {
+        "from": "1.6-S3-c",
+        "code": "reverse-condition",
+        "stage": "contrast",
+        "to": "1.6-S2-a"
+       },
+       {
+        "from": "1.6-S2-a",
+        "code": "reverse-condition",
+        "stage": "split",
+        "to": "1.6-S3-a"
+       },
+       {
+        "from": "1.6-S3-a",
+        "code": "reverse-condition",
+        "stage": "theory",
+        "to": "1.6-S3-c"
+       },
+       {
+        "from": "1.6-S3-c",
+        "code": "reverse-condition",
+        "stage": "base",
+        "to": "1.6-F-a"
+       }
+      ]
+     }
+    ],
+    "mixed": [
+     "total-denominator",
+     "reverse-condition",
+     "total-denominator"
+    ],
+    "templates": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "F": 3
+    },
+    "remaining": ""
    }
   },
   {
@@ -631,6 +1789,199 @@
     "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
+   },
+   "v11_02": {
+    "version": "V11 đợt 02",
+    "caseId": "1.7",
+    "route": "#curriculum/1/lens/ch01-independence",
+    "status": "PASS (cục bộ, kiểm máy); SR, zoom thật, điện thoại thật, người dạy/học: NOT_RUN",
+    "checks": [
+     {
+      "control": "S1–S3",
+      "mode": "tự làm / có gợi ý",
+      "viewport": "1366×768, 360×800",
+      "action": "bỏ trống, sai, xem từng bước giải, máy tính, ví dụ mới, đổi bài rồi quay lại",
+      "expected": "trống không chấm; sai được ghi; mỗi bước đổi hình; giữ đề",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "trình duyệt 25/12; tests/v11b-templates, v11-02-adaptive"
+     },
+     {
+      "control": "N: 4 cặp ví dụ + Đào sâu",
+      "mode": "khám phá",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "bấm từng bước, quay lại, mở rộng hình",
+      "expected": "bước nào cũng đổi hình so với bước trước",
+      "actual": "khớp 52/52 cặp toàn đợt",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "good, bad, replace, event",
+      "mode": "Khám phá / Tự kiểm tra",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "đầu, giữa, cuối, A→B→A, đặt lại, bỏ trống, sai",
+      "expected": "phản hồi đúng số; không lộ đáp án trước khi nộp",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "câu E và N",
+      "mode": "luyện",
+      "viewport": "1366×768",
+      "action": "bấm từng phương án sai",
+      "expected": "mỗi phương án có lời giải thích riêng",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     }
+    ],
+    "mapping": [
+     {
+      "error": "add-for-and",
+      "evidence": "lỗi ở 1.7-S1-a",
+      "nextTask": "1.7-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "assume-independent",
+      "evidence": "lỗi ở 1.7-S1-a",
+      "nextTask": "1.7-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "at-least-one",
+      "evidence": "lỗi ở 1.7-S1-a",
+      "nextTask": "1.7-S2-a",
+      "level": "S2",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     }
+    ],
+    "transitions": [
+     {
+      "level": "S1",
+      "moves": [
+       {
+        "from": "1.7-S1-a",
+        "code": "add-for-and",
+        "stage": "peer",
+        "to": "1.7-S1-b"
+       },
+       {
+        "from": "1.7-S1-b",
+        "code": "add-for-and",
+        "stage": "contrast",
+        "to": "1.7-S1-c"
+       },
+       {
+        "from": "1.7-S1-c",
+        "code": "add-for-and",
+        "stage": "split",
+        "to": "1.7-S2-a"
+       },
+       {
+        "from": "1.7-S2-a",
+        "code": "add-for-and",
+        "stage": "theory",
+        "to": "1.7-S2-b"
+       },
+       {
+        "from": "1.7-S2-b",
+        "code": "add-for-and",
+        "stage": "base",
+        "to": "1.7-F-a"
+       }
+      ]
+     },
+     {
+      "level": "S2",
+      "moves": [
+       {
+        "from": "1.7-S2-a",
+        "code": "replacement",
+        "stage": "peer",
+        "to": "1.7-S3-b"
+       },
+       {
+        "from": "1.7-S3-b",
+        "code": "replacement",
+        "stage": "contrast",
+        "to": "1.7-S2-a"
+       },
+       {
+        "from": "1.7-S2-a",
+        "code": "replacement",
+        "stage": "split",
+        "to": "1.7-S3-b"
+       },
+       {
+        "from": "1.7-S3-b",
+        "code": "replacement",
+        "stage": "theory",
+        "to": "1.7-S2-a"
+       },
+       {
+        "from": "1.7-S2-a",
+        "code": "replacement",
+        "stage": "base",
+        "to": "1.7-F-b"
+       }
+      ]
+     },
+     {
+      "level": "S3",
+      "moves": [
+       {
+        "from": "1.7-S3-a",
+        "code": "assume-independent",
+        "stage": "peer",
+        "to": "1.7-S3-b"
+       },
+       {
+        "from": "1.7-S3-b",
+        "code": "assume-independent",
+        "stage": "contrast",
+        "to": "1.7-S3-c"
+       },
+       {
+        "from": "1.7-S3-c",
+        "code": "assume-independent",
+        "stage": "split",
+        "to": "1.7-S2-b"
+       },
+       {
+        "from": "1.7-S2-b",
+        "code": "at-least-one",
+        "stage": "peer",
+        "to": "1.7-S3-a"
+       },
+       {
+        "from": "1.7-S3-a",
+        "code": "assume-independent",
+        "stage": "theory",
+        "to": "1.7-S3-b"
+       }
+      ]
+     }
+    ],
+    "mixed": [
+     "add-for-and",
+     "disjoint-vs-independent",
+     "add-for-and"
+    ],
+    "templates": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "F": 3
+    },
+    "remaining": ""
    }
   },
   {
@@ -721,6 +2072,199 @@
     "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
+   },
+   "v11_02": {
+    "version": "V11 đợt 02",
+    "caseId": "1.8",
+    "route": "#curriculum/1/lens/ch01-total-prob-bridge",
+    "status": "PASS (cục bộ, kiểm máy); SR, zoom thật, điện thoại thật, người dạy/học: NOT_RUN",
+    "checks": [
+     {
+      "control": "S1–S3",
+      "mode": "tự làm / có gợi ý",
+      "viewport": "1366×768, 360×800",
+      "action": "bỏ trống, sai, xem từng bước giải, máy tính, ví dụ mới, đổi bài rồi quay lại",
+      "expected": "trống không chấm; sai được ghi; mỗi bước đổi hình; giữ đề",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "trình duyệt 25/12; tests/v11b-templates, v11-02-adaptive"
+     },
+     {
+      "control": "N: 4 cặp ví dụ + Đào sâu",
+      "mode": "khám phá",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "bấm từng bước, quay lại, mở rộng hình",
+      "expected": "bước nào cũng đổi hình so với bước trước",
+      "actual": "khớp 52/52 cặp toàn đợt",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "mA, mB, rA, rB, rC",
+      "mode": "Khám phá / Tự kiểm tra",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "đầu, giữa, cuối, A→B→A, đặt lại, bỏ trống, sai",
+      "expected": "phản hồi đúng số; không lộ đáp án trước khi nộp",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "câu E và N",
+      "mode": "luyện",
+      "viewport": "1366×768",
+      "action": "bấm từng phương án sai",
+      "expected": "mỗi phương án có lời giải thích riêng",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     }
+    ],
+    "mapping": [
+     {
+      "error": "unweighted",
+      "evidence": "lỗi ở 1.8-S1-a",
+      "nextTask": "1.8-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "path-add",
+      "evidence": "lỗi ở 1.8-S1-c",
+      "nextTask": "1.8-S1-a",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "rate-vs-share",
+      "evidence": "lỗi ở 1.8-S1-a",
+      "nextTask": "1.8-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     }
+    ],
+    "transitions": [
+     {
+      "level": "S1",
+      "moves": [
+       {
+        "from": "1.8-S1-a",
+        "code": "unweighted",
+        "stage": "peer",
+        "to": "1.8-S1-b"
+       },
+       {
+        "from": "1.8-S1-b",
+        "code": "unweighted",
+        "stage": "contrast",
+        "to": "1.8-S1-c"
+       },
+       {
+        "from": "1.8-S1-c",
+        "code": "unweighted",
+        "stage": "split",
+        "to": "1.8-S2-a"
+       },
+       {
+        "from": "1.8-S2-a",
+        "code": "unweighted",
+        "stage": "theory",
+        "to": "1.8-S2-b"
+       },
+       {
+        "from": "1.8-S2-b",
+        "code": "unweighted",
+        "stage": "base",
+        "to": "1.8-F-a"
+       }
+      ]
+     },
+     {
+      "level": "S2",
+      "moves": [
+       {
+        "from": "1.8-S2-a",
+        "code": "mix-ignored",
+        "stage": "peer",
+        "to": "1.8-S2-b"
+       },
+       {
+        "from": "1.8-S2-b",
+        "code": "partition-gap",
+        "stage": "peer",
+        "to": "1.8-S2-c"
+       },
+       {
+        "from": "1.8-S2-c",
+        "code": "unweighted",
+        "stage": "peer",
+        "to": "1.8-S2-a"
+       },
+       {
+        "from": "1.8-S2-a",
+        "code": "mix-ignored",
+        "stage": "contrast",
+        "to": "1.8-S3-c"
+       },
+       {
+        "from": "1.8-S3-c",
+        "code": "mix-ignored",
+        "stage": "split",
+        "to": "1.8-S2-a"
+       }
+      ]
+     },
+     {
+      "level": "S3",
+      "moves": [
+       {
+        "from": "1.8-S3-a",
+        "code": "rate-vs-share",
+        "stage": "peer",
+        "to": "1.8-S3-b"
+       },
+       {
+        "from": "1.8-S3-b",
+        "code": "rate-vs-share",
+        "stage": "contrast",
+        "to": "1.8-S3-c"
+       },
+       {
+        "from": "1.8-S3-c",
+        "code": "rate-vs-share",
+        "stage": "split",
+        "to": "1.8-S2-a"
+       },
+       {
+        "from": "1.8-S2-a",
+        "code": "rate-vs-share",
+        "stage": "theory",
+        "to": "1.8-S3-a"
+       },
+       {
+        "from": "1.8-S3-a",
+        "code": "rate-vs-share",
+        "stage": "base",
+        "to": "1.8-F-b"
+       }
+      ]
+     }
+    ],
+    "mixed": [
+     "unweighted",
+     "partition-gap",
+     "unweighted"
+    ],
+    "templates": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "F": 3
+    },
+    "remaining": ""
    }
   },
   {
@@ -813,6 +2357,199 @@
     "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
+   },
+   "v11_02": {
+    "version": "V11 đợt 02",
+    "caseId": "2.1",
+    "route": "#curriculum/2/lens/ch02-bayes",
+    "status": "PASS (cục bộ, kiểm máy); SR, zoom thật, điện thoại thật, người dạy/học: NOT_RUN",
+    "checks": [
+     {
+      "control": "S1–S3",
+      "mode": "tự làm / có gợi ý",
+      "viewport": "1366×768, 360×800",
+      "action": "bỏ trống, sai, xem từng bước giải, máy tính, ví dụ mới, đổi bài rồi quay lại",
+      "expected": "trống không chấm; sai được ghi; mỗi bước đổi hình; giữ đề",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "trình duyệt 25/12; tests/v11b-templates, v11-02-adaptive"
+     },
+     {
+      "control": "N: 4 cặp ví dụ + Đào sâu",
+      "mode": "khám phá",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "bấm từng bước, quay lại, mở rộng hình",
+      "expected": "bước nào cũng đổi hình so với bước trước",
+      "actual": "khớp 52/52 cặp toàn đợt",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "prev, tpr, fpr",
+      "mode": "Khám phá / Tự kiểm tra",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "đầu, giữa, cuối, A→B→A, đặt lại, bỏ trống, sai",
+      "expected": "phản hồi đúng số; không lộ đáp án trước khi nộp",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "câu E và N",
+      "mode": "luyện",
+      "viewport": "1366×768",
+      "action": "bấm từng phương án sai",
+      "expected": "mỗi phương án có lời giải thích riêng",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     }
+    ],
+    "mapping": [
+     {
+      "error": "base-rate",
+      "evidence": "lỗi ở 2.1-S1-a",
+      "nextTask": "2.1-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "reverse-condition",
+      "evidence": "lỗi ở 2.1-S1-a",
+      "nextTask": "2.1-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "false-alarm-missed",
+      "evidence": "lỗi ở 2.1-S1-a",
+      "nextTask": "2.1-S1-c",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     }
+    ],
+    "transitions": [
+     {
+      "level": "S1",
+      "moves": [
+       {
+        "from": "2.1-S1-a",
+        "code": "reverse-condition",
+        "stage": "peer",
+        "to": "2.1-S1-b"
+       },
+       {
+        "from": "2.1-S1-b",
+        "code": "reverse-condition",
+        "stage": "contrast",
+        "to": "2.1-S1-c"
+       },
+       {
+        "from": "2.1-S1-c",
+        "code": "reverse-condition",
+        "stage": "split",
+        "to": "2.1-S2-a"
+       },
+       {
+        "from": "2.1-S2-a",
+        "code": "reverse-condition",
+        "stage": "theory",
+        "to": "2.1-S2-b"
+       },
+       {
+        "from": "2.1-S2-b",
+        "code": "reverse-condition",
+        "stage": "base",
+        "to": "2.1-F-c"
+       }
+      ]
+     },
+     {
+      "level": "S2",
+      "moves": [
+       {
+        "from": "2.1-S2-a",
+        "code": "accuracy-trap",
+        "stage": "peer",
+        "to": "2.1-S2-b"
+       },
+       {
+        "from": "2.1-S2-b",
+        "code": "reverse-condition",
+        "stage": "peer",
+        "to": "2.1-S2-a"
+       },
+       {
+        "from": "2.1-S2-a",
+        "code": "accuracy-trap",
+        "stage": "contrast",
+        "to": "2.1-S3-a"
+       },
+       {
+        "from": "2.1-S3-a",
+        "code": "accuracy-trap",
+        "stage": "split",
+        "to": "2.1-S2-a"
+       },
+       {
+        "from": "2.1-S2-a",
+        "code": "accuracy-trap",
+        "stage": "theory",
+        "to": "2.1-S3-a"
+       }
+      ]
+     },
+     {
+      "level": "S3",
+      "moves": [
+       {
+        "from": "2.1-S3-a",
+        "code": "cost-ignored",
+        "stage": "peer",
+        "to": "2.1-S3-c"
+       },
+       {
+        "from": "2.1-S3-c",
+        "code": "base-rate",
+        "stage": "peer",
+        "to": "2.1-S3-b"
+       },
+       {
+        "from": "2.1-S3-b",
+        "code": "base-rate",
+        "stage": "contrast",
+        "to": "2.1-S2-a"
+       },
+       {
+        "from": "2.1-S2-a",
+        "code": "cost-ignored",
+        "stage": "contrast",
+        "to": "2.1-S2-c"
+       },
+       {
+        "from": "2.1-S2-c",
+        "code": "reverse-condition",
+        "stage": "peer",
+        "to": "2.1-S3-b"
+       }
+      ]
+     }
+    ],
+    "mixed": [
+     "reverse-condition",
+     "base-rate",
+     "reverse-condition"
+    ],
+    "templates": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "F": 3
+    },
+    "remaining": ""
    }
   },
   {
@@ -901,6 +2638,199 @@
     "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
+   },
+   "v11_02": {
+    "version": "V11 đợt 02",
+    "caseId": "2.2",
+    "route": "#curriculum/2/lens/ch02-discrete",
+    "status": "PASS (cục bộ, kiểm máy); SR, zoom thật, điện thoại thật, người dạy/học: NOT_RUN",
+    "checks": [
+     {
+      "control": "S1–S3",
+      "mode": "tự làm / có gợi ý",
+      "viewport": "1366×768, 360×800",
+      "action": "bỏ trống, sai, xem từng bước giải, máy tính, ví dụ mới, đổi bài rồi quay lại",
+      "expected": "trống không chấm; sai được ghi; mỗi bước đổi hình; giữ đề",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "trình duyệt 25/12; tests/v11b-templates, v11-02-adaptive"
+     },
+     {
+      "control": "N: 4 cặp ví dụ + Đào sâu",
+      "mode": "khám phá",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "bấm từng bước, quay lại, mở rộng hình",
+      "expected": "bước nào cũng đổi hình so với bước trước",
+      "actual": "khớp 52/52 cặp toàn đợt",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "p1, p2, t",
+      "mode": "Khám phá / Tự kiểm tra",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "đầu, giữa, cuối, A→B→A, đặt lại, bỏ trống, sai",
+      "expected": "phản hồi đúng số; không lộ đáp án trước khi nộp",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "câu E và N",
+      "mode": "luyện",
+      "viewport": "1366×768",
+      "action": "bấm từng phương án sai",
+      "expected": "mỗi phương án có lời giải thích riêng",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     }
+    ],
+    "mapping": [
+     {
+      "error": "pmf-vs-cdf",
+      "evidence": "lỗi ở 2.2-S1-a",
+      "nextTask": "2.2-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "strict-bound",
+      "evidence": "lỗi ở 2.2-S1-a",
+      "nextTask": "2.2-S1-c",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "tail-flip",
+      "evidence": "lỗi ở 2.2-S1-a",
+      "nextTask": "2.2-S1-c",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     }
+    ],
+    "transitions": [
+     {
+      "level": "S1",
+      "moves": [
+       {
+        "from": "2.2-S1-a",
+        "code": "pmf-vs-cdf",
+        "stage": "peer",
+        "to": "2.2-S1-b"
+       },
+       {
+        "from": "2.2-S1-b",
+        "code": "pmf-vs-cdf",
+        "stage": "contrast",
+        "to": "2.2-S1-c"
+       },
+       {
+        "from": "2.2-S1-c",
+        "code": "pmf-vs-cdf",
+        "stage": "split",
+        "to": "2.2-S2-a"
+       },
+       {
+        "from": "2.2-S2-a",
+        "code": "pmf-vs-cdf",
+        "stage": "theory",
+        "to": "2.2-S2-b"
+       },
+       {
+        "from": "2.2-S2-b",
+        "code": "pmf-vs-cdf",
+        "stage": "base",
+        "to": "2.2-F-b"
+       }
+      ]
+     },
+     {
+      "level": "S2",
+      "moves": [
+       {
+        "from": "2.2-S2-a",
+        "code": "pmf-vs-cdf",
+        "stage": "peer",
+        "to": "2.2-S2-b"
+       },
+       {
+        "from": "2.2-S2-b",
+        "code": "pmf-vs-cdf",
+        "stage": "contrast",
+        "to": "2.2-S2-c"
+       },
+       {
+        "from": "2.2-S2-c",
+        "code": "pmf-vs-cdf",
+        "stage": "split",
+        "to": "2.2-S1-a"
+       },
+       {
+        "from": "2.2-S1-a",
+        "code": "pmf-vs-cdf",
+        "stage": "theory",
+        "to": "2.2-S1-b"
+       },
+       {
+        "from": "2.2-S1-b",
+        "code": "pmf-vs-cdf",
+        "stage": "base",
+        "to": "2.2-F-b"
+       }
+      ]
+     },
+     {
+      "level": "S3",
+      "moves": [
+       {
+        "from": "2.2-S3-a",
+        "code": "small-sample",
+        "stage": "peer",
+        "to": "2.2-S3-c"
+       },
+       {
+        "from": "2.2-S3-c",
+        "code": "strict-bound",
+        "stage": "peer",
+        "to": "2.2-S3-b"
+       },
+       {
+        "from": "2.2-S3-b",
+        "code": "small-sample",
+        "stage": "contrast",
+        "to": "2.2-S3-a"
+       },
+       {
+        "from": "2.2-S3-a",
+        "code": "small-sample",
+        "stage": "split",
+        "to": "2.2-S3-c"
+       },
+       {
+        "from": "2.2-S3-c",
+        "code": "strict-bound",
+        "stage": "contrast",
+        "to": "2.2-S2-a"
+       }
+      ]
+     }
+    ],
+    "mixed": [
+     "pmf-vs-cdf",
+     "equal-steps",
+     "pmf-vs-cdf"
+    ],
+    "templates": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "F": 3
+    },
+    "remaining": ""
    }
   },
   {
@@ -990,6 +2920,199 @@
     "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
+   },
+   "v11_02": {
+    "version": "V11 đợt 02",
+    "caseId": "2.3",
+    "route": "#curriculum/2/lens/ch02-continuous",
+    "status": "PASS (cục bộ, kiểm máy); SR, zoom thật, điện thoại thật, người dạy/học: NOT_RUN",
+    "checks": [
+     {
+      "control": "S1–S3",
+      "mode": "tự làm / có gợi ý",
+      "viewport": "1366×768, 360×800",
+      "action": "bỏ trống, sai, xem từng bước giải, máy tính, ví dụ mới, đổi bài rồi quay lại",
+      "expected": "trống không chấm; sai được ghi; mỗi bước đổi hình; giữ đề",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "trình duyệt 25/12; tests/v11b-templates, v11-02-adaptive"
+     },
+     {
+      "control": "N: 4 cặp ví dụ + Đào sâu",
+      "mode": "khám phá",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "bấm từng bước, quay lại, mở rộng hình",
+      "expected": "bước nào cũng đổi hình so với bước trước",
+      "actual": "khớp 52/52 cặp toàn đợt",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "shape, from, to",
+      "mode": "Khám phá / Tự kiểm tra",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "đầu, giữa, cuối, A→B→A, đặt lại, bỏ trống, sai",
+      "expected": "phản hồi đúng số; không lộ đáp án trước khi nộp",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "câu E và N",
+      "mode": "luyện",
+      "viewport": "1366×768",
+      "action": "bấm từng phương án sai",
+      "expected": "mỗi phương án có lời giải thích riêng",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     }
+    ],
+    "mapping": [
+     {
+      "error": "height-as-prob",
+      "evidence": "lỗi ở 2.3-S1-a",
+      "nextTask": "2.3-S1-c",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "length-only",
+      "evidence": "lỗi ở 2.3-S1-a",
+      "nextTask": "2.3-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "tail-flip",
+      "evidence": "lỗi ở 2.3-S1-b",
+      "nextTask": "2.3-S1-c",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     }
+    ],
+    "transitions": [
+     {
+      "level": "S1",
+      "moves": [
+       {
+        "from": "2.3-S1-a",
+        "code": "height-as-prob",
+        "stage": "peer",
+        "to": "2.3-S1-c"
+       },
+       {
+        "from": "2.3-S1-c",
+        "code": "height-as-prob",
+        "stage": "contrast",
+        "to": "2.3-S2-a"
+       },
+       {
+        "from": "2.3-S2-a",
+        "code": "height-as-prob",
+        "stage": "split",
+        "to": "2.3-S2-b"
+       },
+       {
+        "from": "2.3-S2-b",
+        "code": "height-as-prob",
+        "stage": "theory",
+        "to": "2.3-S2-c"
+       },
+       {
+        "from": "2.3-S2-c",
+        "code": "height-as-prob",
+        "stage": "base",
+        "to": "2.3-F-a"
+       }
+      ]
+     },
+     {
+      "level": "S2",
+      "moves": [
+       {
+        "from": "2.3-S2-a",
+        "code": "tail-flip",
+        "stage": "peer",
+        "to": "2.3-S2-b"
+       },
+       {
+        "from": "2.3-S2-b",
+        "code": "tail-flip",
+        "stage": "contrast",
+        "to": "2.3-S2-c"
+       },
+       {
+        "from": "2.3-S2-c",
+        "code": "tail-flip",
+        "stage": "split",
+        "to": "2.3-S1-b"
+       },
+       {
+        "from": "2.3-S1-b",
+        "code": "tail-flip",
+        "stage": "theory",
+        "to": "2.3-S1-c"
+       },
+       {
+        "from": "2.3-S1-c",
+        "code": "tail-flip",
+        "stage": "base",
+        "to": "2.3-F-b"
+       }
+      ]
+     },
+     {
+      "level": "S3",
+      "moves": [
+       {
+        "from": "2.3-S3-a",
+        "code": "tail-flip",
+        "stage": "peer",
+        "to": "2.3-S3-b"
+       },
+       {
+        "from": "2.3-S3-b",
+        "code": "tail-flip",
+        "stage": "contrast",
+        "to": "2.3-S2-a"
+       },
+       {
+        "from": "2.3-S2-a",
+        "code": "tail-flip",
+        "stage": "split",
+        "to": "2.3-S2-b"
+       },
+       {
+        "from": "2.3-S2-b",
+        "code": "tail-flip",
+        "stage": "theory",
+        "to": "2.3-S2-c"
+       },
+       {
+        "from": "2.3-S2-c",
+        "code": "tail-flip",
+        "stage": "base",
+        "to": "2.3-F-b"
+       }
+      ]
+     }
+    ],
+    "mixed": [
+     "height-as-prob",
+     "length-only",
+     "outside-support"
+    ],
+    "templates": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "F": 3
+    },
+    "remaining": ""
    }
   },
   {
@@ -1079,6 +3202,199 @@
     "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
+   },
+   "v11_02": {
+    "version": "V11 đợt 02",
+    "caseId": "2.4",
+    "route": "#curriculum/2/lens/ch02-joint",
+    "status": "PASS (cục bộ, kiểm máy); SR, zoom thật, điện thoại thật, người dạy/học: NOT_RUN",
+    "checks": [
+     {
+      "control": "S1–S3",
+      "mode": "tự làm / có gợi ý",
+      "viewport": "1366×768, 360×800",
+      "action": "bỏ trống, sai, xem từng bước giải, máy tính, ví dụ mới, đổi bài rồi quay lại",
+      "expected": "trống không chấm; sai được ghi; mỗi bước đổi hình; giữ đề",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "trình duyệt 25/12; tests/v11b-templates, v11-02-adaptive"
+     },
+     {
+      "control": "N: 4 cặp ví dụ + Đào sâu",
+      "mode": "khám phá",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "bấm từng bước, quay lại, mở rộng hình",
+      "expected": "bước nào cũng đổi hình so với bước trước",
+      "actual": "khớp 52/52 cặp toàn đợt",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "mode, cell, p00, p01, p10, x",
+      "mode": "Khám phá / Tự kiểm tra",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "đầu, giữa, cuối, A→B→A, đặt lại, bỏ trống, sai",
+      "expected": "phản hồi đúng số; không lộ đáp án trước khi nộp",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "câu E và N",
+      "mode": "luyện",
+      "viewport": "1366×768",
+      "action": "bấm từng phương án sai",
+      "expected": "mỗi phương án có lời giải thích riêng",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     }
+    ],
+    "mapping": [
+     {
+      "error": "joint-vs-marginal",
+      "evidence": "lỗi ở 2.4-S1-a",
+      "nextTask": "2.4-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "cell-missed",
+      "evidence": "lỗi ở 2.4-S1-b",
+      "nextTask": "2.4-S2-a",
+      "level": "S2",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "wrong-marginal",
+      "evidence": "lỗi ở 2.4-S1-a",
+      "nextTask": "2.4-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     }
+    ],
+    "transitions": [
+     {
+      "level": "S1",
+      "moves": [
+       {
+        "from": "2.4-S1-a",
+        "code": "joint-vs-marginal",
+        "stage": "peer",
+        "to": "2.4-S1-b"
+       },
+       {
+        "from": "2.4-S1-b",
+        "code": "joint-vs-marginal",
+        "stage": "contrast",
+        "to": "2.4-S1-c"
+       },
+       {
+        "from": "2.4-S1-c",
+        "code": "joint-vs-marginal",
+        "stage": "split",
+        "to": "2.4-S2-a"
+       },
+       {
+        "from": "2.4-S2-a",
+        "code": "joint-vs-marginal",
+        "stage": "theory",
+        "to": "2.4-S2-b"
+       },
+       {
+        "from": "2.4-S2-b",
+        "code": "joint-vs-marginal",
+        "stage": "base",
+        "to": "2.4-F-a"
+       }
+      ]
+     },
+     {
+      "level": "S2",
+      "moves": [
+       {
+        "from": "2.4-S2-a",
+        "code": "conditional-instead",
+        "stage": "peer",
+        "to": "2.4-S1-a"
+       },
+       {
+        "from": "2.4-S1-a",
+        "code": "conditional-instead",
+        "stage": "contrast",
+        "to": "2.4-S3-a"
+       },
+       {
+        "from": "2.4-S3-a",
+        "code": "conditional-instead",
+        "stage": "split",
+        "to": "2.4-S2-a"
+       },
+       {
+        "from": "2.4-S2-a",
+        "code": "conditional-instead",
+        "stage": "theory",
+        "to": "2.4-S1-a"
+       },
+       {
+        "from": "2.4-S1-a",
+        "code": "conditional-instead",
+        "stage": "base",
+        "to": "2.4-F-c"
+       }
+      ]
+     },
+     {
+      "level": "S3",
+      "moves": [
+       {
+        "from": "2.4-S3-a",
+        "code": "unpaired-data",
+        "stage": "peer",
+        "to": "2.4-S3-b"
+       },
+       {
+        "from": "2.4-S3-b",
+        "code": "unpaired-data",
+        "stage": "contrast",
+        "to": "2.4-S2-b"
+       },
+       {
+        "from": "2.4-S2-b",
+        "code": "unpaired-data",
+        "stage": "split",
+        "to": "2.4-S3-a"
+       },
+       {
+        "from": "2.4-S3-a",
+        "code": "unpaired-data",
+        "stage": "theory",
+        "to": "2.4-S3-b"
+       },
+       {
+        "from": "2.4-S3-b",
+        "code": "unpaired-data",
+        "stage": "base",
+        "to": "2.4-S2-b"
+       }
+      ]
+     }
+    ],
+    "mixed": [
+     "joint-vs-marginal",
+     "cell-missed",
+     "joint-vs-marginal"
+    ],
+    "templates": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "F": 3
+    },
+    "remaining": ""
    }
   },
   {
@@ -1170,6 +3486,199 @@
     "evidence": "tests/v11b-adaptive.test.mjs (hợp đồng 42 ID); trình duyệt 360px: mở được, không tràn, không lỗi JS",
     "screenReader": "NOT_RUN",
     "instructorReview": "NOT_RUN"
+   },
+   "v11_02": {
+    "version": "V11 đợt 02",
+    "caseId": "2.5",
+    "route": "#curriculum/2/lens/ch02-conditional-rv",
+    "status": "PASS (cục bộ, kiểm máy); SR, zoom thật, điện thoại thật, người dạy/học: NOT_RUN",
+    "checks": [
+     {
+      "control": "S1–S3",
+      "mode": "tự làm / có gợi ý",
+      "viewport": "1366×768, 360×800",
+      "action": "bỏ trống, sai, xem từng bước giải, máy tính, ví dụ mới, đổi bài rồi quay lại",
+      "expected": "trống không chấm; sai được ghi; mỗi bước đổi hình; giữ đề",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "trình duyệt 25/12; tests/v11b-templates, v11-02-adaptive"
+     },
+     {
+      "control": "N: 4 cặp ví dụ + Đào sâu",
+      "mode": "khám phá",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "bấm từng bước, quay lại, mở rộng hình",
+      "expected": "bước nào cũng đổi hình so với bước trước",
+      "actual": "khớp 52/52 cặp toàn đợt",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "p00, p01, p10, y",
+      "mode": "Khám phá / Tự kiểm tra",
+      "viewport": "1366×768, 360×800, 640×400",
+      "action": "đầu, giữa, cuối, A→B→A, đặt lại, bỏ trống, sai",
+      "expected": "phản hồi đúng số; không lộ đáp án trước khi nộp",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     },
+     {
+      "control": "câu E và N",
+      "mode": "luyện",
+      "viewport": "1366×768",
+      "action": "bấm từng phương án sai",
+      "expected": "mỗi phương án có lời giải thích riêng",
+      "actual": "khớp",
+      "status": "PASS",
+      "evidence": "tests/v11-02-labs + trình duyệt"
+     }
+    ],
+    "mapping": [
+     {
+      "error": "marginal-instead",
+      "evidence": "lỗi ở 2.5-S1-a",
+      "nextTask": "2.5-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "no-normalize",
+      "evidence": "lỗi ở 2.5-S1-a",
+      "nextTask": "2.5-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     },
+     {
+      "error": "reverse-condition",
+      "evidence": "lỗi ở 2.5-S1-a",
+      "nextTask": "2.5-S1-b",
+      "level": "S1",
+      "solutionAndFigure": "từng bước của đề mới tô vùng hình tương ứng",
+      "selfSolveCriterion": "đúng độc lập 2 lượt, hai bối cảnh, có S3"
+     }
+    ],
+    "transitions": [
+     {
+      "level": "S1",
+      "moves": [
+       {
+        "from": "2.5-S1-a",
+        "code": "no-normalize",
+        "stage": "peer",
+        "to": "2.5-S1-b"
+       },
+       {
+        "from": "2.5-S1-b",
+        "code": "no-normalize",
+        "stage": "contrast",
+        "to": "2.5-S1-c"
+       },
+       {
+        "from": "2.5-S1-c",
+        "code": "no-normalize",
+        "stage": "split",
+        "to": "2.5-S2-a"
+       },
+       {
+        "from": "2.5-S2-a",
+        "code": "no-normalize",
+        "stage": "theory",
+        "to": "2.5-S2-b"
+       },
+       {
+        "from": "2.5-S2-b",
+        "code": "no-normalize",
+        "stage": "base",
+        "to": "2.5-F-a"
+       }
+      ]
+     },
+     {
+      "level": "S2",
+      "moves": [
+       {
+        "from": "2.5-S2-a",
+        "code": "marginal-instead",
+        "stage": "peer",
+        "to": "2.5-S2-b"
+       },
+       {
+        "from": "2.5-S2-b",
+        "code": "marginal-instead",
+        "stage": "contrast",
+        "to": "2.5-S2-c"
+       },
+       {
+        "from": "2.5-S2-c",
+        "code": "marginal-instead",
+        "stage": "split",
+        "to": "2.5-S1-a"
+       },
+       {
+        "from": "2.5-S1-a",
+        "code": "marginal-instead",
+        "stage": "theory",
+        "to": "2.5-S1-b"
+       },
+       {
+        "from": "2.5-S1-b",
+        "code": "marginal-instead",
+        "stage": "base",
+        "to": "2.5-F-b"
+       }
+      ]
+     },
+     {
+      "level": "S3",
+      "moves": [
+       {
+        "from": "2.5-S3-a",
+        "code": "naive-assumption",
+        "stage": "peer",
+        "to": "2.5-S3-b"
+       },
+       {
+        "from": "2.5-S3-b",
+        "code": "naive-assumption",
+        "stage": "contrast",
+        "to": "2.5-S3-a"
+       },
+       {
+        "from": "2.5-S3-a",
+        "code": "naive-assumption",
+        "stage": "split",
+        "to": "2.5-S3-b"
+       },
+       {
+        "from": "2.5-S3-b",
+        "code": "naive-assumption",
+        "stage": "theory",
+        "to": "2.5-S3-a"
+       },
+       {
+        "from": "2.5-S3-a",
+        "code": "naive-assumption",
+        "stage": "base",
+        "to": "2.5-F-c"
+       }
+      ]
+     }
+    ],
+    "mixed": [
+     "no-normalize",
+     "reverse-condition",
+     "no-normalize"
+    ],
+    "templates": {
+     "S1": 3,
+     "S2": 3,
+     "S3": 3,
+     "F": 3
+    },
+    "remaining": ""
    }
   },
   {
@@ -3844,5 +6353,17 @@
   "templates": 24,
   "tests": "178/178",
   "note": "40 bài còn lại chưa có bộ 9 mẫu; không được tính là đạt 01B"
+ },
+ "batch02": {
+  "status": "PASS phạm vi máy kiểm tại máy cục bộ; cổng người dùng thật còn NOT_RUN",
+  "lessons": "13/42 (cộng dồn)",
+  "templates": "117/378 (S), 39 bài nền",
+  "tests": "196/196",
+  "notRun": [
+   "trình đọc màn hình",
+   "zoom 200% thật (đã thử khung 640×400)",
+   "điện thoại thật",
+   "giảng viên, người học"
+  ]
  }
 }

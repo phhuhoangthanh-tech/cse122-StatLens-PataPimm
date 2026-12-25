@@ -1,0 +1,149 @@
+/** Bước E của case mở đầu, bản có câu hỏi gắn với hình: dự đoán → thử → đọc trước/sau → phản ví dụ. */
+import { drawFigure } from '../visual-lens/examples.js';
+import { escapeHtml } from '../../main.js';
+import { runCase, defaults, caseSteps, vi } from './cases/index.js';
+import { signsOf, fits } from './cases/quiz-ch1-2.js';
+
+const WORD = { '+': '↑ tăng', '-': '↓ giảm', 0: '= giữ nguyên', '?': 'không so được' };
+const UNKNOWN = 'x';
+
+export function mountQuizLab(host, lesson, quiz, { saved, storage = globalThis.sessionStorage, onObservation = () => {} } = {}) {
+  const c = lesson.anchor;
+  const key = `statlens_anchor:${lesson.id}`;
+  let stored = null;
+  try { stored = JSON.parse(storage?.getItem(key) || 'null'); } catch { /* bản nháp hỏng: bắt đầu lại */ }
+  stored = saved || stored;
+  let params = c.in.reduce((all, s) => (Number.isFinite(stored?.[s.key]) && stored[s.key] >= s.min && stored[s.key] <= s.max
+    ? { ...all, [s.key]: stored[s.key] } : all), defaults(c));
+  let guess = stored?.guess ?? '';
+  let chosen = [];
+  let changes = 0;
+  const base = runCase(c).out;
+  const tested = runCase(c, { ...defaults(c), ...quiz.test }).out;
+  const truth = signsOf(base, tested);
+  // Xoay thứ tự theo mã bài: cố định giữa các lần mở, phương án đúng không luôn đứng đầu.
+  const turn = [...lesson.code].reduce((s, ch) => s + ch.charCodeAt(0), 0) % quiz.options.length;
+  const options = quiz.options.map((_, i) => (i + turn) % quiz.options.length).map((i) => [String(i), quiz.options[i][0]]);
+  const list = (values) => c.in.map((s) => `${s.label}: ${vi(values[s.key])}`).join('; ');
+  const isAt = (set) => c.in.every((s) => params[s.key] === (set[s.key] ?? s.value));
+
+  host.innerHTML = `
+    <section class="lab" aria-label="Thí nghiệm trên case mở đầu">
+      <div class="s-cols">
+        <div>
+          <p class="mb-1">${escapeHtml(c.s)}</p>
+          <fieldset class="lab-changed"><legend>Dự đoán trước khi thử: ${escapeHtml(quiz.ask)}</legend>
+            ${[...options, [UNKNOWN, 'Tôi chưa biết']].map(([id, text]) => `<label class="lens-radio"><input type="radio" name="quiz-${lesson.id}" value="${id}"> ${escapeHtml(text)}</label>`).join('')}</fieldset>
+          <div class="lab-verdict" data-verdict aria-live="polite"></div>
+          <div data-tools>
+            ${c.in.map((s) => `<label class="lab-row"><span>${escapeHtml(s.label)}: <output data-out="${s.key}"></output></span>
+              <input type="range" data-param="${s.key}" min="${s.min}" max="${s.max}" step="${s.step}"></label>`).join('')}
+            <div class="lab-buttons">
+              <button type="button" class="btn btn-secondary btn-sm" data-go="reset">Đặt lại dữ kiện gốc</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-go="test">Thử tình huống dự đoán</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-go="counter">Xem phản ví dụ</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="sv-hint" data-now aria-live="polite"></p>
+          <p class="form-error" data-error role="alert" hidden></p>
+          <div data-fig></div>
+          <div data-values></div>
+          <p data-say aria-live="polite"></p>
+          ${quiz.pick ? `<fieldset class="lab-changed" data-pickbox><legend>${escapeHtml(quiz.pick.ask)}</legend><div class="vl-chips" data-parts></div><p data-sum aria-live="polite"></p>
+            <button type="button" class="btn btn-soft btn-sm" data-go="sum">Kiểm tra lựa chọn</button><p data-sum-msg aria-live="polite"></p></fieldset>` : ''}
+        </div>
+      </div>
+    </section>`;
+  const root = host.firstElementChild;
+  const find = (s) => root.querySelector(s);
+  const all = (s) => [...root.querySelectorAll(s)];
+  const save = () => { try { storage?.setItem(key, JSON.stringify({ ...params, guess })); } catch { /* bộ nhớ phiên đầy: vẫn học tiếp được */ } };
+
+  const parts = () => quiz.pick.parts(params);
+  const drawPick = () => {
+    if (!quiz.pick) return;
+    const items = parts();
+    find('[data-parts]').innerHTML = items.map(([label], i) => `<button type="button" class="vl-chip" data-part="${i}" aria-pressed="${chosen.includes(i)}">${escapeHtml(label)}</button>`).join('');
+    const values = chosen.map((i) => items[i][1]);
+    find('[data-sum]').textContent = values.length ? `Bạn đang chọn: ${values.map((v) => vi(v)).join(' + ')} = ${vi(values.reduce((s, v) => s + v, 0))}/${quiz.pick.total.toLocaleString('vi-VN')} ${quiz.pick.unit}.` : 'Bạn chưa chọn phần nào.';
+  };
+
+  const draw = () => {
+    const open = guess !== '';
+    c.in.forEach((s) => { find(`[data-out="${s.key}"]`).textContent = vi(params[s.key]); find(`[data-param="${s.key}"]`).value = params[s.key]; });
+    all('[data-param], [data-go="reset"], [data-go="test"], [data-go="counter"]').forEach((el) => { el.disabled = !open; });
+    all('[type="radio"]').forEach((el) => { el.checked = el.value === guess; el.disabled = open; });
+    const atBase = isAt({});
+    const atCounter = open && isAt(quiz.counter.set);
+    find('[data-now]').textContent = !open ? 'Đang xem dữ kiện gốc. Chọn một dự đoán để mở thanh trượt.' : atBase ? `Đang xem dữ kiện gốc (${list(params)}).` : `Đang thử ${list(params)}.`;
+    // Chưa dự đoán thì chỉ nhắc phải chọn; đã dự đoán thì đối chiếu bằng dấu của hai lần chạy mô hình.
+    const right = guess !== UNKNOWN && open && fits(quiz.options[Number(guess)][1], truth);
+    find('[data-verdict]').innerHTML = !open ? '<p class="sv-hint">Kết quả sau khi đổi được che tới lúc bạn chọn.</p>'
+      : `<p><strong class="${guess === UNKNOWN ? '' : right ? 'ok' : 'bad'}">${guess === UNKNOWN ? 'Đã ghi nhận là chưa biết.' : right ? '✓ Dự đoán khớp với mô hình.' : '✗ Mô hình cho kết quả khác.'}</strong> ${base.map(([label, v], i) => `${escapeHtml(label)}: ${vi(v)} → ${vi(tested[i][1])}`).join('; ')}.</p><p>${escapeHtml(quiz.why)}</p>`;
+    find('[data-say]').textContent = atCounter ? quiz.counter.say : '';
+    const error = find('[data-error]');
+    try {
+      const result = runCase(c, params);
+      const signs = signsOf(base, result.out);
+      const on = quiz.on ? quiz.on(params) : atCounter ? quiz.counter.hl : isAt(quiz.test) ? quiz.hl : chosen.length ? chosen.map((i) => parts()[i][2]).join(' ') : result.cut || '';
+      find('[data-fig]').innerHTML = drawFigure(result.fig, { current: on, steps: caseSteps(c), all: true });
+      find('[data-values]').innerHTML = `<div class="table-wrap"><table class="data-table vl-table vl-track"><thead><tr><th scope="col">Đại lượng</th><th scope="col">Dữ kiện gốc</th>${atBase ? '' : '<th scope="col">Đang thử</th>'}</tr></thead>
+        <tbody>${result.out.map(([label, value], i) => { const same = result.out.length === base.length; return `<tr class="${same && signs[i] !== '0' ? 'is-changed' : ''}"><th scope="row">${escapeHtml(label)}</th><td>${same ? vi(base[i][1]) : '—'}</td>${atBase ? '' : `<td>${vi(value)}<small>${same ? WORD[signs[i]] : ''}</small></td>`}</tr>`; }).join('')}</tbody></table></div>`;
+      error.hidden = true;
+    } catch (e) {
+      find('[data-fig]').innerHTML = '';
+      find('[data-values]').innerHTML = '';
+      error.hidden = false;
+      error.textContent = e.message;
+    }
+    if (quiz.pick) { find('[data-pickbox]').hidden = !error.hidden; if (error.hidden) drawPick(); }
+  };
+
+  const move = (next) => { params = { ...defaults(c), ...next }; changes += 1; save(); draw(); };
+  const record = (what) => onObservation({ params: { ...params }, observation: what.slice(0, 600), checks: changes });
+  const summary = (out) => base.map(([label, v], i) => `${label}: ${vi(v)} → ${vi(out[i]?.[1])}`).join('; ');
+
+  const GO = {
+    reset: () => move({}),
+    test: () => move(quiz.test),
+    counter: () => { move(quiz.counter.set); record(`Phản ví dụ (${list(params)}): ${quiz.counter.say}`); },
+    sum: () => {
+      const items = parts();
+      const missing = quiz.pick.right.filter((i) => !chosen.includes(i));
+      const extra = chosen.filter((i) => !quiz.pick.right.includes(i));
+      const name = (ids) => ids.map((i) => items[i][0]).join(', ');
+      find('[data-sum-msg]').textContent = !chosen.length ? 'Hãy chọn ít nhất một phần.'
+        : !missing.length && !extra.length ? `✓ Đúng các phần cần cộng: ${quiz.pick.right.map((i) => vi(items[i][1])).join(' + ')} = ${vi(quiz.pick.right.reduce((s, i) => s + items[i][1], 0))}/${quiz.pick.total.toLocaleString('vi-VN')}.`
+          : `✗ ${[missing.length ? `Còn thiếu: ${name(missing)}` : '', extra.length ? `Chọn thừa: ${name(extra)}` : ''].filter(Boolean).join('. ')}. Đọc lại điều kiện của câu hỏi rồi chọn lại.`;
+    }
+  };
+
+  root.addEventListener('input', ({ target }) => {
+    if (!target.dataset.param) return;
+    params = { ...params, [target.dataset.param]: Number(target.value) };
+    changes += 1;
+    save();
+    draw();
+    if (quiz.pick) find('[data-sum-msg]').textContent = '';
+  });
+  root.addEventListener('change', ({ target }) => {
+    if (target.type !== 'radio') return;
+    guess = target.value;
+    move(quiz.test);
+    record(`Dự đoán: ${guess === UNKNOWN ? 'chưa biết' : quiz.options[Number(guess)][0]}. Kết quả: ${summary(tested)}`);
+  });
+  root.addEventListener('click', ({ target }) => {
+    const button = target.closest('button');
+    if (button?.dataset.go) GO[button.dataset.go]();
+    if (button?.dataset.part) {
+      const i = Number(button.dataset.part);
+      chosen = chosen.includes(i) ? chosen.filter((x) => x !== i) : [...chosen, i].sort((a, b) => a - b);
+      find('[data-sum-msg]').textContent = '';
+      draw();
+      find(`[data-part="${i}"]`).focus();
+    }
+  });
+  draw();
+}

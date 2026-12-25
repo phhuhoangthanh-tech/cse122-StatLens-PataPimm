@@ -51,10 +51,12 @@ const UNDEFINED_WORDS = /^(kxđ|kxd|không xác định|khong xac dinh|undefined
 const sameSet = (a, b) => a.length === b.length && a.every((v) => b.includes(v));
 
 /** Bộ chấm theo loại trường; thêm loại mới chỉ cần thêm một callback. */
+const checkNumber = (field, raw, expected) => (expected === null
+  ? UNDEFINED_WORDS.test(String(raw ?? '').trim())
+  : createRatioChecker(field.tolerance)(parseNumericAnswer(raw), expected));
 const FIELD_CHECKS = {
-  number: (field, raw, expected) => (expected === null
-    ? UNDEFINED_WORDS.test(String(raw ?? '').trim())
-    : createRatioChecker(field.tolerance)(parseNumericAnswer(raw), expected)),
+  number: checkNumber,
+  count: checkNumber,
   choice: (field, raw, expected) => raw === expected,
   set: (field, raw, expected) => Array.isArray(raw) && sameSet(raw, expected)
 };
@@ -87,6 +89,7 @@ export const defaultParams = (spec) =>
 const ACCEPTS = {
   range: (c, v) => Number.isFinite(v) && v >= c.min && v <= c.max,
   select: (c, v) => c.options.some(([o]) => o === v),
+  hidden: (c, v) => c.options.some(([o]) => o === v),
   pick: (c, v) => Array.isArray(v) && v.every((x) => c.options.some(([o]) => o === x))
 };
 export const restoreParams = (spec, saved) => (spec.controls || []).reduce(
@@ -97,3 +100,5 @@ export const restoreParams = (spec, saved) => (spec.controls || []).reduce(
 export const range = (key, label, min, max, step, value) => ({ type: 'range', key, label, min, max, step, value });
 export const select = (key, label, options, value = options[0][0]) => ({ type: 'select', key, label, options, value });
 export const pick = (key, label, options, value = []) => ({ type: 'pick', key, label, options, value });
+/** Tham số của đề không có ô điều khiển (ví dụ bối cảnh), vẫn được lưu và rút ngẫu nhiên. */
+export const hidden = (key, options, value = options[0][0]) => ({ type: 'hidden', key, label: '', options, value });

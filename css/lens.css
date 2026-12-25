@@ -1065,3 +1065,58 @@ body.lens-focus:has(.ws) .student-topnav-wrap { display: none; }
 .ad-recap + p { margin-top: 8px; }
 /* Nhãn nằm trên vạch dọc vẫn đọc được. */
 .vl-halo { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+
+/* ---------- Thí nghiệm hai chế độ ---------- */
+.vl-modes { display: flex; flex-wrap: wrap; gap: 6px; }
+.vl-modes .sc-chip { min-height: 44px; }
+.vl-modes .sc-chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.vl-lab .vl-dim { opacity: .3; }
+.vl-lab .vl-chip { min-height: 44px; }
+.vl-lab .vl-ctl input[type="range"] { min-height: 44px; }
+.vl-given { margin: 0; font-weight: 600; }
+.vl-say { display: grid; gap: 6px; }
+.vl-mean { color: var(--muted); }
+.vl-track th[scope="row"] { font-weight: 500; text-align: left; white-space: normal; }
+.vl-track td { white-space: normal; }
+.vl-track small { display: block; color: var(--muted); font-weight: 400; }
+.vl-track .is-changed td:last-child { font-weight: 700; }
+.vl-table td.vl-hot { background: var(--primary-soft); font-weight: 700; box-shadow: inset 0 0 0 2px var(--primary); }
+.vl-table td.vl-cool { color: var(--muted); }
+.vl-table td.vl-picked { box-shadow: inset 0 0 0 2px var(--warning); font-weight: 700; }
+.vl-target { stroke: var(--text); stroke-width: 3; }
+.vl-reg { stroke: var(--text); stroke-width: 1.5; fill-opacity: .4; }
+.vl-reg.is-hot { fill-opacity: .85; stroke-width: 3; }
+.vl-reg.is-cool { fill-opacity: .1; }
+.vl-reg.is-empty { fill: transparent; stroke-dasharray: 6 4; }
+.vl-reg.is-picked { stroke: var(--warning); stroke-width: 5; }
+.vl-lab[data-mode="check"] [data-region] { cursor: pointer; }
+.vl-svg.vl-venn text { font-size: 17px; font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.vl-svg.vl-venn text.vl-num { font-size: 26px; font-weight: 700; pointer-events: none; }
+.vl-parts, .vl-solve { margin: 4px 0; padding-left: 20px; }
+.vl-parts { list-style: none; padding: 0; }
+.vl-parts .miss { color: var(--warning); }
+.vl-parts li { font-weight: 600; }
+.vl-verdict { padding: 6px 0; border-top: 1px solid var(--border); }
+.vl-lab .vl-feedback { display: grid; gap: 6px; }
+.vl-lab .vl-feedback p.ok, .vl-parts .ok { color: var(--success); font-weight: 600; }
+.vl-lab .vl-feedback p.bad, .vl-parts .bad { color: var(--danger); font-weight: 600; }
+.vl-lab [data-head]:focus { outline: none; }
+.vl-lab .btn { min-height: 44px; }
+.vl-groups { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.vl-group { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border: 1px solid var(--border); border-radius: 8px; }
+.vl-group small { flex-basis: 100%; color: var(--muted); }
+@media (max-width: 600px) {
+  .vl-lab .vl-svg text:not(.vl-mark) { font-size: 20px; }
+  .vl-lab .vl-svg.vl-venn text.vl-num { font-size: 30px; }
+  .vl-task { padding: 10px; }
+}
+
+/* Bước E có câu hỏi gắn với hình */
+.lab-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.lab-buttons .btn, .lab-changed .btn { min-height: 44px; }
+.lab-verdict p { margin: 4px 0; }
+.lab-verdict .ok { color: var(--success); }
+.lab-verdict .bad { color: var(--danger); }
+.lab .vl-chip { min-height: 44px; }
+.lab [data-param]:disabled { opacity: .5; }
+.vl-ctl[hidden] { display: none; }

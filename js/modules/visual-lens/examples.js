@@ -7,7 +7,8 @@ import { esc, num, cells } from './svg.js';
 import { studentTPDF } from '../distribution.js';
 
 export const T = (head, rows) => ['T', head, rows];
-export const B = (items) => ['B', items];
+/** `top`: thang đo cố định, để thanh không đổi độ dài khi chỉ thanh khác đổi số. Bỏ trống thì so với thanh dài nhất. */
+export const B = (items, top) => (top ? ['B', items, top] : ['B', items]);
 export const R = (branches) => ['R', branches];
 export const D = (kind, params, label) => ['D', kind, params, label];
 export const P = (points, lines = [], extra = {}) => ['P', points, lines, extra];
@@ -44,8 +45,8 @@ const DRAW = {
     return `<td data-k="${keys.join(' ')}" class="${mark(ctx, ...keys)}">${esc(cell(ctx, value, ...keys))}</td>`;
   }).join('')}</tr>`).join('')}</tbody></table></div>`,
 
-  B: ([, items], ctx) => {
-    const top = Math.max(...items.map(([, v]) => Math.abs(v)), 1e-9);
+  B: ([, items, fixed], ctx) => {
+    const top = fixed || Math.max(...items.map(([, v]) => Math.abs(v)), 1e-9);
     return `<ul class="ex-bars">${items.map(([label, value, result], i) => {
       const hidden = result && !ctx.all && !ctx.seen.has(String(i));
       return `<li data-k="${i}" class="${mark(ctx, String(i))}"><span>${esc(label)}</span>
@@ -63,7 +64,9 @@ const DRAW = {
       return (own[0] + own.at(-1)) / 2;
     };
     const rootY = (y(0) + y(leaves.length - 1)) / 2;
-    return svg(480, H, `Sơ đồ cây: ${branches.map(([l, p]) => `${l} ${p}`).join(', ')}`,
+    // Bề rộng theo nhãn lá dài nhất (kể cả kết quả còn che) để chữ không bị cắt và hình không nhảy cỡ khi hiện số.
+    const longest = Math.max(...leaves.map(({ kid: [label, p, result] }) => `${label}  ${p}${result ? ` → ${String(result).replace(/^=/, '')}` : ''}`.length));
+    return svg(Math.max(480, Math.ceil(322 + longest * 7.8)), H, `Sơ đồ cây: ${branches.map(([l, p]) => `${l} ${p}`).join(', ')}`,
       branches.map(([label, p], i) => `<g data-k="${i}" class="${mark(ctx, String(i))}">
         <line x1="8" y1="${rootY}" x2="110" y2="${mid(i)}" class="vl-axis"/>${txt(114, mid(i) - 6, `${label} (${p})`, 'start')}</g>`).join('')
       + leaves.map(({ kid: [label, p, result], i, j }, n) => `<g data-k="${i}.${j}" class="${mark(ctx, `${i}.${j}`)}">
@@ -97,10 +100,15 @@ const DRAW = {
     const marks = [...new Set([...[lo, hi].filter((end) => !inner.some((v) => v !== end && Math.abs(sx(v) - sx(end)) < 48)), ...inner])];
     marks.sort((a, b) => a - b);
     const row = marks.reduce((rows, v, i) => [...rows, i && sx(v) - sx(marks[i - 1]) < 48 && rows[i - 1] === 198 ? 174 : 198], []);
-    return svg(560, 215, `${label}. Đường mật độ${ranges.map(([a, b]) => `, tô từ ${num(a)} đến ${num(b)}`).join('')}`,
+    // Khóa phụ của một bước: `S` ghi diện tích từng phần tô (tổng điểm giữa), `f` ghi chiều cao mật độ đều.
+    const areaOf = (a, b) => Array.from({ length: 400 }, (_, i) => f(a + ((b - a) * (i + 0.5)) / 400)).reduce((s, v) => s + v, 0) * ((b - a) / 400);
+    const areas = ctx.on.has('S') ? ranges.map(([a, b]) => ({ x: Math.min(500, Math.max(60, sx((a + b) / 2))), value: num(areaOf(a, b)) })) : [];
+    const height = kind === 'unif' && ctx.on.has('f') ? num(top) : '';
+    const said = [...ranges.map(([a, b]) => `tô từ ${num(a)} đến ${num(b)}`), ...areas.map(({ value }) => `diện tích ${value}`), ...(height ? [`cao ${height}`] : [])];
+    return svg(560, 215, [`${label}. Đường mật độ`, ...said].join(', '),
       `${ranges.map(([a, b]) => `<path d="${path(a, b)}L${sx(b)},180L${sx(a)},180Z" class="vl-shade-c"/>`).join('')}
       <path d="${path(lo, hi)}" class="vl-line-a"/><line x1="20" y1="180" x2="540" y2="180" class="vl-axis"/>
-      ${marks.map((v, i) => `<line x1="${sx(v)}" y1="180" x2="${sx(v)}" y2="185" class="vl-axis"/>${txt(sx(v), row[i], num(v, 2))}`).join('')}${txt(280, 212, label, 'middle', 'vl-val')}`);
+      ${marks.map((v, i) => `<line x1="${sx(v)}" y1="180" x2="${sx(v)}" y2="185" class="vl-axis"/>${txt(sx(v), row[i], num(v, 2))}`).join('')}${txt(280, 212, label, 'middle', 'vl-val')}${areas.map(({ x, value }) => txt(x, 120, `= ${value}`, 'middle', 'vl-val')).join('')}${height && txt(280, 22, `cao f = ${height}`, 'middle', 'vl-val')}`);
   },
 
   P: ([, points, lines, extra], ctx) => {

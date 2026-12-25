@@ -20,6 +20,6 @@ export const createGrader = (compare) => (step, raw) => {
   if (!text) return { status: 'blank', message: 'Hãy nhập câu trả lời rồi chốt.' };
   const value = parseNumericAnswer(text);
   if (value === null) return { status: 'format', message: `Máy chưa đọc được “${text}”. ${inputNote(step)}` };
-  if (step.pct && !text.endsWith('%') && value > 1) return { status: 'format', message: `“${text}” là số hay phần trăm? Nếu là phần trăm, hãy viết ${text}%.` };
+  if (step.pct && !text.endsWith('%') && !text.includes('/') && value > 1) return { status: 'format', message: `“${text}” là số hay phần trăm? Nếu là phần trăm, hãy viết ${text}%.` };
   return { status: 'ok', ok: compare(value, step.answer, step), value, shown: showValue(value, step) };
 };

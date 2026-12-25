@@ -15,6 +15,8 @@ import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
 import { mountNExamples, extraExample, outcomesHtml, pairName } from './n-stage.js';
 import { mountMechanism } from './mechanisms/index.js';
 import { mountAnchorLab } from './anchor-lab.js';
+import { mountQuizLab } from './quiz-lab.js';
+import { QUIZ } from './cases/quiz-ch1-2.js';
 import { runCase, caseSteps } from './cases/index.js';
 import { drawFigure, mountExample } from '../visual-lens/examples.js';
 import { mountTools, createTabs } from './workspace.js';
@@ -50,14 +52,14 @@ const writeDraft = (key, value) => {
 
 function mountVisualStage(host, lesson, { user, savedParams, onObservation }) {
   const key = draftKey(user?.id, lesson.id);
-  createVisualWidget(host, VISUAL_SPECS[lesson.id], {
+  const widget = createVisualWidget(host, VISUAL_SPECS[lesson.id], {
     initial: savedParams,
     draft: readDraft(key),
     onDraft: (draft) => writeDraft(key, draft),
     onObservation
   });
-  if (!lesson.explore.toolHref) return;
-  host.insertAdjacentHTML('beforeend', `<p class="mt-2"><a class="btn btn-secondary btn-sm" href="${escapeHtml(resolvePath(lesson.explore.toolHref))}">${escapeHtml(lesson.explore.toolLabel || 'Mở công cụ thực hành')} →</a></p>`);
+  if (lesson.explore.toolHref) host.insertAdjacentHTML('beforeend', `<p class="mt-2"><a class="btn btn-secondary btn-sm" href="${escapeHtml(resolvePath(lesson.explore.toolHref))}">${escapeHtml(lesson.explore.toolLabel || 'Mở công cụ thực hành')} →</a></p>`);
+  return widget;
 }
 
 export function gradeConstructed(item, values) {
@@ -194,7 +196,8 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
     });
   }
 
-  const handleResult = ({ ok, choiceId, detailLabel, misconceptionId, resetInputs, rubric = null, reasoning = null }) => {
+  /** `why`: lời giải thích riêng của phương án đã chọn. Số tự gõ thì chưa biết vì sao sai, nên chỉ nói “chỗ hay nhầm”. */
+  const handleResult = ({ ok, choiceId, detailLabel, misconceptionId, why = '', picked = false, resetInputs, rubric = null, reasoning = null }) => {
     const failed = failedDimensions(rubric);
     const [dim] = failed;
     const misc = !ok && misconceptionId ? getMisconception(misconceptionId) : null;
@@ -232,7 +235,7 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
       fb.innerHTML = `
         <div class="lens-dna-feedback">
           <p><strong class="bad">Chưa đúng${misc ? ` · Error DNA (${escapeHtml(misc.errorType)})` : ''}:</strong>
-            ${escapeHtml(misc ? misc.diagnosis : DIMENSIONS[dim]?.advice || 'Hãy kiểm tra lại bước lập công thức và đơn vị (phân số, số thập phân hoặc %).')}</p>
+            ${escapeHtml(why || (misc ? `${picked ? '' : 'Chỗ hay nhầm ở câu này: '}${misc.diagnosis}` : '') || DIMENSIONS[dim]?.advice || 'Hãy kiểm tra lại bước lập công thức và đơn vị (phân số, số thập phân hoặc %).')}</p>
           <p class="mb-1"><strong>Giải thích:</strong> ${escapeHtml(item.explanation)}</p>
           <div class="flex wrap gap-2 mt-2">
             ${defer && home ? `<a class="btn btn-secondary btn-sm" href="#curriculum/${home.chapterId}/lens/${home.id}/S/${isAuthored(home.id) ? 1 : 'luyen'}">Luyện riêng ở Bài ${escapeHtml(home.code)}</a>`
@@ -414,6 +417,8 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
         choiceId: opt.id,
         detailLabel: `Chọn: ${opt.label}`,
         misconceptionId: opt.misconceptionId || '',
+        why: opt.why,
+        picked: true,
         resetInputs: () => {
           container.querySelectorAll('.choice').forEach((b) => {
             b.disabled = false;
@@ -490,9 +495,12 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
   let pairTabs = null;
   let examples = [];
   const visible = (selector) => [...host.querySelectorAll(selector)].filter((el) => el.offsetParent !== null);
-  const promptText = () => (step === 'S' ? visible('.exercise-q')[0]?.textContent.trim() || '' : '');
+  let lab = null;
+  /** Thí nghiệm đang mở; khi Tự kiểm tra, `text` chỉ có dữ kiện của đề. */
+  const experiment = () => (step === 'E' && visible('.vl-lab').length ? lab?.getSnapshot() : null);
+  const promptText = () => (step === 'S' ? visible('.exercise-q')[0]?.textContent.trim() || '' : experiment()?.text || '');
   const tools = mountTools(container.querySelector('[data-tools]'), container.querySelector('[data-drawer]'), () => ({
-    lesson, step, user,
+    lesson, step, user, experiment,
     prompt: promptText,
     facts: () => [...new Set(promptText().match(/\d+(?:[.,]\d+)?%?/g) || [])],
     targets: () => (step === 'S' ? visible(':is([data-vbuilt], [data-vnum-form], [data-ad-form]) input[inputmode="decimal"]:not([readonly]):not(:disabled)') : []).map((el) => ({
@@ -659,10 +667,11 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <button type="button" class="btn btn-primary" data-next="N">Sang bước N: Bài giảng toán học →</button>
           </div>
         </div>`;
-      mountAnchorLab(host.querySelector('#deep-e-anchor'), lesson, {
-        onObservation: (record) => markStepEvidence('E', record)
-      });
-      mountVisualStage(host.querySelector('#deep-e-widget'), lesson, {
+      const quiz = QUIZ[lesson.code];
+      const anchorOptions = { onObservation: (record) => markStepEvidence('E', record) };
+      if (quiz) mountQuizLab(host.querySelector('#deep-e-anchor'), lesson, quiz, anchorOptions);
+      else mountAnchorLab(host.querySelector('#deep-e-anchor'), lesson, anchorOptions);
+      lab = mountVisualStage(host.querySelector('#deep-e-widget'), lesson, {
         user,
         savedParams: (user ? getStudentProgress(user.id).lens?.lessons?.[lesson.id]?.steps?.E?.params : null),
         onObservation: ({ params, observation, checks }) => markStepEvidence('E', { params, observation, checks })

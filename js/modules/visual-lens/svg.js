@@ -4,19 +4,24 @@
  */
 export const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** Một bộ định dạng cho mỗi số chữ số thập phân: tạo mới ở mỗi lần gọi rất chậm. */
+const formats = {};
+const format = (d) => (formats[d] ??= new Intl.NumberFormat('vi-VN', { maximumFractionDigits: d }));
+
 export const num = (v, d = 3) => (v === null || v === undefined || !Number.isFinite(v)
   ? 'không xác định'
-  : Number(v.toFixed(d)).toLocaleString('vi-VN', { maximumFractionDigits: d }).replace('-', '−'));
+  : format(d).format(Number(v.toFixed(d))).replace('-', '−'));
 
 export const pct = (v, d = 1) => (Number.isFinite(v) ? `${num(v * 100, d)}%` : 'không xác định');
 
 export const note = (text) => `<p class="vl-note">${text}</p>`;
 
-export const table = (head, rows, caption = '') => `
+/** `tone(hàng, cột)` trả 'hot' | 'cool' | '' để tô ô đang được nói tới; cột đầu là tên hàng. */
+export const table = (head, rows, caption = '', tone = () => '') => `
   <div class="table-wrap"><table class="data-table font-mono vl-table">
     ${caption ? `<caption>${esc(caption)}</caption>` : ''}
     <thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tbody>${rows.map((r, i) => `<tr>${r.map((c, j) => `<td${tone(i, j) ? ` class="vl-${tone(i, j)}"` : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
   </table></div>`;
 
 const svg = (w, h, label, body) =>
@@ -41,7 +46,8 @@ export function bars(items, { label = 'Biểu đồ cột', max } = {}) {
     `<line x1="0" y1="${base}" x2="${W}" y2="${base}" class="vl-axis"/>${items.map((item, i) => {
       const h = Math.max(0, (item.value / top) * 140);
       const x = i * step + step * 0.12;
-      return `<rect x="${x}" y="${base - h}" width="${step * 0.76}" height="${h}" class="vl-fill-${item.cls || 'a'}"/>`
+      return `<rect x="${x}" y="${base - h}" width="${step * 0.76}" height="${h}" class="vl-fill-${item.cls || 'a'}${item.dim ? ' vl-dim' : ''}"/>`
+        + (Number.isFinite(item.target) ? `<line x1="${x - 4}" x2="${x + step * 0.76 + 4}" y1="${base - (item.target / top) * 140}" y2="${base - (item.target / top) * 140}" class="vl-target"/>` : '')
         + text(x + step * 0.38, base + 16, item.label)
         + (showText ? text(x + step * 0.38, base - h - 5, item.text ?? num(item.value), 'vl-val') : '');
     }).join('')}`) + dataTable(['Nhóm', label], rows);
@@ -62,7 +68,7 @@ export function plot({ x, y, curves = [], points = [], segments = [], squares = 
   // Nhãn đứng cạnh đường, ngả về phía còn chỗ, để không bị chính đường đó gạch qua.
   const beside = (at, top, s) => (at > W / 2 ? text(at - 6, top, s, 'vl-val', 'end') : text(at + 6, top, s, 'vl-val', 'start'));
   const body = [
-    ...ticks(x[0], x[1]).map((v, i) => (i < 4 ? text(sx(v), H - B + 15, num(v, 2)) : text(W - 2, H - B + 15, num(v, 2), '', 'end'))),
+    ...ticks(x[0], x[1]).map((v, i) => (i < 4 ? text(sx(v), H - B + 15, num(v, 2), '', i ? 'middle' : 'start') : text(W - 2, H - B + 15, num(v, 2), '', 'end'))),
     ...ticks(y[0], y[1]).map((v) => `<line x1="${L}" y1="${sy(v)}" x2="${W - R}" y2="${sy(v)}" class="vl-grid"/>${text(L - 6, sy(v) + 4, num(v, 2), '', 'end')}`),
     // Khung <svg> lồng cắt phần vượt trục, không bẻ phẳng đường như khi kẹp giá trị.
     `<svg x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" viewBox="${L} ${T} ${W - L - R} ${H - T - B}">`,
@@ -91,16 +97,16 @@ export function plot({ x, y, curves = [], points = [], segments = [], squares = 
 }
 
 /** Lưới ô, mỗi nhóm một ký hiệu riêng. groups: [{count, cls, mark, label, dim}]; `order` xếp ô theo chỉ số nhóm. */
-export function cells(groups, { cols = 20, label = 'Lưới đối tượng', unit = 'đối tượng', order } = {}) {
+export function cells(groups, { cols = 20, label = 'Lưới đối tượng', unit = 'đối tượng', order, quiet = false } = {}) {
   const items = order ? order.map((i) => groups[i]) : groups.flatMap((g) => Array.from({ length: g.count }, () => g));
   const size = 24;
   const rows = Math.ceil(items.length / cols) || 1;
-  return `${svg(cols * size, rows * size, `${label}: ${groups.map((g) => `${g.label} ${g.count}`).join('; ')}`,
+  return `${svg(cols * size, rows * size, quiet ? label : `${label}: ${groups.map((g) => `${g.label} ${g.count}`).join('; ')}`,
     items.map((g, i) => {
       const x = (i % cols) * size; const y = Math.floor(i / cols) * size;
-      return `<g class="${g.dim ? 'vl-dim' : ''}"><rect x="${x + 2}" y="${y + 2}" width="${size - 4}" height="${size - 4}" rx="4" class="vl-cell-${g.cls}"/>${text(x + size / 2, y + size / 2 + 4, g.mark, 'vl-mark')}</g>`;
+      return `<g class="${g.dim ? 'vl-dim' : ''}"${g.id ? ` data-region="${g.id}"` : ''}><rect x="${x + 2}" y="${y + 2}" width="${size - 4}" height="${size - 4}" rx="4" class="vl-cell-${g.cls}"/>${text(x + size / 2, y + size / 2 + 4, g.mark, 'vl-mark')}</g>`;
     }).join(''))}
-    <ul class="vl-legend">${groups.map((g) => `<li><span class="vl-key vl-cell-${g.cls}">${esc(g.mark)}</span> ${esc(g.label)}: <strong>${g.count}</strong> ${esc(unit)}</li>`).join('')}</ul>`;
+    <ul class="vl-legend">${groups.map((g) => `<li><span class="vl-key vl-cell-${g.cls}">${esc(g.mark)}</span> ${esc(g.label)}${quiet ? '' : `: <strong>${g.count}</strong> ${esc(unit)}`}</li>`).join('')}</ul>`;
 }
 
 /** Sơ đồ cây 2 tầng. nodes: [{label, edge, hl, children:[{label, edge, leaf, hl}]}] */
@@ -126,4 +132,20 @@ export function tree(nodes, { label = 'Sơ đồ cây' } = {}) {
         + text(374, g.ys[i] + 4, `${c.hl ? '✓ ' : ''}${c.label}${c.leaf ? ` · ${c.leaf}` : ''}`, '', 'start')).join('')).join('')}`)
     + dataTable(['Nhánh 1', 'Nhánh 2', 'Xác suất lá', 'Thuộc biến cố'], nodes.flatMap((n) => n.children.map((c) =>
       [`${n.label} (${n.edge})`, `${c.label} (${c.edge})`, c.leaf || '?', c.hl ? '✓' : ''])));
+}
+
+const VENN = {
+  O: 'M8,8H552V292H8Z M280,60.1A115,115 0 1 0 280,249.9A115,115 0 1 0 280,60.1Z',
+  a: 'M280,60.1A115,115 0 0 0 280,249.9A115,115 0 1 1 280,60.1Z',
+  b: 'M280,60.1A115,115 0 0 1 280,249.9A115,115 0 1 0 280,60.1Z',
+  ab: 'M280,60.1A115,115 0 0 1 280,249.9A115,115 0 0 1 280,60.1Z'
+};
+const VENN_AT = { none: [500, 276], a: [160, 162], b: [400, 162], ab: [280, 162] };
+/** Venn hai tập có khung Ω. regions: [{id: 'ab'|'a'|'b'|'none', cls, text, hot, dim, empty, picked}]; diện tích chỉ minh họa. */
+export function venn(regions, { nameA, nameB, label }) {
+  const shape = (r) => `<path d="${VENN[r.id] || VENN.O}" fill-rule="evenodd" data-region="${r.id}" class="vl-reg ${r.empty ? 'is-empty' : `vl-cell-${r.cls}`}${r.hot ? ' is-hot' : ''}${r.dim ? ' is-cool' : ''}${r.picked ? ' is-picked' : ''}"/>`;
+  return `<svg class="vl-svg vl-venn" viewBox="0 0 560 300" role="img" aria-label="${esc(label)}">
+    ${[...regions].sort((x, y) => Number(Boolean(x.picked)) - Number(Boolean(y.picked))).map(shape).join('')}
+    ${text(28, 34, 'Ω')}${text(130, 34, nameA)}${text(430, 34, nameB)}
+    ${regions.map((r) => text(...VENN_AT[r.id], r.text, 'vl-num')).join('')}</svg>`;
 }

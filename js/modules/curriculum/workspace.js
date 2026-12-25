@@ -92,12 +92,13 @@ const TOOLS = {
   },
   mentor: {
     label: 'LENS Mentor',
-    render(body, { lesson, step, user }) {
+    render(body, { lesson, step, user, experiment = () => null }) {
       const last = user && (getStudentProgress(user.id).lens?.attempts || []).find((a) => a.lessonId === lesson.id);
       const misconceptionId = last && !last.isCorrect ? last.misconceptionId : '';
       let hints = 0;
       body.innerHTML = `
         <p class="sv-hint">Gợi ý theo luật, chạy offline, không phải mô hình AI tạo sinh. Bài ${escapeHtml(lesson.code)} · bước ${step}.</p>
+        ${experiment()?.text ? `<p class="sv-hint">Thí nghiệm đang mở: ${escapeHtml(experiment().text)}</p>` : ''}
         <form novalidate><label for="qm-q">Bạn đang vướng ở đâu?</label>
           <textarea id="qm-q" class="form-control" rows="2"></textarea>
           <button class="btn btn-primary btn-sm mt-2">Hỏi gợi ý</button></form>
@@ -106,7 +107,7 @@ const TOOLS = {
         e.preventDefault();
         const r = evaluateMentorRequest({
           question: body.querySelector('textarea').value, lessonId: lesson.id, step, misconceptionId,
-          hintCount: hints, assessmentMode: step === 'S' ? 'independent' : 'practice'
+          hintCount: hints, assessmentMode: step === 'S' || experiment()?.mode === 'check' ? 'independent' : 'practice'
         });
         hints += 1;
         body.querySelector('[data-reply]').innerHTML = `<p>${escapeHtml(r.nextQuestion)}</p><p class="sv-hint">${escapeHtml(r.feedback)}</p>`;
