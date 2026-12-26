@@ -47,12 +47,12 @@ export const makeSelector = (filter, rank) => (candidates, ctx) => candidates
 export const isFresh = (task, ctx) => !ctx.seen.includes(task.fp) && !ctx.isSeen(task.template);
 /** 0: luyện đúng lỗi; 1: luyện lỗi gốc của nó; 2: không liên quan. */
 const touch = (task, { focus, root }) => (!focus || task.template.skills.includes(focus) ? 0 : root && task.template.skills.includes(root) ? 1 : 2);
-/** Đúng nghĩa “ví dụ khác”: luyện lại lỗi vừa mắc và đổi hẳn bối cảnh so với đề ngay trước. */
-export const isApt = (task, ctx) => isFresh(task, ctx) && task.template.context !== ctx.contexts.at(-1) && (!ctx.focus || touch(task, ctx) < 2);
+/** “Ví dụ khác”: đang sửa lỗi thì giữ bối cảnh, chỉ đổi dữ kiện; tự làm đúng rồi mới đổi bối cảnh. Luôn luyện đúng lỗi vừa mắc. */
+export const isApt = (task, ctx) => isFresh(task, ctx) && (ctx.repair || task.template.context !== ctx.contexts.at(-1)) && (!ctx.focus || touch(task, ctx) < 2);
 /** Ưu tiên: chạm đúng lỗi gốc → bối cảnh chưa thấy → gần cấp độ đang làm → mẫu ít dùng → thứ tự soạn. */
 export const rankTask = (task, ctx) => [
   touch(task, ctx),
-  ctx.contexts.filter((c) => c === task.template.context).length,
+  ctx.repair ? Number(task.template.context !== ctx.contexts.at(-1)) : ctx.contexts.filter((c) => c === task.template.context).length,
   task.template.level === ctx.level ? 0 : 1,
   ctx.uses[task.template.id] || 0,
   ctx.catalog.indexOf(task.template)

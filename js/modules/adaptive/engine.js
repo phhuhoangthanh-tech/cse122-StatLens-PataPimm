@@ -28,7 +28,7 @@ export const normalizeState = (raw) => {
     v: 1, seq: Number(s.seq) || 0,
     slots: isObject(s.slots) ? s.slots : {}, streaks: isObject(s.streaks) ? s.streaks : {}, uses: isObject(s.uses) ? s.uses : {},
     seen: list(s.seen), contexts: list(s.contexts), run: list(s.run), log: list(s.log),
-    support: FADE[s.support] ? s.support : 'solo', focus: s.focus || '', needN: s.needN || '',
+    support: FADE[s.support] ? s.support : 'solo', focus: s.focus || '', needN: s.needN || '', repair: s.repair === true,
     mastery: isObject(s.mastery) ? s.mastery : { state: 'none' }
   };
 };
@@ -53,7 +53,7 @@ export function createAdaptive({
   /* ---------- Chọn đề ---------- */
   const pick = (state, slot, support, focus) => {
     const held = Object.values(state.slots).flatMap((s) => [s.cur, s.next]).filter(Boolean).map((r) => r.fp);
-    const ctx = { level: slot, focus, root: errorInfo(focus).root, seen: [...state.seen, ...held], contexts: state.contexts, uses: state.uses, catalog, isSeen };
+    const ctx = { level: slot, focus, root: errorInfo(focus).root, seen: [...state.seen, ...held], contexts: state.contexts, uses: state.uses, repair: state.repair, catalog, isSeen };
     const near = NEAR[slot] || NEAR.any;
     const wide = support !== 'solo' || slot === 'review';
     const first = [...(support === 'base' ? [['F']] : []), wide ? near : near.slice(0, 1), near];
@@ -119,7 +119,7 @@ export function createAdaptive({
     const streaks = alone ? Object.fromEntries(Object.entries(state.streaks).filter(([code]) => !task.template.skills.includes(code))) : state.streaks;
     const next = {
       ...state, run, mastery, streaks, support: alone ? 'solo' : FADE[cur.support], needN: alone ? '' : state.needN,
-      focus: alone && !streaks[state.focus] ? '' : state.focus
+      focus: alone && !streaks[state.focus] ? '' : state.focus, repair: !alone && Boolean(state.repair)
     };
     return { state: next, attempt: attemptOf(state, task, cur, { ok: true, enroll: mastery.state === 'provisional' }) };
   };
@@ -127,7 +127,7 @@ export function createAdaptive({
   const blame = (state, code) => {
     const streaks = { ...state.streaks, [code]: (state.streaks[code] || 0) + 1 };
     const stage = stageOf(streaks[code], { ...DEFAULT_LADDER, ...ladders[code] });
-    return { ...state, streaks, focus: code === 'unsure' ? state.focus : code, support: STAGE[stage].support, needN: STAGE[stage].needN ? code : '', stage };
+    return { ...state, streaks, focus: code === 'unsure' ? state.focus : code, support: STAGE[stage].support, needN: STAGE[stage].needN ? code : '', stage, repair: true };
   };
 
   /** Mọi thao tác đọc lại dữ liệu mới nhất trước, nên nhấn đúp hoặc hai thẻ không ghi trùng. */

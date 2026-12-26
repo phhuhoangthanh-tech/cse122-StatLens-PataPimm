@@ -47,9 +47,12 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
   /* ---------- Từng mảnh giao diện ---------- */
   const progressHtml = ({ state, nextDue }) => {
     const { mastery, run } = state;
-    if (mastery.state === 'provisional') return `Tạm đạt từ ${day(mastery.at)}. ${nextDue ? `Kiểm tra nhớ lại bằng đề mới: ${mastery.due.filter((d) => d >= nextDue).map(day).join(', ')}.` : 'Đã qua ba mốc nhớ lại 1, 3, 7 ngày.'}`;
+    if (mastery.state === 'provisional') return `Tạm đạt từ ${day(mastery.at)}. ${nextDue ? `Kiểm tra nhớ lại bằng đề mới: ${mastery.due.filter((d) => d >= nextDue).map(day).join(', ')}.` : 'Đã qua các mốc nhớ lại 1, 3, 7, 14, 30 ngày.'}`;
     return `${mastery.state === 'reopened' ? 'Lần ôn vừa rồi còn sai nên mục tiêu được mở lại. ' : ''}Để tạm đạt: tự làm đúng 2 lượt liên tiếp ở hai bối cảnh, có một bài S3. Hiện có ${run.length}/2.`;
   };
+  const suggestHtml = ({ state, cur }) => (state.focus && state.streaks[state.focus] ? `<details class="worked-box ad-why"><summary>Vì sao hệ thống gợi ý bài này?</summary>
+    <p>Bằng chứng: bạn đã vướng lỗi “${escapeHtml(engine.errorInfo(state.focus).label)}” ${state.streaks[state.focus]} lần ở bài này. ${state.repair ? 'Đề mới giữ bối cảnh và đổi dữ kiện' : 'Đề mới đổi bối cảnh'}; cách hỗ trợ: ${escapeHtml(SUPPORT[cur.support])}.</p>
+    <p class="mb-0"><a href="#curriculum/${lesson.chapterId}/lens/${lesson.id}/N">Quay lại phần giải thích ở bước N</a></p></details>` : '');
   const contrastHtml = (view) => {
     const c = view.cur.support === 'contrast' && (contrasts[view.cur.focus] || contrasts.default);
     if (!c) return '';
@@ -133,6 +136,7 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
     host.innerHTML = `<article class="lens-q-card ad-card" data-ad-status="${cur.status}">
       <div class="lens-q-head"><h4>Câu ${cur.step + 1}/${task.steps.length}</h4><span class="badge badge-primary">${task.practiced ? 'Luyện lại bài mở đầu' : SUPPORT[cur.support]}</span></div>
       <p class="sv-hint m-0" data-ad-progress>${escapeHtml(progressHtml(view))}</p>
+      ${suggestHtml(view)}
       ${local.unsaved ? '<p class="form-error" role="alert">Trình duyệt không lưu được (bộ nhớ đầy hoặc bị chặn). Câu vừa làm chỉ hiện trên màn hình.</p>' : ''}
       ${contrastHtml(view)}
       <p class="exercise-q">${escapeHtml(task.prompt)}</p>
