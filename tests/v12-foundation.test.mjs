@@ -75,3 +75,42 @@ test('V12: cả 42 ID có điểm vào và kiểm tra nền; đáp số câu tí
     assert.equal(gradeStep(calc, calc.answer), true, id);
   });
 });
+
+test('V12.1 đợt 02: quay lại đúng câu, đổi hồ sơ không lộ nháp, kho đầy không làm văng lỗi', async () => {
+  const bag = (extra = {}) => Object.assign(Object.create({
+    getItem(k) { return Object.hasOwn(this, k) ? this[k] : null; },
+    setItem(k, v) { this[k] = String(v); },
+    removeItem(k) { delete this[k]; }
+  }), extra);
+  const before = [globalThis.localStorage, globalThis.sessionStorage];
+  globalThis.localStorage = bag();
+  globalThis.sessionStorage = bag({ 'statlens_anchor:x': '{}', 'statlens_pre_return': 'ch01-conditional|0.4', 'statlens_ad_draft:sv-01:a': '1' });
+  try {
+    const { returnTarget, PRECHECK } = await import('../js/modules/curriculum/foundation.js');
+    assert.equal(returnTarget('ch01-conditional', PRECHECK['ch01-conditional']), '0.4');
+    assert.equal(returnTarget('ch01-sample-space', PRECHECK['ch01-sample-space']), null);
+
+    const { setCurrentUser, recordFoundation } = await import('../js/api.js');
+    setCurrentUser({ id: 'sv-new', role: 'student' });
+    assert.deepEqual(Object.keys(sessionStorage), ['statlens_ad_draft:sv-01:a']);
+
+    localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+    assert.equal(recordFoundation('0.1', { ok: true, helped: false }, 'sv-new'), false);
+  } finally {
+    [globalThis.localStorage, globalThis.sessionStorage] = before;
+  }
+});
+
+test('V12.1 đợt 02: mỗi bài chính có 1–3 câu tiền đề trỏ đúng bài nền', async () => {
+  const { precheckFor, gradePrecheck, FOUNDATION_BY_ID } = await import('../js/modules/curriculum/foundation.js');
+  const { CHAPTER_PLANS } = await import('../js/modules/curriculum/registry.js');
+  Object.values(CHAPTER_PLANS).flatMap((p) => p.lessons).forEach((l) => {
+    const items = precheckFor(l.id);
+    assert.ok(items.length >= 1 && items.length <= 3, l.id);
+    items.forEach(([fid, first, again]) => {
+      assert.ok(FOUNDATION_BY_ID[fid], `${l.id} ${fid}`);
+      assert.notEqual(first[0], again[0]);
+      [first, again].forEach(([, answer]) => assert.equal(gradePrecheck(answer, answer), true));
+    });
+  });
+});

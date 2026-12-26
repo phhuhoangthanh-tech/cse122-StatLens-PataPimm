@@ -6,6 +6,10 @@ const pct = (v) => `${Math.round(v * 1000) / 10}%`.replace('.', ',');
 const vi = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+/** Phân số tối giản. */
+const lowest = (a, b) => (a ? `${a / gcd(a, b)}/${b / gcd(a, b)}` : '0');
+
 /** Lưới ô: `cls(i)` quyết định ô nào được tô. */
 const grid = (n, cols, cls, label) => `<div class="fd-grid" style="--fd-cols:${cols}" role="img" aria-label="${label}">${range(n).map((i) => `<i class="${cls(i)}"></i>`).join('')}</div>`;
 const say = (...lines) => lines.map((t) => `<p>${t}</p>`).join('');
@@ -22,10 +26,11 @@ export const flips = (n, seed) => {
 export const FOUNDATION = [
   {
     id: '0.1', title: 'Vì sao học xác suất?', goal: 'Xác suất giúp cân nhắc khi chưa biết chắc.',
-    controls: [{ key: 'rain', label: 'Khả năng mưa (%)', min: 0, max: 100, step: 10 }], start: { rain: 70 },
-    draw: ({ rain }) => grid(10, 5, (i) => (i < rain / 10 ? 'a' : ''), `10 ngày giống hôm nay, ${rain / 10} ngày mưa`)
+    controls: [{ key: 'rain', label: 'Khả năng mưa (%)', min: 0, max: 100, step: 10 }, { key: 'take', label: 'Bạn chọn', options: [['1', 'Mang ô'], ['0', 'Không mang ô']] }], start: { rain: 70, take: '1' },
+    draw: ({ rain, take }) => grid(10, 5, (i) => (i < rain / 10 ? 'a' : ''), `10 ngày giống hôm nay, ${rain / 10} ngày mưa`)
       + say(`Cứ hình dung <strong>10 ngày</strong> giống hôm nay: khoảng <strong>${rain / 10} ngày mưa</strong> (ô tô màu), ${10 - rain / 10} ngày không mưa.`,
-        'Mang ô tốn công một chút. Không mang mà mưa thì bị ướt. Bạn cân hai thiệt hại đó rồi tự quyết.'),
+        take === '1' ? `Mang ô cả 10 ngày: ${rain / 10} ngày được che, ${10 - rain / 10} ngày mang mà không dùng.` : `Không mang ô: ${rain / 10} ngày bị ướt, ${10 - rain / 10} ngày đi nhẹ người.`,
+        'Không có lựa chọn đúng cho mọi người: ai sợ ướt tài liệu hơn sẽ chọn khác người ngại cầm ô.'),
     check: q('Dự báo ghi 20% khả năng mưa. Câu nào đúng?',
       ['Chắc chắn hôm nay không mưa', false, '20% nhỏ nhưng không phải 0: trong 10 ngày như vậy vẫn có khoảng 2 ngày mưa.'],
       ['Trong nhiều ngày giống vậy, khoảng 2 trên 10 ngày có mưa', true, 'Đúng. Con số nói về nhiều lần giống nhau, không hứa gì cho riêng hôm nay. Mang ô hay không còn tùy bạn sợ ướt đến đâu.'],
@@ -40,16 +45,16 @@ export const FOUNDATION = [
       return `<div class="fd-bar" role="img" aria-label="Bánh cắt thành 4 phần, lấy ${k} phần">${parts.map((w, i) => `<span class="${i < k ? 'a' : ''}" style="flex:${w}">${i + 1}</span>`).join('')}</div>`
         + say(even === '1' ? `Lấy <strong>${k}</strong> phần trong 4 phần bằng nhau: đó là <strong>${k}/4</strong> cái bánh.` : `Có 4 miếng nhưng không bằng nhau, nên “${k} miếng” <strong>không</strong> phải là ${k}/4 cái bánh.`);
     },
-    check: q('Một thanh sô-cô-la bẻ thành 5 ô bằng nhau, bạn ăn 2 ô. Bạn đã ăn bao nhiêu phần?',
-      ['2/5', true, 'Đúng: 2 ô trên tổng 5 ô bằng nhau.'],
-      ['2/3', false, '3 là số ô còn lại. Mẫu số là tổng số phần: 5.'],
-      ['5/2', false, 'Bạn đảo hai số. Số phần đã lấy nằm trên, tổng số phần nằm dưới.'])
+    check: q('Một thanh sô-cô-la có 8 ô bằng nhau. Cách lấy nào đúng bằng ¼ thanh?',
+      ['2 ô trong 8 ô bằng nhau', true, 'Đúng: 8 ô chia thành 4 phần bằng nhau, mỗi phần 2 ô.'],
+      ['4 ô trong 8 ô bằng nhau', false, '4 ô là nửa thanh. Số 4 trong ¼ là số phần bằng nhau, không phải số ô lấy.'],
+      ['1 miếng trong 4 miếng to nhỏ khác nhau', false, 'Bốn miếng không bằng nhau thì một miếng chưa chắc là ¼.'])
   },
   {
     id: '0.3', title: 'Phân số, số thập phân, phần trăm', goal: '¼ = 0,25 = 25% là cùng một lượng.',
     controls: [{ key: 'n', label: 'Số ô tô trong 100 ô', min: 0, max: 100, step: 5 }], start: { n: 25 },
     draw: ({ n }) => grid(100, 10, (i) => (i < n ? 'a' : ''), `${n} trên 100 ô được tô`)
-      + say(`${n} ô trên 100 ô: <strong>${n}/100 = ${vi(n / 100)} = ${n}%</strong>.`, '“Phần trăm” nghĩa là “trên một trăm”. Chênh giữa 50% và 60% gọi là <strong>10 điểm phần trăm (đpt)</strong>.'),
+      + say(`${n} ô trên 100 ô: <strong>${n}/100 = ${lowest(n, 100)} = ${vi(n / 100)} = ${n}%</strong>.`, `Đổi ngược lại: ${n}% = ${n} trên 100 = ${lowest(n, 100)}.`, '“Phần trăm” nghĩa là “trên một trăm”. Chênh giữa 50% và 60% gọi là <strong>10 điểm phần trăm (đpt)</strong>.'),
     check: q('Đúng 6 câu trên 10 câu là bao nhiêu phần trăm?',
       ['6%', false, '6% là 6 trên 100. Ở đây là 6 trên 10, tức 60 trên 100.'],
       ['60%', true, 'Đúng: 6/10 = 60/100 = 0,6 = 60%.'],
@@ -131,6 +136,7 @@ export const FOUNDATION = [
       const die = 1 + Math.floor(flips(1, seed + 100)[0] * 6);
       return `<div class="fd-bar" role="img" aria-label="${heads} ngửa, ${n - heads} sấp"><span class="a" style="flex:${heads || 0.001}">Ngửa ${heads}</span><span style="flex:${n - heads || 0.001}">Sấp ${n - heads}</span></div>`
         + say(`Tỷ lệ ngửa lần thử này: <strong>${pct(heads / n)}</strong>. Xác suất lý thuyết của đồng xu cân đối vẫn là 50%.`,
+          'Thêm một lần tung không bảo đảm tỷ lệ gần 50% hơn; chỉ khi tung rất nhiều, nó mới thường ở gần.',
           '10 lần đầu nằm trong 100 lần, 100 lần nằm trong 1.000 lần của cùng một lượt. Đổi “Lượt thử” để tung lại từ đầu.',
           `Một lần gieo xúc xắc ở lượt này: mặt <strong>${die}</strong>. Mỗi mặt có khả năng 1/6.`);
     },
@@ -150,7 +156,7 @@ export const FOUNDATION = [
         and: ['A giao B', 'thư vừa là rác vừa có đính kèm', (i) => spam(i) && file(i)],
         or: ['A hợp B', 'thư là rác, hoặc có đính kèm, hoặc cả hai', (i) => spam(i) || file(i)],
         given: ['xác suất A khi biết B', 'chỉ nhìn 4 lá có đính kèm, trong đó 3 lá là rác: 3/4', (i) => spam(i) && file(i)],
-        sum: ['tổng', 'cộng lần lượt: Σ 1 + 2 + 3 = 6', () => false]
+        sum: ['tổng', 'cộng 1 cho mỗi lá rác đang tô: Σ = 1 + 1 + 1 + 1 = 4', spam]
       }[sym];
       return `<div class="fd-grid" style="--fd-cols:5" role="img" aria-label="10 lá thư">${range(10).map((i) => `<i class="${info[2](i) ? 'a' : ''} ${sym === 'given' && !file(i) ? 'off' : ''}">${spam(i) ? '✕' : ''}${file(i) ? '<br>kèm' : ''}</i>`).join('')}</div>`
         + say(`Đọc là: <strong>“${info[0]}”</strong>.`, `Nghĩa: ${info[1]}. (✕ = thư rác, “kèm” = có đính kèm.)`);
@@ -207,8 +213,8 @@ export function mountFoundation(host, lesson, { onAnswer = () => {}, footer = ''
     }
     const option = lesson.check.options[Number(btn.dataset.pick)];
     btn.classList.add(option.ok ? 'is-right' : 'is-wrong');
-    fb.innerHTML = `<p><strong class="${option.ok ? 'ok' : 'bad'}">${option.ok ? 'Đúng.' : 'Chưa đúng.'}</strong> ${option.why}</p>`;
-    onAnswer(option.ok, helped);
+    fb.innerHTML = `<p><strong class="${option.ok ? 'ok' : 'bad'}">${option.ok ? 'Đúng.' : 'Chưa đúng.'}</strong> ${option.ok ? option.why.replace(/^Đúng[:.]\s*(.)/, (_, c) => c.toUpperCase()) : option.why}</p>`;
+    if (onAnswer(option.ok, helped) === false) fb.insertAdjacentHTML('beforeend', '<p class="bad">Trình duyệt chưa lưu được kết quả này. Bạn vẫn học tiếp được.</p>');
     if (!option.ok) helped = true;
   });
   draw();
@@ -238,8 +244,11 @@ const value = (s) => {
   const [a, b, extra] = String(s).replace(/\s|%/g, '').replace(',', '.').split('/');
   return extra === undefined && a !== '' && b !== '' ? Number(a) / (b === undefined ? 1 : Number(b)) : NaN;
 };
-/** Bài chưa có câu riêng dùng câu nền theo chương. */
+/** Câu nền dùng chung: [đề lần đầu, đề tương đương]. */
 const ASK = {
+  '0.2': [['Một bánh cắt 5 phần bằng nhau, lấy 3 phần. Viết phân số.', '3/5'], ['Một thanh chia 8 ô bằng nhau, tô 3 ô. Viết phân số.', '3/8']],
+  '0.6': [['10 bạn thích A, 8 bạn thích B, 3 bạn thích cả hai. Bao nhiêu bạn thích ít nhất một?', '15'], ['14 bạn thích A, 9 bạn thích B, 5 bạn thích cả hai. Bao nhiêu bạn thích ít nhất một?', '18']],
+  '0.10': [['A = {1, 2, 3}, B = {3, 4}. A ∩ B có mấy phần tử?', '1'], ['A = {2, 4, 6}, B = {4, 6, 8}. A ∩ B có mấy phần tử?', '2']],
   '0.3': [['3 trên 5 là bao nhiêu phần trăm? (chỉ nhập số)', '60'], ['7 trên 20 là bao nhiêu phần trăm? (chỉ nhập số)', '35']],
   '0.4': [['Lớp 40 bạn có 15 bạn nữ. Còn lại bao nhiêu bạn?', '25'], ['Lớp 50 bạn có 18 bạn nữ. Còn lại bao nhiêu bạn?', '32']],
   '0.5': [['Cơm bán 20 suất sáng, 60 suất trưa. Tổng số suất cơm?', '80'], ['Phở bán 30 suất sáng, 10 suất trưa. Tổng số suất phở?', '40']],
@@ -247,16 +256,67 @@ const ASK = {
   '0.8': [['70% được 8 điểm, 30% được 5 điểm. Điểm trung bình?', '7.1'], ['60% được 9 điểm, 40% được 4 điểm. Điểm trung bình?', '7']],
   '0.9': [['Đồng xu cân đối vừa ra sấp 5 lần. Khả năng lần sau ra ngửa (%)?', '50'], ['Xúc xắc cân đối vừa ra mặt 6 hai lần. Khả năng lần sau ra mặt 6 (dạng a/b)?', '1/6']]
 };
-const CHAPTER_NEEDS = { 1: ['0.3'], 2: ['0.4', '0.5'], 3: ['0.8'], 4: ['0.3', '0.9'], 5: ['0.7', '0.8'], 6: ['0.3', '0.7'], 7: ['0.7', '0.9'], 8: ['0.7', '0.5'] };
-export const precheckFor = (lessonId) => PRECHECK[lessonId] || (CHAPTER_NEEDS[Number(lessonId.slice(2, 4))] || []).map((fid) => [fid, ...ASK[fid]]);
+/* Tiền đề của từng bài (bài nền cần có). 1.1, 1.2, 1.6 có câu riêng trong PRECHECK. */
+const NEEDS = {
+  'ch01-counting': '0.2',
+  'ch01-probability-model': '0.3 0.9',
+  'ch01-addition': '0.6 0.3',
+  'ch01-independence': '0.3 0.9',
+  'ch01-total-prob-bridge': '0.3 0.8',
+  'ch02-bayes': '0.3 0.5 0.10',
+  'ch02-discrete': '0.3 0.7',
+  'ch02-continuous': '0.3 0.7',
+  'ch02-joint': '0.5 0.6',
+  'ch02-conditional-rv': '0.4 0.5',
+  'ch03-expectation': '0.8 0.10',
+  'ch03-variance': '0.8',
+  'ch03-linear-transform': '0.8',
+  'ch03-correlation': '0.7 0.8',
+  'ch04-binomial': '0.3 0.9',
+  'ch04-hypergeometric': '0.2 0.4',
+  'ch04-normal': '0.3 0.7',
+  'ch04-select-model': '0.4 0.9',
+  'ch05-sampling': '0.4 0.5',
+  'ch05-descriptive': '0.7 0.8',
+  'ch05-clt': '0.8 0.9',
+  'ch05-difference': '0.7 0.8',
+  'ch05-chi-square': '0.7 0.10',
+  'ch06-point-estimate': '0.8 0.9',
+  'ch06-mean-ci': '0.7 0.8',
+  'ch06-proportion-ci': '0.3 0.4',
+  'ch06-difference-ci': '0.3 0.8',
+  'ch06-sample-size': '0.3 0.10',
+  'ch07-hypothesis-logic': '0.3 0.9',
+  'ch07-one-mean': '0.7 0.8',
+  'ch07-two-means': '0.5 0.8',
+  'ch07-one-proportion': '0.3 0.4',
+  'ch07-ab': '0.3 0.5',
+  'ch08-scatter': '0.5 0.7',
+  'ch08-ols': '0.7 0.8',
+  'ch08-diagnostics': '0.7',
+  'ch08-transform': '0.7 0.10',
+  'ch08-coefficient-inference': '0.7 0.9',
+  'ch08-intervals': '0.7 0.8'
+};
+export const precheckFor = (lessonId) => PRECHECK[lessonId] || (NEEDS[lessonId]?.split(' ') || []).map((fid) => [fid, ...ASK[fid]]);
 
 /** true/false là đã trả lời; null là trống hoặc sai định dạng (không tính sai). */
 export const gradePrecheck = (input, expected) => (Number.isFinite(value(input)) ? Math.abs(value(input) - value(expected)) < 1e-9 : null);
+
+/* Câu kiểm tra nền đang chờ người học quay lại: "lessonId|foundationId". */
+const RETURN_KEY = 'statlens_pre_return';
+const store = (run) => { try { return run(); } catch { return null; /* bộ nhớ phiên bị chặn */ } };
+export const returnTarget = (lessonId, items) => {
+  const [from, fid] = String(store(() => sessionStorage.getItem(RETURN_KEY)) || '').split('|');
+  return from === lessonId && items.some(([id]) => id === fid) ? fid : null;
+};
 
 /** Không phạt, không ghi Error DNA: chỉ chỉ đúng bài nền cần mở. `done` là tiến độ bài nền đã lưu. */
 export function mountPrecheck(host, lessonId, done = {}) {
   const items = precheckFor(lessonId);
   if (!items.length) return;
+  const back = returnTarget(lessonId, items);
+  done = back ? { ...done, [back]: done[back] || {} } : done;
   const returned = items.some(([fid]) => done[fid]);
   host.innerHTML = `
     <details class="fd-pre"${returned ? ' open' : ''}>
@@ -272,11 +332,20 @@ export function mountPrecheck(host, lessonId, done = {}) {
     </details>`;
   const answer = (form, result) => {
     const [fid] = items[form.dataset.q];
-    const link = `<a href="#curriculum/intro/${fid}/${lessonId}">Học bài nền ${fid} rồi quay lại</a>`;
+    if (result === true && fid === back) store(() => sessionStorage.removeItem(RETURN_KEY));
+    const link = `<a href="#curriculum/intro/${fid}/${lessonId}" data-fid="${fid}">Học bài nền ${fid} rồi quay lại</a>`;
     form.querySelector('.exercise-fb').innerHTML = result === true ? '<strong class="ok">Đúng.</strong> Phần này bạn đã sẵn sàng.'
       : result === null ? 'Hãy nhập một số hoặc phân số, ví dụ 25 hoặc 3/5. Chưa tính là sai.'
         : `Không sao. ${link}.`;
   };
+  host.addEventListener('click', (e) => {
+    const link = e.target.closest('a[data-fid]');
+    if (link) store(() => sessionStorage.setItem(RETURN_KEY, `${lessonId}|${link.dataset.fid}`));
+  });
+  if (back) {
+    const input = host.querySelector(`#fd-pre-${items.findIndex(([fid]) => fid === back)}`);
+    setTimeout(() => { input.scrollIntoView({ block: 'center' }); input.focus({ preventScroll: true }); }, 100);
+  }
   host.querySelectorAll('.fd-pre-q').forEach((form) => {
     const [fid, first, again] = items[form.dataset.q];
     form.addEventListener('submit', (e) => {

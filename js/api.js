@@ -236,7 +236,7 @@ function ensureProgressSeeded(db) {
       seeded[sid] = hydrateSeedProgress(demoMap[sid], db?.chapters || []);
     }
   });
-  localStorage.setItem(PROGRESS_KEY, JSON.stringify(seeded));
+  saveProgressMap(seeded);
   return seeded;
 }
 
@@ -2357,7 +2357,13 @@ export function getCurrentUser() {
   }
 }
 
+/* Nháp phiên chưa tách theo hồ sơ: xóa khi đổi người để hồ sơ mới không thấy lựa chọn của hồ sơ trước. */
+const SHARED_DRAFTS = /^statlens_(anchor:|repair:|pre_return$)/;
+
 export function setCurrentUser(user) {
+  if (globalThis.sessionStorage && getCurrentUser()?.id !== user?.id) {
+    Object.keys(sessionStorage).filter((k) => SHARED_DRAFTS.test(k)).forEach((k) => sessionStorage.removeItem(k));
+  }
   localStorage.setItem(AUTH_KEY, JSON.stringify(user));
 }
 
@@ -2413,8 +2419,9 @@ export async function startNewLearner() {
 /** Kết quả bài nền: đúng một lần thì giữ, `helped` ghi lại có chọn sai hoặc “chưa biết” trước đó. */
 export function recordFoundation(lessonId, { ok, helped }, studentId) {
   const sid = resolveTargetStudentId(studentId);
-  getStudentProgress(sid);
+  const current = getStudentProgress(sid);
   const map = getProgressMap();
+  map[sid] = map[sid] || current; // bộ nhớ đầy: hồ sơ vừa khởi tạo chưa nằm trong kho
   const before = map[sid].foundation?.[lessonId];
   map[sid].foundation = { ...map[sid].foundation, [lessonId]: before?.ok ? before : { ok, helped } };
   return saveProgressMap(map);

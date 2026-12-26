@@ -543,3 +543,10 @@ export function renderKatexIn(container = document) {
     }
   });
 }
+
+// Thẻ khác đổi sang hồ sơ sinh viên khác: tải lại để thẻ này không ghi nhầm hồ sơ.
+globalThis.addEventListener?.('storage', (e) => {
+  if (e.key !== 'statlens_auth_v2' || !e.oldValue || !e.newValue) return;
+  const [a, b] = [e.oldValue, e.newValue].map((v) => { try { return JSON.parse(v); } catch { return null; } });
+  if (a?.role === 'student' && b?.role === 'student' && a.id !== b.id) location.reload();
+});

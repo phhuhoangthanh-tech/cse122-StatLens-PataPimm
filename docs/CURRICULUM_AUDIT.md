@@ -593,3 +593,26 @@ Chưa thử: chat AI thật, vai trò giảng viên và quản trị, điện th
 
 Hai mục PARTIAL “Điều khiển” và đồng bộ 12 → 43 ở trên được đóng. Đợt 01 chỉ kiểm kê; thao tác từng điều khiển thuộc đợt 12.
 - **B03:** ở cách nhìn “Lưới ô”, nhãn cho trình đọc màn hình không nói ô nào đang được tính (sơ đồ Venn thì có). Xử lý ở đợt 05.
+
+## V12.1 • Đợt 02/12: trang đầu và 10 bài CH00 (2026-12-26)
+
+Nhánh `feature/sv1-team-assignment`, bắt đầu từ `8ce9e07` (biên bản đợt 01 đủ). CH00 không tính vào 42 bài, không đổi `docs/lw_lesson_matrix.json`. Tệp sửa: `foundation.js`, `api.js`, `main.js`, `overview.js`, `tests/v12-foundation.test.mjs`. `node --test tests/` → 272/272.
+
+Đã sửa: 0.1 cho chọn mang/không mang ô; 0.2 kiểm ¼ và chia không đều; 0.3 nối phân số tối giản và đổi chiều; 0.9 nêu tỷ lệ không gần 50% hơn sau từng lần; Σ ở 0.10 gắn với nhóm đang tô; học bài nền xong về đúng câu, đề tương đương (cả khi reload); 39 bài có tiền đề riêng thay câu chung theo chương; đổi hồ sơ xóa nháp phiên dùng chung; thẻ khác đổi hồ sơ sinh viên thì tải lại; kho đầy không còn văng lỗi và báo chưa lưu.
+
+| Yêu cầu | Input | Kỳ vọng độc lập | Thực tế (360×800, localhost) | Kết quả |
+|---|---|---|---|---|
+| Hồ sơ mới tách hồ sơ mẫu | xóa kho QA, `?start=new` | không tên Phú, không điểm mẫu, không hạn ôn, không đề xuất chương 8 | “Đến hạn ôn 0 bài”, việc nên làm là CH00 | PASS |
+| Năm lối vào | bấm từng lối | đúng đích; “Tiếp tục” chỉ khi có bài dở | 4 lối ở hồ sơ trắng, lối thứ 5 sau khi có bài dở; đúng đích | PASS |
+| “Chương 1” sau khi ở S 1.6 | bấm lối theo trường | mở L của 1.1 | `.../ch01-sample-space/L`; “Tiếp tục” về S 1.6 | PASS |
+| 10 bài nền | đổi mọi điều khiển, “chưa biết”, sai rồi đúng | hình đổi, giải thích theo lựa chọn, lưu `helped` | 10/10 | PASS |
+| Tiền đề trước bài chính | 42 bài, nhập đáp số; bỏ trống/sai định dạng | 1–3 câu; không phạt | 42/42 (hồ sơ mẫu mở đủ chương) | PASS |
+| Khôi phục đúng câu | “chưa biết” → bài nền → reload → quay lại | về đúng câu, dữ kiện tương đương, được focus | L 1.6, câu 0.4 đổi 40/15 → 50/18, focus `fd-pre-1` | PASS |
+| Reload, Back, link sâu | `#curriculum/intro/0.99`, Back | không lỗi | hiện danh sách; Back đúng | PASS |
+| Đổi hồ sơ, hai thẻ | đổi sang demo ở khung cùng origin | thẻ cũ tải lại, không lộ nháp, giữ hồ sơ mới | đúng | PASS |
+| Lỗi storage | `setItem` ném QuotaExceededError | không văng, báo người học | có thông báo | PASS |
+| Bàn phím, 1366×768 | mũi tên, Tab, Enter; 11 trang CH00 | thao tác được, không tràn ngang | đúng | PASS |
+| Thời lượng 3–5 phút mỗi bài | người học thật | đo được | chưa đo | NOT_RUN |
+| Zoom 200%, trình đọc màn hình, điện thoại thật | | | chưa thử | NOT_RUN |
+
+Điều kiện sang đợt 03: đạt về kỹ thuật.
