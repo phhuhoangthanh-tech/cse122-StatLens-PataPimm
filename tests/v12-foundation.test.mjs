@@ -114,3 +114,61 @@ test('V12.1 đợt 02: mỗi bài chính có 1–3 câu tiền đề trỏ đún
     });
   });
 });
+
+test('V12.1 đợt 02: mỗi bài nền có đề khác với một đáp án đúng', async () => {
+  const { FOUNDATION } = await import('../js/modules/curriculum/foundation.js');
+  FOUNDATION.forEach((f) => {
+    assert.notEqual(f.again.ask, f.check.ask, f.id);
+    assert.equal(f.again.options.filter((o) => o.ok).length, 1, f.id);
+    assert.ok(f.again.options.every((o) => o.text && o.why), f.id);
+  });
+});
+
+test('V12.1 đợt 02: mọi giá trị của mọi điều khiển CH00 khớp kết quả tính độc lập', async () => {
+  const { FOUNDATION } = await import('../js/modules/curriculum/foundation.js');
+  const vi = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
+  const lit = (html) => (html.match(/class="(a|hot)[ "]/g) || []).length;
+  const lowest = (n) => {
+    const d = Array.from({ length: 100 }, (_, i) => i + 1).find((x) => (n * x) % 100 === 0);
+    return n ? `${(n * d) / 100}/${d}` : '0';
+  };
+  /* Mỗi bài: từ giá trị điều khiển suy ra [số vùng được tô (null nếu không xét), các đoạn chữ phải có]. */
+  const EXPECT = {
+    '0.1': ({ rain, take }) => [rain / 10, [`${rain / 10} ngày mưa`, take === '1' ? `${rain / 10} ngày được che, ${10 - rain / 10} ngày` : `${rain / 10} ngày bị ướt, ${10 - rain / 10} ngày`]],
+    '0.2': ({ k, even }) => [k, [even === '1' ? `${k}/4` : 'không</strong> phải']],
+    '0.3': ({ n }) => [n, [`${n}/100 = ${lowest(n)} = ${vi(n / 100)} = ${n}%`]],
+    '0.4': ({ g }) => [g, [`${40 - g} bạn còn lại`, `${g}/40 = ${vi((g / 40) * 100).replace(/(,\d)\d$/, '$1')}`]],
+    '0.5': ({ view }) => [{ cell: 1, row: 2, col: 2, all: 4 }[view], [{ cell: '60 suất cơm', row: '= 80 suất', col: '= 70 suất', all: '= 120 suất' }[view]]],
+    '0.6': ({ pick }) => [{ and: 2, or: 11, not: 14 }[pick], [`Đang tô <strong>${{ and: 2, or: 11, not: 14 }[pick]}</strong>`]],
+    '0.7': ({ s }) => [1, [`Có <strong>${[4, 8, 12, 6][s]} bạn</strong> được ${5 + Number(s)} điểm`, `Đang tô cột điểm ${5 + Number(s)}`]],
+    '0.8': ({ w }) => [null, [`<strong>${vi(5 + (3 * w) / 100)}</strong>`]],
+    '0.9': ({ n }) => [null, ['Xác suất lý thuyết của đồng xu cân đối vẫn là 50%']],
+    '0.10': ({ sym }) => {
+      const k = { omega: 10, and: 3, or: 5, given: 3, sum: 4 }[sym];
+      return [k, [`đang tô ${k} lá`]];
+    }
+  };
+  const valuesOf = (c) => (c.options ? c.options.map(([v]) => v) : Array.from({ length: (c.max - c.min) / c.step + 1 }, (_, i) => c.min + i * c.step));
+  const rows = [['lessonId', 'controlId', 'input', 'expected', 'highlighted', 'status']];
+  FOUNDATION.forEach((f) => {
+    const states = f.controls.reduce((all, c) => all.flatMap((s) => valuesOf(c).map((v) => ({ ...s, [c.key]: v }))), [{}]);
+    states.forEach((state) => {
+      const html = f.draw(state);
+      const [count, texts] = EXPECT[f.id](state);
+      assert.doesNotMatch(html, /NaN|undefined|Infinity/);
+      texts.forEach((t) => assert.ok(html.includes(t), `${f.id} ${JSON.stringify(state)}: thiếu "${t}"`));
+      if (count !== null) assert.equal(lit(html), count, `${f.id} ${JSON.stringify(state)}`);
+      if (f.id === '0.9') {
+        const [h, t] = html.match(/(\d+) ngửa, (\d+) sấp/).slice(1).map(Number);
+        assert.equal(h + t, Number(state.n));
+        assert.match(html, /mặt <strong>[1-6]<\/strong>/);
+      }
+      assert.equal(f.draw(state), html, 'vẽ lại cùng trạng thái phải giống hệt');
+      f.controls.forEach((c) => rows.push([f.id, c.key, JSON.stringify(state), texts.join(' | '), count ?? '', 'PASS']));
+    });
+  });
+  if (process.env.CH00_MATRIX) {
+    const { writeFileSync } = await import('node:fs');
+    writeFileSync(process.env.CH00_MATRIX, rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n') + '\n');
+  }
+});

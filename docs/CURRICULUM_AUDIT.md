@@ -616,3 +616,17 @@ Nhánh `feature/sv1-team-assignment`, bắt đầu từ `8ce9e07` (biên bản �
 | Zoom 200%, trình đọc màn hình, điện thoại thật | | | chưa thử | NOT_RUN |
 
 Điều kiện sang đợt 03: đạt về kỹ thuật.
+
+### V12.1 đợt 02, bổ sung sau soát lại (từ `644f0d6`, 274/274 test)
+
+Lần chốt trước bỏ sót ba yêu cầu: sai thì có đề khác, hình đọc được bằng trình đọc màn hình và ma trận từng điều khiển. Đã bổ sung.
+
+| Yêu cầu | Input | Kỳ vọng độc lập | Thực tế | Kết quả |
+|---|---|---|---|---|
+| Sai thì có đề khác, giữ lời giải tới khi chọn tiếp | 10 bài: chọn sai → “Làm đề khác” → chọn đúng | đề mới khác dữ kiện, một đáp án đúng, focus vào đề | 10/10 | PASS |
+| Ma trận điều khiển CH00 | mọi giá trị, mọi tổ hợp điều khiển | công thức tính riêng trong test | `docs/evidence/v12.1-02-controls.csv` (273 dòng) | PASS |
+| Đổi A→B→A | mỗi điều khiển trên trình duyệt | hình đổi rồi về đúng như cũ | 10/10 | PASS |
+| Khung 683×384 (tương đương zoom 200% của 1366×768) và 360×800 | 10 bài | không tràn ngang, nút ≥ 44px | 10/10 | PASS |
+| Nhãn đọc màn hình nói vùng đang tô | 0.2, 0.7, 0.10 | nhãn đổi theo điều khiển | đã bổ sung, kiểm bằng test/DOM; chưa nghe bằng trình đọc thật | PARTIAL |
+
+Ma trận `lw_lesson_matrix.json` dành cho 42 bài nên CH00 ghi ở tệp CSV riêng. Vẫn NOT_RUN: thời lượng 3–5 phút với người thật, zoom thật của trình duyệt, trình đọc màn hình thật, điện thoại thật.

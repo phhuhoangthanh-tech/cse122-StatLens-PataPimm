@@ -42,7 +42,7 @@ export const FOUNDATION = [
     start: { k: 1, even: '1' },
     draw: ({ k, even }) => {
       const parts = even === '1' ? [1, 1, 1, 1] : [4, 2, 1, 1];
-      return `<div class="fd-bar" role="img" aria-label="Bánh cắt thành 4 phần, lấy ${k} phần">${parts.map((w, i) => `<span class="${i < k ? 'a' : ''}" style="flex:${w}">${i + 1}</span>`).join('')}</div>`
+      return `<div class="fd-bar" role="img" aria-label="Bánh cắt thành 4 phần ${even === '1' ? 'bằng nhau' : 'không bằng nhau'}, lấy ${k} phần">${parts.map((w, i) => `<span class="${i < k ? 'a' : ''}" style="flex:${w}">${i + 1}</span>`).join('')}</div>`
         + say(even === '1' ? `Lấy <strong>${k}</strong> phần trong 4 phần bằng nhau: đó là <strong>${k}/4</strong> cái bánh.` : `Có 4 miếng nhưng không bằng nhau, nên “${k} miếng” <strong>không</strong> phải là ${k}/4 cái bánh.`);
     },
     check: q('Một thanh sô-cô-la có 8 ô bằng nhau. Cách lấy nào đúng bằng ¼ thanh?',
@@ -105,7 +105,7 @@ export const FOUNDATION = [
     controls: [{ key: 's', label: 'Chọn cột điểm', options: [['0', 'Điểm 5'], ['1', 'Điểm 6'], ['2', 'Điểm 7'], ['3', 'Điểm 8']] }], start: { s: '2' },
     draw: ({ s }) => {
       const data = [[5, 4], [6, 8], [7, 12], [8, 6]];
-      return `<div class="fd-chart" role="img" aria-label="Biểu đồ số sinh viên theo điểm: ${data.map(([d, n]) => `điểm ${d} có ${n} bạn`).join(', ')}">${data.map(([d, n], i) => `<div><b>${n}</b><span class="${i === Number(s) ? 'a' : ''}" style="height:${n * 8}px"></span><small>${d} điểm</small></div>`).join('')}</div>`
+      return `<div class="fd-chart" role="img" aria-label="Biểu đồ số sinh viên theo điểm: ${data.map(([d, n]) => `điểm ${d} có ${n} bạn`).join(', ')}. Đang tô cột điểm ${data[s][0]}: ${data[s][1]} bạn">${data.map(([d, n], i) => `<div><b>${n}</b><span class="${i === Number(s) ? 'a' : ''}" style="height:${n * 8}px"></span><small>${d} điểm</small></div>`).join('')}</div>`
         + say('Trục ngang: điểm thi. Chiều cao: <strong>số sinh viên</strong> (người).', `Có <strong>${data[s][1]} bạn</strong> được ${data[s][0]} điểm.`);
     },
     check: q('Cùng biểu đồ (điểm 5: 4 bạn, 6: 8 bạn, 7: 12 bạn, 8: 6 bạn). Bao nhiêu bạn được từ 7 điểm trở lên?',
@@ -158,7 +158,7 @@ export const FOUNDATION = [
         given: ['xác suất A khi biết B', 'chỉ nhìn 4 lá có đính kèm, trong đó 3 lá là rác: 3/4', (i) => spam(i) && file(i)],
         sum: ['tổng', 'cộng 1 cho mỗi lá rác đang tô: Σ = 1 + 1 + 1 + 1 = 4', spam]
       }[sym];
-      return `<div class="fd-grid" style="--fd-cols:5" role="img" aria-label="10 lá thư">${range(10).map((i) => `<i class="${info[2](i) ? 'a' : ''} ${sym === 'given' && !file(i) ? 'off' : ''}">${spam(i) ? '✕' : ''}${file(i) ? '<br>kèm' : ''}</i>`).join('')}</div>`
+      return `<div class="fd-grid" style="--fd-cols:5" role="img" aria-label="10 lá thư, đang tô ${range(10).filter(info[2]).length} lá${sym === 'given' ? ', chỉ xét 4 lá có đính kèm' : ''}">${range(10).map((i) => `<i class="${info[2](i) ? 'a' : ''} ${sym === 'given' && !file(i) ? 'off' : ''}">${spam(i) ? '✕' : ''}${file(i) ? '<br>kèm' : ''}</i>`).join('')}</div>`
         + say(`Đọc là: <strong>“${info[0]}”</strong>.`, `Nghĩa: ${info[1]}. (✕ = thư rác, “kèm” = có đính kèm.)`);
     },
     check: q('“P(đỗ ∣ đi học đủ)” đọc và hiểu thế nào?',
@@ -167,6 +167,51 @@ export const FOUNDATION = [
       ['Tỷ lệ bạn vừa đỗ vừa đi học đủ trên cả lớp', false, 'Đó là giao, mẫu số là cả lớp.'])
   }
 ];
+
+/* Đề khác sau khi chọn sai: cùng kỹ năng, dữ kiện mới. */
+const AGAIN = {
+  '0.1': q('Dự báo ghi 90% khả năng mưa. Câu nào đúng?',
+    ['Chắc chắn hôm nay mưa', false, '90% cao nhưng không phải 100%: trong 10 ngày như vậy vẫn có khoảng 1 ngày khô.'],
+    ['Ai cũng bắt buộc mang áo mưa', false, 'Con số cho biết khả năng, còn chọn gì vẫn tùy thiệt hại của từng người.'],
+    ['Trong nhiều ngày giống vậy, khoảng 9 trên 10 ngày có mưa', true, 'Đúng. Con số nói về nhiều ngày giống nhau.']),
+  '0.2': q('Tờ giấy gấp thành 6 ô bằng nhau, tô 1 ô. Phần đã tô là bao nhiêu?',
+    ['1/6', true, 'Đúng: 1 ô trên tổng 6 ô bằng nhau.'],
+    ['1/5', false, '5 là số ô còn trắng. Mẫu số là tổng số ô: 6.'],
+    ['6/1', false, 'Bạn đảo hai số. Số ô đã tô nằm trên.']),
+  '0.3': q('Một phần tư số bạn trong nhóm đi xe đạp. Viết thành phần trăm?',
+    ['4%', false, '4 là số phần, chưa phải số trên một trăm.'],
+    ['25%', true, 'Đúng: 1/4 = 25/100 = 25%.'],
+    ['14%', false, 'Không ghép hai chữ số 1 và 4. Lấy 100 chia 4.']),
+  '0.4': q('Kho có 50 áo, đã bán 20 áo. Tỷ lệ áo chưa bán trong kho?',
+    ['20/50 = 40%', false, 'Đó là tỷ lệ đã bán. Áo chưa bán là 50 − 20 = 30.'],
+    ['30/20 = 150%', false, 'Mẫu số phải là cả kho (50).'],
+    ['30/50 = 60%', true, 'Đúng: 30 áo chưa bán trên tổng 50 áo.']),
+  '0.5': q('Cùng bảng trên (cơm: 20 sáng, 60 trưa; phở: 30 sáng, 10 trưa). Phở bán cả ngày bao nhiêu suất?',
+    ['40', true, 'Đúng: tổng hàng Phở = 30 + 10.'],
+    ['30', false, '30 chỉ là một ô (phở buổi sáng).'],
+    ['50', false, '50 là tổng cột Sáng, gồm cả cơm.']),
+  '0.6': q('25 bạn: 14 thích bóng đá, 10 thích cầu lông, 6 thích cả hai. Bao nhiêu bạn không thích môn nào?',
+    ['1', false, '14 + 10 đếm 6 bạn thích cả hai tới hai lần.'],
+    ['7', true, 'Đúng: ít nhất một môn là 14 + 10 − 6 = 18, còn 25 − 18 = 7.'],
+    ['18', false, '18 là số thích ít nhất một môn; câu hỏi là phần bù.']),
+  '0.7': q('Cùng biểu đồ (điểm 5: 4 bạn, 6: 8 bạn, 7: 12 bạn, 8: 6 bạn). Bao nhiêu bạn được dưới 7 điểm?',
+    ['12', true, 'Đúng: 4 + 8 = 12 bạn.'],
+    ['8', false, '8 chỉ là cột 6 điểm.'],
+    ['24', false, '24 gồm cả cột 7; “dưới 7” không gồm 7.']),
+  '0.8': q('60% được 9 điểm, 40% được 4 điểm. Điểm trung bình?',
+    ['6,5', false, '(9 + 4)/2 coi hai nhóm đông bằng nhau.'],
+    ['6', false, 'Bạn gán ngược tỷ lệ: 60% thuộc nhóm 9 điểm.'],
+    ['7', true, 'Đúng: 0,6 × 9 + 0,4 × 4 = 7.']),
+  '0.9': q('Tung đồng xu 10 lần được 7 ngửa. Kết luận nào hợp lý?',
+    ['Đồng xu chắc chắn bị lệch', false, 'Chỉ 10 lần thì 7 ngửa vẫn thường gặp với xu cân đối.'],
+    ['Chưa đủ để nói xu lệch, vì ít lần thử dao động mạnh', true, 'Đúng: cần nhiều lần thử hơn.'],
+    ['10 lần sau sẽ ra 3 ngửa để bù', false, 'Đồng xu không nhớ các lần trước.']),
+  '0.10': q('“P(đi trễ ∣ trời mưa)” hiểu thế nào?',
+    ['Trong những ngày đi trễ, tỷ lệ trời mưa', false, 'Đó là chiều ngược lại.'],
+    ['Tỷ lệ ngày vừa mưa vừa trễ trong mọi ngày', false, 'Đó là giao, mẫu số là mọi ngày.'],
+    ['Trong những ngày mưa, tỷ lệ đi trễ', true, 'Đúng: sau dấu ∣ là nhóm đang xét.'])
+};
+FOUNDATION.forEach((f) => { f.again = AGAIN[f.id]; });
 
 export const FOUNDATION_BY_ID = Object.fromEntries(FOUNDATION.map((f) => [f.id, f]));
 
@@ -185,13 +230,18 @@ export function mountFoundation(host, lesson, { onAnswer = () => {}, footer = ''
       <div class="flex wrap gap-2">${lesson.controls.map((c) => controlHtml(c, state[c.key])).join('')}</div>
       <div data-fd-draw aria-live="polite"></div>
       <h3 class="mt-3">Bạn tự làm</h3>
-      <p><strong>${lesson.check.ask}</strong></p>
-      <div class="choices">${lesson.check.options.map((o, i) => `<button type="button" class="choice" data-pick="${i}">${o.text}</button>`).join('')}
-        <button type="button" class="choice" data-pick="unsure">Tôi chưa biết</button></div>
+      <div data-fd-q></div>
       <div class="exercise-fb" data-fd-fb aria-live="polite"></div>
+      <button type="button" class="btn btn-secondary" data-again hidden>Làm đề khác</button>
       ${footer}
     </section>`;
   const draw = () => { host.querySelector('[data-fd-draw]').innerHTML = lesson.draw(state); };
+  let check = lesson.check;
+  const ask = () => {
+    host.querySelector('[data-fd-q]').innerHTML = `<p tabindex="-1"><strong>${check.ask}</strong></p>
+      <div class="choices">${check.options.map((o, i) => `<button type="button" class="choice" data-pick="${i}">${o.text}</button>`).join('')}
+        <button type="button" class="choice" data-pick="unsure">Tôi chưa biết</button></div>`;
+  };
   const onInput = (e) => {
     const key = e.target.dataset?.fd;
     if (!key) return;
@@ -202,21 +252,32 @@ export function mountFoundation(host, lesson, { onAnswer = () => {}, footer = ''
   };
   host.querySelector('.fd').addEventListener('input', onInput);
   host.querySelector('.fd').addEventListener('click', (e) => {
+    const fb = host.querySelector('[data-fd-fb]');
+    const next = host.querySelector('[data-again]');
+    if (e.target.closest('[data-again]')) {
+      check = check === lesson.check ? lesson.again : lesson.check;
+      ask();
+      fb.innerHTML = '';
+      next.hidden = true;
+      host.querySelector('[data-fd-q] p').focus();
+      return;
+    }
     const btn = e.target.closest('[data-pick]');
     if (!btn) return;
-    const fb = host.querySelector('[data-fd-fb]');
     host.querySelectorAll('[data-pick]').forEach((b) => b.classList.remove('is-right', 'is-wrong'));
     if (btn.dataset.pick === 'unsure') {
       helped = true;
       fb.innerHTML = `<p>Không sao, chưa biết thì chưa bị tính sai. Kéo thử điều khiển phía trên và đọc dòng chữ dưới hình: “${lesson.goal}” Rồi chọn lại.</p>`;
       return;
     }
-    const option = lesson.check.options[Number(btn.dataset.pick)];
+    const option = check.options[Number(btn.dataset.pick)];
     btn.classList.add(option.ok ? 'is-right' : 'is-wrong');
     fb.innerHTML = `<p><strong class="${option.ok ? 'ok' : 'bad'}">${option.ok ? 'Đúng.' : 'Chưa đúng.'}</strong> ${option.ok ? option.why.replace(/^Đúng[:.]\s*(.)/, (_, c) => c.toUpperCase()) : option.why}</p>`;
     if (onAnswer(option.ok, helped) === false) fb.insertAdjacentHTML('beforeend', '<p class="bad">Trình duyệt chưa lưu được kết quả này. Bạn vẫn học tiếp được.</p>');
     if (!option.ok) helped = true;
+    next.hidden = option.ok;
   });
+  ask();
   draw();
 }
 
