@@ -1,5 +1,6 @@
 /** Sinh đề từ mẫu và chọn đề kế tiếp. Xác định được: cùng trạng thái luôn ra cùng một đề. */
 import { createSeededRng } from '../lens-math.js';
+import { magnitudeOf } from './link.js';
 
 export const hashText = (text) => [...String(text)].reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0, 2166136261);
 
@@ -52,6 +53,7 @@ export const isApt = (task, ctx) => isFresh(task, ctx) && (ctx.repair || task.te
 /** Ưu tiên: chạm đúng lỗi gốc → bối cảnh chưa thấy → gần cấp độ đang làm → mẫu ít dùng → thứ tự soạn. */
 export const rankTask = (task, ctx) => [
   touch(task, ctx),
+  ctx.below ? Number(!(task.template.id === ctx.below.id && magnitudeOf(task) < ctx.below.size)) : 0,
   ctx.repair ? Number(task.template.context !== ctx.contexts.at(-1)) : ctx.contexts.filter((c) => c === task.template.context).length,
   task.template.level === ctx.level ? 0 : 1,
   ctx.uses[task.template.id] || 0,

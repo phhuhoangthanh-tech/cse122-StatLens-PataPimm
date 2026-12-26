@@ -1122,6 +1122,8 @@ export function recordLensAttempt({
   reasoning = null,
   /** Mã lỗi của Adaptive Solve; trống khi chưa đủ căn cứ. */
   errorCode = '',
+  /** Lượt làm ở mốc nhớ lại, tách khỏi tự giải, gợi ý và chuyển giao. */
+  recall = false,
   /** Đúng nhưng chưa tạm đạt: ghi lượt làm, chưa đưa vào lịch nhớ lại. */
   holdSchedule = false,
   /** Trạng thái Adaptive Solve của bài, ghi cùng một lần với lượt làm để không lệch nhau. */
@@ -1172,6 +1174,7 @@ export function recordLensAttempt({
     exposureBeforeSubmit,
     wasIndependent: independent,
     isTransfer: Boolean(isTransfer),
+    ...(recall ? { delayedRecall: true } : {}),
     ...(rubric ? { rubric } : {}),
     ...(errorCode ? { errorCode: String(errorCode) } : {}),
     // Lời giải thích tự do chưa được ai chấm: lưu riêng, không tham gia tính độc lập hay mastery.

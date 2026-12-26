@@ -654,3 +654,31 @@ Nhánh `feature/sv1-team-assignment`, bắt đầu từ `f600e57`; SHA sau đợ
 | Hỏi AI dịch vụ thật có nhận trạng thái | thuộc đợt 07 | NOT_RUN |
 
 Còn mở: B02 (thanh công cụ bị cắt ở 360px) thuộc đợt 05. Theo yêu cầu file 03, kiểm lại ba bài sau khi đổi lõi ở đợt 04.
+
+## V12.1 đợt 04: Adaptive Solve, Error DNA, nhớ lại và máy tính
+
+Nhánh `feature/sv1-team-assignment`, bắt đầu từ `275c0cb`; SHA sau đợt xem `git log`. Lệnh: `node --test tests/`. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ mới.
+
+**Sửa:** sai lần đầu lấy bộ số nhỏ hơn của cùng mẫu; nút “Vì sao gợi ý” nêu câu trả lời gần nhất và đường về (bài nền CH00, bước E, bước N); câu phân biệt chương 1 hỏi “đang xét ai”; 1.1 và 1.6 sai lặp được đếm lại trên nhóm nhỏ; lượt ôn ghi `delayedRecall`; mốc ôn cấu hình được, bỏ trùng.
+
+**Bàn giao cho đợt nội dung**
+- `linkOf(lesson, engine.view(slot))` trong `js/modules/adaptive/link.js`: 13 trường lessonId, skillId, contextId, prerequisites, introducedSymbols, visualId, taskId, seed, attemptId, stepId, supportLevel, errorEvidence, nextAction.
+- `createAdaptive({ ..., recallDays })`; mặc định 1, 3, 7, 14, 30.
+- Test chuẩn: `tests/v12-adaptive.test.mjs`, dùng `tests/adaptive-kit.mjs`.
+
+| Yêu cầu | Bằng chứng | Kết quả |
+|---|---|---|
+| Liên kết 13 trường | test trên 3 bài mẫu; mới là API, giao diện chưa dùng | PARTIAL |
+| Không hỏi nội dung đang ẩn | quét đề 42 bài theo cụm từ; chưa kiểm ký hiệu chưa giới thiệu | PARTIAL |
+| Không chẩn đoán từ một số, có câu phân biệt | test và trình duyệt | PASS |
+| Sai 5 lần liên tiếp, đề mới, không lặp | test và trình duyệt 3 bài mẫu | PASS |
+| Thang 1 giảm số | test | PASS |
+| Thang 2 chọn nhóm, 3 tô trực tiếp, 4 tách đếm và chia | đang là đối chiếu hình, chia nhỏ, về N; chưa đúng từng nấc đặc tả | PARTIAL |
+| Đúng có hỗ trợ thì rút gợi ý; hai lượt độc lập khác bối cảnh và S3 | test sẵn có | PASS |
+| Ôn trễ trước, đúng, sau mốc | đồng hồ giả | PASS (không phải bằng chứng nhớ thật) |
+| Tải lại giữ đề, nháp máy tính, lịch sử | trình duyệt | PASS |
+| Máy tính: panel và trang riêng, bảng MC, bộ nhớ, lỗi, Esc trả focus | test và trình duyệt | PASS |
+| 360×800, 683×384 của máy tính | không tràn, phím ≥ 44px | PASS |
+| Trình đọc màn hình, điện thoại, zoom thật, người học thật, Hỏi AI dịch vụ thật | chưa làm | NOT_RUN |
+
+Chưa kết luận chất lượng 39 bài còn lại. Theo đợt 03, ba bài mẫu đã chạy lại toàn bộ test sau khi đổi lõi.

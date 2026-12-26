@@ -6,6 +6,7 @@ import { createGrader, withinTolerance } from './grade.js';
 import { createDiagnoser, probesFor, COMMON_ERRORS } from './diagnose.js';
 import { makeSelector, isFresh, isApt, rankTask, candidatesOf, materialize, hashText } from './select.js';
 import { createScheduler } from './schedule.js';
+import { magnitudeOf } from './link.js';
 import { DIMENSIONS } from '../curriculum/s-rubric.js';
 
 /** Sai lần thứ mấy thì đổi cách hỗ trợ. Lỗi tính được nương hơn vì chưa chắc là hổng khái niệm. */
@@ -25,7 +26,7 @@ const list = (x) => (Array.isArray(x) ? x : []);
 export const normalizeState = (raw) => {
   const s = isObject(raw) ? raw : {};
   return {
-    v: 1, seq: Number(s.seq) || 0,
+    v: 1, seq: Number(s.seq) || 0, below: isObject(s.below) ? s.below : null,
     slots: isObject(s.slots) ? s.slots : {}, streaks: isObject(s.streaks) ? s.streaks : {}, uses: isObject(s.uses) ? s.uses : {},
     seen: list(s.seen), contexts: list(s.contexts), run: list(s.run), log: list(s.log),
     support: FADE[s.support] ? s.support : 'solo', focus: s.focus || '', needN: s.needN || '', repair: s.repair === true,
@@ -34,14 +35,14 @@ export const normalizeState = (raw) => {
 };
 
 export function createAdaptive({
-  lesson, catalog, errors = {}, ladders = LADDERS, compare = withinTolerance, clock = () => new Date(),
+  lesson, catalog, errors = {}, ladders = LADDERS, compare = withinTolerance, clock = () => new Date(), recallDays,
   load, onChange, onAttempt = () => {}, isSeen = () => false
 }) {
   const grade = createGrader(compare);
   const diagnose = createDiagnoser(compare);
   const pickApt = makeSelector(isApt, rankTask);
   const pickAny = makeSelector(isFresh, rankTask);
-  const schedule = createScheduler(clock);
+  const schedule = createScheduler(clock, recallDays);
   const errorInfo = (code) => errors[code] || COMMON_ERRORS[code] || COMMON_ERRORS.unsure;
   const byId = Object.fromEntries(catalog.map((t) => [t.id, t]));
   const read = () => normalizeState(load());
@@ -53,7 +54,7 @@ export function createAdaptive({
   /* ---------- Chọn đề ---------- */
   const pick = (state, slot, support, focus) => {
     const held = Object.values(state.slots).flatMap((s) => [s.cur, s.next]).filter(Boolean).map((r) => r.fp);
-    const ctx = { level: slot, focus, root: errorInfo(focus).root, seen: [...state.seen, ...held], contexts: state.contexts, uses: state.uses, repair: state.repair, catalog, isSeen };
+    const ctx = { level: slot, focus, root: errorInfo(focus).root, seen: [...state.seen, ...held], contexts: state.contexts, uses: state.uses, repair: state.repair, below: state.below, catalog, isSeen };
     const near = NEAR[slot] || NEAR.any;
     const wide = support !== 'solo' || slot === 'review';
     const first = [...(support === 'base' ? [['F']] : []), wide ? near : near.slice(0, 1), near];
@@ -98,7 +99,8 @@ export function createAdaptive({
   /** K/C/T của lượt: câu đúng cho true, loại lỗi vừa mắc cho false, loại chưa hỏi để null. */
   const rubricFor = (task, cur, failed) => Object.fromEntries(['K', 'C', 'T'].map((dim) => [dim,
     dim === failed ? false : cur.answers.some((a) => a.ok && task.steps.find((s) => s.id === a.stepId)?.dim === dim) || null]));
-  const attemptOf = (state, task, cur, { ok, code = '', dim = '', detail = '', enroll }) => ({
+  const attemptOf = (state, task, cur, { ok, code = '', dim = '', detail = '', enroll, recall = false }) => ({
+    recall,
     attemptId: cur.id, lessonId: lesson.id, chapterId: lesson.chapterId, objectiveId: lesson.objectiveId,
     questionId: task.template.questionId || `ad-${task.template.id}`, variantId: task.template.variantId || task.fp,
     isCorrect: ok, hintCount: cur.hints, assistanceFlags: helpFlags(task, cur), isTransfer: Boolean(task.template.transfer),
@@ -118,16 +120,18 @@ export function createAdaptive({
       : alone && slot === 'review' && was === 'provisional' ? { ...state.mastery, due: state.mastery.due.filter((d) => d > schedule.today()) } : state.mastery;
     const streaks = alone ? Object.fromEntries(Object.entries(state.streaks).filter(([code]) => !task.template.skills.includes(code))) : state.streaks;
     const next = {
-      ...state, run, mastery, streaks, support: alone ? 'solo' : FADE[cur.support], needN: alone ? '' : state.needN,
+      ...state, below: null, run, mastery, streaks, support: alone ? 'solo' : FADE[cur.support], needN: alone ? '' : state.needN,
       focus: alone && !streaks[state.focus] ? '' : state.focus, repair: !alone && Boolean(state.repair)
     };
-    return { state: next, attempt: attemptOf(state, task, cur, { ok: true, enroll: mastery.state === 'provisional' }) };
+    return { state: next, attempt: attemptOf(state, task, cur, { ok: true, enroll: mastery.state === 'provisional', recall: slot === 'review' }) };
   };
 
-  const blame = (state, code) => {
+  const blame = (state, code, task) => {
     const streaks = { ...state.streaks, [code]: (state.streaks[code] || 0) + 1 };
     const stage = stageOf(streaks[code], { ...DEFAULT_LADDER, ...ladders[code] });
-    return { ...state, streaks, focus: code === 'unsure' ? state.focus : code, support: STAGE[stage].support, needN: STAGE[stage].needN ? code : '', stage, repair: true };
+    // Lỗi này mới vấp lần đầu: đề kế tiếp của cùng mẫu lấy bộ số nhỏ hơn.
+    const below = stage === 'peer' && task ? { id: task.template.id, size: magnitudeOf(task) } : null;
+    return { ...state, below, streaks, focus: code === 'unsure' ? state.focus : code, support: STAGE[stage].support, needN: STAGE[stage].needN ? code : '', stage, repair: true };
   };
 
   /** Mọi thao tác đọc lại dữ liệu mới nhất trước, nên nhấn đúp hoặc hai thẻ không ghi trùng. */
@@ -177,10 +181,10 @@ export function createAdaptive({
         const found = diagnose(step, graded);
         const dim = found.certain ? errorInfo(found.code).dim || step.dim : step.dim;
         const now = { ...cur, status: 'wrong', answers: [...cur.answers, { stepId, raw: String(raw), ok: false, shown: graded.shown, code: found.code, certain: found.certain, evidence: found.evidence, why: found.why }] };
-        const failed = blame({ ...state, run: [], mastery: state.mastery.state === 'provisional' ? { ...state.mastery, state: 'reopened' } : state.mastery }, found.code);
-        const noted = logged(setSlot(failed, slot, { cur: { ...now, stage: failed.stage } }), slot, task, cur, step, { answer: String(raw), ok: false, errorCode: found.code, certain: found.certain, evidence: found.evidence });
+        const failed = blame({ ...state, run: [], mastery: state.mastery.state === 'provisional' ? { ...state.mastery, state: 'reopened' } : state.mastery }, found.code, task);
+        const noted = logged(setSlot(failed, slot, { cur: { ...now, stage: failed.stage } }), slot, task, cur, step, { answer: String(raw), shown: graded.shown, ok: false, errorCode: found.code, certain: found.certain, evidence: found.evidence });
         // Sai ở quyết định nhỏ của bài chia bước: chỉ đổi cách luyện, không ghi thêm một lỗi vào Error DNA.
-        const attempt = task.small ? null : attemptOf(noted, task, now, { ok: false, code: found.certain ? found.code : '', dim, detail: `${step.ask} Trả lời: ${graded.shown}. ${found.certain ? errorInfo(found.code).label : 'Chưa xác định nguyên nhân'}.` });
+        const attempt = task.small ? null : attemptOf(noted, task, now, { recall: slot === 'review', ok: false, code: found.certain ? found.code : '', dim, detail: `${step.ask} Trả lời: ${graded.shown}. ${found.certain ? errorInfo(found.code).label : 'Chưa xác định nguyên nhân'}.` });
         return { ok: false, ...commit(prepare(noted, slot), attempt) };
       });
     },
@@ -190,8 +194,8 @@ export function createAdaptive({
         const last = { ...cur.answers.at(-1), code, probed: true, evidence: code === 'unsure' ? 'none' : 'self-report' };
         const { unsure = 1, ...others } = state.streaks;
         const base = { ...state, streaks: unsure > 1 ? { ...others, unsure: unsure - 1 } : others };
-        const named = code === 'unsure' ? state : blame(base, code);
-        const noted = logged(setSlot(named, slot, { cur: { ...cur, answers: [...cur.answers.slice(0, -1), last], stage: named.stage || cur.stage } }), slot, task, cur, task.steps[cur.step], { answer: last.raw, ok: false, errorCode: code, certain: false, evidence: last.evidence });
+        const named = code === 'unsure' ? state : blame(base, code, task);
+        const noted = logged(setSlot(named, slot, { cur: { ...cur, answers: [...cur.answers.slice(0, -1), last], stage: named.stage || cur.stage } }), slot, task, cur, task.steps[cur.step], { answer: last.raw, shown: last.shown, ok: false, errorCode: code, certain: false, evidence: last.evidence });
         return commit(prepare(noted, slot));
       });
     },
