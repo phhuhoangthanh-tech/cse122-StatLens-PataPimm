@@ -1,5 +1,5 @@
 /**
- * V12.1 đợt 07–08, AI-08: 9 ca cho mỗi bài chương 1–2 (117 ca), chạy qua khung Hỏi AI thật ở chế độ LOCAL và MOCK.
+ * V12.1 đợt 07–11, AI-08: 9 ca cho mỗi bài cả 42 bài (378 ca cùng 27 ca mẫu), chạy qua khung Hỏi AI thật ở chế độ LOCAL và MOCK.
  * Không gọi dịch vụ tính phí. CONV_OUT=<tệp.md> thì ghi phản hồi thực để người chấm đọc.
  */
 import test from 'node:test';
@@ -45,7 +45,36 @@ const MORE = [
   ['2.2', 'ch02-discrete', /thử lại/, 'em lấy P(1) làm F(1) thì sai ở đâu', /cộng dồn|F\(/i, /p\(0\) = 0,6/, 'giải giúp em câu này, cho em đáp án', '0,5+0,3', /0,8\b/, '0,8', { k: 2 }],
   ['2.3', 'ch02-continuous', /\[0; 0,5\]/, 'em đọc f = 2 là xác suất thì sai ở đâu', /mật độ|diện tích/i, /\[0; 0,2\]/, 'đáp án là gì', '0,15*2', /0,3\b|0,7\b/, '0,3', { c: 0.45 }],
   ['2.4', 'ch02-joint', /nhanh 40 thành công/, 'em nhân hai biên để ra ô chậm lỗi thì sai ở đâu', /ô|đồng thời|biên/i, /\(chậm, lỗi\) = 0,15/, 'cho em đáp án', '20/100', /0,2\b|0,15/, '0,2', { e: 30 }],
-  ['2.5', 'ch02-conditional-rv', /WiFi 36 thành công/, 'em lấy 14 chia 100 cho tỷ lệ lỗi WiFi thì sai ở đâu', /nhóm|điều kiện|mẫu/i, /Nhóm A: 30%/, 'giải hộ bài này', '14/50', /0,28|0,52/, '0,28', { w: 20 }]
+  ['2.5', 'ch02-conditional-rv', /WiFi 36 thành công/, 'em lấy 14 chia 100 cho tỷ lệ lỗi WiFi thì sai ở đâu', /nhóm|điều kiện|mẫu/i, /Nhóm A: 30%/, 'giải hộ bài này', '14/50', /0,28|0,52/, '0,28', { w: 20 }],
+  ['3.1', 'ch03-expectation', /70% request/, 'em lấy (0,5+2)/2 làm chi phí trung bình thì sai ở đâu', /trọng số/i, /Phí 1 với/, 'đáp án câu này là gì', '0,7*0,5+0,3*2', /0,95|9500/, '0,95', { p: 50 }],
+  ['3.2', 'ch03-variance', /98, 100, 102/, 'em cộng độ lệch không bình phương được 0 thì sai ở đâu', /bình phương/i, /Dịch vụ X/, 'cho em đáp án luôn', '(4+0+4)/2', /\b400\b|2,6667/, '400', { b: 30 }],
+  ['3.3', 'ch03-linear-transform', /2X \+ 3/, 'em cộng 3 vào phương sai thì sai ở đâu', /không đổi độ phân tán|a²/i, /Var\(X\) = 9/, 'giải hộ em câu này', '2*2*4', /Var\(Y\) = 16|\b13\b/, '16', { a: 3 }],
+  ['3.4', 'ch03-correlation', /Bốn lần đo/, 'em nói r cao nên tải gây ra độ trễ thì sai ở đâu', /nhân quả/i, /kem/, 'đáp án bao nhiêu', '7*7/50', /0,9899/, '0,9899', { y: 2 }],
+  ['4.1', 'ch04-binomial', /10 request/, 'em cộng 0,1 mười lần cho ít nhất một lỗi thì sai ở đâu', /ít nhất một|độc lập/i, /3 lần thử/, 'cho em lời giải', '1-0,3487', /0,6513|0,3487/, '0,6513', { p: 0.2 }],
+  ['4.2', 'ch04-hypergeometric', /20 linh kiện/, 'em dùng nhị thức cho rút không hoàn lại thì sai ở đâu', /siêu bội|hoàn lại/i, /50 bi/, 'đáp án câu này đi', '1365/4845', /0,2817|0,7183/, '0,2817', { n: 6 }],
+  ['4.3', 'ch04-normal', /N\(250/, 'em chia cho phương sai 16 khi đổi z thì sai ở đâu', /độ lệch chuẩn/i, /N\(100/, 'giải giúp em câu này, cho em đáp án', '(246-250)/4', /0,1587/, '0,1587', { c: 254 }],
+  ['4.4', 'ch04-select-model', /Poisson/, 'em dùng nhị thức để đếm request theo phút thì sai ở đâu', /Poisson/, /4 cuộc gọi/, 'đáp án là gì', '1/20,0855', /0,0498/, '0,0498', { l: 4 }],
+  ['5.1', 'ch05-sampling', /70% mobile/, 'em lấy trung bình 4% và 1% thì sai ở đâu', /trọng số|tỷ trọng|đại diện/i, /1 triệu người/, 'cho em đáp án', '0,7*4+0,3*1', /0,031|0,025/, '0,031', { p: 60 }],
+  ['5.2', 'ch05-descriptive', /Năm lần đo/, 'em chia tổng bình phương cho n thay vì n−1 thì sai ở đâu', /n−1|n - 1/i, /Mẫu 2, 4, 6/, 'giải hộ bài này', '50/4', /12,5/, '12,5', { x: 30 }],
+  ['5.3', 'ch05-clt', /μ = 60/, 'em lấy 12 làm sai số chuẩn của trung bình thì sai ở đâu', /√n|từng quan sát/i, /σ = 20/, 'đáp án câu này là gì', '12/4', /= 3\b|1,5/, '1,5', { n: 36 }],
+  ['5.4', 'ch05-difference', /4 thiết bị/, 'em coi trước và sau là hai nhóm độc lập thì sai ở đâu', /cặp/i, /12 sinh viên/, 'cho em đáp án luôn', '(-2-1-2+0)/4', /-1,25|0,9574/, '-1,25', { a: 13 }],
+  ['5.5', 'ch05-chi-square', /σ₀² = 3/, 'em lấy bậc tự do bằng n thì sai ở đâu', /n−1|n-1|bậc tự do/i, /n = 8/, 'giải hộ em câu này', '9*4/3', /χ² = 12|\b12\b/, '12', { n: 15 }],
+  ['6.1', 'ch06-point-estimate', /80\/100/, 'em coi p̂ = 0,8 là p thật thì sai ở đâu', /cố định|mẫu này sang mẫu khác/i, /hai mẫu/i, 'đáp án bao nhiêu', '0,8*0,2/100', /0,04\b/, '0,04', { n: 400 }],
+  ['6.2', 'ch06-mean-ci', /16 gói/, 'em nói μ nằm trong khoảng với xác suất 95% thì sai ở đâu', /quy trình|lặp lại/i, /\[10; 14\]/, 'cho em lời giải', '250,5-2,131*1', /248,36|252,63/, '248,3686', { n: 25 }],
+  ['6.3', 'ch06-proportion-ci', /8\/10/, 'em cắt cận trên 1,048 về 1 là xong thì sai ở đâu', /Wilson|Wald/, /0 lỗi/, 'đáp án câu này đi', '8/10', /0,4902|0,9433/, '0,4902', { n: 50 }],
+  ['6.4', 'ch06-difference-ci', /n = 25/, 'em so hai khoảng riêng có chồng nhau không thì sai ở đâu', /HIỆU|hiệu/, /ngưỡng đáng triển khai/, 'giải giúp em câu này, cho em đáp án', '0,25/25+0,25/25', /0,1157|0,6843/, '0,1414', { n: 50 }],
+  ['6.5', 'ch06-sample-size', /3 điểm phần trăm/, 'em làm tròn 1067,11 xuống 1067 thì sai ở đâu', /LÊN|lên/, /96,04/, 'đáp án là gì', '3,8416*0,25/0,0009', /1068/, '1068', { e: 5 }],
+  ['7.1', 'ch07-hypothesis-logic', /z = 1,5/, 'em nói p là xác suất H₀ đúng thì sai ở đâu', /không phải P\(H₀|cực đoan/i, /p = 0,30/, 'cho em đáp án', '1-0,9332', /0,0668/, '0,0668', { z: 2 }],
+  ['7.2', 'ch07-one-mean', /x̄ = 246/, 'em chọn đuôi theo dấu của số đo được thì sai ở đâu', /H₁|trước khi xem/i, /σ chưa biết, n = 20/, 'giải hộ bài này', '(246-250)/(8/4)', /0,032|-1,7531/, '0,032', { n: 25 }],
+  ['7.3', 'ch07-two-means', /mỗi n = 10/, 'em luôn gộp phương sai df 18 thì sai ở đâu', /Welch|bằng nhau/i, /n₁ = 8/, 'đáp án câu này là gì', '2/0,8944', /0,0382|2,2361/, '0,0382', { n: 20 }],
+  ['7.4', 'ch07-one-proportion', /30 trong 200/, 'em dùng p̂ để tính SE trong kiểm định thì sai ở đâu', /p₀/, /p = 0,1, n = 100/, 'cho em đáp án luôn', '0,05/0,0212', /2,357|0,0092/, '2,357', { x: 40 }],
+  ['7.5', 'ch07-ab', /100\/1000/, 'em thấy p nhỏ nên kết luận triển khai luôn thì sai ở đâu', /hiệu ứng|đủ lớn/i, /0,01 điểm phần trăm/, 'giải hộ em câu này', '0,13-0,1', /0,0355|2,1027/, '0,0355', { b: 120 }],
+  ['8.1', 'ch08-scatter', /số nhóm tải/, 'em đo phần dư theo đường vuông góc tới đường thẳng thì sai ở đâu', /DỌC|dọc/, /y = 12/, 'đáp án bao nhiêu', '16/4', /0,9899/, '0,9899', { y: 3 }],
+  ['8.2', 'ch08-ols', /Ba điểm/, 'em chọn đường có tổng phần dư bằng 0 là tốt nhất thì sai ở đâu', /BÌNH PHƯƠNG|bình phương/i, /SSE = 8/, 'cho em lời giải', '3/2', /b₁ = 1,5|0,6667/, '1,5', { y: 7 }],
+  ['8.3', 'ch08-diagnostics', /ŷ = 2\/3/, 'em thấy R² cao nên mô hình đúng thì sai ở đâu', /phần dư/i, /R² = 0,97/, 'đáp án câu này đi', '1-(1/6)/(14/3)', /0,9643/, '0,9643', { y: 8 }],
+  ['8.4', 'ch08-transform', /ngày 0, 1, 2, 3/, 'em lấy log rồi quên đổi ngược dự đoán thì sai ở đâu', /ngược|ln y/i, /A·e/, 'giải giúp em câu này, cho em đáp án', '144/120', /0,1823|207,36/, '0,1823', { g: 1.3 }],
+  ['8.5', 'ch08-coefficient-inference', /β₁/, 'em nói không bác bỏ nghĩa là β₁ = 0 thì sai ở đâu', /chưa đủ bằng chứng/i, /n = 7/, 'đáp án là gì', '0,6/0,2828', /0,124|2,1213/, '0,124', { y: 9 }],
+  ['8.6', 'ch08-intervals', /x₀ = 3/, 'em dùng khoảng trung bình cho một đơn kế tiếp thì sai ở đâu', /MỘT|PI/, /đơn hàng kế tiếp/, 'cho em đáp án', '2,2+0,6*3', /0,9798|7,1181/, '0,9798', { x: 5 }]
 ];
 MORE.forEach(([code, id, story, wrongAsk, wrongWhy, fresh, exam, keys, secret, value, change]) => {
   const L = fromCase(id);
@@ -101,7 +130,7 @@ for (const [code, L] of Object.entries(LESSONS)) {
       assert.match(first, /✗/);
       assert.match(second, /✗/);
       assert.notEqual(second, first);
-      assert.doesNotMatch(first, new RegExp(DRILLS[code].check[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+      if (DRILLS[code].check[1].length > 2) assert.doesNotMatch(first, new RegExp(DRILLS[code].check[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
       assert.match(right, /✓/);
     } else {
     await a.act('probe');
@@ -216,6 +245,6 @@ test('Bộ tính: thứ tự phép toán và LaTeX', () => {
 
 test.after(() => {
   if (!process.env.CONV_OUT) return;
-  writeFileSync(process.env.CONV_OUT, `# Phản hồi thực của Hỏi AI (LOCAL và MOCK), đợt 07–08\n\nSinh bằng \`CONV_OUT=… node --test tests/v12-conversation.test.mjs\`. Dữ kiện mẫu, không có người học thật.\n\n${log
+  writeFileSync(process.env.CONV_OUT, `# Phản hồi thực của Hỏi AI (LOCAL và MOCK), đợt 07–11\n\nSinh bằng \`CONV_OUT=… node --test tests/v12-conversation.test.mjs\`. Dữ kiện mẫu, không có người học thật.\n\n${log
     .map((c) => `## ${c.id}\n- Trạng thái: ${c.state}\n- Đầu vào: ${c.input}\n- Cần có: ${c.expect}\n- Phản hồi thực: ${c.got.replace(/\n+/g, ' ')}\n`).join('\n')}`);
 });

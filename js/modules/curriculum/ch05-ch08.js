@@ -1138,6 +1138,18 @@ export const CH05_TO_CH08 = {
           prompt: 'Tự tính số: Muốn ước lượng tỷ lệ tổng thể (chưa biết p, dùng mức bảo thủ p = 0,5) với sai số biên e = 0,05 ở độ tin cậy 95% (z* ≈ 1,96). Nhập cỡ mẫu tối thiểu (làm tròn lên):',
           answer: 385, tolerance: 1, placeholder: 'Nhập số nguyên', misconceptionId: 'wrong-df-n',
           explanation: '⌈1,96² × 0,25 / 0,05²⌉ = ⌈384,16⌉ = 385.'
+        },
+        {
+          id: 'cp6-q7', variantId: 'v1', objectiveId: 'ch6.point-estimate', isTransfer: true, kind: 'numeric',
+          prompt: 'Dữ liệu giả lập: mô hình đúng 320 trên 400 ảnh độc lập. Tính sai số chuẩn ước lượng của p̂:',
+          answer: 0.02, tolerance: 0.001, placeholder: 'Nhập số thập phân hoặc phân số', misconceptionId: 'sampling-vs-data-spread',
+          explanation: 'p̂ = 0,8 nên SE = √(0,8 × 0,2 / 400) = 0,02. Đây là độ dao động của p̂, không phải tỷ lệ lỗi.'
+        },
+        {
+          id: 'cp6-q8', variantId: 'v1', objectiveId: 'ch6.difference-ci', isTransfer: true, kind: 'numeric',
+          prompt: 'Dữ liệu giả lập: hai mẫu độc lập, mỗi mẫu n = 50, độ lệch chuẩn mỗi mẫu 1 giây. Tính sai số chuẩn của hiệu hai trung bình (giây):',
+          answer: 0.2, tolerance: 0.001, placeholder: 'Nhập số thập phân hoặc phân số', misconceptionId: 'paired-vs-independent',
+          explanation: 'SE = √(1²/50 + 1²/50) = √0,04 = 0,2 giây. Cộng phương sai, không cộng sai số chuẩn.'
         }
       ]
     },
@@ -2391,6 +2403,12 @@ export const CH05_TO_CH08 = {
           prompt: 'Tự tính số: Mô hình hồi quy tuyến tính đơn trên n = 12 quan sát có SST = 50 và SSE = 10. Tính hệ số xác định R²:',
           answer: 0.8, tolerance: 0.01, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'extrapolation-causation',
           explanation: 'R² = 1 − SSE / SST = 1 − 10 / 50 = 0,80 (80%).'
+        },
+        {
+          id: 'cp8-q7', variantId: 'v1', objectiveId: 'ch8.scatter', isTransfer: true, kind: 'numeric',
+          prompt: 'Dữ liệu giả lập: ba điểm (1; 3), (2; 4), (3; 8). Tính tổng tích độ lệch Sxy = Σ(x − x̄)(y − ȳ):',
+          answer: 5, tolerance: 0.001, placeholder: 'Nhập số thập phân hoặc phân số', misconceptionId: 'extrapolation-causation',
+          explanation: 'x̄ = 2, ȳ = 5: (−1)(−2) + 0·(−1) + 1·3 = 5. Dấu dương cho biết xu hướng đi lên, không chứng minh nhân quả.'
         }
       ]
     },

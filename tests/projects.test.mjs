@@ -4,6 +4,7 @@ import { getProjectTask } from '../js/modules/curriculum/project-tasks.js';
 import { TLU_SIGNATURE_CASE, computeTluOracles } from '../js/modules/curriculum/projects-tlu.js';
 import { gradeConstructed } from '../js/modules/curriculum/deep-renderer.js';
 import { rubricOf } from '../js/modules/curriculum/s-rubric.js';
+import { normalCDF } from '../js/modules/distribution.js';
 import { MISCONCEPTIONS } from '../js/modules/lens-content.js';
 
 const CH = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -18,15 +19,16 @@ test('8 dự án: phần tính khớp lời giải tính lại từ dữ liệu 
   const XX = sum(p.map((q) => q.x ** 2)), XY = sum(p.map((q) => q.x * q.y)), det = n * XX - X * X;
   const b = (n * XY - X * Y) / det, a = (Y * XX - X * XY) / det;
   const s2 = sum(p.map((q) => (q.y - a - b * q.x) ** 2)) / (n - 2);
+  const abZ = (0.13 - 0.1) / Math.sqrt(0.115 * 0.885 * (2 / 1000));
   const expected = {
     1: [o.t1.pJoint, o.t1.pFaultGivenFlag, o.t1.pFlagGivenFault, (100 + 90) / 1000, (8 * 7 * 6) / (3 * 2), sum([60 * 2, 30 * 4, 10 * 10]) / 10000],
     2: [fpr, o.t1.accuracy, 0.01 * 0.8 / (0.01 * 0.8 + 0.99 * fpr), 0.5 + 0.3, 0.15 + 0.05, (0.5 - 0.35) * (1 / 0.5)],
-    3: [2 * 0.25 * 4, 1, Math.sqrt(2)],
-    4: [1 - 0.9 ** 10, 1 - (10 * 9) / (20 * 19)],
-    5: [sd(T4.values), sd(T4.values) / Math.sqrt(5), 5 * 4],
-    6: [4, -2.776 * sd(T4.values) / Math.sqrt(5), 2.776 * sd(T4.values) / Math.sqrt(5)],
-    7: [sum(T5.diffs) / 6, seD, sum(T5.diffs) / 6 / seD],
-    8: [b, a, 5 - (a + 3 * b), Math.sqrt(s2 * (1 + 1 / n + (3.5 - X / n) ** 2 / (det / n)))]
+    3: [2 * 0.25 * 4, 1, Math.sqrt(2), 0.35 + 0.6, 7 / Math.sqrt(5 * 10)],
+    4: [1 - 0.9 ** 10, 1 - (10 * 9) / (20 * 19), Math.exp(-3), normalCDF((246 - 250) / 4)],
+    5: [sd(T4.values), sd(T4.values) / Math.sqrt(5), 5 * 4, 0.028 + 0.003, sum([10 - 12, 9 - 10, 12 - 14, 11 - 11]) / 4, (9 * 4) / 3],
+    6: [4, -2.776 * sd(T4.values) / Math.sqrt(5), 2.776 * sd(T4.values) / Math.sqrt(5), Math.sqrt(0.16 / 1000), Math.ceil((1.96 ** 2 * 0.25) / 0.03 ** 2)],
+    7: [sum(T5.diffs) / 6, seD, sum(T5.diffs) / 6 / seD, abZ, 2 * (1 - normalCDF(abZ))],
+    8: [b, a, 5 - (a + 3 * b), Math.sqrt(s2 * (1 + 1 / n + (3.5 - X / n) ** 2 / (det / n))), 0.6 - 3.18245 * Math.sqrt(0.08), Math.log(172.8 / 100) / 3]
   };
   CH.forEach((c) => {
     const nums = getProjectTask(c).fields.filter((f) => !f.options);

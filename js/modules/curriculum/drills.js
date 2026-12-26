@@ -32,7 +32,7 @@ export const DRILLS = {
     check: ['Trình duyệt X có 50 phiên, 10 lỗi; toàn hệ thống 200 phiên, 25 lỗi. P(lỗi | X)?', '10/50 = 0,2', '10/200 = 0,05', '10/25 = 0,4']
   },
   '1.7': {
-    trap: [/doc lap|xung khac|hoan lai|nhan/, 'Độc lập nghĩa là P(A ∩ B) = P(A)·P(B). Xung khắc nghĩa là không cùng xảy ra. Hai biến cố xung khắc có xác suất dương thì KHÔNG độc lập. Dùng chung hạ tầng là lý do phải kiểm phụ thuộc.'],
+    trap: [/doc lap|xung khac|hoan lai|nhan/, 'Không cộng hai xác suất hỏng để ra “cả hai hỏng”: phép cộng tính khả năng xảy ra ít nhất một, còn cả hai là phần giao. Độc lập nghĩa là P(A ∩ B) = P(A)·P(B). Xung khắc nghĩa là không cùng xảy ra. Hai biến cố xung khắc có xác suất dương thì KHÔNG độc lập. Dùng chung hạ tầng là lý do phải kiểm phụ thuộc.'],
     check: ['A, B xung khắc, P(A) = 0,3, P(B) = 0,4. Chúng có độc lập?', 'Không, vì P(A ∩ B) = 0 khác 0,12', 'Có, vì không cùng xảy ra', 'Chưa đủ dữ kiện']
   },
   '1.8': {
@@ -76,7 +76,7 @@ export const DRILLS = {
     check: ['Số kem bán và số ca đuối nước cùng tăng mùa hè, r cao. Kết luận đúng?', 'Có liên hệ; nhiệt độ có thể là yếu tố chung', 'Ăn kem gây đuối nước', 'Đuối nước làm tăng bán kem']
   },
   '4.1': {
-    trap: [/nhi thuc|binomial|c\(n|it nhat|dung k|doc lap/, 'Nhị thức cần n cố định, hai kết quả, cùng p, độc lập. C(n,k) đếm vị trí của k lần thành công. “Ít nhất một” = 1 − (1−p)ⁿ.'],
+    trap: [/nhi thuc|binomial|c\(n|it nhat|dung k|doc lap/, 'Không cộng p nhiều lần cho “ít nhất một”: nhiều lỗi cùng lúc bị đếm trùng, tổng có thể vượt 1. Nhị thức cần n cố định, hai kết quả, cùng p, độc lập. C(n,k) đếm vị trí của k lần thành công. “Ít nhất một” = 1 − (1−p)ⁿ.'],
     check: ['3 lần thử độc lập, p = 0,5. P(đúng 1 lần thành công)?', '3 × 0,5³ = 0,375', '0,5³ = 0,125', '1 − 0,5³ = 0,875']
   },
   '4.2': {
@@ -92,11 +92,11 @@ export const DRILLS = {
     check: ['X ~ N(100; 25). P(X > 110) bằng?', '1 − Φ(2)', '1 − Φ(0,4)', 'Φ(2)']
   },
   '4.4': {
-    trap: [/poisson|\bmu\b|chon phan phoi|cuong do|lambda|cho doi/, 'Hỏi: đếm số lần trong một khoảng (Poisson), thời gian chờ (Mũ), số thành công trong n cố định (Nhị thức / Siêu bội). λ phải đổi theo độ dài khoảng; cường độ đổi theo giờ thì mô hình đơn giản không còn đúng.'],
+    trap: [/poisson|\bmu\b|chon phan phoi|cuong do|lambda|cho doi/, 'Đếm request theo thời gian không có số lần thử n cố định nên không phải nhị thức. Hỏi: đếm số lần trong một khoảng (Poisson), thời gian chờ (Mũ), số thành công trong n cố định (Nhị thức / Siêu bội). λ phải đổi theo độ dài khoảng; cường độ đổi theo giờ thì mô hình đơn giản không còn đúng.'],
     check: ['Trung bình 4 cuộc gọi mỗi giờ, đều. Đếm số cuộc trong 30 phút bằng mô hình nào?', 'Poisson với λ = 2', 'Poisson với λ = 4', 'Mũ với λ = 30']
   },
   '5.1': {
-    trap: [/mau|thien lech|trong so|dai dien|tang/, 'Mẫu to không tự đại diện. Trọng số sửa được tỷ lệ tầng lệch, nhưng không cứu được tầng bị bỏ hẳn; chệch khác với phương sai.'],
+    trap: [/mau|thien lech|trong so|dai dien|tang/, 'Không lấy trung bình cộng tỷ lệ các nhóm khi tỷ trọng khác nhau: nhân mỗi tỷ lệ với tỷ trọng tổng thể rồi mới cộng. Mẫu to không tự đại diện. Trọng số sửa được tỷ lệ tầng lệch, nhưng không cứu được tầng bị bỏ hẳn; chệch khác với phương sai.'],
     check: ['Khảo sát 1 triệu người chỉ qua ứng dụng, mục tiêu là mọi khách hàng. Vấn đề?', 'Khách không dùng ứng dụng bị loại; cỡ mẫu lớn không sửa được', 'Không vấn đề vì mẫu rất lớn', 'Chỉ cần nhân trọng số là xong']
   },
   '5.2': {

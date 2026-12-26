@@ -780,3 +780,66 @@ Ngày 2026-12-26. Nhánh `feature/sv1-team-assignment`, SHA đầu đợt `cfd05
 | Bàn phím, trình đọc màn hình, zoom 200%, 126 tổ hợp 1.2 bằng tay | NOT_RUN | Để đợt 12. |
 
 **ID còn thiếu:** không bài nào vắng; các dòng PARTIAL/NOT_RUN ở trên áp cho 10 bài ngoài 1.1, 1.2, 1.6.
+
+## V12.1 đợt 09: Chương 3–4, 8 bài
+
+Ngày 2026-12-26. Nhánh `feature/sv1-team-assignment`, SHA đầu đợt `b2b3210` (đợt 09–11 làm chung một lượt theo yêu cầu). Kết luận: **PARTIAL**.
+
+**Tệp sửa (chung 09–11):** `starters.js` (ô chạm–đếm 4–10 đối tượng cho 29 bài; hạ số ở các câu tính lớn hơn 10), `ch05-ch08.js` (thêm `cp6-q7`, `cp6-q8`, `cp8-q7`), `project-tasks.js` (dự án chương 3–8 thêm ô và lời giải), `drills.js` (chỗ hay nhầm của 1.7, 4.1, 4.4, 5.1), `tests/v12-ch38.test.mjs`, `tests/v12-conversation.test.mjs`, `docs/qa/V12_1_HOI_THOAI_378.md`.
+
+**Lệnh:** `node --test tests/` (432/432 đạt); `CONV_OUT=docs/qa/V12_1_HOI_THOAI_378.md node --test tests/v12-conversation.test.mjs`. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ mẫu `sv-01`.
+
+| Yêu cầu | Trạng thái | Bằng chứng, phần thiếu |
+| --- | --- | --- |
+| 8 bài × thao tác và bất biến Phụ lục A | PASS | `v12-ch38`, số kỳ vọng viết tay, chạy trên mô hình của thí nghiệm (chưa bấm tay từng điều khiển trên UI). |
+| Số chuẩn Phụ lục B ở tình huống đầu bài | PASS | Cùng tệp.  |
+| 32 cặp N, 72 mẫu đề S × ít nhất 3 seed, 120 lượt chuyển sau sai | PASS (tự động) | Test V11 và `oracles-ch*` chạy lại trong bộ 432; mỗi mẫu ít nhất 7 biến thể. "N3": chưa đối chiếu riêng. |
+| 72 hội thoại | PARTIAL | Tự động đạt ở LOCAL và MOCK. Chấm tay mới đọc ca "sai ở đâu". LIVE: NOT_RUN. |
+| Checkpoint đủ mục tiêu | PASS | Mọi `objectiveId` có ít nhất một câu. |
+| Dự án chương theo Phụ lục B | PARTIAL | Đã có chi phí, biến thiên, tương quan, chọn phân phối và kiểm bằng mô phỏng. Bối cảnh trong một dự án còn ghép từ nhiều nguồn, chưa thành một báo cáo thống nhất. |
+| L, E, N, S và Hỏi AI trên UI | PASS | 360×800 và 1366×768: không màn trống, không tràn ngang, không lỗi console; chạm–đếm và Hỏi AI (360×800) chạy ở mọi bài. |
+| VS03 "Thử lại", "Lưu và nghỉ" ở bước L; ba tầng đời sống, học đường, chuyên ngành | PARTIAL | Chưa rà từng bài. |
+| Ngữ cảnh S1/S2/S3 theo Phụ lục B | NOT_RUN | Chưa đối chiếu nội dung từng đề. |
+| Bàn phím, trình đọc màn hình, zoom 200% | NOT_RUN | Để đợt 12. |
+
+## V12.1 đợt 10: Chương 5–6, 10 bài
+
+Ngày 2026-12-26. Nhánh `feature/sv1-team-assignment`, SHA đầu đợt `b2b3210` (đợt 09–11 làm chung một lượt theo yêu cầu). Kết luận: **PARTIAL**.
+
+**Tệp sửa (chung 09–11):** `starters.js` (ô chạm–đếm 4–10 đối tượng cho 29 bài; hạ số ở các câu tính lớn hơn 10), `ch05-ch08.js` (thêm `cp6-q7`, `cp6-q8`, `cp8-q7`), `project-tasks.js` (dự án chương 3–8 thêm ô và lời giải), `drills.js` (chỗ hay nhầm của 1.7, 4.1, 4.4, 5.1), `tests/v12-ch38.test.mjs`, `tests/v12-conversation.test.mjs`, `docs/qa/V12_1_HOI_THOAI_378.md`.
+
+**Lệnh:** `node --test tests/` (432/432 đạt); `CONV_OUT=docs/qa/V12_1_HOI_THOAI_378.md node --test tests/v12-conversation.test.mjs`. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ mẫu `sv-01`.
+
+| Yêu cầu | Trạng thái | Bằng chứng, phần thiếu |
+| --- | --- | --- |
+| 10 bài × thao tác và bất biến Phụ lục A | PASS | `v12-ch38`, số kỳ vọng viết tay, chạy trên mô hình của thí nghiệm (chưa bấm tay từng điều khiển trên UI). |
+| Số chuẩn Phụ lục B ở tình huống đầu bài | PASS | Cùng tệp.  |
+| 40 cặp N, 90 mẫu đề S × ít nhất 3 seed, 150 lượt chuyển sau sai | PASS (tự động) | Test V11 và `oracles-ch*` chạy lại trong bộ 432; mỗi mẫu ít nhất 7 biến thể. "N3": chưa đối chiếu riêng. |
+| 90 hội thoại | PARTIAL | Tự động đạt ở LOCAL và MOCK. Chấm tay mới đọc ca "sai ở đâu". LIVE: NOT_RUN. |
+| Checkpoint đủ mục tiêu | PASS | Mọi `objectiveId` có ít nhất một câu. |
+| Dự án chương theo Phụ lục B | PARTIAL | Đã có trọng số chọn mẫu, mô tả, ghép cặp, χ², sai số chuẩn, khoảng tin cậy và cỡ mẫu. Bối cảnh trong một dự án còn ghép từ nhiều nguồn, chưa thành một báo cáo thống nhất. |
+| L, E, N, S và Hỏi AI trên UI | PASS | 360×800 và 1366×768: không màn trống, không tràn ngang, không lỗi console; chạm–đếm và Hỏi AI (360×800) chạy ở mọi bài. |
+| VS03 "Thử lại", "Lưu và nghỉ" ở bước L; ba tầng đời sống, học đường, chuyên ngành | PARTIAL | Chưa rà từng bài. |
+| Ngữ cảnh S1/S2/S3 theo Phụ lục B | NOT_RUN | Chưa đối chiếu nội dung từng đề. |
+| Bàn phím, trình đọc màn hình, zoom 200% | NOT_RUN | Để đợt 12. |
+
+## V12.1 đợt 11: Chương 7–8, 11 bài
+
+Ngày 2026-12-26. Nhánh `feature/sv1-team-assignment`, SHA đầu đợt `b2b3210` (đợt 09–11 làm chung một lượt theo yêu cầu). Kết luận: **PARTIAL**.
+
+**Tệp sửa (chung 09–11):** `starters.js` (ô chạm–đếm 4–10 đối tượng cho 29 bài; hạ số ở các câu tính lớn hơn 10), `ch05-ch08.js` (thêm `cp6-q7`, `cp6-q8`, `cp8-q7`), `project-tasks.js` (dự án chương 3–8 thêm ô và lời giải), `drills.js` (chỗ hay nhầm của 1.7, 4.1, 4.4, 5.1), `tests/v12-ch38.test.mjs`, `tests/v12-conversation.test.mjs`, `docs/qa/V12_1_HOI_THOAI_378.md`.
+
+**Lệnh:** `node --test tests/` (432/432 đạt); `CONV_OUT=docs/qa/V12_1_HOI_THOAI_378.md node --test tests/v12-conversation.test.mjs`. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ mẫu `sv-01`.
+
+| Yêu cầu | Trạng thái | Bằng chứng, phần thiếu |
+| --- | --- | --- |
+| 11 bài × thao tác và bất biến Phụ lục A | PASS | `v12-ch38`, số kỳ vọng viết tay, chạy trên mô hình của thí nghiệm (chưa bấm tay từng điều khiển trên UI). |
+| Số chuẩn Phụ lục B ở tình huống đầu bài | PASS | Cùng tệp.  |
+| 44 cặp N, 99 mẫu đề S × ít nhất 3 seed, 165 lượt chuyển sau sai | PASS (tự động) | Test V11 và `oracles-ch*` chạy lại trong bộ 432; mỗi mẫu ít nhất 7 biến thể. "N3": chưa đối chiếu riêng. |
+| 99 hội thoại | PARTIAL | Tự động đạt ở LOCAL và MOCK. Chấm tay mới đọc ca "sai ở đâu". LIVE: NOT_RUN. |
+| Checkpoint đủ mục tiêu | PASS | Mọi `objectiveId` có ít nhất một câu. |
+| Dự án chương theo Phụ lục B | PARTIAL | Đã có kế hoạch chốt trước, A/B, không dừng tùy ý, KTC hệ số góc và biến đổi log. Bối cảnh trong một dự án còn ghép từ nhiều nguồn, chưa thành một báo cáo thống nhất. |
+| L, E, N, S và Hỏi AI trên UI | PASS | 360×800 và 1366×768: không màn trống, không tràn ngang, không lỗi console; chạm–đếm và Hỏi AI (360×800) chạy ở mọi bài. |
+| VS03 "Thử lại", "Lưu và nghỉ" ở bước L; ba tầng đời sống, học đường, chuyên ngành | PARTIAL | Chưa rà từng bài. |
+| Ngữ cảnh S1/S2/S3 theo Phụ lục B | NOT_RUN | Chưa đối chiếu nội dung từng đề. |
+| Bàn phím, trình đọc màn hình, zoom 200% | NOT_RUN | Để đợt 12. |
