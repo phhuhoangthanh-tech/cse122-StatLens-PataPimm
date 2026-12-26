@@ -4,9 +4,49 @@
  * Kiến trúc tách biệt giúp dễ dàng thay thế bằng REST API trong tương lai.
  */
 
+import {
+  ACTIONS,
+  assertCan,
+  can,
+  explainPermission,
+  guardPage,
+  getOwnedClassIds,
+  filterClassesForLecturer,
+  filterStudentsForLecturer
+} from './permissions.js';
+import { applyDoctorFixes, buildDemoCorruptions } from './modules/data-doctor.js';
+import { generateVariantExam, gradeVariantExam, generateSyntheticClass } from './modules/analytics-math.js';
+
+export {
+  ACTIONS,
+  assertCan,
+  can,
+  explainPermission,
+  getOwnedClassIds,
+  filterClassesForLecturer,
+  filterStudentsForLecturer
+};
+
 const DB_KEY = 'statlens_db_v3';
 const AUTH_KEY = 'statlens_auth_v2';
 const PROGRESS_KEY = 'statlens_progress_v2';
+export const CURRENT_SCHEMA_VERSION = 3;
+
+const DEFAULT_DISTRIBUTIONS = Object.freeze({
+  normal: true,
+  binomial: true,
+  poisson: true,
+  t: true,
+  chisquare: true
+});
+
+export const DEFAULT_CLASS_FEATURES = Object.freeze({
+  G1: true,
+  G2: true,
+  G3: true,
+  G4: true,
+  G5: true
+});
 
 // Xóa cache phiên bản cũ để tự động nạp dữ liệu 8 chương & 12 sinh viên mới từ db.json
 if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined') {
@@ -199,18 +239,228 @@ function ensureProgressSeeded(db) {
   return seeded;
 }
 
+/**
+ * Chuyển đổi cấu trúc dữ liệu LocalStorage cũ (v1 -> v2) không làm mất dữ liệu sinh viên/lớp đã có.
+ */
+export function migrateDB(rawDb) {
+  const db = rawDb && typeof rawDb === 'object' ? rawDb : {};
+  const fromVersion = Number(db.schemaVersion) || 1;
+  let changed = false;
+
+  db.meta = db.meta && typeof db.meta === 'object'
+    ? db.meta
+    : { appName: 'StatLens', slogan: 'Học thống kê bằng cách nhìn, thực hành và khám phá.' };
+  db.users = Array.isArray(db.users) ? db.users : [];
+  db.classes = Array.isArray(db.classes) ? db.classes : [];
+  db.chapters = Array.isArray(db.chapters) ? db.chapters : [];
+  db.datasets = Array.isArray(db.datasets) ? db.datasets : [];
+  db.detectiveMissions = Array.isArray(db.detectiveMissions) ? db.detectiveMissions : [];
+  db.flashcards = Array.isArray(db.flashcards) ? db.flashcards : [];
+  db.quizzes = Array.isArray(db.quizzes) ? db.quizzes : [];
+  db.demoStudentProgress = db.demoStudentProgress && typeof db.demoStudentProgress === 'object' ? db.demoStudentProgress : {};
+  db.notifications = Array.isArray(db.notifications) ? db.notifications : [];
+  db.chapterQuestions = Array.isArray(db.chapterQuestions) ? db.chapterQuestions : [];
+  db.submissions = Array.isArray(db.submissions) ? db.submissions : [];
+  db.attendanceRecords = Array.isArray(db.attendanceRecords) ? db.attendanceRecords : [];
+  db.examActivities = Array.isArray(db.examActivities) ? db.examActivities : [];
+  db.auditLogs = Array.isArray(db.auditLogs) ? db.auditLogs : [];
+  db.guestFeedback = Array.isArray(db.guestFeedback) ? db.guestFeedback : [];
+
+  if (!db.systemConfig || typeof db.systemConfig !== 'object') {
+    db.systemConfig = { distributions: { ...DEFAULT_DISTRIBUTIONS }, updatedAt: new Date().toLocaleString('vi-VN') };
+    changed = true;
+  } else {
+    db.systemConfig.distributions = { ...DEFAULT_DISTRIBUTIONS, ...(db.systemConfig.distributions || {}) };
+  }
+
+  if (!db.featureFlagsByClass || typeof db.featureFlagsByClass !== 'object') {
+    db.featureFlagsByClass = {};
+    changed = true;
+  }
+  if (!Array.isArray(db.interventionNotes)) {
+    db.interventionNotes = [];
+    changed = true;
+  }
+  if (!Array.isArray(db.variantExams)) {
+    db.variantExams = [];
+    changed = true;
+  }
+  if (!Array.isArray(db.livePolls)) {
+    db.livePolls = [];
+    changed = true;
+  }
+
+  // Nâng cấp 1 lần từ v1 -> v2: bổ sung GV002 + lớp 23CT3 để kiểm chứng phạm vi lớp mà không ảnh hưởng GV001/23CT1/23CT2
+  if (fromVersion < 2) {
+    if (!db.users.some((u) => u.id === 'gv-02' || (u.role === 'lecturer' && String(u.code || '').toUpperCase() === 'GV002'))) {
+      db.users.push({
+        id: 'gv-02',
+        role: 'lecturer',
+        name: 'Trần Minh Tuấn',
+        code: 'GV002',
+        phone: '0987654321',
+        department: 'Khoa Toán - Thống kê',
+        email: 'tuan.tran@gv.edu.vn',
+        status: 'active'
+      });
+    }
+    if (!db.classes.some((c) => c.id === '23CT3')) {
+      db.classes.push({
+        id: '23CT3',
+        name: 'Lớp 23CT3 - Xác suất Thống kê',
+        lecturerId: 'gv-02',
+        studentCount: 3,
+        schedule: 'Thứ 6 (Tiết 7-9)'
+      });
+    }
+    const extraStudents = [
+      { id: 'sv-13', role: 'student', name: 'Lâm Gia Bảo', code: '23110301', className: '23CT3', email: 'giabao.23110301@sv.edu.vn', status: 'active', attendanceScore: 9.0, assignmentScore: 8.2, quizScore: 8.0 },
+      { id: 'sv-14', role: 'student', name: 'Ngô Thanh Trúc', code: '23110312', className: '23CT3', email: 'thanhtruc.23110312@sv.edu.vn', status: 'active', attendanceScore: 7.5, assignmentScore: 6.4, quizScore: 5.8 },
+      { id: 'sv-15', role: 'student', name: 'Tô Hoàng Nam', code: '23110324', className: '23CT3', email: 'hoangnam.23110324@sv.edu.vn', status: 'active', attendanceScore: 6.0, assignmentScore: 4.2, quizScore: 3.8 }
+    ];
+    extraStudents.forEach((sv) => {
+      if (!db.users.some((u) => u.id === sv.id || u.code === sv.code)) {
+        db.users.push(sv);
+      }
+    });
+    if (!db.submissions.some((s) => s.id === 'sub-3')) {
+      db.submissions.push({
+        id: 'sub-3',
+        studentId: 'sv-13',
+        studentName: 'Lâm Gia Bảo',
+        className: '23CT3',
+        title: 'Bài tập Chương 2: Công thức Bayes lọc thư rác',
+        answer: 'P(Spam|Alert) = (0.1*0.9) / (0.1*0.9 + 0.9*0.05) = 0.09 / 0.135 = 66.67%',
+        submittedAt: '2026-12-03 18:10',
+        status: 'pending',
+        score: null,
+        feedback: ''
+      });
+    }
+    if (!db.attendanceRecords.some((a) => a.id === 'att-4')) {
+      db.attendanceRecords.push({
+        id: 'att-4',
+        studentId: 'sv-13',
+        studentName: 'Lâm Gia Bảo',
+        studentCode: '23110301',
+        className: '23CT3',
+        session: 'Buổi 8 - Ước lượng tham số',
+        time: '2026-12-02 13:15',
+        ip: '14.161.44.91',
+        gps: { lat: 10.7721, lng: 106.6982, distanceMeters: 12 },
+        status: 'present',
+        signal: 'normal',
+        reviewNote: ''
+      });
+    }
+    db.schemaVersion = 2;
+    changed = true;
+  }
+
+  // Nâng cấp 1 lần từ v2 -> v3: gắn distractorMisconceptions mặc định cho câu hỏi, bổ sung mẫu G3 & mẫu A2 diff
+  if ((Number(db.schemaVersion) || 1) < 3) {
+    const defaultChapterDistractors = {
+      1: { 1: 'union-double-count', 2: 'mutually-exclusive-vs-independent', 3: 'conditional-denominator' },
+      2: { 1: 'bayes-inversion', 2: 'pmf-vs-pdf', 3: 'conditional-denominator' },
+      3: { 1: 'pmf-vs-pdf', 2: 'sampling-vs-data-spread', 3: 'sample-vs-model' },
+      4: { 1: 'sample-vs-model', 2: 'pmf-vs-pdf', 3: 'use-z-unknown-sigma' },
+      5: { 1: 'sampling-vs-data-spread', 2: 'wrong-df-n', 3: 'sample-vs-model' },
+      6: { 1: 'use-z-unknown-sigma', 2: 'wrong-df-n', 3: 'misread-ci' },
+      7: { 1: 'misread-pvalue', 2: 'accept-h0-fallacy', 3: 'use-z-unknown-sigma' },
+      8: { 1: 'extrapolation-causation', 2: 'mean-vs-prediction-interval', 3: 'misread-pvalue' }
+    };
+    (db.chapters || []).forEach((ch) => {
+      const map = defaultChapterDistractors[ch.id] || { 1: 'bayes-inversion', 2: 'misread-pvalue', 3: 'mutually-exclusive-vs-independent' };
+      (ch.exercises || []).forEach((ex) => {
+        if (!ex.distractorMisconceptions) {
+          ex.distractorMisconceptions = { ...map };
+        }
+      });
+    });
+    (db.quizzes || []).forEach((q) => {
+      const map = defaultChapterDistractors[q.chapterId] || { 1: 'bayes-inversion', 2: 'misread-pvalue', 3: 'mutually-exclusive-vs-independent' };
+      if (!q.distractorMisconceptions) {
+        q.distractorMisconceptions = { ...map };
+      }
+    });
+
+    // Mẫu lịch sử đề biến thể G3 (có thể chấm lại)
+    if (!db.variantExams.length) {
+      try {
+        const sampleExam = generateVariantExam({ examCode: 'GK-2026-A', mssv: '23110123' });
+        const sampleAns = {};
+        sampleExam.questions.forEach((q, idx) => {
+          sampleAns[q.id] = idx < 3 ? String(q.expectedAnswer) : String((q.expectedAnswer + 1.5).toFixed(2));
+        });
+        const graded = gradeVariantExam(sampleExam, sampleAns);
+        db.variantExams.push({
+          id: 'vex-demo-1',
+          examCode: sampleExam.examCode,
+          classId: '23CT1',
+          mssv: '23110123',
+          studentName: 'Hoàng Thanh Phú',
+          seed: sampleExam.seed,
+          templateIds: sampleExam.questions.map((q) => q.templateId),
+          answers: sampleAns,
+          score10: graded.score10,
+          correctCount: graded.correctCount,
+          totalQuestions: graded.totalQuestions,
+          savedAt: '2026-12-20 09:30',
+          savedBy: 'GV001'
+        });
+      } catch { /* ignore */ }
+    }
+
+    // Mẫu nhật ký quản trị có before/after để xem & hoàn tác ở A2
+    if (!db.auditLogs.some((l) => l.undoable)) {
+      db.auditLogs.unshift({
+        id: 'log-demo-undo-1',
+        time: '2026-12-21 14:20',
+        isoTime: '2026-12-21T07:20:00.000Z',
+        actor: 'statlens-admin-demo',
+        actorRole: 'admin',
+        action: 'Phân công giảng viên lớp 23CT3: Trần Minh Tuấn (GV002)',
+        category: 'admin',
+        entityType: 'class',
+        entityId: '23CT3',
+        before: { id: '23CT3', name: 'Lớp 23CT3 - Xác suất Thống kê', lecturerId: 'gv-01', studentCount: 3, schedule: 'Thứ 6 (Tiết 7-9)' },
+        after: { id: '23CT3', name: 'Lớp 23CT3 - Xác suất Thống kê', lecturerId: 'gv-02', studentCount: 3, schedule: 'Thứ 6 (Tiết 7-9)' },
+        undoable: true,
+        undone: false
+      });
+    }
+
+    db.schemaVersion = CURRENT_SCHEMA_VERSION;
+    changed = true;
+  }
+
+  db.classes.forEach((c) => {
+    if (c && c.id && !db.featureFlagsByClass[c.id]) {
+      db.featureFlagsByClass[c.id] = { ...DEFAULT_CLASS_FEATURES };
+      changed = true;
+    }
+  });
+
+  return { db, changed };
+}
+
 export async function ensureDB() {
   const existing = localStorage.getItem(DB_KEY);
   if (existing) {
     try {
-      const db = JSON.parse(existing);
+      const parsed = JSON.parse(existing);
+      const { db, changed } = migrateDB(parsed);
+      let dirty = changed;
       // Bản lưu cũ còn thẻ thiếu điều kiện “không lặp”: chỉ sửa đúng câu chữ cũ của bộ mẫu.
       const card = db.flashcards?.find((f) => f.id === 'fc-1-6');
-      if (card?.back.startsWith('Chỉnh hợp A(n,k)')) {
-        const fresh = (await fetchSeedJson()).flashcards.find((f) => f.id === card.id);
-        Object.assign(card, fresh);
-        saveDBSync(db);
+      if (card?.back?.startsWith('Chỉnh hợp A(n,k)')) {
+        const fresh = (await fetchSeedJson()).flashcards?.find((f) => f.id === card.id);
+        if (fresh) {
+          Object.assign(card, fresh);
+          dirty = true;
+        }
       }
+      if (dirty) saveDBSync(db);
       ensureProgressSeeded(db);
       return db;
     } catch {
@@ -218,16 +468,20 @@ export async function ensureDB() {
     }
   }
   const seed = await fetchSeedJson();
-  localStorage.setItem(DB_KEY, JSON.stringify(seed));
-  ensureProgressSeeded(seed);
-  return seed;
+  const { db } = migrateDB(seed);
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  ensureProgressSeeded(db);
+  return db;
 }
 
 export function getDBSync() {
   const raw = localStorage.getItem(DB_KEY);
   if (!raw) return null;
   try {
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    const { db, changed } = migrateDB(parsed);
+    if (changed) localStorage.setItem(DB_KEY, JSON.stringify(db));
+    return db;
   } catch {
     return null;
   }
@@ -237,15 +491,23 @@ export function saveDBSync(db) {
   localStorage.setItem(DB_KEY, JSON.stringify(db));
 }
 
-export async function resetDemoData() {
+export async function resetDemoData(actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  if (user && user.role !== 'guest') {
+    // Trong demo: Admin luôn có quyền reset toàn hệ thống; Sinh viên/GV chỉ reset từ luồng cá nhân nếu không bị khóa chỉ đọc
+    if (user._readOnly || user.impersonating) {
+      assertCan(user, ACTIONS.MANAGE_SYSTEM_CONFIG);
+    }
+  }
   localStorage.removeItem(DB_KEY);
   localStorage.removeItem(PROGRESS_KEY);
   localStorage.removeItem('statlens_drafts_v1');
   memorySeedCache = null;
   const seed = await fetchSeedJson();
-  localStorage.setItem(DB_KEY, JSON.stringify(seed));
-  ensureProgressSeeded(seed);
-  return seed;
+  const { db } = migrateDB(seed);
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  ensureProgressSeeded(db);
+  return db;
 }
 
 /* ---------- Student Learning Progress & Error DNA (Per StudentId) ---------- */
@@ -297,6 +559,11 @@ export function getStudentProgress(studentId) {
 }
 
 export function saveStudentProgress(progressOrStudentId, maybeProgress) {
+  const current = getCurrentUser();
+  if (current && (current._readOnly || current.impersonating)) {
+    // Chặn tuyệt đối ghi tiến độ khi Admin đang ở chế độ A1 chỉ đọc
+    return;
+  }
   let sid;
   let progress;
   if (typeof progressOrStudentId === 'string') {
@@ -309,6 +576,10 @@ export function saveStudentProgress(progressOrStudentId, maybeProgress) {
   const map = getProgressMap();
   map[sid] = progress;
   return saveProgressMap(map);
+}
+
+export function getRawProgressMap() {
+  return getProgressMap();
 }
 
 export function getAllStudentProgress() {
@@ -422,6 +693,7 @@ export function recordExamResult({ correct, total, mistakes }, studentId) {
     chapterId: m.chapterId,
     topic: m.topic,
     type: m.type || 'Sai suy luận',
+    misconceptionId: m.misconceptionId || '',
     detail: m.detail,
     timestamp: new Date(now).toLocaleString('vi-VN')
   }));
@@ -429,7 +701,7 @@ export function recordExamResult({ correct, total, mistakes }, studentId) {
   return p;
 }
 
-export function recordExerciseResult({ chapterId, topic, exerciseId, isCorrect, errorType, detail, totalExercises }, studentId) {
+export function recordExerciseResult({ chapterId, topic, exerciseId, isCorrect, errorType, misconceptionId = '', detail, totalExercises }, studentId) {
   const sid = resolveTargetStudentId(studentId);
   const p = getStudentProgress(sid);
   const db = getDBSync();
@@ -468,6 +740,7 @@ export function recordExerciseResult({ chapterId, topic, exerciseId, isCorrect, 
       chapterId,
       topic,
       type: errorType || 'Sai suy luận',
+      misconceptionId: misconceptionId || '',
       detail: detail || 'Chọn đáp án chưa chính xác trong bài tập.',
       timestamp: new Date().toLocaleString('vi-VN')
     });
@@ -1148,7 +1421,9 @@ export function getChapterMaterials(chapterId, { includeDraft = false } = {}) {
   return includeDraft ? list : list.filter((m) => m.status === 'published');
 }
 
-export function addChapterMaterial(chapterId, material, actor = 'Giảng viên') {
+export function addChapterMaterial(chapterId, material, actor = 'Giảng viên', actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.WRITE_MATERIALS);
   const db = getDBSync();
   const ch = (db?.chapters || []).find((c) => c.id === Number(chapterId));
   if (!ch) throw new Error('Không tìm thấy chương.');
@@ -1165,11 +1440,13 @@ export function addChapterMaterial(chapterId, material, actor = 'Giảng viên')
   };
   ch.materials.push(item);
   saveDBSync(db);
-  addAuditLog(actor, `Thêm tài liệu (${item.status === 'published' ? 'Xuất bản' : 'Nháp'}) vào ${ch.code}: ${item.title}`);
+  addAuditLog(actor, `Thêm tài liệu (${item.status === 'published' ? 'Xuất bản' : 'Nháp'}) vào ${ch.code}: ${item.title}`, { category: 'lecturer' });
   return item;
 }
 
-export function updateChapterMaterial(chapterId, materialId, patch, actor = 'Giảng viên') {
+export function updateChapterMaterial(chapterId, materialId, patch, actor = 'Giảng viên', actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.WRITE_MATERIALS);
   const db = getDBSync();
   const ch = (db?.chapters || []).find((c) => c.id === Number(chapterId));
   if (!ch) throw new Error('Không tìm thấy chương.');
@@ -1188,22 +1465,26 @@ export function updateChapterMaterial(chapterId, materialId, patch, actor = 'Gi�
     updatedAt: new Date().toLocaleString('vi-VN')
   };
   saveDBSync(db);
-  addAuditLog(actor, `Cập nhật tài liệu ${ch.code}: ${ch.materials[idx].title}`);
+  addAuditLog(actor, `Cập nhật tài liệu ${ch.code}: ${ch.materials[idx].title}`, { category: 'lecturer' });
   return ch.materials[idx];
 }
 
-export function deleteChapterMaterial(chapterId, materialId, actor = 'Giảng viên') {
+export function deleteChapterMaterial(chapterId, materialId, actor = 'Giảng viên', actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.WRITE_MATERIALS);
   const db = getDBSync();
   const ch = (db?.chapters || []).find((c) => c.id === Number(chapterId));
   if (!ch || !ch.materials) return false;
   const target = ch.materials.find((m) => m.id === materialId);
   ch.materials = ch.materials.filter((m) => m.id !== materialId);
   saveDBSync(db);
-  if (target) addAuditLog(actor, `Xóa tài liệu khỏi ${ch.code}: ${target.title}`);
+  if (target) addAuditLog(actor, `Xóa tài liệu khỏi ${ch.code}: ${target.title}`, { category: 'lecturer' });
   return true;
 }
 
-export function moveChapterMaterial(chapterId, materialId, direction) {
+export function moveChapterMaterial(chapterId, materialId, direction, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.WRITE_MATERIALS);
   const db = getDBSync();
   const ch = (db?.chapters || []).find((c) => c.id === Number(chapterId));
   if (!ch || !ch.materials) return false;
@@ -1225,12 +1506,22 @@ export function getNotificationsForUser(user) {
   if (user.role === 'student') {
     return list.filter((n) => n.studentId === user.id || (user.code && n.studentCode === user.code));
   }
+  if (user.role === 'lecturer') {
+    const owned = new Set(getOwnedClassIds(user, db));
+    const ownedStudentIds = new Set(
+      (db.users || []).filter((u) => u.role === 'student' && owned.has(u.className)).map((u) => u.id)
+    );
+    return list.filter((n) => ownedStudentIds.has(n.studentId));
+  }
   return list;
 }
 
-export function sendStudentNotification({ studentId, studentCode, studentName, title, message, senderName }) {
+export function sendStudentNotification({ studentId, studentCode, studentName, title, message, senderName }, actorUser = null) {
   const db = getDBSync();
   if (!db) return null;
+  const user = actorUser || getCurrentUser();
+  const targetStudent = (db.users || []).find((u) => u.id === studentId);
+  assertCan(user, ACTIONS.WRITE_STUDENT_REMINDER, { classId: targetStudent?.className, db });
   db.notifications = db.notifications || [];
   const item = {
     id: 'notif-' + Date.now() + '-' + Math.floor(Math.random() * 100),
@@ -1245,11 +1536,13 @@ export function sendStudentNotification({ studentId, studentCode, studentName, t
   };
   db.notifications.unshift(item);
   saveDBSync(db);
-  addAuditLog(senderName || 'Giảng viên', `Gửi nhắc nhở tới SV ${studentName} (${studentCode})`);
+  addAuditLog(senderName || 'Giảng viên', `Gửi nhắc nhở tới SV ${studentName} (${studentCode})`, { category: 'lecturer' });
   return item;
 }
 
 export function markNotificationRead(notifId) {
+  const current = getCurrentUser();
+  if (current && (current._readOnly || current.impersonating)) return;
   const db = getDBSync();
   if (!db || !db.notifications) return;
   const item = db.notifications.find((n) => n.id === notifId);
@@ -1268,6 +1561,10 @@ export function getChapterQuestions(chapterId) {
 export function addChapterQuestion({ chapterId, studentId, studentName, className, type, content }) {
   const db = getDBSync();
   if (!db) return null;
+  const user = getCurrentUser();
+  if (user && user.role === 'student') {
+    assertCan(user, ACTIONS.WRITE_STUDENT_PROGRESS, { studentId: studentId || user.id });
+  }
   db.chapterQuestions = db.chapterQuestions || [];
   const item = {
     id: 'cq-' + Date.now(),
@@ -1282,42 +1579,710 @@ export function addChapterQuestion({ chapterId, studentId, studentName, classNam
   };
   db.chapterQuestions.unshift(item);
   saveDBSync(db);
-  addAuditLog(studentName, `${type === 'confused' ? 'Báo chưa hiểu' : 'Đặt câu hỏi'} ở Chương ${chapterId}`);
+  addAuditLog(studentName, `${type === 'confused' ? 'Báo chưa hiểu' : 'Đặt câu hỏi'} ở Chương ${chapterId}`, { category: 'student' });
   return item;
 }
 
-export function replyChapterQuestion(questionId, replyText, actor = 'Giảng viên') {
+export function replyChapterQuestion(questionId, replyText, actor = 'Giảng viên', actorUser = null) {
   const db = getDBSync();
   if (!db || !db.chapterQuestions) return null;
   const q = db.chapterQuestions.find((x) => x.id === questionId);
-  if (q) {
-    q.reply = (replyText || '').trim();
-    q.repliedAt = new Date().toLocaleString('vi-VN');
-    saveDBSync(db);
-    addAuditLog(actor, `Phản hồi thắc mắc Chương ${q.chapterId} của ${q.studentName}`);
-  }
+  if (!q) return null;
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.WRITE_QA_REPLY, { classId: q.className, db });
+  q.reply = (replyText || '').trim();
+  q.repliedAt = new Date().toLocaleString('vi-VN');
+  saveDBSync(db);
+  addAuditLog(actor, `Phản hồi thắc mắc Chương ${q.chapterId} của ${q.studentName}`, { category: 'lecturer' });
   return q;
 }
 
-export function updateChapterContent(chapterId, patch, actor = 'Giảng viên') {
+export function updateChapterContent(chapterId, patch, actor = 'Giảng viên', actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.WRITE_LESSON_CONTENT);
   const db = getDBSync();
   const ch = (db?.chapters || []).find((c) => c.id === Number(chapterId));
   if (!ch) return null;
   Object.assign(ch, patch);
   saveDBSync(db);
-  addAuditLog(actor, `Cập nhật nội dung ${ch.code}`);
+  addAuditLog(actor, `Cập nhật nội dung ${ch.code}`, { category: 'lecturer' });
   return ch;
 }
 
-export function addAuditLog(actor, action) {
+/* ---------- Lecturer Protected Write Helpers (RBAC + Class Scope) ---------- */
+export function createLecturerDataset({ name, description, values, unit = 'đơn vị' }, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.WRITE_DATASETS);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const item = {
+    id: 'ds-' + Date.now(),
+    name: String(name || '').trim(),
+    description: String(description || '').trim(),
+    unit,
+    values: [...values],
+    createdBy: user.code || user.id
+  };
+  db.datasets.unshift(item);
+  saveDBSync(db);
+  addAuditLog(user.code || user.name, `Tạo bộ dữ liệu mẫu: ${item.name}`, { category: 'lecturer' });
+  return item;
+}
+
+export function createLecturerExercise({ chapterId, question, options, correctIndex = 0, errorType = 'Sai suy luận', misconceptionId = '', distractorMisconceptions = null, explanation = '' }, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.WRITE_EXERCISES);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const cid = Number(chapterId);
+  const newQ = {
+    id: 'q-' + Date.now(),
+    chapterId: cid,
+    question: String(question || '').trim(),
+    options: options.map((o) => String(o || '').trim()),
+    correctIndex: Number(correctIndex) || 0,
+    errorType: String(errorType || 'Sai suy luận'),
+    misconceptionId: String(misconceptionId || ''),
+    distractorMisconceptions: distractorMisconceptions && typeof distractorMisconceptions === 'object'
+      ? { ...distractorMisconceptions }
+      : { 1: misconceptionId || '', 2: misconceptionId || '', 3: misconceptionId || '' },
+    explanation: String(explanation || '').trim(),
+    createdBy: user.code || user.id
+  };
+  db.quizzes.unshift(newQ);
+  const ch = (db.chapters || []).find((c) => c.id === cid);
+  if (ch) {
+    ch.exercises = ch.exercises || [];
+    ch.exercises.push(newQ);
+  }
+  saveDBSync(db);
+  addAuditLog(user.code || user.name, `Thêm câu hỏi mới vào Chương ${cid}`, { category: 'lecturer' });
+  return newQ;
+}
+
+export function gradeStudentSubmission(submissionId, { score, feedback }, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const sub = (db.submissions || []).find((x) => x.id === submissionId);
+  if (!sub) throw new Error('Không tìm thấy bài nộp.');
+  assertCan(user, ACTIONS.WRITE_GRADING, { classId: sub.className, db });
+  const scoreVal = Number(score);
+  if (Number.isNaN(scoreVal) || scoreVal < 0 || scoreVal > 10) {
+    throw new Error('Điểm phải nằm trong khoảng 0 đến 10.');
+  }
+  sub.score = scoreVal;
+  sub.feedback = String(feedback || '').trim();
+  sub.status = 'graded';
+  sub.gradedBy = user.code || user.name;
+  sub.gradedAt = new Date().toLocaleString('vi-VN');
+  saveDBSync(db);
+  addAuditLog(user.code || user.name, `Chấm bài ${sub.studentName} (${sub.className}): ${scoreVal}đ`, { category: 'lecturer' });
+  return sub;
+}
+
+export function openClassAttendanceSession(sessionPayload, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  assertCan(user, ACTIONS.WRITE_ATTENDANCE, { classId: sessionPayload.className, db });
+  const sessionObj = {
+    ...sessionPayload,
+    lecturerId: user.id,
+    createdAt: new Date().toLocaleString('vi-VN')
+  };
+  db.activeAttendanceSession = sessionObj;
+  saveDBSync(db);
+  addAuditLog(user.code || user.name, `Mở phiên điểm danh "${sessionObj.sessionName}" cho lớp ${sessionObj.className} (Mã: ${sessionObj.code})`, { category: 'lecturer' });
+  return sessionObj;
+}
+
+export function reviewAttendanceRecord(recordId, { status, signal }, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const rec = (db.attendanceRecords || []).find((x) => x.id === recordId);
+  if (!rec) throw new Error('Không tìm thấy lượt điểm danh.');
+  assertCan(user, ACTIONS.WRITE_ATTENDANCE, { classId: rec.className, db });
+  rec.status = status;
+  rec.signal = signal;
+  saveDBSync(db);
+  addAuditLog(user.code || user.name, `${status === 'present' ? 'Xác nhận hợp lệ' : 'Đánh dấu vắng'} điểm danh cho ${rec.studentName} (${rec.className})`, { category: 'lecturer' });
+  return rec;
+}
+
+/* ---------- Admin Protected Write Helpers (RBAC + Before/After Audit) ---------- */
+export function adminCreateUser({ name, role, code, className = '', phone = '', email = '', githubHandle = '' }, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_USERS);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const cleanName = String(name || '').trim();
+  const cleanCode = String(code || '').trim();
+  const cleanRole = ['student', 'lecturer', 'admin'].includes(role) ? role : 'student';
+  if (!cleanName) throw new Error('Vui lòng nhập họ và tên.');
+  if (cleanRole !== 'admin' && !cleanCode) throw new Error('Vui lòng nhập mã sinh viên / mã giảng viên.');
+  if (cleanCode && db.users.some((u) => u.code && u.code.toLowerCase() === cleanCode.toLowerCase())) {
+    throw new Error(`Mã định danh "${cleanCode}" đã tồn tại trong hệ thống.`);
+  }
+  const prefix = cleanRole === 'student' ? 'sv' : (cleanRole === 'lecturer' ? 'gv' : 'ad');
+  const newUser = {
+    id: `${prefix}-${Date.now()}`,
+    role: cleanRole,
+    name: cleanName,
+    ...(cleanRole === 'admin'
+      ? { githubHandle: String(githubHandle || cleanCode || 'admin-' + Date.now()).trim() }
+      : { code: cleanCode }),
+    ...(cleanRole === 'student' ? { className: String(className || db.classes?.[0]?.id || '23CT1').trim(), attendanceScore: null, assignmentScore: null, quizScore: null } : {}),
+    ...(cleanRole === 'lecturer' ? { phone: String(phone || '0900000000').trim(), department: 'Khoa Toán - Thống kê' } : {}),
+    email: String(email || `${(cleanCode || prefix).toLowerCase()}@statlens.edu.vn`).trim(),
+    status: 'active'
+  };
+  db.users.push(newUser);
+  saveDBSync(db);
+  addAuditLog(user.githubHandle || user.name, `Tạo tài khoản ${cleanRole}: ${newUser.name} (${newUser.code || newUser.githubHandle})`, {
+    category: 'admin',
+    entityType: 'user',
+    entityId: newUser.id,
+    before: null,
+    after: { ...newUser },
+    undoable: true
+  });
+  return newUser;
+}
+
+export function adminUpdateUserRole(targetUserId, newRole, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_USERS);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const target = db.users.find((u) => u.id === targetUserId);
+  if (!target) throw new Error('Không tìm thấy tài khoản.');
+  if (!['student', 'lecturer', 'admin'].includes(newRole)) throw new Error('Vai trò không hợp lệ.');
+  const before = { ...target };
+  target.role = newRole;
+  saveDBSync(db);
+  addAuditLog(user.githubHandle || user.name, `Đổi vai trò của ${target.name}: ${before.role} → ${newRole}`, {
+    category: 'admin',
+    entityType: 'user',
+    entityId: target.id,
+    before,
+    after: { ...target },
+    undoable: true
+  });
+  return target;
+}
+
+export function adminToggleUserLock(targetUserId, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_USERS);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const target = db.users.find((u) => u.id === targetUserId);
+  if (!target) throw new Error('Không tìm thấy tài khoản.');
+  if (target.id === user.id) throw new Error('Không thể tự khóa tài khoản quản trị đang đăng nhập.');
+  const before = { ...target };
+  target.status = target.status === 'locked' ? 'active' : 'locked';
+  saveDBSync(db);
+  addAuditLog(user.githubHandle || user.name, `${target.status === 'locked' ? 'Khóa' : 'Mở khóa'} tài khoản ${target.name}`, {
+    category: 'admin',
+    entityType: 'user',
+    entityId: target.id,
+    before,
+    after: { ...target },
+    undoable: true
+  });
+  return target;
+}
+
+export function adminCreateClass({ id, name, lecturerId, schedule = '' }, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_CLASSES);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const cleanId = String(id || '').trim().toUpperCase();
+  const cleanName = String(name || '').trim() || `Lớp ${cleanId} - Xác suất Thống kê`;
+  if (!cleanId) throw new Error('Vui lòng nhập mã lớp (VD: 23CT4).');
+  if (db.classes.some((c) => c.id.toUpperCase() === cleanId)) {
+    throw new Error(`Mã lớp "${cleanId}" đã tồn tại.`);
+  }
+  const newClass = {
+    id: cleanId,
+    name: cleanName,
+    lecturerId: lecturerId || '',
+    studentCount: 0,
+    schedule: String(schedule || 'Chưa xếp lịch').trim()
+  };
+  db.classes.push(newClass);
+  db.featureFlagsByClass = db.featureFlagsByClass || {};
+  db.featureFlagsByClass[cleanId] = { ...DEFAULT_CLASS_FEATURES };
+  saveDBSync(db);
+  addAuditLog(user.githubHandle || user.name, `Tạo lớp ${cleanId} (phân công: ${lecturerId || 'Chưa phân công'})`, {
+    category: 'admin',
+    entityType: 'class',
+    entityId: cleanId,
+    before: null,
+    after: { ...newClass },
+    undoable: true
+  });
+  return newClass;
+}
+
+export function adminAssignClassLecturer(classId, lecturerId, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_CLASSES);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const cls = db.classes.find((c) => c.id === classId);
+  if (!cls) throw new Error('Không tìm thấy lớp học.');
+  const before = { ...cls };
+  cls.lecturerId = lecturerId || '';
+  saveDBSync(db);
+  const gv = db.users.find((u) => u.id === lecturerId);
+  addAuditLog(user.githubHandle || user.name, `Phân công giảng viên lớp ${classId}: ${gv ? `${gv.name} (${gv.code})` : 'Bỏ phân công'}`, {
+    category: 'admin',
+    entityType: 'class',
+    entityId: classId,
+    before,
+    after: { ...cls },
+    undoable: true
+  });
+  return cls;
+}
+
+export function adminUpdateDistributionConfig(distKey, enabled, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_SYSTEM_CONFIG);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  db.systemConfig = db.systemConfig || { distributions: { ...DEFAULT_DISTRIBUTIONS } };
+  const before = { ...db.systemConfig.distributions };
+  db.systemConfig.distributions[distKey] = Boolean(enabled);
+  db.systemConfig.updatedAt = new Date().toLocaleString('vi-VN');
+  saveDBSync(db);
+  addAuditLog(user.githubHandle || user.name, `${enabled ? 'Bật' : 'Tắt'} phân phối "${distKey}" trong danh mục hệ thống`, {
+    category: 'admin',
+    entityType: 'systemConfig',
+    entityId: 'distributions',
+    before,
+    after: { ...db.systemConfig.distributions },
+    undoable: true
+  });
+  return db.systemConfig;
+}
+
+export function adminExportBackup(actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_SYSTEM_CONFIG);
+  const db = getDBSync();
+  const progress = getProgressMap();
+  return {
+    exportedAt: new Date().toISOString(),
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    db,
+    progress
+  };
+}
+
+export function adminImportBackup(payload, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_SYSTEM_CONFIG);
+  if (!payload || typeof payload !== 'object' || !payload.db || !Array.isArray(payload.db.users)) {
+    throw new Error('Tệp sao lưu không hợp lệ (thiếu cấu trúc db.users).');
+  }
+  const { db } = migrateDB(payload.db);
+  saveDBSync(db);
+  if (payload.progress && typeof payload.progress === 'object') {
+    saveProgressMap(payload.progress);
+  }
+  addAuditLog(user.githubHandle || user.name, `Khôi phục bản sao lưu JSON (phiên bản schema ${db.schemaVersion})`, { category: 'admin' });
+  return db;
+}
+
+export function saveVariantExamRecord({ exam, answers, gradeResult, classId, studentName = '' }, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  assertCan(user, ACTIONS.USE_TEACHER_G3, { classId, db });
+  db.variantExams = db.variantExams || [];
+  const record = {
+    id: 'vex-' + Date.now() + '-' + Math.floor(Math.random() * 100),
+    examCode: exam.examCode,
+    classId: classId || '',
+    mssv: exam.mssv,
+    studentName: studentName || `SV ${exam.mssv}`,
+    seed: exam.seed,
+    templateIds: exam.questions.map((q) => q.templateId),
+    answers: { ...answers },
+    score10: gradeResult.score10,
+    correctCount: gradeResult.correctCount,
+    totalQuestions: gradeResult.totalQuestions,
+    savedAt: new Date().toLocaleString('vi-VN'),
+    savedBy: user.code || user.name
+  };
+  db.variantExams.unshift(record);
+  saveDBSync(db);
+  addAuditLog(user.code || user.name, `Lưu & chấm đề biến thể ${exam.examCode} cho MSSV ${exam.mssv} (${gradeResult.score10}/10)`, { category: 'lecturer' });
+  return record;
+}
+
+export function regradeVariantExamRecord(recordId, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const rec = (db.variantExams || []).find((x) => x.id === recordId);
+  if (!rec) throw new Error('Không tìm thấy bản ghi bài làm đề biến thể.');
+  assertCan(user, ACTIONS.USE_TEACHER_G3, { classId: rec.classId, db });
+  const exam = generateVariantExam({ examCode: rec.examCode, mssv: rec.mssv, templateIds: rec.templateIds });
+  const graded = gradeVariantExam(exam, rec.answers || {});
+  rec.score10 = graded.score10;
+  rec.correctCount = graded.correctCount;
+  rec.totalQuestions = graded.totalQuestions;
+  rec.regradedAt = new Date().toLocaleString('vi-VN');
+  saveDBSync(db);
+  addAuditLog(user.code || user.name, `Chấm lại đề biến thể ${rec.examCode} của MSSV ${rec.mssv}: ${graded.score10}/10`, { category: 'lecturer' });
+  return { record: rec, exam, graded };
+}
+
+export function adminUndoAuditLog(logId, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_AUDIT_LOGS);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const log = (db.auditLogs || []).find((l) => l.id === logId);
+  if (!log) throw new Error('Không tìm thấy bản ghi nhật ký.');
+  if (!log.undoable) throw new Error('Thao tác này không hỗ trợ hoàn tác tự động.');
+  if (log.undone) throw new Error('Thao tác này đã được hoàn tác trước đó.');
+
+  if (log.entityType === 'user') {
+    if (log.before === null) {
+      db.users = (db.users || []).filter((u) => u.id !== log.entityId);
+    } else {
+      const idx = (db.users || []).findIndex((u) => u.id === log.entityId);
+      if (idx >= 0) db.users[idx] = JSON.parse(JSON.stringify(log.before));
+      else db.users.push(JSON.parse(JSON.stringify(log.before)));
+    }
+  } else if (log.entityType === 'class') {
+    if (log.before === null) {
+      db.classes = (db.classes || []).filter((c) => c.id !== log.entityId);
+      if (db.featureFlagsByClass) delete db.featureFlagsByClass[log.entityId];
+    } else {
+      const idx = (db.classes || []).findIndex((c) => c.id === log.entityId);
+      if (idx >= 0) db.classes[idx] = JSON.parse(JSON.stringify(log.before));
+      else db.classes.push(JSON.parse(JSON.stringify(log.before)));
+    }
+  } else if (log.entityType === 'systemConfig' && log.entityId === 'distributions') {
+    db.systemConfig = db.systemConfig || {};
+    db.systemConfig.distributions = JSON.parse(JSON.stringify(log.before || DEFAULT_DISTRIBUTIONS));
+    db.systemConfig.updatedAt = new Date().toLocaleString('vi-VN');
+  } else if (log.entityType === 'featureFlags') {
+    db.featureFlagsByClass = db.featureFlagsByClass || {};
+    db.featureFlagsByClass[log.entityId] = JSON.parse(JSON.stringify(log.before || DEFAULT_CLASS_FEATURES));
+  } else if (log.entityType === 'doctorBatch' && log.before) {
+    if (Array.isArray(log.before.users)) db.users = JSON.parse(JSON.stringify(log.before.users));
+    if (Array.isArray(log.before.classes)) db.classes = JSON.parse(JSON.stringify(log.before.classes));
+    if (log.before.progress && typeof log.before.progress === 'object') {
+      saveProgressMap(JSON.parse(JSON.stringify(log.before.progress)));
+    }
+  } else {
+    throw new Error(`Chưa hỗ trợ hoàn tác loại đối tượng "${log.entityType}".`);
+  }
+
+  log.undone = true;
+  log.undoneAt = new Date().toLocaleString('vi-VN');
+  log.undoneBy = user.githubHandle || user.name;
+  saveDBSync(db);
+
+  addAuditLog(user.githubHandle || user.name, `Hoàn tác thao tác: "${log.action}"`, {
+    category: 'admin',
+    entityType: log.entityType,
+    entityId: log.entityId,
+    before: log.after,
+    after: log.before,
+    undoable: false
+  });
+  return log;
+}
+
+export function adminRunDataDoctor(selectedIssueIds, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_DATA_DOCTOR);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  if (!Array.isArray(selectedIssueIds) || !selectedIssueIds.length) {
+    throw new Error('Vui lòng chọn ít nhất 1 vấn đề để sửa.');
+  }
+  const progressMap = getProgressMap();
+  const result = applyDoctorFixes(db, progressMap, selectedIssueIds);
+  if (!result.applied.length) {
+    throw new Error('Không có lỗi nào có thể tự động sửa trong các mục đã chọn.');
+  }
+  saveDBSync(result.nextDb);
+  saveProgressMap(result.nextProgress);
+  addAuditLog(
+    user.githubHandle || user.name,
+    `Bác sĩ dữ liệu (A3) đã sửa ${result.applied.length} lỗi: ${result.applied.map((a) => a.title).slice(0, 3).join('; ')}${result.applied.length > 3 ? '...' : ''}`,
+    {
+      category: 'admin',
+      entityType: 'doctorBatch',
+      entityId: 'doctor-' + Date.now(),
+      before: result.beforeSnapshot,
+      after: result.afterSnapshot,
+      undoable: true
+    }
+  );
+  return result;
+}
+
+export function adminInjectDemoCorruptions(actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_DATA_DOCTOR);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const progressMap = getProgressMap();
+  const { nextDb, nextProgress } = buildDemoCorruptions(db, progressMap);
+  saveDBSync(nextDb);
+  saveProgressMap(nextProgress);
+  addAuditLog(user.githubHandle || user.name, 'Tạo bộ lỗi dữ liệu mẫu để thử nghiệm Bác sĩ dữ liệu (A3)', { category: 'admin' });
+  return { db: nextDb, progress: nextProgress };
+}
+
+export function addInterventionNote({ studentId, studentCode, studentName, classId, note, actionPlan = '' }, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  assertCan(user, ACTIONS.WRITE_INTERVENTION_NOTE, { classId, db });
+  const cleanNote = String(note || '').trim();
+  if (!cleanNote) throw new Error('Vui lòng nhập nội dung ghi chú can thiệp.');
+  db.interventionNotes = db.interventionNotes || [];
+  const item = {
+    id: 'intv-' + Date.now() + '-' + Math.floor(Math.random() * 100),
+    studentId,
+    studentCode: studentCode || '',
+    studentName: studentName || '',
+    classId: classId || '',
+    note: cleanNote,
+    actionPlan: String(actionPlan || '').trim(),
+    author: `${user.name} (${user.code || user.id})`,
+    createdAt: new Date().toLocaleString('vi-VN')
+  };
+  db.interventionNotes.unshift(item);
+  saveDBSync(db);
+  addAuditLog(user.code || user.name, `Ghi chú can thiệp cho SV ${studentName} (${classId})`, { category: 'lecturer' });
+  return item;
+}
+
+export function getInterventionNotes(classIds = null) {
+  const db = getDBSync() || {};
+  const list = db.interventionNotes || [];
+  if (!classIds) return list;
+  const set = new Set(classIds);
+  return list.filter((n) => set.has(n.classId));
+}
+
+export function saveLivePollSession(poll, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  assertCan(user, ACTIONS.USE_TEACHER_G2, { classId: poll.classId, db });
+  db.livePolls = db.livePolls || [];
+  const idx = db.livePolls.findIndex((p) => p.id === poll.id);
+  if (idx >= 0) db.livePolls[idx] = poll;
+  else db.livePolls.unshift(poll);
+  db.livePolls = db.livePolls.slice(0, 12);
+  saveDBSync(db);
+  return poll;
+}
+
+export function submitStudentLivePrediction(pollId, { studentId, studentCode, studentName, choice }, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  if (user && (user._readOnly || user.impersonating)) {
+    throw new Error('Đang ở chế độ Xem với tư cách người dùng (chỉ đọc) — không thể gửi dự đoán.');
+  }
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const poll = (db.livePolls || []).find((p) => p.id === pollId);
+  if (!poll || poll.status !== 'open') throw new Error('Phiên dự đoán không còn mở.');
+  poll.votes = poll.votes || [];
+  const existingIdx = poll.votes.findIndex((v) => v.studentId === studentId);
+  const voteObj = { studentId, studentCode, studentName, choice, at: new Date().toLocaleTimeString('vi-VN') };
+  if (existingIdx >= 0) poll.votes[existingIdx] = voteObj;
+  else poll.votes.push(voteObj);
+  saveDBSync(db);
+  return poll;
+}
+
+/* ---------- A1 (Xem với tư cách), A5 (Công tắc tính năng), A6 (Dữ liệu giả) ---------- */
+export function adminStartImpersonation(targetUserId, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.USE_IMPERSONATION);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const target = (db.users || []).find((u) => u.id === targetUserId);
+  if (!target) throw new Error('Không tìm thấy người dùng để xem với tư cách.');
+  if (target.role === 'admin') throw new Error('Không cần dùng chế độ giả lập cho tài khoản Quản trị viên.');
+  const nextSession = {
+    ...user,
+    impersonating: { ...target }
+  };
+  setCurrentUser(nextSession);
+  addAuditLog(user.githubHandle || user.name, `Bật chế độ Xem với tư cách (chỉ đọc): ${target.name} (${target.role})`, {
+    category: 'admin',
+    entityType: 'impersonation',
+    entityId: target.id
+  });
+  return { session: nextSession, target };
+}
+
+export function adminStopImpersonation() {
+  const session = getCurrentUser();
+  if (!session || !session.impersonating) return session;
+  const target = session.impersonating;
+  const cleanAdmin = { ...session };
+  delete cleanAdmin.impersonating;
+  setCurrentUser(cleanAdmin);
+  addAuditLog(cleanAdmin.githubHandle || cleanAdmin.name, `Thoát chế độ Xem với tư cách: ${target.name} (${target.role})`, {
+    category: 'admin',
+    entityType: 'impersonation',
+    entityId: target.id
+  });
+  return cleanAdmin;
+}
+
+export function adminUpdateClassFeatureFlag(classId, featureKey, enabled, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_FEATURE_FLAGS);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  if (!['G1', 'G2', 'G3', 'G4', 'G5'].includes(featureKey)) {
+    throw new Error('Mã tính năng không hợp lệ.');
+  }
+  db.featureFlagsByClass = db.featureFlagsByClass || {};
+  const before = { ...DEFAULT_CLASS_FEATURES, ...(db.featureFlagsByClass[classId] || {}) };
+  const after = { ...before, [featureKey]: Boolean(enabled) };
+  db.featureFlagsByClass[classId] = after;
+  saveDBSync(db);
+  addAuditLog(user.githubHandle || user.name, `${enabled ? 'Bật' : 'Tắt'} tính năng ${featureKey} cho lớp ${classId}`, {
+    category: 'admin',
+    entityType: 'featureFlags',
+    entityId: classId,
+    before,
+    after,
+    undoable: true
+  });
+  return after;
+}
+
+export function adminGenerateSyntheticClass(options, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_SYNTHETIC_DATA);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const generated = generateSyntheticClass(options);
+  if ((db.classes || []).some((c) => c.id.toUpperCase() === generated.cls.id)) {
+    throw new Error(`Mã lớp "${generated.cls.id}" đã tồn tại. Hãy chọn mã lớp khác (VD: 23SIM2).`);
+  }
+  const progressMap = getProgressMap();
+  const beforeSnapshot = {
+    users: JSON.parse(JSON.stringify(db.users || [])),
+    classes: JSON.parse(JSON.stringify(db.classes || [])),
+    progress: JSON.parse(JSON.stringify(progressMap))
+  };
+
+  db.classes.push(generated.cls);
+  db.featureFlagsByClass = db.featureFlagsByClass || {};
+  db.featureFlagsByClass[generated.cls.id] = { ...DEFAULT_CLASS_FEATURES };
+  generated.students.forEach((sv) => db.users.push(sv));
+  Object.assign(progressMap, generated.progressEntries);
+
+  saveDBSync(db);
+  saveProgressMap(progressMap);
+
+  addAuditLog(user.githubHandle || user.name, `Tạo lớp dữ liệu giả lập (A6): ${generated.cls.id} (${generated.students.length} SV, phân phối ${generated.distribution}, seed ${generated.seed})`, {
+    category: 'admin',
+    entityType: 'doctorBatch',
+    entityId: generated.batchId,
+    before: beforeSnapshot,
+    after: {
+      users: JSON.parse(JSON.stringify(db.users)),
+      classes: JSON.parse(JSON.stringify(db.classes)),
+      progress: JSON.parse(JSON.stringify(progressMap))
+    },
+    undoable: true
+  });
+  return generated;
+}
+
+export function adminClearSyntheticData(actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_SYNTHETIC_DATA);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const progressMap = getProgressMap();
+  const synClassIds = new Set((db.classes || []).filter((c) => c.isSynthetic).map((c) => c.id));
+  const synUserIds = new Set((db.users || []).filter((u) => u.isSynthetic).map((u) => u.id));
+  if (!synClassIds.size && !synUserIds.size) {
+    return { removedClasses: 0, removedStudents: 0 };
+  }
+  const beforeSnapshot = {
+    users: JSON.parse(JSON.stringify(db.users || [])),
+    classes: JSON.parse(JSON.stringify(db.classes || [])),
+    progress: JSON.parse(JSON.stringify(progressMap))
+  };
+
+  db.classes = (db.classes || []).filter((c) => !c.isSynthetic);
+  db.users = (db.users || []).filter((u) => !u.isSynthetic);
+  synClassIds.forEach((cid) => { if (db.featureFlagsByClass) delete db.featureFlagsByClass[cid]; });
+  Object.keys(progressMap).forEach((sid) => {
+    if (synUserIds.has(sid) || progressMap[sid]?.isSynthetic) delete progressMap[sid];
+  });
+
+  saveDBSync(db);
+  saveProgressMap(progressMap);
+  addAuditLog(user.githubHandle || user.name, `Xóa toàn bộ dữ liệu giả lập (A6): ${synClassIds.size} lớp, ${synUserIds.size} sinh viên`, {
+    category: 'admin',
+    entityType: 'doctorBatch',
+    entityId: 'syn-clear-' + Date.now(),
+    before: beforeSnapshot,
+    after: {
+      users: JSON.parse(JSON.stringify(db.users)),
+      classes: JSON.parse(JSON.stringify(db.classes)),
+      progress: JSON.parse(JSON.stringify(progressMap))
+    },
+    undoable: true
+  });
+  return { removedClasses: synClassIds.size, removedStudents: synUserIds.size };
+}
+
+export function adminClearAuditLogs(actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_AUDIT_LOGS);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  db.auditLogs = [];
+  saveDBSync(db);
+  return true;
+}
+
+export function addAuditLog(actor, action, meta = {}) {
   const db = getDBSync();
   if (!db) return;
   db.auditLogs = db.auditLogs || [];
+  const current = getCurrentUser();
   db.auditLogs.unshift({
-    id: 'log-' + Date.now(),
+    id: 'log-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
     time: new Date().toLocaleString('vi-VN'),
+    isoTime: new Date().toISOString(),
     actor,
-    action
+    actorRole: meta.actorRole || current?.role || 'system',
+    action,
+    category: meta.category || 'general',
+    entityType: meta.entityType || '',
+    entityId: meta.entityId || '',
+    before: meta.before !== undefined ? meta.before : null,
+    after: meta.after !== undefined ? meta.after : null,
+    undoable: Boolean(meta.undoable),
+    undone: false
   });
   saveDBSync(db);
 }
@@ -1347,6 +2312,9 @@ export async function loginStudent(code, className) {
   const found = db.users.find(
     (u) => u.role === 'student' && u.code.toLowerCase() === code.trim().toLowerCase()
   );
+  if (found && found.status === 'locked') {
+    throw new Error('Tài khoản sinh viên này đang bị tạm khóa bởi Quản trị viên.');
+  }
   const user = found || {
     id: 'sv-custom-' + code.trim().toLowerCase(),
     role: 'student',
@@ -1366,7 +2334,7 @@ export async function loginStudent(code, className) {
     saveDBSync(db);
   }
   setCurrentUser(user);
-  addAuditLog(`${user.code} (${user.name})`, 'Đăng nhập vai trò Sinh viên (Demo)');
+  addAuditLog(`${user.code} (${user.name})`, 'Đăng nhập vai trò Sinh viên (Demo)', { category: 'auth' });
   return user;
 }
 
@@ -1375,6 +2343,9 @@ export async function loginLecturer(code, phone) {
   const found = db.users.find(
     (u) => u.role === 'lecturer' && u.code.toLowerCase() === code.trim().toLowerCase()
   );
+  if (found && found.status === 'locked') {
+    throw new Error('Tài khoản giảng viên này đang bị tạm khóa bởi Quản trị viên.');
+  }
   const user = found || {
     id: 'gv-custom-' + Date.now(),
     role: 'lecturer',
@@ -1385,20 +2356,27 @@ export async function loginLecturer(code, phone) {
     email: `${code.trim().toLowerCase()}@gv.edu.vn`,
     status: 'active'
   };
+  if (!found) {
+    db.users.push(user);
+    saveDBSync(db);
+  }
   setCurrentUser(user);
-  addAuditLog(`${user.code} (${user.name})`, 'Đăng nhập vai trò Giảng viên (Demo)');
+  addAuditLog(`${user.code} (${user.name})`, 'Đăng nhập vai trò Giảng viên (Demo)', { category: 'auth' });
   return user;
 }
 
 export async function loginAdminGithubDemo(githubHandle = 'statlens-admin-demo') {
   const db = await ensureDB();
   const found = db.users.find((u) => u.role === 'admin');
+  if (found && found.status === 'locked') {
+    throw new Error('Tài khoản quản trị này đang bị tạm khóa.');
+  }
   const user = {
-    ...(found || { id: 'ad-01', role: 'admin', name: 'Nguyễn Việt Hoàn', email: 'admin@statlens.edu.vn' }),
+    ...(found || { id: 'ad-01', role: 'admin', name: 'Nguyễn Việt Hoàn', email: 'admin@statlens.edu.vn', status: 'active' }),
     githubHandle
   };
   setCurrentUser(user);
-  addAuditLog(githubHandle, 'Đăng nhập Quản trị viên qua GitHub Demo');
+  addAuditLog(githubHandle, 'Đăng nhập Quản trị viên qua GitHub Demo', { category: 'auth' });
   return user;
 }
 
@@ -1412,13 +2390,33 @@ export function loginGuest() {
   return guest;
 }
 
+/** Bảo vệ URL qua một nguồn phân quyền duy nhất (js/permissions.js) */
+export function requirePermission(action, resource = {}) {
+  return guardPage(action, resource, {
+    getCurrentUser,
+    resolvePath
+  });
+}
+
+/** Tương thích ngược cho mã cũ: vẫn chuyển qua cơ chế 403/login thống nhất */
 export function requireRole(allowedRoles) {
   const user = getCurrentUser();
   if (!user) {
     window.location.href = resolvePath('login.html');
     return null;
   }
-  if (!allowedRoles.includes(user.role)) {
+  if (user.status === 'locked' || !allowedRoles.includes(user.role)) {
+    try {
+      window.sessionStorage.setItem('statlens_last_403', JSON.stringify({
+        action: 'requireRole:' + allowedRoles.join(','),
+        reason: user.status === 'locked'
+          ? 'Tài khoản của bạn đang bị tạm khóa.'
+          : 'Vai trò hiện tại của bạn không có quyền mở trang này.',
+        role: user.role,
+        from: window.location.pathname,
+        at: new Date().toISOString()
+      }));
+    } catch { /* ignore */ }
     window.location.href = resolvePath('403.html');
     return null;
   }

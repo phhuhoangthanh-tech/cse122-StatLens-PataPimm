@@ -84,7 +84,7 @@
   </div>
 
   <script type="module">
-    import { requireRole, ensureDB, resolvePath } from '../../js/api.js';
+    import { ACTIONS, requirePermission, ensureDB, resolvePath } from '../../js/api.js';
     import { renderAppShell, renderKatexIn, escapeHtml } from '../../js/main.js';
     import { parseDatasetInput, computeHypothesisTest } from '../../js/modules/calculator.js';
     import { renderDistributionSVG, normalQuantile, studentTQuantile } from '../../js/modules/distribution.js';
@@ -98,7 +98,7 @@
       'ds-quality': [250, 'left']
     };
 
-    const user = requireRole(['student', 'lecturer', 'admin']);
+    const user = requirePermission(ACTIONS.VIEW_STUDENT_TOOLS);
     if (user) {
       renderAppShell({ role: user.role, activeId: 'hypothesis', title: 'Kiểm định giả thuyết' });
       const db = await ensureDB();

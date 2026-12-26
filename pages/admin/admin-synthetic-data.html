@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Máy tạo dữ liệu giả (A6) — StatLens</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/student.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content">
+      <div class="grid grid-3 mb-4">
+        <section class="sv-sheet" aria-labelledby="a6-form-title">
+          <h2 id="a6-form-title">A6. Máy tạo dữ liệu giả trình diễn</h2>
+          <p class="sv-hint">Sinh một lớp học mẫu theo <strong>seed</strong> và <strong>phân phối điểm</strong> chọn được để trình diễn G1–G5. Mọi bản ghi đều gắn nhãn rõ <code>[Dữ liệu giả lập]</code> và có thể xóa sạch bất kỳ lúc nào.</p>
+
+          <form id="a6-form" class="mt-3">
+            <div class="form-group">
+              <label class="form-label" for="a6-class-id">Mã lớp giả lập</label>
+              <input id="a6-class-id" class="form-control font-mono" value="23SIM1" required placeholder="VD: 23SIM1" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="a6-lecturer">Phân công giảng viên</label>
+              <select id="a6-lecturer" class="form-control"></select>
+            </div>
+            <div class="grid grid-2 gap-sm">
+              <div class="form-group">
+                <label class="form-label" for="a6-count">Số sinh viên (3–40)</label>
+                <input id="a6-count" type="number" min="3" max="40" value="12" class="form-control font-mono" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="a6-seed">Seed tái lập</label>
+                <input id="a6-seed" type="number" value="2026" class="form-control font-mono" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="a6-dist">Phân phối điểm &amp; hành vi lớp</label>
+              <select id="a6-dist" class="form-control">
+                <option value="normal">Phân phối Chuẩn N(7.0, 1.25²)</option>
+                <option value="left_skew">Lệch trái (đa số khá/giỏi, vài SV yếu)</option>
+                <option value="bimodal">Hai đỉnh (phân hóa mạnh nhóm 4đ và nhóm 8.5đ)</option>
+                <option value="misconception_heavy">Nhiều ngộ nhận (tốt để trình diễn G1 &amp; G5)</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-2">
+              <button type="submit" class="btn btn-primary btn-sm">+ Sinh lớp dữ liệu giả lập</button>
+              <button type="button" id="btn-clear-syn" class="btn btn-danger btn-sm">Xóa toàn bộ dữ liệu giả lập</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="sv-sheet col-span-2" aria-labelledby="a6-list-title">
+          <div class="sv-sheet-head">
+            <div>
+              <h2 id="a6-list-title">Dữ liệu giả lập hiện có trong hệ thống</h2>
+              <p class="sv-hint">Tất cả lớp và sinh viên tạo bởi A6 đều được đánh dấu rõ ràng để không bao giờ nhầm với dữ liệu gốc.</p>
+            </div>
+            <span class="badge badge-violet font-mono" id="a6-count-badge">0 lớp giả lập</span>
+          </div>
+
+          <div id="a6-summary-wrap" class="mb-3"></div>
+          <div id="a6-students-wrap"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      ACTIONS, requirePermission, ensureDB, getDBSync,
+      adminGenerateSyntheticClass, adminClearSyntheticData
+    } from '../../js/api.js';
+    import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from '../../js/main.js';
+    import { computeDescriptiveStats } from '../../js/modules/calculator.js';
+
+    const user = requirePermission(ACTIONS.MANAGE_SYNTHETIC_DATA);
+    if (user) {
+      renderAppShell({
+        role: 'admin',
+        activeId: 'synthetic',
+        title: 'Máy tạo dữ liệu giả (A6)',
+        subtitle: 'Sinh lớp học mẫu theo seed & phân phối chọn được, đánh dấu rõ và xóa sạch 1 chạm'
+      });
+
+      const gvSel = document.getElementById('a6-lecturer');
+      const sumWrap = document.getElementById('a6-summary-wrap');
+      const stuWrap = document.getElementById('a6-students-wrap');
+      let db = null;
+
+      function renderSyntheticState() {
+        db = getDBSync() || db;
+        const synClasses = (db?.classes || []).filter((c) => c.isSynthetic);
+        const synStudents = (db?.users || []).filter((u) => u.isSynthetic);
+
+        document.getElementById('a6-count-badge').textContent = `${synClasses.length} lớp · ${synStudents.length} SV giả lập`;
+        document.getElementById('btn-clear-syn').disabled = synClasses.length === 0 && synStudents.length === 0;
+
+        if (!synClasses.length) {
+          sumWrap.innerHTML = stateBoxHtml('empty', 'Hiện chưa có lớp dữ liệu giả lập nào. Hãy chọn phân phối và bấm "+ Sinh lớp dữ liệu giả lập" ở khung bên trái.');
+          stuWrap.innerHTML = '';
+          return;
+        }
+
+        const scores = synStudents.map((s) => s.quizScore).filter((v) => typeof v === 'number');
+        const st = scores.length ? computeDescriptiveStats(scores) : null;
+
+        sumWrap.innerHTML = `
+          <div class="notebook-callout warning mb-3">
+            <strong>Cảnh báo nhận diện:</strong> Các lớp dưới đây đều mang cờ <code>isSynthetic = true</code> (<span class="badge badge-violet">Dữ liệu giả lập</span>). Có thể xóa toàn bộ bất kỳ lúc nào mà không ảnh hưởng dữ liệu gốc.
+          </div>
+          ${st ? `
+            <dl class="facts mb-3">
+              <div><dt>Tổng SV giả lập</dt><dd class="font-mono">${synStudents.length}</dd></div>
+              <div><dt>Điểm Quiz TB (x̄)</dt><dd class="font-mono">${st.mean.toFixed(2)}</dd></div>
+              <div><dt>Trung vị</dt><dd class="font-mono">${st.median.toFixed(2)}</dd></div>
+              <div><dt>Độ lệch chuẩn s</dt><dd class="font-mono">${st.sampleSD.toFixed(2)}</dd></div>
+              <div><dt>Min / Max</dt><dd class="font-mono">${st.min.toFixed(1)} / ${st.max.toFixed(1)}</dd></div>
+            </dl>` : ''}
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Mã lớp</th><th>Nhãn</th><th>Phân phối &amp; Seed</th><th>GV phụ trách</th><th>Sĩ số</th></tr></thead>
+              <tbody>
+                ${synClasses.map((c) => `
+                  <tr>
+                    <td class="font-mono"><strong>${escapeHtml(c.id)}</strong></td>
+                    <td><span class="badge badge-violet">Dữ liệu giả lập</span></td>
+                    <td class="font-mono text-xs">${escapeHtml(c.syntheticMeta?.distribution || '—')} • seed ${escapeHtml(String(c.syntheticMeta?.seed || '—'))}</td>
+                    <td class="font-mono text-xs">${escapeHtml(c.lecturerId || '—')}</td>
+                    <td class="font-mono">${synStudents.filter((s) => s.className === c.id).length} SV</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+
+        stuWrap.innerHTML = `
+          <h3 class="mt-3 mb-2">Danh sách sinh viên giả lập (12 bản ghi đầu)</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>MSSV</th><th>Họ tên</th><th>Lớp</th><th>CC</th><th>BT</th><th>Quiz</th></tr></thead>
+              <tbody>
+                ${synStudents.slice(0, 12).map((sv) => `
+                  <tr>
+                    <td class="font-mono">${escapeHtml(sv.code)}</td>
+                    <td><strong>${escapeHtml(sv.name)}</strong> <span class="badge badge-violet">Giả lập</span></td>
+                    <td class="font-mono">${escapeHtml(sv.className)}</td>
+                    <td class="font-mono">${Number(sv.attendanceScore).toFixed(1)}</td>
+                    <td class="font-mono">${Number(sv.assignmentScore).toFixed(1)}</td>
+                    <td class="font-mono">${Number(sv.quizScore).toFixed(1)}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      try {
+        db = await ensureDB();
+        const lecturers = (db.users || []).filter((u) => u.role === 'lecturer');
+        gvSel.innerHTML = lecturers.map((g) => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)} (${escapeHtml(g.code || g.id)})</option>`).join('');
+        renderSyntheticState();
+      } catch {
+        sumWrap.innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu máy tạo mẫu.');
+      }
+
+      document.getElementById('a6-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        try {
+          const gen = adminGenerateSyntheticClass({
+            classId: document.getElementById('a6-class-id').value.trim(),
+            lecturerId: gvSel.value,
+            studentCount: Number(document.getElementById('a6-count').value),
+            distribution: document.getElementById('a6-dist').value,
+            seed: Number(document.getElementById('a6-seed').value)
+          }, user);
+          // Tự tăng số mã lớp gợi ý cho lần sinh kế tiếp
+          const nextNum = ((db?.classes || []).filter((c) => c.isSynthetic).length) + 2;
+          document.getElementById('a6-class-id').value = `23SIM${nextNum}`;
+          renderSyntheticState();
+          showToast(`Đã sinh lớp giả lập ${gen.cls.id} (${gen.students.length} SV, phân phối ${gen.distribution})!`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Không thể sinh dữ liệu giả lập.', 'danger');
+        }
+      });
+
+      document.getElementById('btn-clear-syn').addEventListener('click', () => {
+        if (!window.confirm('Xóa sạch toàn bộ lớp học, tài khoản và tiến độ giả lập (giữ nguyên toàn bộ dữ liệu gốc)?')) return;
+        try {
+          const res = adminClearSyntheticData(user);
+          document.getElementById('a6-class-id').value = '23SIM1';
+          renderSyntheticState();
+          showToast(`Đã xóa ${res.removedClasses} lớp và ${res.removedStudents} sinh viên giả lập!`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Không thể xóa dữ liệu giả lập.', 'danger');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

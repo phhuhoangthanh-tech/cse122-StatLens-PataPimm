@@ -1,23 +1,26 @@
 # StatLens — Học thống kê bằng cách nhìn, thực hành và khám phá (LENS × Error DNA)
 
-Ứng dụng web giáo dục tương tác cho môn **Xác suất Thống kê** (dành cho sinh viên năm 2, giảng viên, quản trị viên và khách tham quan), tích hợp phương pháp học 4 bước **LENS (Locate – Explore – Navigate – Solve & Transfer)** và vòng sửa lỗi **Error DNA** trên nền 8 chương giáo trình tiếng Việt.
+Ứng dụng web giáo dục tương tác cho môn **Xác suất Thống kê** (dành cho Sinh viên, Giảng viên, Quản trị viên và Khách tham quan), tích hợp phương pháp học 4 bước **LENS (Locate – Explore – Navigate – Solve & Transfer)**, vòng sửa lỗi **Error DNA** trên nền 8 chương giáo trình tiếng Việt và kiến trúc phân quyền RBAC tập trung (`js/permissions.js`).
 
 ## Cách chạy nhanh (Không cần cài thêm phần mềm)
 
 Vì dự án sử dụng **HTML5 + CSS3 + JavaScript ES Modules** thuần (kèm KaTeX qua CDN và lưu trữ demo bằng `LocalStorage` + `db.json`), bạn chỉ cần mở qua một HTTP server cục bộ:
 
 - **Cách 1 (VS Code Live Server):** Chuột phải vào `index.html` → chọn **Open with Live Server**.
-- **Cách 2 (Python có sẵn):** Chạy lệnh sau tại thư mục gốc `project-root`:
+- **Cách 2 (Python có sẵn):** Chạy lệnh sau tại thư mục gốc `cse122-StatLens-PataPimm-dev`:
   ```bash
   python -m http.server 5500
   ```
   Sau đó mở trình duyệt tại `http://localhost:5500`.
 
-## Chạy bộ kiểm thử tự động (Node.js ≥ 18)
+## Chạy bộ kiểm thử tự động
 
-```bash
-node --test tests/
-```
+- **Trên Node.js (≥ 18):**
+  ```bash
+  node --test tests/
+  ```
+- **Trực tiếp trên trình duyệt (không cần Node.js):**
+  Mở `http://localhost:5500/tests/browser-test-runner.html` để chạy toàn bộ kiểm thử toán thống kê, LENS, phân quyền RBAC, G1–G5, A1–A6 và chuyển đổi dữ liệu (migration).
 
 ## Tài liệu đi kèm
 
@@ -32,13 +35,14 @@ node --test tests/
 - Đề cương thực nghiệm (Pilot): `docs/RESEARCH.md`
 - Kịch bản demo 2–3 phút: `docs/archive/DEMO_SCRIPT.md`
 
-## Tài khoản Demo 4 vai trò (`login.html`)
+## Tài khoản Demo các vai trò (`login.html`)
 
-| Vai trò | Thông tin đăng nhập mẫu |
-| --- | --- |
-| **Sinh viên** | Mã SV: `23110123`, Lớp: `23CT1` |
-| **Giảng viên** | Mã GV: `GV001`, SĐT: `0912345678` |
-| **Quản trị viên** | GitHub Demo: `statlens-admin-demo` |
-| **Khách** | Truy cập trực tiếp `index.html` (có thể học thử LENS 16 gói cà phê & Bayes Lab không cần đăng nhập) |
+| Vai trò | Thông tin đăng nhập mẫu | Phạm vi phân quyền |
+| --- | --- | --- |
+| **Sinh viên** | Mã SV: `23110123` (hoặc `23110145`), Lớp: `23CT1` | Không gian Sinh viên (màu xanh dương): giáo trình 8 chương, LENS, Error DNA, công cụ thực hành |
+| **Giảng viên 1** | Mã GV: `GV001`, SĐT: `0912345678` | Không gian Giảng dạy (màu xanh ngọc): chỉ thấy lớp phụ trách `23CT1`, `23CT2`; soạn bài, tài liệu, chấm điểm, điểm danh, mở công cụ minh họa |
+| **Giảng viên 2** | Mã GV: `GV002`, SĐT: `0987654321` | Không gian Giảng dạy (màu xanh ngọc): chỉ thấy lớp phụ trách `23CT3` |
+| **Quản trị viên** | GitHub Demo: `statlens-admin-demo` | Trung tâm Quản trị (màu tím chàm): tài khoản, vai trò, lớp học, phân công GV, cấu hình phân phối, sao lưu JSON, nhật ký hệ thống (không soạn bài, không chấm/sửa điểm) |
+| **Khách** | Truy cập trực tiếp `index.html` | Xem biểu đồ mẫu, học thử LENS 16 gói cà phê, gửi góp ý |
 
-> **Lưu ý bảo mật & trạng thái AI:** Phân quyền và bảo vệ route trong phiên bản này chạy ở tầng Frontend (`localStorage`) nhằm phục vụ minh họa đồ án. LENS Mentor hiện chạy chế độ **gợi ý theo quy tắc (offline demo)**, chưa kết nối LLM server-side và không lưu khóa API ở frontend.
+> **Cảnh báo bảo mật quan trọng:** Ứng dụng chạy hoàn toàn dạng web tĩnh (GitHub Pages / trình duyệt cục bộ), không có máy chủ xác thực. Mọi cơ chế đăng nhập, lưu trữ (`LocalStorage`) và kiểm tra phân quyền (`js/permissions.js`) **chỉ dùng để minh họa kiến trúc RBAC, KHÔNG có tính bảo mật thật** — bất kỳ ai cũng có thể mở DevTools sửa `LocalStorage`. Không sử dụng thông tin thật hoặc dữ liệu nhạy cảm. LENS Mentor chạy chế độ **gợi ý theo quy tắc (offline demo)**, không lưu khóa API ở frontend.

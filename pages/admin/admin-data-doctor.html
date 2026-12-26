@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bác sĩ dữ liệu (A3) — StatLens</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/student.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content">
+      <section class="sv-sheet mb-4" aria-labelledby="doc-head-title">
+        <div class="sv-sheet-head">
+          <div>
+            <h2 id="doc-head-title">A3. Bác sĩ dữ liệu — Chẩn đoán &amp; Sửa chữa an toàn</h2>
+            <p class="sv-hint">Phát hiện lớp không có giảng viên, mã định danh trùng, tiến độ mồ côi, dữ liệu điểm/vai trò hỏng và lệch sĩ số. Quy trình bắt buộc: <strong>Quét → Chọn → Xem trước thay đổi → Áp dụng</strong> (có thể hoàn tác toàn bộ tại Cỗ máy thời gian A2).</p>
+          </div>
+          <div class="flex wrap gap-2">
+            <button type="button" id="btn-rescan" class="btn btn-primary btn-sm">Quét toàn bộ dữ liệu</button>
+            <button type="button" id="btn-inject-demo" class="btn btn-secondary btn-sm">Tạo lỗi mẫu thử nghiệm (Demo)</button>
+          </div>
+        </div>
+        <dl class="ov-stats mt-3" aria-label="Tổng hợp chẩn đoán dữ liệu">
+          <div><dt>Tổng lỗi phát hiện</dt><dd class="font-mono" id="doc-sum-total">0</dd><span>Trên cả db &amp; progress</span></div>
+          <div><dt>Nghiêm trọng (✕)</dt><dd class="font-mono text-danger" id="doc-sum-crit">0</dd><span>Thiếu GV, trùng mã, điểm hỏng</span></div>
+          <div><dt>Cảnh báo (!)</dt><dd class="font-mono text-warning" id="doc-sum-warn">0</dd><span>Tiến độ mồ côi, lệch sĩ số</span></div>
+          <div><dt>Đang chọn sửa</dt><dd class="font-mono" id="doc-sum-sel">0</dd><span>Cần xem trước trước khi áp dụng</span></div>
+        </dl>
+      </section>
+
+      <!-- Bước 1: Kết quả quét -->
+      <section class="sv-sheet mb-4" aria-labelledby="doc-list-title">
+        <div class="sv-sheet-head">
+          <div>
+            <h2 id="doc-list-title">Bước 1: Danh sách vấn đề phát hiện</h2>
+            <p class="sv-hint">Đánh dấu các mục muốn sửa rồi bấm "Xem trước thay đổi".</p>
+          </div>
+          <div class="flex wrap gap-2">
+            <button type="button" id="btn-select-all" class="btn btn-soft btn-sm">Chọn tất cả sửa được</button>
+            <button type="button" id="btn-preview-fixes" class="btn btn-primary btn-sm">Xem trước thay đổi →</button>
+          </div>
+        </div>
+        <div id="doc-issues-wrap">
+          <div class="state-box is-loading is-compact" role="status">
+            <span class="state-spinner" aria-hidden="true"></span>
+            <span>Đang quét toàn vẹn dữ liệu...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bước 2: Xem trước rồi mới sửa -->
+      <section class="sv-sheet" id="doc-preview-sec" hidden aria-labelledby="doc-preview-title">
+        <div class="sv-sheet-head">
+          <div>
+            <h2 id="doc-preview-title">Bước 2: Xem trước kế hoạch sửa chữa (Chưa ghi dữ liệu)</h2>
+            <p class="sv-hint">Kiểm tra kỹ giá trị Trước → Sau. Sau khi áp dụng, bạn vẫn có thể hoàn tác 1 bước trong <strong>Cỗ máy thời gian (A2)</strong>.</p>
+          </div>
+          <div class="flex wrap gap-2">
+            <button type="button" id="btn-cancel-preview" class="btn btn-secondary btn-sm">Đóng xem trước</button>
+            <button type="button" id="btn-apply-fixes" class="btn btn-danger btn-sm">✓ Xác nhận áp dụng sửa chữa</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="doc-preview-wrap"></div>
+      </section>
+
+      <div id="doc-applied-banner" class="notebook-callout success mt-4" hidden></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      ACTIONS, requirePermission, ensureDB, getDBSync, getRawProgressMap,
+      adminRunDataDoctor, adminInjectDemoCorruptions
+    } from '../../js/api.js';
+    import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from '../../js/main.js';
+    import { diagnoseDataHealth, ISSUE_TYPE_LABELS } from '../../js/modules/data-doctor.js';
+
+    const user = requirePermission(ACTIONS.MANAGE_DATA_DOCTOR);
+    if (user) {
+      renderAppShell({
+        role: 'admin',
+        activeId: 'doctor',
+        title: 'Bác sĩ dữ liệu (A3)',
+        subtitle: 'Quét lỗi toàn vẹn dữ liệu, xem trước thay đổi và sửa chữa có hoàn tác'
+      });
+
+      const issuesWrap = document.getElementById('doc-issues-wrap');
+      const previewSec = document.getElementById('doc-preview-sec');
+      const previewWrap = document.getElementById('doc-preview-wrap');
+      const appliedBanner = document.getElementById('doc-applied-banner');
+
+      let currentReport = { issues: [], summary: { total: 0, critical: 0, warning: 0 } };
+      let previewedIds = [];
+
+      function getCheckedIds() {
+        return [...document.querySelectorAll('.doc-issue-chk:checked')].map((c) => c.value);
+      }
+
+      function updateSelectedCount() {
+        const ids = getCheckedIds();
+        document.getElementById('doc-sum-sel').textContent = ids.length;
+        document.getElementById('btn-preview-fixes').disabled = ids.length === 0;
+      }
+
+      function runScan() {
+        const db = getDBSync();
+        const progress = getRawProgressMap();
+        currentReport = diagnoseDataHealth(db, progress);
+        previewSec.hidden = true;
+        previewedIds = [];
+
+        document.getElementById('doc-sum-total').textContent = currentReport.summary.total;
+        document.getElementById('doc-sum-crit').textContent = currentReport.summary.critical;
+        document.getElementById('doc-sum-warn').textContent = currentReport.summary.warning;
+
+        if (!currentReport.issues.length) {
+          issuesWrap.innerHTML = stateBoxHtml('success', '✓ Dữ liệu sạch — Không phát hiện lớp thiếu giảng viên, mã trùng, tiến độ mồ côi hay dữ liệu hỏng.');
+          document.getElementById('doc-sum-sel').textContent = '0';
+          document.getElementById('btn-preview-fixes').disabled = true;
+          return;
+        }
+
+        issuesWrap.innerHTML = `
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:42px;">Chọn</th>
+                  <th>Mức độ</th>
+                  <th>Loại lỗi</th>
+                  <th>Mô tả chi tiết</th>
+                  <th>Đề xuất sửa</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${currentReport.issues.map((it) => `
+                  <tr>
+                    <td>
+                      <input type="checkbox" class="doc-issue-chk" value="${escapeHtml(it.id)}" ${it.canAutoFix ? 'checked' : 'disabled'} aria-label="Chọn sửa ${escapeHtml(it.title)}" />
+                    </td>
+                    <td>
+                      <span class="badge ${it.severity === 'critical' ? 'badge-danger' : 'badge-warning'}">
+                        ${it.severity === 'critical' ? '✕ Nghiêm trọng' : '! Cảnh báo'}
+                      </span>
+                    </td>
+                    <td><span class="badge badge-muted">${escapeHtml(ISSUE_TYPE_LABELS[it.type] || it.type)}</span></td>
+                    <td>
+                      <strong>${escapeHtml(it.title)}</strong>
+                      <div class="text-xs text-muted">${escapeHtml(it.detail)}</div>
+                    </td>
+                    <td class="text-sm font-mono">${escapeHtml(it.afterText)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>`;
+
+        issuesWrap.querySelectorAll('.doc-issue-chk').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            previewSec.hidden = true;
+            updateSelectedCount();
+          });
+        });
+        updateSelectedCount();
+      }
+
+      try {
+        await ensureDB();
+        runScan();
+      } catch {
+        issuesWrap.innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu để quét.');
+        showToast('Lỗi tải dữ liệu Bác sĩ dữ liệu.', 'danger');
+      }
+
+      document.getElementById('btn-rescan').addEventListener('click', () => {
+        appliedBanner.hidden = true;
+        runScan();
+        showToast(`Đã quét xong: phát hiện ${currentReport.summary.total} vấn đề.`, 'info');
+      });
+
+      document.getElementById('btn-inject-demo').addEventListener('click', () => {
+        try {
+          adminInjectDemoCorruptions(user);
+          appliedBanner.hidden = true;
+          runScan();
+          showToast('Đã tạo bộ lỗi mẫu (lớp thiếu GV, trùng mã, điểm hỏng, tiến độ mồ côi) để bạn kiểm thử!', 'warning');
+        } catch (err) {
+          showToast(err.message || 'Không thể tạo lỗi mẫu.', 'danger');
+        }
+      });
+
+      document.getElementById('btn-select-all').addEventListener('click', () => {
+        document.querySelectorAll('.doc-issue-chk:not(:disabled)').forEach((c) => { c.checked = true; });
+        updateSelectedCount();
+      });
+
+      document.getElementById('btn-preview-fixes').addEventListener('click', () => {
+        const ids = getCheckedIds();
+        if (!ids.length) return showToast('Vui lòng chọn ít nhất 1 mục để xem trước.', 'warning');
+        const selected = currentReport.issues.filter((i) => ids.includes(i.id));
+        previewedIds = selected.map((i) => i.id);
+        previewWrap.innerHTML = `
+          <table class="data-table">
+            <thead><tr><th>Đối tượng</th><th>Vấn đề</th><th>− Giá trị TRƯỚC</th><th>+ Giá trị SAU khi sửa</th></tr></thead>
+            <tbody>
+              ${selected.map((it) => `
+                <tr>
+                  <td class="font-mono text-xs">${escapeHtml(it.entityType)}:${escapeHtml(it.entityId)}</td>
+                  <td><strong>${escapeHtml(it.title)}</strong></td>
+                  <td class="font-mono text-xs text-danger">${escapeHtml(it.beforeText)}</td>
+                  <td class="font-mono text-xs text-success">${escapeHtml(it.afterText)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+        previewSec.hidden = false;
+        previewSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+
+      document.getElementById('btn-cancel-preview').addEventListener('click', () => {
+        previewSec.hidden = true;
+        previewedIds = [];
+      });
+
+      document.getElementById('btn-apply-fixes').addEventListener('click', () => {
+        if (!previewedIds.length) return;
+        try {
+          const res = adminRunDataDoctor(previewedIds, user);
+          previewSec.hidden = true;
+          previewedIds = [];
+          runScan();
+          appliedBanner.hidden = false;
+          appliedBanner.innerHTML = `
+            <strong>✓ Đã sửa thành công ${res.applied.length} lỗi dữ liệu!</strong>
+            Toàn bộ bản chụp trước/sau đã được lưu vào <a href="./admin-audit-logs.html"><strong>Cỗ máy thời gian (A2)</strong></a> — bạn có thể hoàn tác thao tác này bất kỳ lúc nào.
+          `;
+          showToast(`Đã áp dụng ${res.applied.length} bản sửa chữa dữ liệu!`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Không thể áp dụng sửa chữa.', 'danger');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

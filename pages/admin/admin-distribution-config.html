@@ -3,16 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cấu hình phân phối & Chương trình học — StatLens</title>
+  <title>Cấu hình hệ thống &amp; Sao lưu — StatLens</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/student.css" />
 </head>
 <body>
   <div id="app-shell">
     <div id="page-content">
-      <div class="grid grid-2">
-        <section class="card" aria-labelledby="dist-cfg-title">
-          <h2 class="card-title mb-3" id="dist-cfg-title">Danh mục phân phối xác suất đang kích hoạt</h2>
+      <div class="sv-cols mb-4">
+        <section class="sv-sheet" aria-labelledby="dist-cfg-title">
+          <div class="sv-sheet-head">
+            <div>
+              <h2 id="dist-cfg-title">Danh mục phân phối xác suất đang kích hoạt</h2>
+              <p class="sv-hint">Lưu trực tiếp vào LocalStorage và áp dụng ngay cho Phòng thí nghiệm phân phối.</p>
+            </div>
+            <span class="text-xs text-muted font-mono" id="dist-updated-at"></span>
+          </div>
           <div class="flex-col gap-2" id="dist-config-list">
             <div class="state-box is-loading is-compact" role="status" aria-live="polite">
               <span class="state-spinner" aria-hidden="true"></span>
@@ -31,102 +42,260 @@
             <button type="submit" class="btn btn-primary btn-sm">Thêm</button>
           </form>
         </section>
-        <section class="card" aria-labelledby="chap-cfg-title">
-          <h2 class="card-title mb-3" id="chap-cfg-title">Quản lý 8 chương giáo trình</h2>
-          <div class="flex-col gap-2" id="chap-config-list">
-            <div class="state-box is-loading is-compact" role="status" aria-live="polite">
-              <span class="state-spinner" aria-hidden="true"></span>
-              <span>Đang tải danh sách chương...</span>
+
+        <section class="sv-sheet" aria-labelledby="backup-title">
+          <div class="sv-sheet-head">
+            <div>
+              <h2 id="backup-title">Sao lưu &amp; Khôi phục dữ liệu (JSON)</h2>
+              <p class="sv-hint">Xuất toàn bộ tài khoản, lớp, cấu hình và tiến độ học để lưu trữ hoặc khôi phục lại.</p>
             </div>
           </div>
+          <div class="notebook-callout mb-3 callout-sm">
+            Phiên bản cấu trúc hiện tại: <strong class="font-mono" id="cfg-schema-ver">schemaVersion = 2</strong>. Khi khôi phục bản sao lưu cũ hơn, hệ thống sẽ tự động chạy bộ chuyển đổi (migration) không làm mất dữ liệu.
+          </div>
+          <div class="flex wrap gap-2 mb-3">
+            <button type="button" id="btn-export-backup" class="btn btn-primary btn-sm">Xuất bản sao lưu JSON</button>
+            <label class="btn btn-secondary btn-sm" for="input-import-backup" style="cursor:pointer;">Nhập tệp sao lưu JSON</label>
+            <input type="file" id="input-import-backup" accept="application/json,.json" hidden />
+          </div>
+          <div id="backup-status" class="text-sm text-muted" aria-live="polite"></div>
         </section>
       </div>
+
+      <section class="sv-sheet mb-4" aria-labelledby="flags-title">
+        <div class="sv-sheet-head">
+          <div>
+            <h2 id="flags-title">A5. Công tắc tính năng giảng dạy (G1 – G5) theo lớp</h2>
+            <p class="sv-hint">Bật hoặc tắt từng tính năng G1–G5 độc lập cho từng lớp học. Thay đổi áp dụng ngay lập tức cho Giảng viên và có thể hoàn tác tại Cỗ máy thời gian (A2).</p>
+          </div>
+        </div>
+        <div class="table-wrap" id="flags-matrix-wrap"></div>
+      </section>
+
+      <section class="sv-sheet" aria-labelledby="chap-cfg-title">
+        <div class="sv-sheet-head">
+          <div>
+            <h2 id="chap-cfg-title">Tổng quan trạng thái 8 chương giáo trình (Chỉ xem)</h2>
+            <p class="sv-hint">Quản trị viên chỉ kiểm tra trạng thái xuất bản; quyền biên soạn nội dung và tài liệu thuộc về Giảng viên.</p>
+          </div>
+        </div>
+        <div class="grid grid-2 gap-sm" id="chap-config-list">
+          <div class="state-box is-loading is-compact" role="status" aria-live="polite">
+            <span class="state-spinner" aria-hidden="true"></span>
+            <span>Đang tải danh sách chương...</span>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
   <script type="module">
-    import { requireRole, ensureDB, saveDBSync as saveDB } from '../../js/api.js';
+    import {
+      ACTIONS, requirePermission, ensureDB, getDBSync, saveDBSync, CURRENT_SCHEMA_VERSION,
+      adminUpdateDistributionConfig, adminUpdateClassFeatureFlag,
+      adminExportBackup, adminImportBackup
+    } from '../../js/api.js';
     import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from '../../js/main.js';
 
-    const user = requireRole(['admin']);
+    const user = requirePermission(ACTIONS.MANAGE_SYSTEM_CONFIG);
     if (user) {
-      renderAppShell({ role: 'admin', activeId: 'config', title: 'Cấu hình phân phối & Giáo trình', subtitle: 'Quản lý danh mục phân phối và 8 chương học' });
+      renderAppShell({
+        role: 'admin',
+        activeId: 'config',
+        title: 'Cấu hình & Sao lưu',
+        subtitle: 'Quản lý danh mục phân phối, sao lưu và khôi phục dữ liệu hệ thống'
+      });
+
       const distListEl = document.getElementById('dist-config-list');
       const chapListEl = document.getElementById('chap-config-list');
+      const BASE_DIST_META = [
+        { name: 'Phân phối Chuẩn N(μ, σ²)', key: 'normal', params: ['mu', 'sigma'] },
+        { name: 'Phân phối Nhị thức B(n, p)', key: 'binomial', params: ['n', 'p'] },
+        { name: 'Phân phối Poisson P(λ)', key: 'poisson', params: ['lambda'] },
+        { name: "Phân phối Student's t(df)", key: 't', params: ['df'] },
+        { name: 'Phân phối Chi-square χ²(df)', key: 'chisquare', params: ['df'] }
+      ];
+
+      function renderDistConfig() {
+        const db = getDBSync();
+        const cfg = db?.systemConfig?.distributions || {};
+        const customList = Array.isArray(db?.systemConfig?.customDistributions) ? db.systemConfig.customDistributions : [];
+        const allDists = [...BASE_DIST_META, ...customList];
+        document.getElementById('dist-updated-at').textContent = db?.systemConfig?.updatedAt
+          ? `Cập nhật: ${db.systemConfig.updatedAt}`
+          : '';
+        document.getElementById('cfg-schema-ver').textContent = `schemaVersion = ${db?.schemaVersion || CURRENT_SCHEMA_VERSION}`;
+
+        distListEl.innerHTML = allDists.map((d) => {
+          const enabled = cfg[d.key] !== false;
+          return `
+            <div class="flex justify-between items-center list-row-item">
+              <div>
+                <strong>${escapeHtml(d.name)}</strong>
+                <span class="badge ${enabled ? 'badge-success' : 'badge-muted'} ml-1">${enabled ? '✓ Đang bật' : 'Đã tắt'}</span>
+                ${d.params?.length ? `<div class="text-xs text-muted font-mono">Tham số: ${escapeHtml(d.params.join(', '))}</div>` : ''}
+              </div>
+              <label class="flex items-center gap-1 text-sm">
+                <input type="checkbox" class="dist-toggle" data-key="${escapeHtml(d.key)}" ${enabled ? 'checked' : ''} /> Kích hoạt
+              </label>
+            </div>`;
+        }).join('');
+
+        distListEl.querySelectorAll('.dist-toggle').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            try {
+              adminUpdateDistributionConfig(chk.dataset.key, chk.checked, user);
+              showToast(`Đã lưu trạng thái phân phối "${chk.dataset.key}"!`, 'success');
+              renderDistConfig();
+            } catch (err) {
+              showToast(err.message || 'Không thể lưu cấu hình.', 'danger');
+              renderDistConfig();
+            }
+          });
+        });
+      }
+
+      document.getElementById('dist-add-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('dist-new-name').value.trim();
+        const params = document.getElementById('dist-new-params').value.split(',').map((s) => s.trim()).filter(Boolean);
+        if (!name || !params.length) return;
+        const key = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `dist-${Date.now()}`;
+        try {
+          adminUpdateDistributionConfig(key, true, user);
+          const freshDb = getDBSync();
+          freshDb.systemConfig.customDistributions = freshDb.systemConfig.customDistributions || [];
+          if (!freshDb.systemConfig.customDistributions.some((d) => d.key === key)) {
+            freshDb.systemConfig.customDistributions.push({ key, name, params });
+            saveDBSync(freshDb);
+          }
+          e.target.reset();
+          renderDistConfig();
+          showToast(`Đã thêm phân phối "${name}".`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Không thể thêm phân phối mới.', 'danger');
+        }
+      });
+
+      const FEATURE_COLS = [
+        { key: 'G1', label: 'G1 · Ngộ nhận' },
+        { key: 'G2', label: 'G2 · Dự đoán-Mô phỏng' },
+        { key: 'G3', label: 'G3 · Đề biến thể' },
+        { key: 'G4', label: 'G4 · Phòng thử đề' },
+        { key: 'G5', label: 'G5 · Cảnh báo sớm' }
+      ];
+
+      function renderFeatureFlagsMatrix() {
+        const db = getDBSync();
+        const classes = db?.classes || [];
+        const wrap = document.getElementById('flags-matrix-wrap');
+        if (!classes.length) {
+          wrap.innerHTML = stateBoxHtml('empty', 'Chưa có lớp học nào để cấu hình công tắc tính năng.');
+          return;
+        }
+        const flagsByClass = db?.featureFlagsByClass || {};
+        wrap.innerHTML = `
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Lớp học</th>
+                ${FEATURE_COLS.map((f) => `<th class="text-center">${escapeHtml(f.label)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${classes.map((c) => {
+                const flags = flagsByClass[c.id] || { G1: true, G2: true, G3: true, G4: true, G5: true };
+                return `
+                  <tr>
+                    <td>
+                      <strong class="font-mono">${escapeHtml(c.id)}</strong>
+                      ${c.isSynthetic ? '<span class="badge badge-violet">Giả lập</span>' : ''}
+                      <div class="text-xs text-muted">${escapeHtml(c.name)}</div>
+                    </td>
+                    ${FEATURE_COLS.map((f) => {
+                      const on = flags[f.key] !== false;
+                      return `
+                        <td class="text-center">
+                          <label class="inline-flex items-center gap-1 text-xs" style="cursor:pointer;">
+                            <input type="checkbox" class="ff-toggle" data-class="${escapeHtml(c.id)}" data-feature="${f.key}" ${on ? 'checked' : ''} aria-label="${f.label} cho lớp ${escapeHtml(c.id)}" />
+                            <span class="font-mono">${on ? 'Bật' : 'Tắt'}</span>
+                          </label>
+                        </td>`;
+                    }).join('')}
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>`;
+
+        wrap.querySelectorAll('.ff-toggle').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            try {
+              adminUpdateClassFeatureFlag(chk.dataset.class, chk.dataset.feature, chk.checked, user);
+              showToast(`Đã ${chk.checked ? 'bật' : 'tắt'} ${chk.dataset.feature} cho lớp ${chk.dataset.class}!`, 'success');
+              renderFeatureFlagsMatrix();
+            } catch (err) {
+              showToast(err.message || 'Không thể đổi công tắc tính năng.', 'danger');
+              renderFeatureFlagsMatrix();
+            }
+          });
+        });
+      }
 
       try {
         const db = await ensureDB();
-        if (!Array.isArray(db.distributions)) {
-          db.distributions = [
-            { id: 1, key: 'normal', name: 'Phân phối Chuẩn N(μ, σ²)', params: ['mu', 'sigma'], enabled: true },
-            { id: 2, key: 'binomial', name: 'Phân phối Nhị thức B(n, p)', params: ['n', 'p'], enabled: true },
-            { id: 3, key: 'poisson', name: 'Phân phối Poisson P(λ)', params: ['lambda'], enabled: true },
-            { id: 4, key: 't', name: "Phân phối Student's t(df)", params: ['df'], enabled: true },
-            { id: 5, key: 'chisquare', name: 'Phân phối Chi-square χ²(df)', params: ['df'], enabled: true }
-          ];
-        }
-
-        const renderDists = () => {
-          distListEl.innerHTML = db.distributions.length
-            ? db.distributions.map((d) => `
-              <div class="flex justify-between items-center list-row-item">
-                <div>
-                  <strong>${escapeHtml(d.name)}</strong>
-                  <div class="text-xs text-muted font-mono">Tham số: ${escapeHtml((d.params || []).join(', '))}</div>
-                </div>
-                <label class="flex items-center gap-1 text-sm">
-                  <input type="checkbox" class="dist-toggle" data-id="${escapeHtml(String(d.id))}" ${d.enabled !== false ? 'checked' : ''} /> ${d.enabled !== false ? 'Đang bật' : 'Vô hiệu hóa'}
-                </label>
-              </div>
-            `).join('')
-            : stateBoxHtml('empty', 'Chưa có phân phối nào được cấu hình.');
-
-          distListEl.querySelectorAll('.dist-toggle').forEach((chk) => {
-            chk.addEventListener('change', () => {
-              const target = db.distributions.find((x) => String(x.id) === chk.dataset.id);
-              if (target) {
-                target.enabled = chk.checked;
-                saveDB(db);
-                renderDists();
-                showToast(`Đã ${chk.checked ? 'bật' : 'vô hiệu hóa'} ${target.name}.`, 'success');
-              }
-            });
-          });
-        };
-
-        document.getElementById('dist-add-form').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const name = document.getElementById('dist-new-name').value.trim();
-          const params = document.getElementById('dist-new-params').value.split(',').map((s) => s.trim()).filter(Boolean);
-          if (!name || !params.length) return;
-          db.distributions.push({
-            id: Date.now(),
-            key: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-            name,
-            params,
-            enabled: true
-          });
-          saveDB(db);
-          e.target.reset();
-          renderDists();
-          showToast(`Đã thêm phân phối "${name}".`, 'success');
-        });
-
-        renderDists();
-
+        renderDistConfig();
+        renderFeatureFlagsMatrix();
         const chapters = db.chapters || [];
         chapListEl.innerHTML = chapters.length
           ? chapters.map((c) => `
             <div class="flex justify-between items-center list-row-item">
               <span><strong>${escapeHtml(c.code)}:</strong> ${escapeHtml(c.title)}</span>
-              <span class="badge badge-success">Đang xuất bản</span>
+              <span class="badge badge-success font-mono">${(c.materials || []).filter((m) => m.status === 'published').length} tài liệu</span>
             </div>
           `).join('')
           : stateBoxHtml('empty', 'Chưa có chương giáo trình nào.');
       } catch {
-        distListEl.innerHTML = stateBoxHtml('error', 'Không tải được danh mục phân phối.');
-        chapListEl.innerHTML = stateBoxHtml('error', 'Không tải được danh sách chương giáo trình.');
-        showToast('Lỗi tải dữ liệu cấu hình.', 'danger');
+        distListEl.innerHTML = stateBoxHtml('error', 'Không tải được cấu hình hệ thống.');
+        chapListEl.innerHTML = stateBoxHtml('error', 'Không tải được danh sách chương.');
+        showToast('Lỗi tải cấu hình hệ thống.', 'danger');
       }
+
+      document.getElementById('btn-export-backup').addEventListener('click', () => {
+        try {
+          const payload = adminExportBackup(user);
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `statlens-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          document.getElementById('backup-status').textContent = `Đã xuất sao lưu lúc ${new Date().toLocaleTimeString('vi-VN')} (${payload.db.users.length} tài khoản, ${payload.db.classes.length} lớp).`;
+          showToast('Đã xuất tệp sao lưu JSON!', 'success');
+        } catch (err) {
+          showToast(err.message || 'Không có quyền xuất sao lưu.', 'danger');
+        }
+      });
+
+      document.getElementById('input-import-backup').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (!window.confirm('Khôi phục dữ liệu từ tệp sao lưu này sẽ ghi đè dữ liệu demo hiện tại trên trình duyệt. Tiếp tục?')) {
+            e.target.value = '';
+            return;
+          }
+          const restored = adminImportBackup(parsed, user);
+          renderDistConfig();
+          document.getElementById('backup-status').textContent = `Đã khôi phục thành công (${restored.users.length} tài khoản, ${restored.classes.length} lớp, schema v${restored.schemaVersion}).`;
+          showToast('Đã khôi phục bản sao lưu thành công!', 'success');
+        } catch (err) {
+          showToast(err.message || 'Tệp sao lưu JSON không hợp lệ.', 'danger');
+        } finally {
+          e.target.value = '';
+        }
+      });
     }
   </script>
 </body>

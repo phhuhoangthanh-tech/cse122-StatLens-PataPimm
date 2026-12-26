@@ -3,40 +3,75 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bảng điều khiển Giảng viên — StatLens</title>
+  <title>Không gian Giảng dạy — StatLens</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/student.css" />
 </head>
 <body>
   <div id="app-shell">
     <div id="page-content">
-      <section class="grid grid-4 mb-4" id="gv-kpis" aria-label="Chỉ số giảng dạy">
-        <div class="state-box is-loading is-compact col-span-2" role="status" aria-live="polite">
-          <span class="state-spinner" aria-hidden="true"></span>
-          <span>Đang tải dữ liệu giảng viên...</span>
-        </div>
-      </section>
+      <div class="ov-top mb-4">
+        <section class="sv-sheet ov-continue" aria-labelledby="gv-hero-title">
+          <p class="sv-lead" id="gv-greeting">Chào giảng viên — Trọng tâm hôm nay: lớp đang hiểu sai chỗ nào và cần dạy lại ra sao?</p>
+          <h2 id="gv-hero-title">Tổng quan lớp phụ trách</h2>
+          <div class="ov-facts" id="gv-hero-facts"></div>
+          <div class="flex wrap gap-2">
+            <a href="./pages/teacher/teacher-class-analysis.html" class="btn btn-primary">G1. Bản đồ ngộ nhận</a>
+            <a href="./pages/teacher/teacher-live-sim.html" class="btn btn-secondary">G2. Dự đoán &amp; Mô phỏng</a>
+            <a href="./pages/teacher/teacher-variant-exam.html" class="btn btn-soft">G3. Đề biến thể MSSV</a>
+            <a href="./pages/teacher/teacher-exam-sandbox.html" class="btn btn-soft">G4. Phòng thử đề</a>
+            <a href="./pages/teacher/teacher-progress.html" class="btn btn-soft">G5. Cảnh báo &amp; Can thiệp</a>
+          </div>
+        </section>
 
-      <div class="grid grid-2 mb-4">
-        <!-- Class & Student List -->
-        <section class="card" aria-labelledby="gv-students-title">
-          <div class="flex justify-between items-center wrap gap-2 mb-2">
-            <h2 class="card-title" id="gv-students-title">Quản lý lớp &amp; Danh sách sinh viên</h2>
-            <a href="./pages/teacher/teacher-progress.html" class="btn btn-soft btn-sm">📉 Xem tiến độ &amp; Cảnh báo</a>
+        <section class="sv-sheet" aria-labelledby="gv-errors-title">
+          <div class="sv-sheet-head">
+            <h2 id="gv-errors-title">Điểm nghẽn kiến thức nổi bật</h2>
+            <a href="./pages/teacher/teacher-class-analysis.html" class="text-sm">Xem chi tiết →</a>
+          </div>
+          <p class="sv-hint">Tổng hợp lỗi Error DNA từ sinh viên thuộc các lớp bạn phụ trách.</p>
+          <div id="gv-top-errors" class="mt-2">
+            <div class="state-box is-loading is-compact" role="status">
+              <span class="state-spinner" aria-hidden="true"></span>
+              <span>Đang tổng hợp lỗi sai của lớp...</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <dl class="ov-stats mb-4" id="gv-kpis" aria-label="Chỉ số giảng dạy"></dl>
+
+      <div class="sv-cols mb-4">
+        <section class="sv-sheet" aria-labelledby="gv-students-title">
+          <div class="sv-sheet-head">
+            <div>
+              <h2 id="gv-students-title">Sinh viên trong lớp bạn phụ trách</h2>
+              <p class="sv-hint" id="gv-scope-note">Chỉ hiển thị sinh viên thuộc lớp được phân công.</p>
+            </div>
+            <select id="gv-class-filter" class="form-control filter-select-auto" aria-label="Lọc theo lớp phụ trách">
+              <option value="all">Tất cả lớp phụ trách</option>
+            </select>
           </div>
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>Điểm CC</th><th>Điểm BT</th><th>Quiz</th></tr></thead>
+              <thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>CC</th><th>BT</th><th>Quiz</th></tr></thead>
               <tbody id="gv-students"></tbody>
             </table>
           </div>
         </section>
 
-        <!-- Lesson Editor -->
-        <section class="card" aria-labelledby="gv-editor-title">
-          <div class="flex justify-between items-center wrap gap-2 mb-2">
-            <h2 class="card-title" id="gv-editor-title">Soạn &amp; Xuất bản bài giảng (Giáo trình)</h2>
-            <a href="./pages/teacher/teacher-materials.html" class="btn btn-soft btn-sm">📚 Đăng PDF / Video</a>
+        <section class="sv-sheet" aria-labelledby="gv-editor-title">
+          <div class="sv-sheet-head">
+            <div>
+              <h2 id="gv-editor-title">Soạn &amp; Xuất bản bài giảng</h2>
+              <p class="sv-hint">Cập nhật lý thuyết và ví dụ trực tiếp lên giáo trình 8 chương.</p>
+            </div>
+            <a href="./pages/teacher/teacher-materials.html" class="btn btn-soft btn-sm">Quản lý PDF / Video</a>
           </div>
           <form id="lesson-editor-form">
             <div class="form-group">
@@ -56,64 +91,137 @@
         </section>
       </div>
 
-      <section class="card" aria-labelledby="gv-tools-title">
-        <h2 class="card-title mb-2" id="gv-tools-title">Công cụ giảng dạy chuyên sâu</h2>
+      <section class="sv-sheet" aria-labelledby="gv-tools-title">
+        <div class="sv-sheet-head">
+          <div>
+            <h2 id="gv-tools-title">Lối tắt giảng dạy &amp; Minh họa trên lớp</h2>
+            <p class="sv-hint">Giảng viên có thể mở nhanh các công cụ trực quan hóa để trình chiếu ngay trên lớp.</p>
+          </div>
+        </div>
         <div class="flex wrap gap-2">
-          <a href="./pages/teacher/teacher-materials.html" class="btn btn-primary btn-sm">📚 Quản lý tài liệu (PDF / Video / Ghi chú)</a>
-          <a href="./pages/teacher/teacher-progress.html" class="btn btn-primary btn-sm">📉 Bảng theo dõi tiến độ &amp; Cảnh báo SV</a>
-          <a href="./pages/teacher/teacher-attendance.html" class="btn btn-soft btn-sm">📍 Điểm danh &amp; Giám sát IP/GPS</a>
-          <a href="./pages/teacher/teacher-dataset-builder.html" class="btn btn-soft btn-sm">🗄️ Xây bộ dữ liệu mẫu</a>
-          <a href="./pages/teacher/teacher-exercise-build.html" class="btn btn-soft btn-sm">✍️ Tạo bài tập &amp; Quiz</a>
-          <a href="./pages/teacher/teacher-grading.html" class="btn btn-soft btn-sm">✅ Chấm bài &amp; Phản hồi</a>
-          <a href="./pages/teacher/teacher-class-analysis.html" class="btn btn-soft btn-sm">📈 Phân tích năng lực lớp</a>
+          <a href="./pages/teacher/teacher-materials.html" class="btn btn-soft btn-sm">Tài liệu &amp; Lịch mở chương</a>
+          <a href="./pages/teacher/teacher-attendance.html" class="btn btn-soft btn-sm">Điểm danh QR &amp; IP/GPS</a>
+          <a href="./pages/teacher/teacher-dataset-builder.html" class="btn btn-soft btn-sm">Bộ dữ liệu mẫu</a>
+          <a href="./pages/teacher/teacher-exercise-build.html" class="btn btn-soft btn-sm">Ngân hàng bài tập &amp; Quiz</a>
+          <a href="./student-distribution-explorer.html" class="btn btn-secondary btn-sm">Phòng thí nghiệm phân phối</a>
+          <a href="./student-stats-calculator.html" class="btn btn-secondary btn-sm">Máy tính thống kê 7 bước</a>
+          <a href="./pages/student/student-hypothesis-test.html" class="btn btn-secondary btn-sm">Kiểm định giả thuyết</a>
+          <a href="./pages/student/student-formula-reference.html" class="btn btn-secondary btn-sm">Bảng công thức</a>
         </div>
       </section>
     </div>
   </div>
 
   <script type="module">
-    import { requireRole, ensureDB, updateChapterContent } from './js/api.js';
+    import {
+      ACTIONS, requirePermission, ensureDB, updateChapterContent,
+      getAllStudentProgress, filterClassesForLecturer, filterStudentsForLecturer
+    } from './js/api.js';
     import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from './js/main.js';
 
-    const user = requireRole(['lecturer', 'admin']);
+    const user = requirePermission(ACTIONS.VIEW_TEACHER_SPACE);
     if (user) {
       renderAppShell({
         role: user.role,
         activeId: 'dashboard',
-        title: 'Bảng điều khiển Giảng viên',
-        subtitle: `${user.name} • ${user.department || 'Khoa Toán - Thống kê'}`
+        title: 'Tổng quan lớp dạy',
+        subtitle: `${user.name} (${user.code || ''}) • ${user.department || 'Khoa Toán - Thống kê'}`
       });
 
       let db = null;
-      try {
-        db = await ensureDB();
-        const students = db.users.filter((u) => u.role === 'student');
-        const pendingSubs = (db.submissions || []).filter((s) => s.status === 'pending').length;
-        const totalMats = (db.chapters || []).reduce((acc, ch) => acc + (ch.materials || []).filter((m) => m.status === 'published').length, 0);
+      const classFilter = document.getElementById('gv-class-filter');
+      let ownedClasses = [];
+      let ownedStudents = [];
 
-        document.getElementById('gv-kpis').innerHTML = `
-          <div class="kpi-card"><span class="kpi-label">Lớp phụ trách</span><span class="kpi-value">${(db.classes || []).length}</span></div>
-          <div class="kpi-card"><span class="kpi-label">Sinh viên (Demo)</span><span class="kpi-value">${students.length}</span></div>
-          <div class="kpi-card"><span class="kpi-label">Tài liệu đã xuất bản</span><span class="kpi-value">${totalMats}</span></div>
-          <div class="kpi-card"><span class="kpi-label">Bài nộp chờ chấm</span><span class="kpi-value text-warning">${pendingSubs}</span></div>
-        `;
+      function renderStudentsTable() {
+        const selected = classFilter.value;
+        const rows = selected === 'all'
+          ? ownedStudents
+          : ownedStudents.filter((sv) => sv.className === selected);
 
-        document.getElementById('gv-students').innerHTML = students.length
-          ? students.map((sv) => `
+        document.getElementById('gv-students').innerHTML = rows.length
+          ? rows.map((sv) => `
             <tr>
               <td class="font-mono">${escapeHtml(sv.code)}</td>
-              <td><strong>${escapeHtml(sv.name)}</strong></td>
-              <td>${escapeHtml(sv.className)}</td>
-              <td class="font-mono">${Number(sv.attendanceScore ?? 0).toFixed(1)}</td>
-              <td class="font-mono">${Number(sv.assignmentScore ?? 0).toFixed(1)}</td>
-              <td class="font-mono">${Number(sv.quizScore ?? 0).toFixed(1)}</td>
+              <td><strong>${escapeHtml(sv.name)}</strong>${sv.isSynthetic ? ' <span class="badge badge-violet">Giả lập</span>' : ''}</td>
+              <td><span class="badge badge-muted font-mono">${escapeHtml(sv.className)}</span></td>
+              <td class="font-mono">${sv.attendanceScore !== null && sv.attendanceScore !== undefined ? Number(sv.attendanceScore).toFixed(1) : '—'}</td>
+              <td class="font-mono">${sv.assignmentScore !== null && sv.assignmentScore !== undefined ? Number(sv.assignmentScore).toFixed(1) : '—'}</td>
+              <td class="font-mono">${sv.quizScore !== null && sv.quizScore !== undefined ? Number(sv.quizScore).toFixed(1) : '—'}</td>
             </tr>
           `).join('')
-          : '<tr><td colspan="6" class="text-center text-muted">Chưa có sinh viên nào trong danh sách.</td></tr>';
-      } catch {
-        document.getElementById('gv-kpis').innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu giảng dạy.');
+          : '<tr><td colspan="6" class="text-center text-muted">Không có sinh viên nào trong lớp được chọn.</td></tr>';
+      }
+
+      try {
+        db = await ensureDB();
+        ownedClasses = filterClassesForLecturer(user, db);
+        const ownedIds = new Set(ownedClasses.map((c) => c.id));
+        ownedStudents = filterStudentsForLecturer(user, db);
+
+        ownedClasses.forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = `${c.id} — ${c.schedule || ''}`;
+          classFilter.appendChild(opt);
+        });
+
+        const pendingSubs = (db.submissions || []).filter((s) => ownedIds.has(s.className) && s.status === 'pending').length;
+        const openQAs = (db.chapterQuestions || []).filter((q) => ownedIds.has(q.className) && !q.reply).length;
+        const totalMats = (db.chapters || []).reduce((acc, ch) => acc + (ch.materials || []).filter((m) => m.status === 'published').length, 0);
+
+        const progressMap = getAllStudentProgress();
+        const errCounts = {};
+        let needSupportCount = 0;
+        ownedStudents.forEach((sv) => {
+          const p = progressMap[sv.id];
+          (p?.errorRecords || []).forEach((er) => {
+            const label = er.type || 'Sai suy luận';
+            errCounts[label] = (errCounts[label] || 0) + 1;
+          });
+          const lastIso = p?.lastStudiedAt;
+          const inactive = lastIso ? Math.floor((Date.now() - Date.parse(lastIso)) / 86400000) : 99;
+          if (inactive >= 7 || (sv.quizScore !== null && sv.quizScore < 5)) needSupportCount++;
+        });
+
+        document.getElementById('gv-greeting').textContent = `Chào thầy/cô ${user.name} (${user.code || 'GV'}) — Trọng tâm hôm nay: lớp đang hiểu sai chỗ nào và cần dạy lại ra sao?`;
+        document.getElementById('gv-scope-note').textContent = ownedClasses.length
+          ? `Phạm vi phân công: ${ownedClasses.map((c) => c.id).join(', ')} (ẩn hoàn toàn lớp của giảng viên khác).`
+          : 'Tài khoản này chưa được Quản trị viên phân công lớp nào.';
+
+        document.getElementById('gv-hero-facts').innerHTML = `
+          <div><span>Lớp phụ trách</span><strong>${ownedClasses.length ? escapeHtml(ownedClasses.map((c) => c.id).join(', ')) : 'Chưa phân công'}</strong></div>
+          <div><span>Sinh viên theo dõi</span><strong>${ownedStudents.length} SV</strong></div>
+          <div><span>Cần hỗ trợ sớm</span><strong>${needSupportCount} SV</strong></div>
+        `;
+
+        document.getElementById('gv-kpis').innerHTML = `
+          <div><dt>Lớp phụ trách</dt><dd class="font-mono">${ownedClasses.length}</dd><span>Chỉ thấy dữ liệu lớp của bạn</span></div>
+          <div><dt>Bài nộp chờ chấm</dt><dd class="font-mono">${pendingSubs}</dd><span><a href="./pages/teacher/teacher-grading.html">Mở danh sách chấm</a></span></div>
+          <div><dt>Thắc mắc chưa trả lời</dt><dd class="font-mono">${openQAs}</dd><span><a href="./pages/teacher/teacher-progress.html">Trả lời trong Tiến độ</a></span></div>
+          <div><dt>Tài liệu xuất bản</dt><dd class="font-mono">${totalMats}</dd><span>Trên 8 chương giáo trình</span></div>
+        `;
+
+        const sortedErr = Object.entries(errCounts).sort((a, b) => b[1] - a[1]);
+        document.getElementById('gv-top-errors').innerHTML = sortedErr.length
+          ? `<div class="flex-col gap-2">
+              ${sortedErr.slice(0, 4).map(([type, count]) => `
+                <div class="flex justify-between items-center list-row-item">
+                  <strong>${escapeHtml(type)}</strong>
+                  <span class="badge badge-danger font-mono">${count} lượt sai</span>
+                </div>`).join('')}
+            </div>`
+          : stateBoxHtml('empty', ownedClasses.length
+            ? 'Chưa ghi nhận lỗi Error DNA nào trong các lớp bạn phụ trách.'
+            : 'Chưa có lớp phụ trách để thống kê điểm nghẽn kiến thức.');
+
+        renderStudentsTable();
+      } catch (err) {
+        document.getElementById('gv-top-errors').innerHTML = stateBoxHtml('error', err.message || 'Không tải được dữ liệu giảng dạy.');
         showToast('Lỗi tải dữ liệu giảng viên.', 'danger');
       }
+
+      classFilter.addEventListener('change', renderStudentsTable);
 
       const chapSel = document.getElementById('le-chap');
       (db?.chapters || []).forEach((c) => {
@@ -136,12 +244,14 @@
       document.getElementById('lesson-editor-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const cid = parseInt(chapSel.value, 10);
-        const ch = updateChapterContent(cid, {
-          theory: document.getElementById('le-theory').value.trim(),
-          example: document.getElementById('le-example').value.trim()
-        }, `${user.code || user.name}`);
-        if (ch) {
-          showToast(`Đã lưu & xuất bản nội dung ${ch.code}!`, 'success');
+        try {
+          const ch = updateChapterContent(cid, {
+            theory: document.getElementById('le-theory').value.trim(),
+            example: document.getElementById('le-example').value.trim()
+          }, `${user.code || user.name}`, user);
+          if (ch) showToast(`Đã lưu & xuất bản nội dung ${ch.code}!`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Không có quyền xuất bản nội dung.', 'danger');
         }
       });
     }

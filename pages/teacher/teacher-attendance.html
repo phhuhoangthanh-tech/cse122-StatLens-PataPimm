@@ -5,27 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Điểm danh &amp; Giám sát IP/GPS — StatLens</title>
   <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/student.css" />
 </head>
 <body>
   <div id="app-shell">
     <div id="page-content">
       <div class="notebook-callout warning mb-4 callout-sm">
-        <strong>Lưu ý minh bạch &amp; Chống gian lận (Demo Frontend):</strong> Các tín hiệu như <em>Trùng IP</em> hoặc <em>Ngoài bán kính GPS phòng học</em> chỉ là <strong>tín hiệu cảnh báo để giảng viên xem xét thủ công</strong> (có thể do sinh viên dùng chung Wi-Fi giảng đường hoặc sai số GPS trong nhà), không tự động kết luận gian lận. Dữ liệu IP/GPS lớp học hiện tại là dữ liệu mô phỏng trên trình duyệt.
+        <strong>Lưu ý minh bạch &amp; Chống gian lận (Demo Frontend):</strong> Các tín hiệu như <em>Trùng IP</em> hoặc <em>Ngoài bán kính GPS phòng học</em> chỉ là <strong>tín hiệu cảnh báo để giảng viên xem xét thủ công</strong>, không tự động kết luận gian lận. Bạn chỉ thấy các lượt điểm danh thuộc lớp mình phụ trách.
       </div>
 
       <div class="grid grid-3 mb-4">
-        <!-- Cấu hình phiên điểm danh -->
-        <section class="card" aria-labelledby="att-session-title">
-          <h2 class="card-title mb-3" id="att-session-title">Mở phiên điểm danh buổi học</h2>
-          <form id="att-session-form">
+        <section class="sv-sheet" aria-labelledby="att-session-title">
+          <h2 id="att-session-title">Mở phiên điểm danh buổi học</h2>
+          <form id="att-session-form" class="mt-2">
             <div class="form-group">
-              <label class="form-label" for="att-class">Lớp học</label>
-              <select id="att-class" class="form-control">
-                <option value="23CT1">23CT1 - Xác suất Thống kê</option>
-                <option value="23CT2">23CT2 - Xác suất Thống kê</option>
-              </select>
+              <label class="form-label" for="att-class">Lớp phụ trách</label>
+              <select id="att-class" class="form-control"></select>
             </div>
             <div class="form-group">
               <label class="form-label" for="att-session-name">Tên buổi học</label>
@@ -46,7 +47,7 @@
               <input id="att-radius" type="number" min="20" max="2000" class="form-control font-mono" value="100" required />
             </div>
             <div class="flex gap-2 wrap">
-              <button type="submit" class="btn btn-primary btn-sm">Sinh mã điểm danh mới</button>
+              <button type="submit" class="btn btn-primary btn-sm" id="btn-open-att">Sinh mã điểm danh mới</button>
               <button type="button" id="btn-test-geo" class="btn btn-secondary btn-sm">Thử GPS trình duyệt</button>
             </div>
           </form>
@@ -61,12 +62,11 @@
           <div id="geo-test-out" class="mt-2 text-sm text-muted" aria-live="polite"></div>
         </section>
 
-        <!-- KPI & Bộ lọc -->
-        <section class="card col-span-2" aria-labelledby="att-list-title">
-          <div class="flex justify-between items-center wrap gap-2 mb-3">
+        <section class="sv-sheet col-span-2" aria-labelledby="att-list-title">
+          <div class="sv-sheet-head">
             <div>
-              <h2 class="card-title" id="att-list-title">Danh sách điểm danh &amp; Tín hiệu IP / GPS</h2>
-              <p class="card-subtitle">Tự động phát hiện trùng IP trong cùng buổi học và khoảng cách GPS vượt bán kính.</p>
+              <h2 id="att-list-title">Danh sách điểm danh &amp; Tín hiệu IP / GPS</h2>
+              <p class="sv-hint">Chỉ hiển thị sinh viên thuộc lớp bạn phụ trách.</p>
             </div>
             <select id="att-filter" class="form-control w-auto" aria-label="Lọc lượt điểm danh">
               <option value="all">Tất cả lượt điểm danh</option>
@@ -102,23 +102,38 @@
   </div>
 
   <script type="module">
-    import { requireRole, ensureDB, saveDBSync, addAuditLog } from '../../js/api.js';
+    import {
+      ACTIONS, requirePermission, ensureDB, getDBSync,
+      filterClassesForLecturer, openClassAttendanceSession, reviewAttendanceRecord
+    } from '../../js/api.js';
     import { renderAppShell, showToast, escapeHtml } from '../../js/main.js';
 
-    const user = requireRole(['lecturer', 'admin']);
+    const user = requirePermission(ACTIONS.WRITE_ATTENDANCE);
     if (user) {
       renderAppShell({
         role: user.role,
         activeId: 'attendance',
-        title: 'Điểm danh & Giám sát IP / GPS',
-        subtitle: 'Theo dõi chuyên cần và xem xét thủ công các tín hiệu bất thường'
+        title: 'Điểm danh lớp',
+        subtitle: 'Mở phiên QR và xem xét thủ công tín hiệu IP/GPS thuộc lớp bạn phụ trách'
       });
 
       const attState = document.getElementById('att-state');
       const attTableWrap = document.getElementById('att-table-wrap');
+      const attClassSel = document.getElementById('att-class');
       let db = null;
+      let ownedClasses = [];
+      let ownedClassIds = new Set();
+
       try {
         db = await ensureDB();
+        ownedClasses = filterClassesForLecturer(user, db);
+        ownedClassIds = new Set(ownedClasses.map((c) => c.id));
+        if (ownedClasses.length) {
+          attClassSel.innerHTML = ownedClasses.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+        } else {
+          attClassSel.innerHTML = '<option value="">Chưa có lớp phụ trách</option>';
+          document.getElementById('btn-open-att').disabled = true;
+        }
       } catch {
         attState.className = 'state-box is-error';
         attState.setAttribute('role', 'alert');
@@ -136,7 +151,8 @@
       }
 
       function computeSignals() {
-        const records = db?.attendanceRecords || [];
+        const latestDb = getDBSync() || db;
+        const records = (latestDb?.attendanceRecords || []).filter((r) => ownedClassIds.has(r.className));
         const radius = parseFloat(document.getElementById('att-radius').value) || 100;
         const roomLat = parseFloat(document.getElementById('att-lat').value) || 10.7721;
         const roomLng = parseFloat(document.getElementById('att-lng').value) || 106.6983;
@@ -166,9 +182,9 @@
         const presentCount = enriched.filter((r) => r.status === 'present').length;
 
         document.getElementById('att-kpis').innerHTML = `
-          <div class="kpi-card"><span class="kpi-label">Tổng lượt điểm danh</span><span class="kpi-value kpi-value-sm">${enriched.length}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Tổng lượt (lớp của bạn)</span><span class="kpi-value kpi-value-sm">${enriched.length}</span></div>
           <div class="kpi-card"><span class="kpi-label">Có mặt hợp lệ</span><span class="kpi-value kpi-value-sm text-success">${presentCount}</span></div>
-          <div class="kpi-card"><span class="kpi-label">Tín hiệu cần xem xét</span><span class="kpi-value kpi-value-sm text-warning">${flaggedCount}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Tín hiệu cần xem</span><span class="kpi-value kpi-value-sm text-warning">${flaggedCount}</span></div>
         `;
 
         const visible = filter === 'flagged'
@@ -179,7 +195,9 @@
           attTableWrap.classList.add('is-hidden');
           attState.className = 'state-box is-empty';
           attState.removeAttribute('role');
-          attState.textContent = 'Không có bản ghi phù hợp bộ lọc.';
+          attState.textContent = ownedClassIds.size
+            ? 'Không có bản ghi điểm danh phù hợp bộ lọc.'
+            : 'Bạn chưa được phân công lớp học nào.';
           return;
         }
 
@@ -188,13 +206,13 @@
 
         document.getElementById('att-rows').innerHTML = visible.map((r) => {
           const badges = [];
-          if (r.ipOverlap) badges.push('<span class="badge badge-warning">Trùng IP</span>');
-          if (r.outOfRange) badges.push(`<span class="badge badge-danger">Cách ${Number(r.computedDist)}m</span>`);
-          if (r.signal === 'normal' && !r.ipOverlap && !r.outOfRange) badges.push('<span class="badge badge-success">Hợp lệ</span>');
+          if (r.ipOverlap) badges.push('<span class="badge badge-warning">! Trùng IP</span>');
+          if (r.outOfRange) badges.push(`<span class="badge badge-danger">✕ Cách ${Number(r.computedDist)}m</span>`);
+          if (r.signal === 'normal' && !r.ipOverlap && !r.outOfRange) badges.push('<span class="badge badge-success">✓ Hợp lệ</span>');
 
           const statusTag = r.status === 'present'
-            ? '<span class="badge badge-success">Có mặt</span>'
-            : (r.status === 'absent' ? '<span class="badge badge-danger">Vắng</span>' : '<span class="badge badge-warning">Muộn / Chờ duyệt</span>');
+            ? '<span class="badge badge-success">✓ Có mặt</span>'
+            : (r.status === 'absent' ? '<span class="badge badge-danger">✕ Vắng</span>' : '<span class="badge badge-warning">! Muộn / Chờ duyệt</span>');
 
           return `
             <tr>
@@ -210,9 +228,7 @@
               <td class="font-mono text-xs">
                 ${r.gps ? `${r.gps.lat.toFixed(4)}, ${r.gps.lng.toFixed(4)}<br/>(${Number(r.computedDist)}m)` : 'Không có GPS'}
               </td>
-              <td>
-                <div class="flex flex-col gap-1">${statusTag}<div>${badges.join(' ')}</div></div>
-              </td>
+              <td><div class="flex flex-col gap-1">${statusTag}<div>${badges.join(' ')}</div></div></td>
               <td>
                 <div class="flex gap-1 wrap">
                   <button type="button" class="btn btn-soft btn-sm att-approve" data-id="${escapeHtml(r.id)}">Duyệt</button>
@@ -225,35 +241,31 @@
 
         document.querySelectorAll('.att-approve').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const rec = db.attendanceRecords.find((x) => x.id === btn.dataset.id);
-            if (rec) {
-              rec.status = 'present';
-              rec.signal = 'normal';
-              saveDBSync(db);
-              addAuditLog(user.code || user.name, `Xác nhận hợp lệ điểm danh cho ${rec.studentName}`);
+            try {
+              const rec = reviewAttendanceRecord(btn.dataset.id, { status: 'present', signal: 'normal' }, user);
               showToast(`Đã xác nhận hợp lệ cho ${rec.studentName}`, 'success');
               renderAttendance();
+            } catch (err) {
+              showToast(err.message || 'Không có quyền duyệt điểm danh.', 'danger');
             }
           });
         });
 
         document.querySelectorAll('.att-absent').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const rec = db.attendanceRecords.find((x) => x.id === btn.dataset.id);
-            if (rec) {
-              rec.status = 'absent';
-              rec.signal = 'review_rejected';
-              saveDBSync(db);
-              addAuditLog(user.code || user.name, `Đánh dấu vắng sau khi xem xét IP/GPS của ${rec.studentName}`);
+            try {
+              const rec = reviewAttendanceRecord(btn.dataset.id, { status: 'absent', signal: 'review_rejected' }, user);
               showToast(`Đã đánh dấu vắng: ${rec.studentName}`, 'warning');
               renderAttendance();
+            } catch (err) {
+              showToast(err.message || 'Không có quyền cập nhật điểm danh.', 'danger');
             }
           });
         });
       }
 
       function showSessionQR(sessionObj) {
-        if (!sessionObj) return;
+        if (!sessionObj || !ownedClassIds.has(sessionObj.className)) return;
         document.getElementById('att-code-val').textContent = sessionObj.code;
         document.getElementById('att-code-box').hidden = false;
         const payload = JSON.stringify({
@@ -269,29 +281,27 @@
         }
       }
 
-      if (db?.activeAttendanceSession) {
-        showSessionQR(db.activeAttendanceSession);
-      }
+      if (db?.activeAttendanceSession) showSessionQR(db.activeAttendanceSession);
 
       document.getElementById('att-session-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        if (!db) return;
+        if (!db || !attClassSel.value) return;
         const code = Math.random().toString(36).substring(2, 8).toUpperCase();
-        const sessionObj = {
-          code,
-          className: document.getElementById('att-class').value,
-          sessionName: document.getElementById('att-session-name').value.trim(),
-          roomLat: parseFloat(document.getElementById('att-lat').value) || 10.7721,
-          roomLng: parseFloat(document.getElementById('att-lng').value) || 106.6983,
-          radius: parseFloat(document.getElementById('att-radius').value) || 100,
-          createdAt: new Date().toLocaleString('vi-VN')
-        };
-        db.activeAttendanceSession = sessionObj;
-        saveDBSync(db);
-        showSessionQR(sessionObj);
-        addAuditLog(user.code || user.name, `Mở phiên điểm danh "${sessionObj.sessionName}" (Mã: ${code})`);
-        showToast(`Đã mở phiên điểm danh với mã ${code} & QR Code`, 'success');
-        renderAttendance();
+        try {
+          const sessionObj = openClassAttendanceSession({
+            code,
+            className: attClassSel.value,
+            sessionName: document.getElementById('att-session-name').value.trim(),
+            roomLat: parseFloat(document.getElementById('att-lat').value) || 10.7721,
+            roomLng: parseFloat(document.getElementById('att-lng').value) || 106.6983,
+            radius: parseFloat(document.getElementById('att-radius').value) || 100
+          }, user);
+          showSessionQR(sessionObj);
+          showToast(`Đã mở phiên điểm danh với mã ${code} cho lớp ${sessionObj.className}`, 'success');
+          renderAttendance();
+        } catch (err) {
+          showToast(err.message || 'Không có quyền mở phiên điểm danh.', 'danger');
+        }
       });
 
       document.getElementById('btn-test-geo').addEventListener('click', () => {

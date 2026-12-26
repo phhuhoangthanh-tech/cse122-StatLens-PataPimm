@@ -4,14 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Theo dõi tiến độ &amp; Cảnh báo Sinh viên — StatLens</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/student.css" />
 </head>
 <body>
   <div id="app-shell">
     <div id="page-content">
       <div class="notebook-callout warning mb-4 callout-sm">
-        <strong>Dữ liệu Demo (12 sinh viên mẫu lớp 23CT1 &amp; 23CT2):</strong> Bảng theo dõi tổng hợp dữ liệu mẫu kèm các thao tác đọc PDF, tính thời gian học và làm bài tập mới nhất của sinh viên trên trình duyệt (<code>LocalStorage</code>). Bảng xếp hạng chỉ hiển thị ở giao diện Giảng viên / Quản trị viên.
+        <strong>Phạm vi lớp phụ trách (Demo LocalStorage):</strong> Bảng theo dõi chỉ hiển thị sinh viên thuộc các lớp bạn được phân công. Bảng xếp hạng và cảnh báo chỉ hiển thị cho Giảng viên phụ trách lớp.
       </div>
 
       <!-- Bộ lọc & Xuất CSV -->
@@ -75,20 +80,25 @@
         </section>
       </div>
 
-      <!-- Cảnh báo sinh viên cần hỗ trợ -->
+      <!-- G5: Cảnh báo sớm có giải thích & Ghi chú can thiệp -->
       <section class="card mb-4" aria-labelledby="at-risk-title">
         <div class="flex justify-between items-center wrap gap-2 mb-3">
           <div>
-            <h2 class="card-title" id="at-risk-title">🚨 Sinh viên cần hỗ trợ</h2>
-            <p class="card-subtitle">Điều kiện cảnh báo: ≥ 7 ngày không học (hoặc chưa học), đọc &lt; 30% số trang, hoặc điểm quiz &lt; 5.</p>
+            <h2 class="card-title" id="at-risk-title">G5. Cảnh báo sớm có giải thích &amp; Can thiệp</h2>
+            <p class="card-subtitle"><strong>Không dùng điểm rủi ro kiểu hộp đen:</strong> mọi sinh viên đều có lý do cụ thể (số ngày không học, chương đang bị kẹt, điểm quiz &lt; 5, lỗi Error DNA) kèm nhật ký ghi chú can thiệp.</p>
           </div>
           <span class="badge badge-danger font-mono" id="at-risk-badge">0 sinh viên</span>
         </div>
+        <div id="g5-flag-notice" hidden></div>
         <div id="at-risk-wrap">
           <div class="state-box is-loading is-compact" role="status">
             <span class="state-spinner" aria-hidden="true"></span>
             <span>Đang phân tích cảnh báo...</span>
           </div>
+        </div>
+        <div class="mt-3 pt-3 bt-border" id="g5-notes-section">
+          <h3 class="section-subhead">Nhật ký ghi chú can thiệp gần đây</h3>
+          <div id="g5-notes-list" class="flex-col gap-2"></div>
         </div>
       </section>
 
@@ -117,7 +127,7 @@
       <!-- So sánh 2 lớp + Error DNA + Thắc mắc dưới chương -->
       <div class="grid grid-2 mb-4">
         <section class="card" aria-labelledby="class-compare-title">
-          <h2 class="card-title mb-3" id="class-compare-title">⚖️ So sánh tiến độ lớp 23CT1 &amp; 23CT2</h2>
+          <h2 class="card-title mb-3" id="class-compare-title">So sánh tiến độ các lớp bạn phụ trách</h2>
           <div id="class-compare-wrap"></div>
         </section>
 
@@ -140,6 +150,32 @@
         </div>
         <div id="lens-teacher-wrap"></div>
       </section>
+    </div>
+  </div>
+
+  <!-- Modal ghi chú can thiệp (G5) -->
+  <div class="modal-overlay" id="intv-modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="intv-modal-title">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="m-0" id="intv-modal-title">Ghi chú can thiệp sinh viên (G5)</h3>
+        <button type="button" id="intv-close" class="btn btn-secondary btn-sm" aria-label="Đóng hộp thoại can thiệp">✕</button>
+      </div>
+      <form id="intv-form">
+        <input type="hidden" id="intv-sid" value="" />
+        <input type="hidden" id="intv-class" value="" />
+        <div class="form-group">
+          <label class="form-label" for="intv-note">Ghi nhận nguyên nhân / trao đổi với sinh viên</label>
+          <textarea id="intv-note" class="form-control" rows="3" required placeholder="VD: Đã trao đổi cuối buổi; em bị kẹt phần phân biệt Z và t do bỏ buổi 6."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="intv-plan">Hành động hỗ trợ tiếp theo</label>
+          <input id="intv-plan" class="form-control" placeholder="VD: Giao làm lại bước E Chương 6 và hẹn kiểm tra lại thứ 5" />
+        </div>
+        <div class="flex justify-between gap-2">
+          <button type="button" id="intv-cancel" class="btn btn-secondary">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu ghi chú can thiệp</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -171,27 +207,34 @@
 
   <script type="module">
     import {
-      requireRole, ensureDB, getAllStudentProgress, getLensEvidenceSummary,
-      sendStudentNotification, getChapterQuestions, replyChapterQuestion
+      ACTIONS, requirePermission, ensureDB, getAllStudentProgress, getLensEvidenceSummary,
+      sendStudentNotification, getChapterQuestions, replyChapterQuestion,
+      filterClassesForLecturer, filterStudentsForLecturer, can,
+      addInterventionNote, getInterventionNotes
     } from '../../js/api.js';
     import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from '../../js/main.js';
+    import { analyzeStudentEarlyWarnings } from '../../js/modules/analytics-math.js';
 
-    const user = requireRole(['lecturer', 'admin']);
+    const user = requirePermission(ACTIONS.VIEW_CLASS_DATA);
     if (user) {
       renderAppShell({
         role: user.role,
         activeId: 'progress',
-        title: 'Theo dõi tiến độ & Cảnh báo Sinh viên',
-        subtitle: 'Xếp hạng đọc, bản đồ nhiệt 8 chương, phát hiện sinh viên cần hỗ trợ & xuất CSV'
+        title: 'Tiến độ & Cảnh báo SV',
+        subtitle: 'Xếp hạng đọc, bản đồ nhiệt 8 chương, phát hiện sinh viên cần hỗ trợ thuộc lớp bạn phụ trách'
       });
 
       const classFilter = document.getElementById('prog-class-filter');
       const chapFilter = document.getElementById('prog-chap-filter');
       let db = null;
+      let ownedClasses = [];
+      let ownedClassIds = new Set();
 
       try {
         db = await ensureDB();
-        (db.classes || []).forEach((c) => {
+        ownedClasses = filterClassesForLecturer(user, db);
+        ownedClassIds = new Set(ownedClasses.map((c) => c.id));
+        ownedClasses.forEach((c) => {
           const opt = document.createElement('option');
           opt.value = c.id;
           opt.textContent = c.name;
@@ -393,30 +436,38 @@
         if (!title || !message) return showToast('Vui lòng nhập tiêu đề và nội dung.', 'danger');
 
         if (mode === 'bulk') {
-          currentAtRisk.forEach((r) => {
-            sendStudentNotification({
-              studentId: r.student.id,
-              studentCode: r.student.code,
-              studentName: r.student.name,
-              title,
-              message: `${message} (Lý do: ${r.reasons.join(', ')})`,
-              senderName
+          try {
+            currentAtRisk.forEach((r) => {
+              sendStudentNotification({
+                studentId: r.student.id,
+                studentCode: r.student.code,
+                studentName: r.student.name,
+                title,
+                message: `${message} (Lý do: ${r.reasons.join(', ')})`,
+                senderName
+              }, user);
             });
-          });
-          showToast(`Đã gửi nhắc nhở tới ${currentAtRisk.length} sinh viên cần hỗ trợ!`, 'success');
+            showToast(`Đã gửi nhắc nhở tới ${currentAtRisk.length} sinh viên cần hỗ trợ!`, 'success');
+          } catch (err) {
+            showToast(err.message || 'Không có quyền gửi nhắc nhở.', 'danger');
+          }
         } else {
           const sid = document.getElementById('remind-student-id').value;
           const target = currentRows.find((r) => r.student.id === sid)?.student;
           if (target) {
-            sendStudentNotification({
-              studentId: target.id,
-              studentCode: target.code,
-              studentName: target.name,
-              title,
-              message,
-              senderName
-            });
-            showToast(`Đã gửi nhắc nhở tới ${target.name} (${target.code})!`, 'success');
+            try {
+              sendStudentNotification({
+                studentId: target.id,
+                studentCode: target.code,
+                studentName: target.name,
+                title,
+                message,
+                senderName
+              }, user);
+              showToast(`Đã gửi nhắc nhở tới ${target.name} (${target.code})!`, 'success');
+            } catch (err) {
+              showToast(err.message || 'Không có quyền gửi nhắc nhở.', 'danger');
+            }
           }
         }
         closeReminderModal();
@@ -427,8 +478,9 @@
         const cls = classFilter.value;
         const chap = chapFilter.value;
         const progressMap = getAllStudentProgress();
-        const students = (db.users || []).filter(
-          (u) => u.role === 'student' && (cls === 'all' || u.className === cls)
+        const ownedStudents = filterStudentsForLecturer(user, db);
+        const students = ownedStudents.filter(
+          (u) => cls === 'all' || u.className === cls
         );
 
         currentRows = students.map((sv) => computeStudentMetrics(sv, progressMap[sv.id], chap));
@@ -438,8 +490,11 @@
         const n = currentRows.length;
         const avgMin = n ? Math.round(currentRows.reduce((s, r) => s + r.readingSeconds, 0) / n / 60) : 0;
         const avgPct = n ? Math.round(currentRows.reduce((s, r) => s + r.readPct, 0) / n) : 0;
+        const scopeLabel = cls === 'all'
+          ? (ownedClasses.length ? `Lớp: ${ownedClasses.map((c) => c.id).join(', ')}` : 'Chưa được phân công lớp')
+          : 'Lớp ' + escapeHtml(cls);
         document.getElementById('prog-kpis').innerHTML = `
-          <div class="kpi-card"><span class="kpi-label">Sinh viên đang theo dõi</span><span class="kpi-value">${n}</span><span class="kpi-meta">${cls === 'all' ? 'Cả 2 lớp 23CT1 & 23CT2' : 'Lớp ' + escapeHtml(cls)}</span></div>
+          <div class="kpi-card"><span class="kpi-label">Sinh viên đang theo dõi</span><span class="kpi-value">${n}</span><span class="kpi-meta">${scopeLabel}</span></div>
           <div class="kpi-card"><span class="kpi-label">Thời gian đọc TB</span><span class="kpi-value">${avgMin} phút</span><span class="kpi-meta">Chỉ đếm khi tab hiển thị &amp; tương tác</span></div>
           <div class="kpi-card"><span class="kpi-label">% Trang đã xem TB</span><span class="kpi-value text-primary">${avgPct}%</span><span class="kpi-meta">${chap === 'all' ? 'Trung bình 8 chương' : 'Chương ' + escapeHtml(chap)}</span></div>
           <div class="kpi-card"><span class="kpi-label">Sinh viên cần hỗ trợ</span><span class="kpi-value text-danger">${currentAtRisk.length}</span><span class="kpi-meta">≥7 ngày nghỉ / &lt;30% / Quiz &lt;5</span></div>
@@ -451,41 +506,90 @@
         document.getElementById('top-high-wrap').innerHTML = renderRankingTable(highSorted, 'Chưa có dữ liệu sinh viên.');
         document.getElementById('top-low-wrap').innerHTML = renderRankingTable(lowSorted, 'Chưa có dữ liệu sinh viên.');
 
-        // At-risk table
+        // G5: Cảnh báo sớm có giải thích + Ghi chú can thiệp
+        const g5FlagEl = document.getElementById('g5-flag-notice');
+        const g5Allowed = cls === 'all' || can(user, ACTIONS.USE_TEACHER_G5, { classId: cls, db });
+        const warnings = analyzeStudentEarlyWarnings({ students, progressMap, chapters: db.chapters || [] });
+        currentAtRisk = warnings.map((w) => ({
+          student: w.student,
+          lastStudiedAt: progressMap[w.student.id]?.lastStudiedAt || null,
+          readPct: w.readPct,
+          readingSeconds: currentRows.find((r) => r.student.id === w.student.id)?.readingSeconds || 0,
+          quizScore: w.quizScore,
+          stuckChapterCode: w.stuckChapterCode,
+          reasons: w.reasons.map((r) => r.label)
+        }));
         document.getElementById('at-risk-badge').textContent = `${currentAtRisk.length} sinh viên`;
-        document.getElementById('at-risk-wrap').innerHTML = currentAtRisk.length
-          ? `
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr><th>Sinh viên</th><th>Lớp</th><th>Lần học cuối</th><th>Đọc / Thời gian</th><th>Quiz</th><th>Lý do cần hỗ trợ</th><th>Thao tác</th></tr>
-                </thead>
-                <tbody>
-                  ${currentAtRisk.map((r) => `
-                    <tr>
-                      <td>
-                        <strong>${escapeHtml(r.student.name)}</strong>
-                        <div class="font-mono text-xs text-muted">${escapeHtml(r.student.code)}</div>
-                      </td>
-                      <td>${escapeHtml(r.student.className)}</td>
-                      <td class="text-sm">${escapeHtml(formatLastStudied(r.lastStudiedAt))}</td>
-                      <td class="font-mono text-sm">${r.readPct}% • ${formatMinutes(r.readingSeconds)}</td>
-                      <td class="font-mono">${r.quizScore !== null ? r.quizScore.toFixed(1) : '—'}</td>
-                      <td>
-                        <div class="flex wrap gap-1">
-                          ${r.reasons.map((rs) => `<span class="badge badge-danger">${escapeHtml(rs)}</span>`).join('')}
-                        </div>
-                      </td>
-                      <td>
-                        <button type="button" class="btn btn-soft btn-sm btn-remind-one" data-sid="${escapeHtml(r.student.id)}">📩 Gửi nhắc nhở</button>
-                      </td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          `
-          : stateBoxHtml('empty', 'Không có sinh viên nào rơi vào ngưỡng cảnh báo trong bộ lọc hiện tại.');
+
+        if (!g5Allowed) {
+          g5FlagEl.hidden = false;
+          g5FlagEl.innerHTML = `<div class="notebook-callout warning mb-2"><strong>Tính năng G5 (Cảnh báo sớm có giải thích) đang tắt cho lớp ${escapeHtml(cls)}</strong> bởi Quản trị viên (A5).</div>`;
+          document.getElementById('at-risk-wrap').innerHTML = '';
+        } else {
+          g5FlagEl.hidden = true;
+          document.getElementById('at-risk-wrap').innerHTML = currentAtRisk.length
+            ? `
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Sinh viên</th><th>Lớp</th><th>Lần học cuối</th><th>Chương đang kẹt</th><th>Lý do cụ thể (Minh bạch)</th><th>Can thiệp</th></tr>
+                  </thead>
+                  <tbody>
+                    ${currentAtRisk.map((r) => `
+                      <tr>
+                        <td>
+                          <strong>${escapeHtml(r.student.name)}</strong>
+                          ${r.student.isSynthetic ? '<span class="badge badge-violet">Dữ liệu giả lập</span>' : ''}
+                          <div class="font-mono text-xs text-muted">${escapeHtml(r.student.code)}</div>
+                        </td>
+                        <td class="font-mono">${escapeHtml(r.student.className)}</td>
+                        <td class="text-sm">${escapeHtml(formatLastStudied(r.lastStudiedAt))}</td>
+                        <td class="font-mono">${escapeHtml(r.stuckChapterCode)} (${r.readPct}%)</td>
+                        <td>
+                          <div class="flex wrap gap-1">
+                            ${r.reasons.map((rs) => `<span class="badge badge-danger">! ${escapeHtml(rs)}</span>`).join('')}
+                          </div>
+                        </td>
+                        <td>
+                          <div class="flex wrap gap-1">
+                            <button type="button" class="btn btn-primary btn-sm btn-intv-one" data-sid="${escapeHtml(r.student.id)}">Ghi chú can thiệp</button>
+                            <button type="button" class="btn btn-soft btn-sm btn-remind-one" data-sid="${escapeHtml(r.student.id)}">Nhắc nhở</button>
+                          </div>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `
+            : stateBoxHtml('empty', 'Không có sinh viên nào rơi vào ngưỡng cảnh báo trong bộ lọc hiện tại.');
+        }
+
+        const notes = getInterventionNotes([...ownedClassIds]).filter((n) => cls === 'all' || n.classId === cls);
+        document.getElementById('g5-notes-list').innerHTML = notes.length
+          ? notes.slice(0, 6).map((n) => `
+            <div class="notebook-callout m-0">
+              <div class="text-xs text-muted">
+                <strong>${escapeHtml(n.studentName)}</strong> (${escapeHtml(n.studentCode)} · ${escapeHtml(n.classId)}) • ${escapeHtml(n.createdAt)} • bởi ${escapeHtml(n.author)}
+              </div>
+              <div class="text-sm mt-1">${escapeHtml(n.note)}</div>
+              ${n.actionPlan ? `<div class="text-xs text-primary mt-1"><strong>Kế hoạch tiếp theo:</strong> ${escapeHtml(n.actionPlan)}</div>` : ''}
+            </div>`).join('')
+          : '<div class="text-sm text-muted">Chưa có ghi chú can thiệp nào cho lớp này.</div>';
+
+        document.querySelectorAll('.btn-intv-one').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const r = currentAtRisk.find((x) => x.student.id === btn.dataset.sid);
+            if (!r) return;
+            document.getElementById('intv-sid').value = r.student.id;
+            document.getElementById('intv-class').value = r.student.className;
+            document.getElementById('intv-modal-title').textContent = `Ghi chú can thiệp: ${r.student.name} (${r.student.code})`;
+            document.getElementById('intv-note').value = '';
+            document.getElementById('intv-plan').value = '';
+            document.getElementById('intv-modal').hidden = false;
+            document.getElementById('intv-note').focus();
+          });
+        });
 
         document.querySelectorAll('.btn-remind-one').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -547,10 +651,9 @@
           `
           : stateBoxHtml('empty', 'Chưa có sinh viên nào trong lớp đã chọn.');
 
-        // So sánh 2 lớp 23CT1 & 23CT2
-        const allStudents = (db.users || []).filter((u) => u.role === 'student');
-        const allMetrics = allStudents.map((sv) => computeStudentMetrics(sv, progressMap[sv.id], 'all'));
-        const classesStats = (db.classes || []).map((c) => {
+        // So sánh các lớp GV phụ trách
+        const allMetrics = ownedStudents.map((sv) => computeStudentMetrics(sv, progressMap[sv.id], 'all'));
+        const classesStats = ownedClasses.map((c) => {
           const list = allMetrics.filter((m) => m.student.className === c.id);
           const cnt = list.length;
           const avgP = cnt ? Math.round(list.reduce((s, m) => s + m.readPct, 0) / cnt) : 0;
@@ -594,7 +697,7 @@
           ? `<div class="flex wrap gap-1">${sortedErr.map(([t, c]) => `<span class="badge badge-danger">${escapeHtml(t)}: ${c}</span>`).join('')}</div>`
           : '<div class="text-sm text-muted">Chưa ghi nhận lỗi sai Error DNA nào.</div>';
 
-        const qList = getChapterQuestions();
+        const qList = getChapterQuestions().filter((q) => ownedClassIds.has(q.className));
         document.getElementById('qa-teacher-list').innerHTML = qList.length
           ? qList.slice(0, 5).map((q) => `
             <div class="notebook-callout qa-item ${q.type === 'confused' ? 'warning' : ''}">
@@ -620,9 +723,13 @@
             const inp = document.querySelector(`.qa-reply-inp[data-qid="${qid}"]`);
             const val = inp?.value.trim();
             if (!val) return showToast('Vui lòng nhập nội dung trả lời.', 'danger');
-            replyChapterQuestion(qid, val, `${user.name}`);
-            showToast('Đã gửi phản hồi cho sinh viên!', 'success');
-            renderAll();
+            try {
+              replyChapterQuestion(qid, val, `${user.name}`, user);
+              showToast('Đã gửi phản hồi cho sinh viên!', 'success');
+              renderAll();
+            } catch (err) {
+              showToast(err.message || 'Không có quyền phản hồi thắc mắc này.', 'danger');
+            }
           });
         });
       }
@@ -692,7 +799,7 @@
         const host = document.getElementById('lens-teacher-wrap');
         if (!host || !db) return;
         const progressMap = getAllStudentProgress();
-        const students = (db.users || []).filter((u) => u.role === 'student' && (classFilter.value === 'all' || u.className === classFilter.value));
+        const students = filterStudentsForLecturer(user, db).filter((u) => classFilter.value === 'all' || u.className === classFilter.value);
         const rows = students
           .map((sv) => ({ sv, ev: getLensEvidenceSummary(progressMap[sv.id]) }))
           .filter((r) => r.ev.totalAttempts > 0 || r.ev.lessonsStarted > 0);
@@ -721,6 +828,38 @@
             </table>
           </div>`;
       }
+
+      const closeIntvModal = () => { document.getElementById('intv-modal').hidden = true; };
+      document.getElementById('intv-close').addEventListener('click', closeIntvModal);
+      document.getElementById('intv-cancel').addEventListener('click', closeIntvModal);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeIntvModal();
+          closeReminderModal();
+        }
+      });
+      document.getElementById('intv-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const sid = document.getElementById('intv-sid').value;
+        const cid = document.getElementById('intv-class').value;
+        const target = currentAtRisk.find((r) => r.student.id === sid)?.student;
+        if (!target) return;
+        try {
+          addInterventionNote({
+            studentId: target.id,
+            studentCode: target.code,
+            studentName: target.name,
+            classId: cid,
+            note: document.getElementById('intv-note').value.trim(),
+            actionPlan: document.getElementById('intv-plan').value.trim()
+          }, user);
+          closeIntvModal();
+          showToast(`Đã lưu ghi chú can thiệp cho ${target.name}!`, 'success');
+          renderAll();
+        } catch (err) {
+          showToast(err.message || 'Không có quyền lưu ghi chú can thiệp.', 'danger');
+        }
+      });
 
       classFilter.addEventListener('change', () => { renderAll(); renderLensTeacherSummary(); });
       chapFilter.addEventListener('change', () => { renderAll(); renderLensTeacherSummary(); });

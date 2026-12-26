@@ -86,7 +86,7 @@
   </div>
 
   <script type="module">
-    import { requireRole, ensureDB, saveDBSync as saveDB, resolvePath } from './js/api.js';
+    import { ACTIONS, requirePermission, ensureDB, saveDBSync as saveDB, resolvePath } from './js/api.js';
     import { renderAppShell, renderKatexIn, escapeHtml, showToast } from './js/main.js';
     import { parseDatasetInput, computeConfidenceInterval } from './js/modules/calculator.js';
     import { renderDotPlot } from './js/modules/plots.js';
@@ -95,7 +95,7 @@
     import { createCalcSession } from './js/modules/calc/session.js';
     import { CHAPTER_KEYS } from './js/modules/calc/keys.js';
 
-    const user = requireRole(['student', 'lecturer', 'admin']);
+    const user = requirePermission(ACTIONS.VIEW_STUDENT_TOOLS);
     if (user) {
       renderAppShell({ role: user.role, activeId: 'calculator', title: 'Máy tính thống kê' });
       const db = await ensureDB();

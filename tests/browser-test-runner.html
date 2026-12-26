@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trình chạy kiểm thử StatLens (Browser Test Runner)</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/responsive.css" />
+  <link rel="stylesheet" href="../css/student.css" />
+  <style>
+    body { padding: 1.5rem; max-width: 1040px; margin: 0 auto; }
+    .test-pass { color: #0A6B60; font-weight: 700; }
+    .test-fail { color: #D92D20; font-weight: 700; }
+    .test-row-fail { background: #FEF2F2; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="sv-sheet">
+      <div class="sv-sheet-head">
+        <div>
+          <h1>Trình chạy kiểm thử tự động StatLens (Trình duyệt)</h1>
+          <p class="sv-hint">Xác minh trực tiếp các module ES (`permissions.js`, `api.js` migration, `main.js` menu RBAC, `distribution.js`, `calculator.js`, `lens-math.js`) mà không cần cài Node.js.</p>
+        </div>
+        <button type="button" id="btn-rerun" class="btn btn-primary btn-sm">Chạy lại tất cả</button>
+      </div>
+      <dl class="ov-stats my-3" id="test-summary">
+        <div><dt>Tổng số ca kiểm thử</dt><dd class="font-mono" id="sum-total">0</dd><span>Đang khởi chạy...</span></div>
+        <div><dt>Đạt (PASS)</dt><dd class="font-mono test-pass" id="sum-pass">0</dd><span>Khớp kỳ vọng</span></div>
+        <div><dt>Lỗi (FAIL)</dt><dd class="font-mono test-fail" id="sum-fail">0</dd><span>Cần kiểm tra</span></div>
+        <div><dt>Thời gian</dt><dd class="font-mono" id="sum-time">0 ms</dd><span>Tổng thời gian chạy</span></div>
+      </dl>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Nhóm</th><th>Tên ca kiểm thử</th><th>Trạng thái</th><th>Chi tiết</th></tr></thead>
+          <tbody id="test-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import {
+      ACTIONS, can, explainPermission, assertCan,
+      getOwnedClassIds, filterClassesForLecturer, filterStudentsForLecturer
+    } from '../js/permissions.js';
+    import { migrateDB, CURRENT_SCHEMA_VERSION } from '../js/api.js';
+    import { getAuthorizedMenu, escapeHtml } from '../js/main.js';
+    import {
+      normalCDF, normalQuantile, binomialPMF, chiSquareCDF, chiSquareQuantile, intervalProbability
+    } from '../js/modules/distribution.js';
+    import {
+      parseDatasetInput, computeDescriptiveStats, computeConfidenceInterval, computeHypothesisTest
+    } from '../js/modules/calculator.js';
+    import { computeBayes, simulateCLT, computeSimpleOLS } from '../js/modules/lens-math.js';
+    import { MISCONCEPTIONS } from '../js/modules/lens-content.js';
+    import {
+      hashStringToSeed, buildMisconceptionHeatmap, heatmapCellLevel,
+      generateVariantExam, gradeVariantExam,
+      theoreticalMontyHall, simulateMontyHall, theoreticalBirthdayMatch, simulateBirthdayParadox,
+      simulateExpectedExamDistribution, analyzeStudentEarlyWarnings, generateSyntheticClass
+    } from '../js/modules/analytics-math.js';
+    import {
+      diagnoseDataHealth, applyDoctorFixes, buildDemoCorruptions
+    } from '../js/modules/data-doctor.js';
+
+    const assert = {
+      ok(cond, msg = 'Assertion failed') { if (!cond) throw new Error(msg); },
+      equal(a, b, msg) { if (a !== b) throw new Error(msg || `Kỳ vọng ${JSON.stringify(b)}, nhận được ${JSON.stringify(a)}`); },
+      deepEqual(a, b, msg) {
+        if (JSON.stringify(a) !== JSON.stringify(b)) {
+          throw new Error(msg || `Kỳ vọng ${JSON.stringify(b)}, nhận được ${JSON.stringify(a)}`);
+        }
+      },
+      near(got, want, tol = 1e-3) {
+        if (!(Math.abs(got - want) <= tol)) throw new Error(`${got} ≠ ${want} (tol=${tol})`);
+      },
+      throws(fn, check) {
+        let threw = false;
+        try { fn(); } catch (err) {
+          threw = true;
+          if (check && !check(err)) throw new Error(`Lỗi ném ra không khớp điều kiện: ${err.message}`);
+        }
+        if (!threw) throw new Error('Kỳ vọng ném lỗi nhưng không có lỗi nào được ném ra.');
+      }
+    };
+
+    async function runAll() {
+      const t0 = performance.now();
+      const dbRes = await fetch('../db.json');
+      const db = await dbRes.json();
+      const student = db.users.find((u) => u.id === 'sv-01');
+      const gv1 = db.users.find((u) => u.id === 'gv-01');
+      const gv2 = db.users.find((u) => u.id === 'gv-02');
+      const admin = db.users.find((u) => u.id === 'ad-01');
+
+      const cases = [
+        {
+          suite: 'RBAC',
+          name: 'Admin bị chặn soạn bài, tài liệu, chấm điểm, điểm danh & trang SV',
+          fn() {
+            assert.equal(can(admin, ACTIONS.VIEW_TEACHER_SPACE), false);
+            assert.equal(can(admin, ACTIONS.WRITE_LESSON_CONTENT), false);
+            assert.equal(can(admin, ACTIONS.WRITE_MATERIALS), false);
+            assert.equal(can(admin, ACTIONS.WRITE_GRADING), false);
+            assert.equal(can(admin, ACTIONS.WRITE_ATTENDANCE), false);
+            assert.equal(can(admin, ACTIONS.VIEW_STUDENT_DASHBOARD), false);
+            assert.equal(can(admin, ACTIONS.VIEW_STUDENT_TOOLS), false);
+            assert.equal(can(admin, ACTIONS.VIEW_ADMIN_SPACE), true);
+            assert.equal(can(admin, ACTIONS.MANAGE_USERS), true);
+            assert.equal(can(admin, ACTIONS.MANAGE_CLASSES), true);
+          }
+        },
+        {
+          suite: 'RBAC',
+          name: 'Giảng viên bị chặn quản trị & student-dashboard, nhưng mở được 4 công cụ thực hành',
+          fn() {
+            assert.equal(can(gv1, ACTIONS.VIEW_ADMIN_SPACE), false);
+            assert.equal(can(gv1, ACTIONS.MANAGE_USERS), false);
+            assert.equal(can(gv1, ACTIONS.MANAGE_CLASSES), false);
+            assert.equal(can(gv1, ACTIONS.VIEW_AUDIT_LOGS), false);
+            assert.equal(can(gv1, ACTIONS.VIEW_STUDENT_DASHBOARD), false);
+            assert.equal(can(gv1, ACTIONS.VIEW_STUDENT_TOOLS), true);
+            assert.equal(can(gv1, ACTIONS.VIEW_TEACHER_SPACE), true);
+          }
+        },
+        {
+          suite: 'RBAC',
+          name: 'Phạm vi lớp: GV001 chỉ thấy 23CT1 & 23CT2 (12 SV); GV002 chỉ thấy 23CT3 (3 SV)',
+          fn() {
+            assert.deepEqual(getOwnedClassIds(gv1, db).sort(), ['23CT1', '23CT2']);
+            assert.deepEqual(getOwnedClassIds(gv2, db), ['23CT3']);
+            assert.equal(filterStudentsForLecturer(gv1, db).length, 12);
+            assert.equal(filterStudentsForLecturer(gv2, db).length, 3);
+            assert.equal(can(gv1, ACTIONS.WRITE_GRADING, { classId: '23CT1', db }), true);
+            assert.equal(can(gv1, ACTIONS.WRITE_GRADING, { classId: '23CT3', db }), false);
+            assert.equal(can(gv2, ACTIONS.WRITE_GRADING, { classId: '23CT3', db }), true);
+            assert.equal(can(gv2, ACTIONS.WRITE_GRADING, { classId: '23CT1', db }), false);
+          }
+        },
+        {
+          suite: 'RBAC',
+          name: 'Tài khoản bị khóa, chế độ A1 chỉ đọc & assertCan ném lỗi FORBIDDEN',
+          fn() {
+            assert.equal(explainPermission({ ...gv1, status: 'locked' }, ACTIONS.VIEW_TEACHER_SPACE).ruleId, 'ACCOUNT_LOCKED');
+            const imp = { ...admin, impersonating: student };
+            assert.equal(can(imp, ACTIONS.VIEW_STUDENT_DASHBOARD), true);
+            assert.equal(can(imp, ACTIONS.WRITE_STUDENT_PROGRESS), false);
+            assert.throws(() => assertCan(admin, ACTIONS.WRITE_GRADING), (e) => e.code === 'FORBIDDEN');
+          }
+        },
+        {
+          suite: 'Menu RBAC',
+          name: 'Menu Giảng viên và Quản trị không trùng bất kỳ trang quản lý nào',
+          fn() {
+            const gvLinks = getAuthorizedMenu('lecturer', gv1).filter((m) => m.href && !m.mobileOnly).map((m) => m.href);
+            const adLinks = getAuthorizedMenu('admin', admin).filter((m) => m.href && !m.mobileOnly).map((m) => m.href);
+            const overlap = gvLinks.filter((h) => adLinks.includes(h));
+            assert.deepEqual(overlap, [], `Trùng trang: ${overlap.join(', ')}`);
+            assert.ok(!adLinks.some((h) => h.includes('teacher-')), 'Admin không được có link teacher-*');
+            assert.ok(adLinks.some((h) => h.includes('admin-audit-logs')), 'Admin phải có link Nhật ký hệ thống');
+          }
+        },
+        {
+          suite: 'Migration',
+          name: 'migrateDB nâng cấp dữ liệu v1 cũ lên v2 mà không mất SV & bài nộp cũ',
+          fn() {
+            const legacy = {
+              users: [
+                { id: 'sv-custom-99', role: 'student', name: 'SV Cũ', code: '23119999', className: '23CT1', status: 'active' },
+                { id: 'gv-01', role: 'lecturer', name: 'GV 1', code: 'GV001', status: 'active' }
+              ],
+              classes: [{ id: '23CT1', name: 'Lớp 23CT1', lecturerId: 'gv-01' }],
+              submissions: [{ id: 'sub-old', className: '23CT1' }]
+            };
+            const { db: m, changed } = migrateDB(legacy);
+            assert.equal(changed, true);
+            assert.equal(m.schemaVersion, CURRENT_SCHEMA_VERSION);
+            assert.ok(m.users.some((u) => u.id === 'sv-custom-99'));
+            assert.ok(m.submissions.some((s) => s.id === 'sub-old'));
+            assert.ok(m.classes.some((c) => c.id === '23CT3'));
+            assert.equal(migrateDB(m).changed, false);
+          }
+        },
+        {
+          suite: 'Toán XSTK',
+          name: 'Phân phối Chuẩn, Nhị thức, Chi-square khớp bảng tra chuẩn',
+          fn() {
+            assert.near(normalCDF(1.96), 0.975, 1e-4);
+            assert.near(normalQuantile(0.975), 1.95996, 1e-4);
+            assert.near(intervalProbability('normal', { mu: 0, sigma: 1 }, -1, 1), 0.6827, 1e-4);
+            let sum = 0;
+            for (let k = 0; k <= 15; k++) sum += binomialPMF(k, 15, 0.4);
+            assert.near(sum, 1, 1e-9);
+            assert.near(chiSquareCDF(3.841, 1), 0.95, 1e-4);
+            assert.near(chiSquareQuantile(0.95, 10), 18.307, 1e-2);
+          }
+        },
+        {
+          suite: 'Toán XSTK',
+          name: 'Thống kê mô tả, Khoảng tin cậy & Kiểm định t 16 gói cà phê + Bayes + CLT + OLS',
+          fn() {
+            assert.deepEqual(parseDatasetInput('7,5 8,0 6,5').values, [7.5, 8, 6.5]);
+            const s = computeDescriptiveStats([5, 11, 9, 5, 10, 15, 6, 10, 5, 10]);
+            assert.near(s.mean, 8.6, 1e-9);
+            assert.near(s.sampleVariance, 10.9333, 1e-3);
+            const coffee = db.datasets.find((d) => d.id === 'ds-quality').values;
+            const ci = computeConfidenceInterval({ values: coffee, confidence: 0.95 });
+            assert.near(ci.lower, 248.1819, 1e-3);
+            assert.near(ci.upper, 249.0681, 1e-3);
+            const ht = computeHypothesisTest({ values: coffee, mu0: 250, tail: 'left' });
+            assert.equal(ht.reject, true);
+            const bayes = computeBayes({ prevalence: 0.1, tpr: 0.9, fpr: 0.05, population: 1000 });
+            assert.near(bayes.posterior, 90 / 135, 1e-6);
+            const clt = simulateCLT({ n: 30, trials: 300, seed: 2026, lambda: 0.5 });
+            assert.near(clt.theoreticalSE, 2 / Math.sqrt(30), 1e-6);
+            const ols = computeSimpleOLS([{ x: 1, y: 2 }, { x: 2, y: 4 }, { x: 3, y: 6 }]);
+            assert.near(ols.r2, 1, 1e-9);
+          }
+        },
+        {
+          suite: 'Đợt 2 · G1',
+          name: 'Bản đồ ngộ nhận tổng hợp đúng heatmap theo chương, ký hiệu mức độ & mô phỏng dạy lại',
+          fn() {
+            const students = [
+              { id: 's1', code: '001', name: 'SV 1', className: '23CT1' },
+              { id: 's2', code: '002', name: 'SV 2', className: '23CT1' }
+            ];
+            const progressMap = {
+              s1: { errorRecords: [{ chapterId: 2, misconceptionId: 'bayes-inversion' }, { chapterId: 7, misconceptionId: 'misread-pvalue' }] },
+              s2: { errorRecords: [{ chapterId: 2, misconceptionId: 'bayes-inversion' }, { chapterId: 1, misconceptionId: 'mutually-exclusive-vs-independent' }] }
+            };
+            const m = buildMisconceptionHeatmap({ students, progressMap, chapters: db.chapters, misconceptions: MISCONCEPTIONS });
+            assert.equal(m.totalRecords, 4);
+            assert.equal(m.topMisconception.id, 'bayes-inversion');
+            assert.equal(m.topMisconception.chapterCounts[2], 2);
+            assert.equal(m.topMisconception.reteachSim.simType, 'bayes');
+            assert.equal(heatmapCellLevel(0, 2).symbol, '—');
+            assert.equal(heatmapCellLevel(2, 2).symbol, '■');
+          }
+        },
+        {
+          suite: 'Đợt 2 · G3',
+          name: 'Đề biến thể theo MSSV xác định theo seed, khớp công thức thống kê & chấm lại được',
+          fn() {
+            const exA = generateVariantExam({ examCode: 'GK-2026-A', mssv: '23110123' });
+            const exA2 = generateVariantExam({ examCode: 'GK-2026-A', mssv: '23110123' });
+            const exB = generateVariantExam({ examCode: 'GK-2026-A', mssv: '23110145' });
+            assert.equal(exA.seed, exA2.seed);
+            assert.ok(exA.seed !== exB.seed, 'MSSV khác phải ra seed khác');
+            exA.questions.forEach((q) => q.solutionSteps.forEach((s) => assert.ok(!/NaN|undefined/.test(s), s)));
+            const qBayes = exA.questions.find((q) => q.templateId === 'bayes-diagnostic');
+            const bRef = computeBayes({ prevalence: qBayes.params.prevalencePct / 100, tpr: qBayes.params.tprPct / 100, fpr: qBayes.params.fprPct / 100 });
+            assert.near(qBayes.expectedAnswer, bRef.posterior * 100, 0.02);
+            const ans = {};
+            exA.questions.forEach((q) => { ans[q.id] = String(q.expectedAnswer).replace('.', ','); });
+            assert.equal(gradeVariantExam(exA, ans).score10, 10);
+            ans[exA.questions[0].id] = '9999';
+            assert.equal(gradeVariantExam(exA, ans).score10, 7.5);
+          }
+        },
+        {
+          suite: 'Đợt 2 · A3',
+          name: 'Bác sĩ dữ liệu phát hiện đủ lỗi mẫu, sửa sạch & giữ snapshot để A2 hoàn tác',
+          fn() {
+            const cleanProg = {};
+            db.users.filter((u) => u.role === 'student').forEach((u) => { cleanProg[u.id] = { unlockedChapter: 1 }; });
+            assert.equal(diagnoseDataHealth(db, cleanProg).summary.total, 0);
+            const { nextDb: dirtyDb, nextProgress: dirtyProg } = buildDemoCorruptions(db, cleanProg);
+            const rep = diagnoseDataHealth(dirtyDb, dirtyProg);
+            assert.ok(rep.summary.total >= 5);
+            const ids = rep.issues.filter((i) => i.canAutoFix).map((i) => i.id);
+            const fixed = applyDoctorFixes(dirtyDb, dirtyProg, ids);
+            assert.equal(diagnoseDataHealth(fixed.nextDb, fixed.nextProgress).summary.total, 0);
+            assert.ok(diagnoseDataHealth({ ...fixed.nextDb, users: fixed.beforeSnapshot.users, classes: fixed.beforeSnapshot.classes }, fixed.beforeSnapshot.progress).summary.total >= 5);
+          }
+        },
+        {
+          suite: 'Đợt 3 · G2',
+          name: 'Monty Hall (2/3) & Nghịch lý ngày sinh (n=23 -> 50.73%) khớp lý thuyết và seed',
+          fn() {
+            assert.near(theoreticalMontyHall().switchRate, 2 / 3, 1e-9);
+            const mh = simulateMontyHall({ trials: 2000, seed: 2026 });
+            assert.near(mh.switchRate, 2 / 3, 0.03);
+            assert.near(theoreticalBirthdayMatch(23), 0.507297, 1e-4);
+            const bd = simulateBirthdayParadox({ groupSize: 23, trials: 1500, seed: 2026 });
+            assert.near(bd.empiricalRate, 0.5073, 0.045);
+          }
+        },
+        {
+          suite: 'Đợt 3 · G4',
+          name: 'Phòng thử đề Poisson-Binomial tính đúng tổng=1, trung bình, cảnh báo khó/dễ & giả định',
+          fn() {
+            const ex = simulateExpectedExamDistribution([{ pCorrect: 0.5 }, { pCorrect: 0.8 }]);
+            assert.near(ex.distribution[0].probability, 0.1, 1e-9);
+            assert.near(ex.distribution[1].probability, 0.5, 1e-9);
+            assert.near(ex.distribution[2].probability, 0.4, 1e-9);
+            assert.near(ex.expectedMean10, 6.5, 1e-6);
+            assert.equal(ex.verdict, 'balanced');
+            assert.ok(ex.assumptions.length >= 2);
+            assert.equal(simulateExpectedExamDistribution([{ pCorrect: 0.3 }, { pCorrect: 0.3 }]).verdict, 'too_hard');
+            assert.equal(simulateExpectedExamDistribution([{ pCorrect: 0.92 }, { pCorrect: 0.92 }]).verdict, 'too_easy');
+          }
+        },
+        {
+          suite: 'Đợt 3 · G5',
+          name: 'Cảnh báo sớm giải thích rõ số ngày nghỉ + chương kẹt, không dùng điểm hộp đen',
+          fn() {
+            const now = Date.parse('2026-12-23T00:00:00Z');
+            const w = analyzeStudentEarlyWarnings({
+              students: [{ id: 's1', code: '001', name: 'SV 1', className: '23CT1', quizScore: 4.0 }],
+              progressMap: { s1: { unlockedChapter: 2, completedChapters: [1], lastStudiedAt: '2026-12-10T00:00:00Z', errorRecords: [{}, {}], chapterProgress: { '2': { viewedPages: [1], totalPages: 8, quizScore: 3.3 } } } },
+              chapters: [{ id: 2, code: 'CH02', shortTitle: 'BNN' }],
+              nowMs: now
+            });
+            assert.equal(w.length, 1);
+            assert.ok(w[0].reasons.some((r) => r.kind === 'inactive'));
+            assert.ok(w[0].reasons.some((r) => r.kind === 'stuck_chapter'));
+            assert.equal('riskScore' in w[0], false);
+          }
+        },
+        {
+          suite: 'Đợt 3 · A6',
+          name: 'Máy tạo dữ liệu giả tái lập theo seed, gắn cờ isSynthetic & điểm trong [0, 10]',
+          fn() {
+            const a = generateSyntheticClass({ classId: '23SIM1', studentCount: 10, distribution: 'bimodal', seed: 777 });
+            const b = generateSyntheticClass({ classId: '23SIM1', studentCount: 10, distribution: 'bimodal', seed: 777 });
+            assert.equal(a.cls.isSynthetic, true);
+            assert.deepEqual(a.scores, b.scores);
+            assert.ok(a.students.every((s) => s.isSynthetic && s.quizScore >= 0 && s.quizScore <= 10));
+          }
+        }
+      ];
+
+      let pass = 0;
+      let fail = 0;
+      const rows = [];
+      for (const c of cases) {
+        try {
+          await c.fn();
+          pass++;
+          rows.push(`<tr><td><span class="badge badge-muted">${escapeHtml(c.suite)}</span></td><td>${escapeHtml(c.name)}</td><td class="test-pass">✓ PASS</td><td class="text-muted text-sm">OK</td></tr>`);
+        } catch (err) {
+          fail++;
+          rows.push(`<tr class="test-row-fail"><td><span class="badge badge-danger">${escapeHtml(c.suite)}</span></td><td>${escapeHtml(c.name)}</td><td class="test-fail">✕ FAIL</td><td class="font-mono text-xs">${escapeHtml(err.message)}</td></tr>`);
+        }
+      }
+
+      const elapsed = Math.round(performance.now() - t0);
+      document.getElementById('sum-total').textContent = cases.length;
+      document.getElementById('sum-pass').textContent = pass;
+      document.getElementById('sum-fail').textContent = fail;
+      document.getElementById('sum-time').textContent = `${elapsed} ms`;
+      document.getElementById('test-rows').innerHTML = rows.join('');
+      document.title = fail === 0 ? `PASS (${pass}/${cases.length}) — StatLens Tests` : `FAIL (${fail} lỗi) — StatLens Tests`;
+      window.__TEST_RESULT__ = { total: cases.length, pass, fail, elapsed };
+    }
+
+    document.getElementById('btn-rerun').addEventListener('click', runAll);
+    runAll();
+  </script>
+</body>
+</html>

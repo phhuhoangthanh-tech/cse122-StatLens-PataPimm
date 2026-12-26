@@ -15,11 +15,11 @@
 <body>
   <div id="app-shell">
     <div id="page-content">
-      <section class="card mb-4" aria-labelledby="rem-heading">
-        <div class="flex justify-between items-center wrap gap-2 mb-3">
+      <section class="sv-sheet" aria-labelledby="rem-heading">
+        <div class="sv-sheet-head">
           <div>
-            <h2 class="card-title" id="rem-heading">Nhắc nhở từ Giảng viên</h2>
-            <p class="card-subtitle" id="rem-sub">Thông báo cá nhân hóa theo tài khoản sinh viên.</p>
+            <h2 id="rem-heading">Thông báo</h2>
+            <p class="sv-hint" id="rem-sub">Hiển thị đúng phạm vi vai trò hiện tại.</p>
           </div>
           <span class="badge badge-primary font-mono" id="rem-count">0 thông báo</span>
         </div>
@@ -31,92 +31,138 @@
         </div>
       </section>
 
-      <section class="card" aria-labelledby="notif-log-title">
-        <h2 class="card-title mb-3" id="notif-log-title">Nhật ký hoạt động hệ thống</h2>
-        <div class="flex-col gap-3" id="notif-list">
-          <div class="state-box is-loading is-compact" role="status">
-            <span class="state-spinner" aria-hidden="true"></span>
-            <span>Đang tải nhật ký hoạt động...</span>
+      <section class="sv-sheet" id="admin-log-panel" hidden aria-labelledby="notif-log-title">
+        <div class="sv-sheet-head">
+          <div>
+            <h2 id="notif-log-title">Nhật ký hệ thống gần đây (Chỉ Quản trị viên)</h2>
+            <p class="sv-hint">Sinh viên và Giảng viên không được xem nhật ký vận hành toàn hệ thống.</p>
           </div>
+          <a href="./pages/admin/admin-audit-logs.html" class="btn btn-soft btn-sm">Mở toàn bộ Nhật ký</a>
         </div>
+        <div class="flex-col gap-2" id="notif-list"></div>
       </section>
     </div>
   </div>
   <script type="module">
-    import { requireRole, ensureDB, getDBSync, getNotificationsForUser, markNotificationRead } from './js/api.js';
+    import {
+      ACTIONS, requirePermission, ensureDB, getDBSync,
+      getNotificationsForUser, markNotificationRead, filterClassesForLecturer, can
+    } from './js/api.js';
     import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from './js/main.js';
 
-    const user = requireRole(['student', 'lecturer', 'admin']);
+    const user = requirePermission(ACTIONS.VIEW_NOTIFICATIONS);
     if (user) {
+      const pageTitle = user.role === 'student'
+        ? 'Thông báo học tập'
+        : (user.role === 'lecturer' ? 'Nhắc nhở đã gửi tới lớp' : 'Cảnh báo vận hành');
+
       renderAppShell({
         role: user.role,
         activeId: 'notifications',
-        title: 'Thông báo',
-        subtitle: 'Nhắc nhở học tập & cập nhật mới nhất từ khóa học'
+        title: pageTitle,
+        subtitle: 'Thông báo được lọc theo đúng phạm vi vai trò'
       });
+
       const remEl = document.getElementById('rem-list');
+      const adminLogPanel = document.getElementById('admin-log-panel');
       const notifEl = document.getElementById('notif-list');
       let loadedOk = false;
       try {
         await ensureDB();
         loadedOk = true;
       } catch {
-        remEl.innerHTML = stateBoxHtml('error', 'Không tải được thông báo.');
-        notifEl.innerHTML = stateBoxHtml('error', 'Không tải được nhật ký hoạt động.');
+        remEl.innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu thông báo.');
       }
 
+      const db = getDBSync() || {};
       const isStudent = user.role === 'student';
-      document.getElementById('rem-heading').textContent = isStudent
-        ? '📩 Nhắc nhở học tập dành cho bạn'
-        : '📩 Nhắc nhở đã gửi tới sinh viên';
-      document.getElementById('rem-sub').textContent = isStudent
-        ? `Hiển thị riêng cho ${user.name} (${user.code || user.id}).`
-        : 'Danh sách nhắc nhở giảng viên đã gửi cho sinh viên (chỉ đúng sinh viên nhận được thấy ở tài khoản của họ).';
+      const isLecturer = user.role === 'lecturer';
+      const isAdmin = user.role === 'admin';
+
+      if (isStudent) {
+        document.getElementById('rem-heading').textContent = 'Nhắc nhở học tập dành cho bạn';
+        document.getElementById('rem-sub').textContent = `Hiển thị riêng cho ${user.name} (${user.code || user.id}).`;
+      } else if (isLecturer) {
+        const owned = filterClassesForLecturer(user, db).map((c) => c.id);
+        document.getElementById('rem-heading').textContent = 'Nhắc nhở đã gửi cho sinh viên lớp phụ trách';
+        document.getElementById('rem-sub').textContent = owned.length
+          ? `Chỉ hiển thị sinh viên thuộc lớp bạn phụ trách: ${owned.join(', ')}.`
+          : 'Bạn chưa được phân công lớp học nào.';
+      } else {
+        document.getElementById('rem-heading').textContent = 'Tổng quan cảnh báo vận hành';
+        document.getElementById('rem-sub').textContent = 'Quản trị viên theo dõi tình trạng lớp thiếu giảng viên, tài khoản bị khóa và nhật ký hệ thống.';
+      }
 
       function renderNotifications() {
-        const db = getDBSync() || {};
+        const curDb = getDBSync() || {};
+        if (isAdmin) {
+          const alerts = [];
+          const orphanClasses = (curDb.classes || []).filter((c) => !c.lecturerId || !(curDb.users || []).some((u) => u.id === c.lecturerId && u.role === 'lecturer'));
+          const lockedUsers = (curDb.users || []).filter((u) => u.status === 'locked');
+          if (orphanClasses.length) {
+            alerts.push({ level: 'warning', title: `${orphanClasses.length} lớp chưa có giảng viên phụ trách`, msg: `Các lớp: ${orphanClasses.map((c) => c.id).join(', ')}. Hãy phân công tại mục Tài khoản & Lớp.` });
+          }
+          if (lockedUsers.length) {
+            alerts.push({ level: 'info', title: `${lockedUsers.length} tài khoản đang tạm khóa`, msg: lockedUsers.map((u) => `${u.name} (${u.code || u.id})`).join(', ') });
+          }
+          document.getElementById('rem-count').textContent = `${alerts.length} cảnh báo`;
+          remEl.innerHTML = alerts.length
+            ? alerts.map((a) => `
+              <div class="notebook-callout m-0 ${a.level === 'warning' ? 'warning' : ''}">
+                <strong>${escapeHtml(a.title)}</strong>
+                <div class="text-base-sm mt-1">${escapeHtml(a.msg)}</div>
+              </div>`).join('')
+            : stateBoxHtml('success', 'Hệ thống đang vận hành ổn định: mọi lớp đều có giảng viên phụ trách và không có cảnh báo vận hành mới.');
+
+          if (can(user, ACTIONS.VIEW_AUDIT_LOGS)) {
+            adminLogPanel.hidden = false;
+            const logs = curDb.auditLogs || [];
+            notifEl.innerHTML = logs.length
+              ? logs.slice(0, 8).map((l) => `
+                <div class="notebook-callout m-0">
+                  <div class="text-xs text-muted">${escapeHtml(l.time)} • <strong>${escapeHtml(l.actor)}</strong></div>
+                  <div class="fw-medium">${escapeHtml(l.action)}</div>
+                </div>`).join('')
+              : stateBoxHtml('empty', 'Chưa có bản ghi nhật ký hệ thống.');
+          }
+          return;
+        }
+
         const items = getNotificationsForUser(user);
         const unreadCnt = items.filter((n) => !n.read).length;
         document.getElementById('rem-count').textContent = `${items.length} thông báo (${unreadCnt} chưa đọc)`;
 
         if (!items.length) {
-          remEl.innerHTML = stateBoxHtml('empty', isStudent ? 'Bạn chưa có lời nhắc nhở nào từ giảng viên.' : 'Chưa có lời nhắc nhở nào được gửi.');
-        } else {
-          remEl.innerHTML = items.map((n) => `
-            <div class="notebook-callout m-0 ${n.read ? '' : 'warning'}">
-              <div class="flex justify-between items-center wrap gap-2 mb-1">
-                <div>
-                  <strong>${escapeHtml(n.title)}</strong>
-                  ${!n.read ? '<span class="badge badge-warning">Mới</span>' : '<span class="badge badge-muted">Đã đọc</span>'}
-                </div>
-                <span class="text-xs text-muted font-mono">${escapeHtml(n.createdAt)}</span>
-              </div>
-              <div class="text-base-sm mt-1 mb-1">${escapeHtml(n.message)}</div>
-              <div class="flex justify-between items-center wrap gap-2 mt-2 text-xs text-muted">
-                <span>Từ: <strong>${escapeHtml(n.senderName)}</strong>${!isStudent ? ` → Tới: <strong>${escapeHtml(n.studentName)} (${escapeHtml(n.studentCode)})</strong>` : ''}</span>
-                ${isStudent && !n.read ? `<button type="button" class="btn btn-soft btn-sm btn-mark-read" data-id="${escapeHtml(n.id)}">✓ Đánh dấu đã đọc</button>` : ''}
-              </div>
-            </div>
-          `).join('');
-
-          remEl.querySelectorAll('.btn-mark-read').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              markNotificationRead(btn.dataset.id);
-              showToast('Đã đánh dấu đã đọc.', 'success');
-              renderNotifications();
-            });
-          });
+          remEl.innerHTML = stateBoxHtml('empty', isStudent
+            ? 'Bạn chưa có lời nhắc nhở nào từ giảng viên.'
+            : 'Chưa có lời nhắc nhở nào được gửi cho sinh viên trong lớp bạn phụ trách.');
+          return;
         }
 
-        const logs = db.auditLogs || [];
-        notifEl.innerHTML = logs.length
-          ? logs.slice(0, 8).map((l) => `
-            <div class="notebook-callout m-0">
-              <div class="text-xs text-muted">${escapeHtml(l.time)} • <strong>${escapeHtml(l.actor)}</strong></div>
-              <div class="fw-medium">${escapeHtml(l.action)}</div>
+        remEl.innerHTML = items.map((n) => `
+          <div class="notebook-callout m-0 ${n.read ? '' : 'warning'}">
+            <div class="flex justify-between items-center wrap gap-2 mb-1">
+              <div>
+                <strong>${escapeHtml(n.title)}</strong>
+                ${!n.read ? '<span class="badge badge-warning">Mới</span>' : '<span class="badge badge-muted">Đã đọc</span>'}
+              </div>
+              <span class="text-xs text-muted font-mono">${escapeHtml(n.createdAt)}</span>
             </div>
-          `).join('')
-          : stateBoxHtml('empty', 'Chưa có nhật ký hoạt động nào.');
+            <div class="text-base-sm mt-1 mb-1">${escapeHtml(n.message)}</div>
+            <div class="flex justify-between items-center wrap gap-2 mt-2 text-xs text-muted">
+              <span>Từ: <strong>${escapeHtml(n.senderName)}</strong>${!isStudent ? ` → Tới: <strong>${escapeHtml(n.studentName)} (${escapeHtml(n.studentCode)})</strong>` : ''}</span>
+              ${isStudent && !n.read ? `<button type="button" class="btn btn-soft btn-sm btn-mark-read" data-id="${escapeHtml(n.id)}">Đánh dấu đã đọc</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+
+        remEl.querySelectorAll('.btn-mark-read').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            markNotificationRead(btn.dataset.id);
+            showToast('Đã đánh dấu đã đọc.', 'success');
+            renderNotifications();
+          });
+        });
       }
 
       if (loadedOk) renderNotifications();

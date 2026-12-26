@@ -77,7 +77,7 @@
   </div>
 
   <script type="module">
-    import { requireRole, resolvePath } from './js/api.js';
+    import { ACTIONS, requirePermission, ensureDB, resolvePath } from './js/api.js';
     import { renderAppShell, renderKatexIn, escapeHtml } from './js/main.js';
     import { renderDistributionSVG, intervalProbability, studentTQuantile, chiSquareQuantile } from './js/modules/distribution.js';
     import { getMicroLesson } from './js/modules/curriculum/registry.js';
@@ -313,13 +313,19 @@
       return { yMax: 0.3 };
     }
 
-    const user = requireRole(['student', 'lecturer', 'admin']);
+    const user = requirePermission(ACTIONS.VIEW_STUDENT_TOOLS);
     if (user) {
       renderAppShell({ role: user.role, activeId: 'lab', title: 'Phòng thí nghiệm phân phối' });
+      const db = await ensureDB();
+      const distCfg = db?.systemConfig?.distributions || {};
+      const enabledDists = Object.keys(DISTS).filter((k) => distCfg[k] !== false);
+      document.querySelectorAll('#lab-tabs [data-dist]').forEach((btn) => {
+        if (distCfg[btn.dataset.dist] === false) btn.hidden = true;
+      });
       const $ = (id) => document.getElementById(id);
       const fresh = (id) => structuredClone(DISTS[id].start);
       const states = Object.fromEntries(Object.keys(DISTS).map((id) => [id, fresh(id)]));
-      let dist = 'normal';
+      let dist = enabledDists[0] || 'normal';
       let lastDelta = { key: '', val: 0, prev: 0 };
 
       const activeScenario = () => {

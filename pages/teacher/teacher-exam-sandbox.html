@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phòng thử đề (G4) — StatLens</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/responsive.css" />
+  <link rel="stylesheet" href="../../css/student.css" />
+  <style>
+    .dist-bar-grid { display: flex; align-items: flex-end; gap: 6px; min-height: 185px; padding: 1rem 0.5rem 0.25rem; border-bottom: 2px solid var(--border); overflow-x: auto; }
+    .dist-col { flex: 1; min-width: 44px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .dist-bar { width: 100%; max-width: 44px; border-radius: 6px 6px 0 0; transition: height 0.2s ease; }
+    .dist-bar-pass { background: #0F766E; }
+    .dist-bar-fail { background: #D92D20; background-image: repeating-linear-gradient(-45deg, transparent, transparent 4px, rgba(255,255,255,0.28) 4px, rgba(255,255,255,0.28) 8px); }
+    .dist-pct { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; }
+    .dist-x { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content">
+      <section class="sv-sheet mb-4" aria-labelledby="g4-head-title">
+        <div class="sv-sheet-head">
+          <div>
+            <h2 id="g4-head-title">G4. Phòng thử đề — Dự báo phân bố điểm trước khi thi</h2>
+            <p class="sv-hint">Chọn các câu hỏi từ ngân hàng, điều chỉnh tỷ lệ làm đúng lịch sử <code>pᵢ</code> nếu cần; hệ thống tính phân bố điểm kỳ vọng chính xác (Poisson-Binomial) và cảnh báo đề quá khó / quá dễ.</p>
+          </div>
+          <div class="flex wrap gap-2 items-center">
+            <label class="form-label m-0 text-sm" for="g4-class">Lớp:</label>
+            <select id="g4-class" class="form-control filter-select-auto"></select>
+            <button type="button" id="btn-preset-balanced" class="btn btn-soft btn-sm">Mẫu cân bằng</button>
+            <button type="button" id="btn-preset-hard" class="btn btn-secondary btn-sm">Thử đề quá khó</button>
+            <button type="button" id="btn-preset-easy" class="btn btn-secondary btn-sm">Thử đề quá dễ</button>
+          </div>
+        </div>
+        <div id="g4-flag-notice" hidden></div>
+      </section>
+
+      <div class="grid grid-3" id="g4-main-grid">
+        <!-- Ngân hàng câu hỏi chọn vào đề -->
+        <section class="sv-sheet" aria-labelledby="g4-bank-title">
+          <div class="sv-sheet-head">
+            <h2 id="g4-bank-title">Chọn câu hỏi vào đề</h2>
+            <span class="badge badge-primary font-mono" id="g4-sel-count">0 câu</span>
+          </div>
+          <p class="sv-hint">Có thể chỉnh tỷ lệ làm đúng cũ <code>pᵢ</code> (0.05 – 0.98) để thử độ nhạy của đề.</p>
+          <div id="g4-question-list" class="flex-col gap-2 mt-2"></div>
+        </section>
+
+        <!-- Phân bố điểm dự kiến & Giả định -->
+        <section class="sv-sheet col-span-2" aria-labelledby="g4-result-title">
+          <div class="sv-sheet-head">
+            <h2 id="g4-result-title">Phân bố điểm dự kiến (Thang 10)</h2>
+            <div class="flex wrap gap-2 text-xs">
+              <span class="badge badge-danger">▨ Dưới 5.0đ (Không đạt)</span>
+              <span class="badge badge-success">■ Từ 5.0đ trở lên (Đạt)</span>
+            </div>
+          </div>
+
+          <div id="g4-verdict" class="mb-3" aria-live="polite"></div>
+          <dl class="ov-stats mb-4" id="g4-kpis"></dl>
+          <div id="g4-chart-wrap" class="mb-4"></div>
+
+          <div class="notebook-callout warning callout-sm" id="g4-assumptions">
+            <strong>Giả định thống kê của mô hình dự báo (đọc kỹ trước khi chốt đề):</strong>
+            <ul class="text-sm mt-1 mb-0" id="g4-assumptions-list"></ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { ACTIONS, requirePermission, ensureDB, filterClassesForLecturer, can } from '../../js/api.js';
+    import { renderAppShell, escapeHtml, stateBoxHtml, showToast } from '../../js/main.js';
+    import { simulateExpectedExamDistribution } from '../../js/modules/analytics-math.js';
+
+    const user = requirePermission(ACTIONS.USE_TEACHER_G4);
+    if (user) {
+      renderAppShell({
+        role: user.role,
+        activeId: 'examsandbox',
+        title: 'Phòng thử đề (G4)',
+        subtitle: 'Dự báo phân bố điểm kỳ vọng từ tỷ lệ đúng cũ và cảnh báo độ khó'
+      });
+
+      const classSel = document.getElementById('g4-class');
+      const flagBox = document.getElementById('g4-flag-notice');
+      const mainGrid = document.getElementById('g4-main-grid');
+      const qListEl = document.getElementById('g4-question-list');
+
+      // Tỷ lệ đúng lịch sử mẫu hợp lý theo từng chương (1..8)
+      const DEFAULT_P_BY_CHAP = { 1: 0.78, 2: 0.56, 3: 0.68, 4: 0.72, 5: 0.64, 6: 0.58, 7: 0.52, 8: 0.66 };
+      let db = null;
+      let bank = [];
+
+      function renderQuestionList() {
+        if (!bank.length) {
+          qListEl.innerHTML = stateBoxHtml('empty', 'Ngân hàng câu hỏi hiện đang trống.');
+          return;
+        }
+        qListEl.innerHTML = bank.map((q, idx) => `
+          <div class="list-row-item" style="flex-direction:column;align-items:stretch;gap:0.35rem;">
+            <label class="flex items-start gap-2 text-sm" style="cursor:pointer;">
+              <input type="checkbox" class="g4-q-chk" data-idx="${idx}" ${q.selected ? 'checked' : ''} />
+              <span><strong class="font-mono">CH0${q.chapterId}</strong>: ${escapeHtml(q.question.slice(0, 78))}${q.question.length > 78 ? '…' : ''}</span>
+            </label>
+            <div class="flex items-center justify-between gap-2 text-xs text-muted">
+              <label for="g4-p-${idx}">Tỷ lệ đúng cũ pᵢ:</label>
+              <input id="g4-p-${idx}" type="number" min="0.05" max="0.98" step="0.05" value="${q.pCorrect.toFixed(2)}" data-idx="${idx}" class="form-control form-control-compact font-mono g4-p-inp" style="width:82px;" />
+            </div>
+          </div>
+        `).join('');
+
+        qListEl.querySelectorAll('.g4-q-chk').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            bank[Number(chk.dataset.idx)].selected = chk.checked;
+            renderSimulation();
+          });
+        });
+        qListEl.querySelectorAll('.g4-p-inp').forEach((inp) => {
+          inp.addEventListener('change', () => {
+            const v = Math.max(0.05, Math.min(0.98, parseFloat(inp.value) || 0.6));
+            bank[Number(inp.dataset.idx)].pCorrect = v;
+            inp.value = v.toFixed(2);
+            renderSimulation();
+          });
+        });
+      }
+
+      function renderSimulation() {
+        const cid = classSel.value;
+        if (cid && !can(user, ACTIONS.USE_TEACHER_G4, { classId: cid, db })) {
+          flagBox.hidden = false;
+          flagBox.innerHTML = `<div class="notebook-callout warning mt-2 mb-0"><strong>Tính năng G4 (Phòng thử đề) đang bị tắt cho lớp ${escapeHtml(cid)}</strong> bởi Quản trị viên (A5).</div>`;
+          mainGrid.hidden = true;
+          return;
+        }
+        flagBox.hidden = true;
+        mainGrid.hidden = false;
+
+        const selected = bank.filter((q) => q.selected);
+        document.getElementById('g4-sel-count').textContent = `${selected.length} câu`;
+        const res = simulateExpectedExamDistribution(selected);
+
+        if (res.questionCount === 0) {
+          document.getElementById('g4-verdict').innerHTML = stateBoxHtml('empty', 'Hãy đánh dấu ít nhất 1 câu hỏi ở cột bên trái để mô phỏng phân bố điểm.');
+          document.getElementById('g4-kpis').innerHTML = '';
+          document.getElementById('g4-chart-wrap').innerHTML = '';
+          document.getElementById('g4-assumptions-list').innerHTML = '';
+          return;
+        }
+
+        const verdictCls = res.verdict === 'too_hard' ? 'danger' : (res.verdict === 'too_easy' ? 'warning' : 'success');
+        const verdictSym = res.verdict === 'too_hard' ? '✕' : (res.verdict === 'too_easy' ? '!' : '✓');
+        document.getElementById('g4-verdict').innerHTML = `
+          <div class="notebook-callout ${verdictCls} m-0">
+            <strong>${verdictSym} ${escapeHtml(res.verdictLabel)}</strong>
+            — Trung bình dự kiến <span class="font-mono">${res.expectedMean10.toFixed(2)} ± ${res.sd10.toFixed(2)}</span> điểm trên thang 10.
+          </div>`;
+
+        document.getElementById('g4-kpis').innerHTML = `
+          <div><dt>Điểm TB dự kiến</dt><dd class="font-mono">${res.expectedMean10.toFixed(2)}</dd><span>Thang 10 (${res.expectedCorrect}/${res.questionCount} câu)</span></div>
+          <div><dt>Độ lệch chuẩn σ</dt><dd class="font-mono">${res.sd10.toFixed(2)}</dd><span>Độ phân tán dự kiến</span></div>
+          <div><dt>Tỷ lệ qua môn (≥5đ)</dt><dd class="font-mono">${(res.passProb * 100).toFixed(1)}%</dd><span>P(điểm ≥ 5.0)</span></div>
+          <div><dt>Tỷ lệ điểm giỏi (≥8đ)</dt><dd class="font-mono">${(res.highProb * 100).toFixed(1)}%</dd><span>P(điểm ≥ 8.0)</span></div>
+        `;
+
+        const maxProb = Math.max(...res.distribution.map((d) => d.probability), 0.01);
+        document.getElementById('g4-chart-wrap').innerHTML = `
+          <div class="dist-bar-grid" role="img" aria-label="Biểu đồ phân bố xác suất điểm dự kiến theo Poisson-Binomial">
+            ${res.distribution.map((d) => {
+              const h = Math.max(4, Math.round((d.probability / maxProb) * 145));
+              const pass = d.score10 >= 5.0 - 1e-9;
+              return `
+                <div class="dist-col" title="Đúng ${d.correctCount}/${res.questionCount} câu (${d.score10}đ): ${d.pct}%">
+                  <span class="dist-pct">${d.pct >= 1 ? d.pct.toFixed(1) + '%' : '<1%'}</span>
+                  <div class="dist-bar ${pass ? 'dist-bar-pass' : 'dist-bar-fail'}" style="height:${h}px;"></div>
+                  <span class="dist-x">${d.score10.toFixed(1)}đ</span>
+                  <span class="dist-x">(${d.correctCount})</span>
+                </div>`;
+            }).join('')}
+          </div>`;
+
+        document.getElementById('g4-assumptions-list').innerHTML = res.assumptions
+          .map((a) => `<li>${escapeHtml(a)}</li>`).join('');
+      }
+
+      try {
+        db = await ensureDB();
+        const ownedClasses = filterClassesForLecturer(user, db);
+        classSel.innerHTML = ownedClasses.length
+          ? ownedClasses.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.id)}</option>`).join('')
+          : '<option value="">Chưa có lớp</option>';
+
+        bank = (db.quizzes || []).map((q, idx) => ({
+          id: q.id || `q-${idx + 1}`,
+          chapterId: Number(q.chapterId) || 1,
+          question: q.question,
+          pCorrect: DEFAULT_P_BY_CHAP[Number(q.chapterId)] || 0.65,
+          selected: true
+        }));
+        renderQuestionList();
+        renderSimulation();
+      } catch {
+        qListEl.innerHTML = stateBoxHtml('error', 'Không tải được ngân hàng câu hỏi.');
+        showToast('Lỗi tải Phòng thử đề.', 'danger');
+      }
+
+      classSel.addEventListener('change', renderSimulation);
+      document.getElementById('btn-preset-balanced').addEventListener('click', () => {
+        bank.forEach((q) => { q.selected = true; q.pCorrect = DEFAULT_P_BY_CHAP[q.chapterId] || 0.65; });
+        renderQuestionList();
+        renderSimulation();
+      });
+      document.getElementById('btn-preset-hard').addEventListener('click', () => {
+        bank.forEach((q) => { q.selected = true; q.pCorrect = 0.35; });
+        renderQuestionList();
+        renderSimulation();
+      });
+      document.getElementById('btn-preset-easy').addEventListener('click', () => {
+        bank.forEach((q) => { q.selected = true; q.pCorrect = 0.92; });
+        renderQuestionList();
+        renderSimulation();
+      });
+    }
+  </script>
+</body>
+</html>

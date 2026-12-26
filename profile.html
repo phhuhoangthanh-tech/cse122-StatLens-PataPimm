@@ -15,28 +15,48 @@
 <body>
   <div id="app-shell">
     <div id="page-content">
-      <section class="card card-narrow" aria-labelledby="profile-title">
-        <h2 class="card-title mb-3" id="profile-title">Thông tin tài khoản (Demo)</h2>
-        <div id="profile-info"></div>
+      <section class="sv-sheet card-narrow" aria-labelledby="profile-title">
+        <h2 id="profile-title">Thông tin tài khoản (Demo)</h2>
+        <p class="sv-hint">Phạm vi hiển thị và quyền thao tác được kiểm soát tập trung bởi <code>js/permissions.js</code>.</p>
+        <div id="profile-info" class="mt-3"></div>
       </section>
     </div>
   </div>
   <script type="module">
-    import { requireRole } from './js/api.js';
+    import { ACTIONS, requirePermission, ensureDB, filterClassesForLecturer } from './js/api.js';
+    import { ROLE_LABELS } from './js/permissions.js';
     import { renderAppShell, escapeHtml } from './js/main.js';
-    const user = requireRole(['student', 'lecturer', 'admin']);
+
+    const user = requirePermission(ACTIONS.VIEW_PROFILE);
     if (user) {
-      renderAppShell({ role: user.role, activeId: 'profile', title: 'Hồ sơ cá nhân', subtitle: 'Thông tin phiên đăng nhập hiện tại' });
+      renderAppShell({
+        role: user.role,
+        activeId: 'profile',
+        title: 'Hồ sơ cá nhân',
+        subtitle: 'Thông tin phiên đăng nhập và phạm vi vai trò'
+      });
+      const db = await ensureDB();
+      const ownedClasses = user.role === 'lecturer' ? filterClassesForLecturer(user, db) : [];
+      const scopeDesc = {
+        student: 'Học giáo trình 8 chương, luyện LENS, dùng công cụ thực hành và theo dõi Error DNA cá nhân.',
+        lecturer: ownedClasses.length
+          ? `Phụ trách lớp: ${ownedClasses.map((c) => c.id).join(', ')}. Quản lý học liệu, bài tập, điểm danh, chấm bài và phản hồi lớp mình.`
+          : 'Chưa được Quản trị viên phân công lớp phụ trách.',
+        admin: 'Quản lý tài khoản, vai trò, lớp học, phân công giảng viên, cấu hình hệ thống, nhật ký và sao lưu. Không soạn bài hay chấm điểm.'
+      }[user.role] || '';
+
       document.getElementById('profile-info').innerHTML = `
         <table class="data-table">
           <tbody>
             <tr><th>Họ và tên</th><td><strong>${escapeHtml(user.name)}</strong></td></tr>
-            <tr><th>Vai trò</th><td><span class="badge badge-primary">${{ student: 'Sinh viên', lecturer: 'Giảng viên', admin: 'Quản trị viên' }[user.role]}</span></td></tr>
+            <tr><th>Vai trò</th><td><span class="role-pill-badge">${escapeHtml(ROLE_LABELS[user.role] || user.role)}</span></td></tr>
             ${user.code ? `<tr><th>Mã định danh</th><td class="font-mono">${escapeHtml(user.code)}</td></tr>` : ''}
             ${user.className ? `<tr><th>Lớp</th><td>${escapeHtml(user.className)}</td></tr>` : ''}
+            ${user.department ? `<tr><th>Đơn vị</th><td>${escapeHtml(user.department)}</td></tr>` : ''}
             ${user.phone ? `<tr><th>Số điện thoại</th><td class="font-mono">${escapeHtml(user.phone)}</td></tr>` : ''}
             ${user.githubHandle ? `<tr><th>GitHub Demo</th><td class="font-mono">${escapeHtml(user.githubHandle)}</td></tr>` : ''}
             <tr><th>Email</th><td>${escapeHtml(user.email || 'Chưa cập nhật')}</td></tr>
+            <tr><th>Phạm vi quyền</th><td>${escapeHtml(scopeDesc)}</td></tr>
           </tbody>
         </table>
       `;
