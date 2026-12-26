@@ -8,7 +8,7 @@ import { esc, num } from './svg.js';
 const box = (title, body, cls = '') => `<li class="vl-box ${cls}"><span class="vl-box-title">${esc(title)}</span><span>${esc(body)}</span></li>`;
 const figure = (role, title, body) => `<figure class="vl-fig" data-role="${role}"><figcaption>${esc(title)}</figcaption>${body}</figure>`;
 /** Đáp số của bài: ưu tiên trường số. */
-const mainField = (spec) => spec.fields.find((f) => !f.type) || spec.fields[0];
+const mainField = (spec) => spec.fields.find((f) => !f.type || f.type === 'count') || spec.fields[0];
 
 export function conceptHtml(lessonId) {
   const { q, c } = DIAGRAMS[lessonId];
@@ -78,6 +78,7 @@ export function recallSpec(lessonId, order = (labels) => [...labels].sort((a, b)
   const labels = DIAGRAMS[lessonId].f(spec.model(fixture), fixture).map(([title]) => title);
   return {
     ...spec,
+    lab: undefined,
     title: 'Truy hồi: dựng lại sơ đồ của bài',
     intro: 'Dữ kiện mới. Dựng lại thứ tự sơ đồ rồi tự tính, không mở lại bài.',
     controls: [],

@@ -38,7 +38,7 @@ test('V10-LO02/03: mỗi ví dụ có hình; số khóa tô khớp số bước;
         hl.split(' ').filter(Boolean).forEach((key) => {
           const isRange = ex.fig[0] === 'D';
           const isDerived = /^[eq]\d$|^(ci|pi|pts)$/.test(key);
-          assert.ok(isRange ? key.includes(':') : isDerived || elements.has(key), `${ex.id} bước ${i + 1}: khóa "${key}"`);
+          assert.ok(isRange ? key.includes(':') || ['S', 'f'].includes(key) : isDerived || elements.has(key), `${ex.id} bước ${i + 1}: khóa "${key}"`);
         });
       });
     });

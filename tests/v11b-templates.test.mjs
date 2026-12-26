@@ -15,7 +15,11 @@ const { renderFigure } = await import('../js/modules/adaptive/fallback.js');
 const { T975 } = await import('../js/modules/adaptive/templates/ch08-intervals.js');
 const { studentTCDF } = await import('../js/modules/distribution.js');
 
-const AUTHORED = ['ch01-conditional', 'ch08-intervals'];
+const { AUTHORED_IDS: AUTHORED } = await import('../js/modules/adaptive/catalog.js');
+const oracles = await import('./oracles-ch1-2.mjs');
+const oracles34 = await import('./oracles-ch3-4.mjs');
+const oracles56 = await import('./oracles-ch5-6.mjs');
+const oracles78 = await import('./oracles-ch7-8.mjs');
 const rightOf = (step) => (step.options ? step.options.find((o) => o.ok).id : String(step.answer));
 const reads = (html) => html.replace(/<[^>]*>/g, ' ');
 
@@ -38,6 +42,10 @@ const hat = ({ n, xbar, sxx, x0 }) => {
 const sum = (...parts) => Math.hypot(...parts); // hai nguồn độc lập: căn của tổng bình phương
 
 const ORACLE = {
+  ...Object.assign({}, ...Object.entries(oracles).filter(([k]) => k.startsWith('ORACLE')).map(([, v]) => v)),
+  ...oracles34.ORACLES_CH3_4,
+  ...oracles56.ORACLES_CH5_6,
+  ...oracles78.ORACLES_CH7_8,
   '1.6-S1-a': ({ b, ab, c, ac }) => { const all = people([ab, 'a b'], [b - ab, 'b'], [ac, 'a'], [c - ac, '']); return { ratio: given(all, 'a', 'b'), top: count(all, 'a', 'b'), bottom: count(all, 'b') }; },
   '1.6-S1-b': (p) => ({ ratio: given(two(p), 'a', 'b'), top: count(two(p), 'a', 'b'), bottom: count(two(p), 'b') }),
   '1.6-S1-c': ({ N, b, ab, ac }) => { const all = people([ab, 'a b'], [b - ab, 'b'], [ac, 'a'], [N - b - ac, '']); return { ratio: given(all, 'a', 'b'), top: count(all, 'a', 'b'), bottom: count(all, 'b') }; },
@@ -109,7 +117,7 @@ test('Đáp số của mọi mẫu, mọi bộ số khớp kỳ vọng tính b�
       checked.add(`${t.id}.${s.id}`);
     });
   });
-  assert.equal(new Set([...checked].map((k) => k.split('.').slice(0, 2).join('.'))).size, 24);
+  assert.equal(new Set([...checked].map((k) => k.split('.').slice(0, 2).join('.'))).size, AUTHORED.length * 12);
   Object.entries(T975).forEach(([n, t]) => assert.ok(Math.abs(studentTCDF(t, n - 2) - 0.975) < 1e-4, `t với n = ${n}`));
 });
 

@@ -37,7 +37,7 @@ test('mọi spec vẽ được, chấm được ở giá trị mặc định và
 test('CH01: số liệu kiểm chứng theo đặc tả V9', () => {
   near(run('ch01-sample-space').probability, 1 / 6);
   near(run('ch01-sample-space').naive, 2 / 8);
-  const algebra = (expr) => run('ch01-event-algebra', { expr }).size;
+  const algebra = (expr) => run('ch01-event-algebra', { expr, joint: 10 }).size;
   assert.deepEqual(['and', 'or', 'xor', 'nor', 'notboth'].map(algebra), [10, 45, 35, 15, 50]);
   const count = (order, repeat, n, k) => run('ch01-counting', { order, repeat, n, k }).count;
   assert.equal(count('set', 'no', 5, 2), 10);
@@ -164,5 +164,5 @@ test('higher-order: callback được gọi đúng và closure giữ cấu hình
 test('tham số khôi phục từ bộ nhớ bị hỏng hoặc bị sửa sẽ bị bỏ qua', () => {
   const spec = VISUAL_SPECS['ch01-sample-space'];
   const restored = restoreParams(spec, { event: ['N1', '<img>'], trials: '"><script>', seed: 3, extra: 1 });
-  assert.deepEqual(restored, { event: ['N5', 'N6'], trials: 100, seed: 3 });
+  assert.deepEqual(restored, { event: ['N5', 'N6'], s: 0.5, trials: 100, seed: 3 });
 });

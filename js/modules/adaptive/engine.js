@@ -77,12 +77,13 @@ export function createAdaptive({
   const start = (state, slot, ref, rid = '') => {
     if (!ref) return setSlot(state, slot, { cur: null, next: null, dry: true });
     const template = byId[ref.templateId];
+    // Mã lượt gắn cả thời điểm mở: nếu trạng thái luyện bị mất và đếm lại từ đầu, lượt mới không trùng mã với lịch sử cũ.
     const seq = state.seq + 1;
     return setSlot({
       ...state, seq,
       seen: [...state.seen, ref.fp].slice(-CAPS.seen), contexts: [...state.contexts, template.context].slice(-CAPS.contexts),
       uses: { ...state.uses, [ref.templateId]: ref.seed + 1 }
-    }, slot, { cur: { ...ref, id: `ad-${lesson.id}-${seq}-${hashText(ref.fp).toString(36)}`, step: 0, status: 'open', answers: [], hints: 0, flags: [], at: schedule.now(), ...(rid ? { rid } : {}) }, next: null, dry: false });
+    }, slot, { cur: { ...ref, id: `ad-${lesson.id}-${seq}-${hashText(`${ref.fp}|${schedule.now()}`).toString(36)}`, step: 0, status: 'open', answers: [], hints: 0, flags: [], at: schedule.now(), ...(rid ? { rid } : {}) }, next: null, dry: false });
   };
 
   /* ---------- Ghi kết quả ---------- */

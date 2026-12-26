@@ -51,8 +51,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Trong đánh giá mô hình AI, việc tập kiểm thử (test set) chỉ gồm ảnh chụp ban ngày nhưng triển khai cả ban đêm là ví dụ của:',
             options: [
               { id: 'e51-1', label: 'Thiên lệch chọn mẫu / lệch khung mẫu (selection / domain bias)', isCorrect: true },
-              { id: 'e51-2', label: 'Sai số chuẩn SE nhỏ', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' },
-              { id: 'e51-3', label: 'Định lý Giới hạn Trung tâm', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' }
+              { id: 'e51-2', label: 'Sai số chuẩn SE nhỏ', isCorrect: false, misconceptionId: 'sampling-vs-data-spread', why: 'SE nhỏ chỉ nói về dao động ngẫu nhiên nhỏ trên tập ban ngày, không sửa được việc thiếu hoàn toàn dữ liệu ban đêm.' },
+              { id: 'e51-3', label: 'Định lý Giới hạn Trung tâm', isCorrect: false, misconceptionId: 'sampling-vs-data-spread', why: 'CLT mô tả hình dạng phân phối của trung bình mẫu i.i.d., không liên quan tới lệch miền dữ liệu triển khai.' }
             ],
             explanation: 'Mẫu test không bao phủ phân bố thực tế ban đêm nên dù test set có 10.000 ảnh ban ngày vẫn bị lệch.'
           }
@@ -81,8 +81,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['x̄ tính từ 16 gói mẫu hay từ cả triệu gói của dây chuyền?'],
             options: [
               { id: 'n51-1', label: 'Thống kê mẫu (ước lượng cho tham số chưa biết μ)', isCorrect: true },
-              { id: 'n51-2', label: 'Tham số tổng thể μ', isCorrect: false, misconceptionId: 'sample-vs-model' },
-              { id: 'n51-3', label: 'Độ lệch chuẩn tổng thể σ', isCorrect: false, misconceptionId: 'sample-vs-model' }
+              { id: 'n51-2', label: 'Tham số tổng thể μ', isCorrect: false, misconceptionId: 'sample-vs-model', why: 'μ là trung bình thật chưa biết của toàn bộ dây chuyền, còn 248,625 g chỉ tính từ 16 gói mẫu.' },
+              { id: 'n51-3', label: 'Độ lệch chuẩn tổng thể σ', isCorrect: false, misconceptionId: 'sample-vs-model', why: '248,625 g là giá trị trung bình của mẫu, không phải thước đo độ phân tán σ.' }
             ],
             explanation: 'x̄ là thống kê tính từ mẫu hữu hạn n = 16.'
           }
@@ -150,8 +150,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Nếu một mẫu thu nhập có 1 giá trị ngoại lai (outlier) cực lớn, đại lượng nào phản ánh tâm dữ liệu ổn định hơn?',
             options: [
               { id: 'e52-1', label: 'Trung vị (Median), vì ít bị kéo lệch bởi giá trị ngoại lai hơn trung bình x̄', isCorrect: true },
-              { id: 'e52-2', label: 'Trung bình mẫu x̄ luôn tốt hơn', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' },
-              { id: 'e52-3', label: 'Khoảng biến thiên (Max − Min)', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' }
+              { id: 'e52-2', label: 'Trung bình mẫu x̄ luôn tốt hơn', isCorrect: false, misconceptionId: 'sampling-vs-data-spread', why: 'x̄ cộng trực tiếp giá trị ngoại lai vào tổng nên bị kéo lệch rất mạnh về phía ngoại lai.' },
+              { id: 'e52-3', label: 'Khoảng biến thiên (Max − Min)', isCorrect: false, misconceptionId: 'sampling-vs-data-spread', why: 'Max − Min là thước đo độ phân tán (và cực kỳ nhạy với ngoại lai), không phải đại lượng đo tâm dữ liệu.' }
             ],
             explanation: 'Trung vị chỉ phụ thuộc thứ tự giữa, không bị kéo mạnh bởi một outlier.'
           }
@@ -181,8 +181,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['Chia 20 cho n − 1 = 4.'],
             options: [
               { id: 'n52-1', label: '20 / 4 = 5', isCorrect: true },
-              { id: 'n52-2', label: '20 / 5 = 4', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'n52-3', label: '√5 ≈ 2,236', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'n52-2', label: '20 / 5 = 4', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Bạn đã chia cho n = 5; phương sai mẫu không chệch phải chia cho n − 1 = 4.' },
+              { id: 'n52-3', label: '√5 ≈ 2,236', isCorrect: false, misconceptionId: 'wrong-df-n', why: '√5 là độ lệch chuẩn mẫu s, trong khi đề hỏi phương sai mẫu s².' }
             ],
             explanation: 's² = 20 / (5 − 1) = 5.'
           }
@@ -249,8 +249,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Muốn giảm sai số chuẩn SE = σ/√n đi 2 lần, cần tăng cỡ mẫu n lên bao nhiêu lần?',
             options: [
               { id: 'e53-1', label: 'Tăng gấp 4 lần (vì √4 = 2)', isCorrect: true },
-              { id: 'e53-2', label: 'Tăng gấp 2 lần', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' },
-              { id: 'e53-3', label: 'Tăng thêm 30 quan sát', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' }
+              { id: 'e53-2', label: 'Tăng gấp 2 lần', isCorrect: false, misconceptionId: 'sampling-vs-data-spread', why: 'Tăng n gấp 2 lần chỉ làm SE giảm √2 ≈ 1,414 lần vì mẫu số chứa căn bậc hai √n.' },
+              { id: 'e53-3', label: 'Tăng thêm 30 quan sát', isCorrect: false, misconceptionId: 'sampling-vs-data-spread', why: 'Tỷ lệ giảm SE phụ thuộc tỷ số nhân của n (cần nhân 4), không phải cộng thêm một hằng số 30.' }
             ],
             explanation: 'SE tỷ lệ nghịch với √n ⇒ giảm SE đi k lần đòi hỏi tăng n lên k² lần.'
           }
@@ -278,8 +278,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['Chia 2,2 cho √16 = 4.'],
             options: [
               { id: 'n53-1', label: '2,2 / 4 = 0,55 g', isCorrect: true },
-              { id: 'n53-2', label: '2,2 / 16 = 0,1375 g', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' },
-              { id: 'n53-3', label: '2,2 g', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' }
+              { id: 'n53-2', label: '2,2 / 16 = 0,1375 g', isCorrect: false, misconceptionId: 'sampling-vs-data-spread', why: 'Bạn đã chia cho n = 16 thay vì √n = √16 = 4; phương sai mới chia n, còn SE chia √n.' },
+              { id: 'n53-3', label: '2,2 g', isCorrect: false, misconceptionId: 'sampling-vs-data-spread', why: '2,2 g là độ lệch chuẩn σ của từng gói đơn lẻ, chưa chia cho √16 để ra sai số chuẩn của trung bình mẫu.' }
             ],
             explanation: 'SE = 2,2 / √16 = 0,55 g.'
           }
@@ -376,8 +376,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['Chia s_D = 2 cho √3.'],
             options: [
               { id: 'n54-1', label: '2 / √3 ≈ 1,155', isCorrect: true },
-              { id: 'n54-2', label: '2 / 3 ≈ 0,667', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' },
-              { id: 'n54-3', label: '2', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' }
+              { id: 'n54-2', label: '2 / 3 ≈ 0,667', isCorrect: false, misconceptionId: 'sampling-vs-data-spread', why: 'Bạn chia s_D cho n = 3 thay vì √n = √3.' },
+              { id: 'n54-3', label: '2', isCorrect: false, misconceptionId: 'sampling-vs-data-spread', why: '2 là độ lệch chuẩn s_D của từng hiệu, chưa chia √3 để ra SE của trung bình hiệu.' }
             ],
             explanation: 'SE = s_D / √n = 2 / √3 ≈ 1,155.'
           }
@@ -471,8 +471,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['E = df và Var = 2·df.'],
             options: [
               { id: 'n55-1', label: 'E = 14 và Var = 28', isCorrect: true },
-              { id: 'n55-2', label: 'E = 14 và Var = 14', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'n55-3', label: 'E = 0 và Var = 14', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'n55-2', label: 'E = 14 và Var = 14', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Phương sai của χ²(ν) bằng 2ν = 28, không bằng ν (Poisson mới có Var = E).' },
+              { id: 'n55-3', label: 'E = 0 và Var = 14', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'χ² luôn dương nên kỳ vọng bằng ν = 14 chứ không bằng 0, và phương sai là 2ν = 28.' }
             ],
             explanation: 'Phân phối χ²(ν) có E = ν = 14 và Var = 2ν = 28.'
           }
@@ -630,8 +630,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Phát biểu nào phân biệt đúng giữa “ước lượng không chệch” và “chính xác ở mọi mẫu”?',
             options: [
               { id: 'e61-1', label: 'Không chệch nghĩa là E(T) = θ khi lặp lấy mẫu vô hạn; từng mẫu cụ thể vẫn có sai số ngẫu nhiên', isCorrect: true },
-              { id: 'e61-2', label: 'Ước lượng không chệch luôn có sai số bằng 0 trên mọi mẫu', isCorrect: false, misconceptionId: 'misread-ci' },
-              { id: 'e61-3', label: 'Chỉ cần n ≥ 30 thì x̄ = μ tuyệt đối', isCorrect: false, misconceptionId: 'misread-ci' }
+              { id: 'e61-2', label: 'Ước lượng không chệch luôn có sai số bằng 0 trên mọi mẫu', isCorrect: false, misconceptionId: 'misread-ci', why: 'Không chệch chỉ nói trung bình qua vô hạn mẫu bằng θ; từng mẫu riêng lẻ vẫn lệch ngẫu nhiên quanh θ.' },
+              { id: 'e61-3', label: 'Chỉ cần n ≥ 30 thì x̄ = μ tuyệt đối', isCorrect: false, misconceptionId: 'misread-ci', why: 'Với mọi cỡ mẫu hữu hạn (kể cả n = 30 hay 1.000), SE = σ/√n vẫn dương nên x̄ không trùng khít μ.' }
             ],
             explanation: 'Sai số ngẫu nhiên chỉ giảm dần theo SE, không bằng 0 ở mẫu hữu hạn.'
           }
@@ -659,8 +659,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['Tham số thuộc tổng thể, thống kê thuộc mẫu.'],
             options: [
               { id: 'n61-1', label: 'Trung bình tổng thể μ', isCorrect: true },
-              { id: 'n61-2', label: 'Trung bình mẫu x̄', isCorrect: false, misconceptionId: 'misread-ci' },
-              { id: 'n61-3', label: 'Hai đầu mút [L, U] của khoảng tin cậy vừa tính', isCorrect: false, misconceptionId: 'misread-ci' }
+              { id: 'n61-2', label: 'Trung bình mẫu x̄', isCorrect: false, misconceptionId: 'misread-ci', why: 'x̄ là thống kê tính từ mẫu nên nhảy sang giá trị khác mỗi khi lấy một mẫu mới.' },
+              { id: 'n61-3', label: 'Hai đầu mút [L, U] của khoảng tin cậy vừa tính', isCorrect: false, misconceptionId: 'misread-ci', why: 'Hai đầu mút khoảng tin cậy phụ thuộc mẫu quan sát nên là đại lượng ngẫu nhiên trước khi lấy mẫu, không phải tham số tổng thể.' }
             ],
             explanation: 'μ là hằng số của tổng thể; x̄ và khoảng [L, U] thay đổi theo từng lần lấy mẫu.'
           }
@@ -728,8 +728,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Khi tăng độ tin cậy từ 95% lên 99% (giữ nguyên dữ liệu 16 gói), khoảng tin cậy sẽ:',
             options: [
               { id: 'e62-1', label: 'Rộng hơn (vì t* tăng từ 2,131 lên 2,947 để đạt tỷ lệ bao phủ cao hơn)', isCorrect: true },
-              { id: 'e62-2', label: 'Hẹp hơn vì chính xác hơn', isCorrect: false, misconceptionId: 'misread-ci' },
-              { id: 'e62-3', label: 'Giữ nguyên độ rộng', isCorrect: false, misconceptionId: 'misread-ci' }
+              { id: 'e62-2', label: 'Hẹp hơn vì chính xác hơn', isCorrect: false, misconceptionId: 'misread-ci', why: 'Độ tin cậy cao hơn không làm dữ liệu chính xác hơn; muốn ít trượt μ hơn trên cùng một mẫu thì khoảng buộc phải nới rộng ra.' },
+              { id: 'e62-3', label: 'Giữ nguyên độ rộng', isCorrect: false, misconceptionId: 'misread-ci', why: 'Đổi mức tin cậy từ 95% lên 99% làm hệ số tới hạn t* tăng từ 2,131 lên 2,947 nên độ rộng khoảng phải tăng.' }
             ],
             explanation: 'Đánh đổi kinh điển: muốn độ tin cậy cao hơn thì lưới ước lượng phải rộng hơn.'
           }
@@ -760,8 +760,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['μ là hằng số, quy trình dựng khoảng mới là thứ ngẫu nhiên.'],
             options: [
               { id: 'n62-1', label: 'Nếu lặp lại quy trình lấy mẫu 16 gói và dựng CI 95% nhiều lần, khoảng 95% số khoảng sẽ chứa μ; khoảng này không chứa 250 g', isCorrect: true },
-              { id: 'n62-2', label: '95% số gói cà phê nặng từ 248,18 g đến 249,07 g', isCorrect: false, misconceptionId: 'misread-ci' },
-              { id: 'n62-3', label: 'Xác suất để μ nhảy vào [248,18; 249,07] là 95%', isCorrect: false, misconceptionId: 'misread-ci' }
+              { id: 'n62-2', label: '95% số gói cà phê nặng từ 248,18 g đến 249,07 g', isCorrect: false, misconceptionId: 'misread-ci', why: 'Khoảng tin cậy ước lượng TRUNG BÌNH μ của quy trình, không phải khoảng chứa 95% từng gói cà phê riêng lẻ.' },
+              { id: 'n62-3', label: 'Xác suất để μ nhảy vào [248,18; 249,07] là 95%', isCorrect: false, misconceptionId: 'misread-ci', why: 'μ là hằng số cố định không nhảy đi đâu; sau khi đã tính ra hai số cụ thể, khoảng đó hoặc đã chứa μ hoặc không.' }
             ],
             explanation: 'Diễn giải tần suất gắn với độ tin cậy của phương pháp ước lượng.'
           }
@@ -858,8 +858,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['Tính √(0,5 × 0,5 / 400).'],
             options: [
               { id: 'n63-1', label: '0,025 (2,5%)', isCorrect: true },
-              { id: 'n63-2', label: '0,000625', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'n63-3', label: '0,25', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'n63-2', label: '0,000625', isCorrect: false, misconceptionId: 'wrong-df-n', why: '0,000625 là phương sai p̂(1−p̂)/n, bạn quên lấy căn bậc hai để ra sai số chuẩn SE.' },
+              { id: 'n63-3', label: '0,25', isCorrect: false, misconceptionId: 'wrong-df-n', why: '0,25 mới là p̂(1−p̂) của một quan sát Bernoulli, chưa chia cho cỡ mẫu n = 400 và lấy căn.' }
             ],
             explanation: '√(0,25/400) = 0,5/20 = 0,025.'
           }
@@ -950,8 +950,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['Cả hai đầu mút đều âm ⇒ μ_A − μ_B < 0.'],
             options: [
               { id: 'n64-1', label: 'Khoảng hoàn toàn âm (không chứa 0): có bằng chứng ở mức 95% rằng μ_A nhỏ hơn μ_B', isCorrect: true },
-              { id: 'n64-2', label: 'μ_A lớn hơn μ_B', isCorrect: false, misconceptionId: 'misread-ci' },
-              { id: 'n64-3', label: 'Chưa có khác biệt vì số âm', isCorrect: false, misconceptionId: 'misread-ci' }
+              { id: 'n64-2', label: 'μ_A lớn hơn μ_B', isCorrect: false, misconceptionId: 'misread-ci', why: 'Ngược dấu: hiệu được định nghĩa là μ_A − μ_B, cả khoảng đều âm nghĩa là μ_A < μ_B.' },
+              { id: 'n64-3', label: 'Chưa có khác biệt vì số âm', isCorrect: false, misconceptionId: 'misread-ci', why: 'Chưa có khác biệt khi khoảng CHỨA số 0; ở đây cả hai đầu mút đều âm (không chứa 0) nên có khác biệt rõ.' }
             ],
             explanation: 'μ_A − μ_B < 0 nghĩa là trung bình nhóm A thấp hơn nhóm B.'
           }
@@ -1203,8 +1203,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Phát biểu nào diễn giải ĐÚNG ý nghĩa của p-value = 0,02?',
             options: [
               { id: 'e71-1', label: 'Nếu H₀ thực sự đúng, xác suất gặp mẫu lệch ít nhất bằng mẫu hiện tại là 2%', isCorrect: true },
-              { id: 'e71-2', label: 'Xác suất để H₀ đúng là 2%', isCorrect: false, misconceptionId: 'misread-pvalue' },
-              { id: 'e71-3', label: 'Xác suất để H₁ đúng là 98%', isCorrect: false, misconceptionId: 'misread-pvalue' }
+              { id: 'e71-2', label: 'Xác suất để H₀ đúng là 2%', isCorrect: false, misconceptionId: 'misread-pvalue', why: 'p-value được tính trên giả định H₀ đang ĐÚNG, không phải xác suất hậu nghiệm P(H₀ đúng | dữ liệu).' },
+              { id: 'e71-3', label: 'Xác suất để H₁ đúng là 98%', isCorrect: false, misconceptionId: 'misread-pvalue', why: '1 − p = 0,98 không phải P(H₁ đúng); muốn tính xác suất H₀ hay H₁ cần định lý Bayes kèm tiên nghiệm P(H₀).' }
             ],
             explanation: 'p-value luôn là xác suất có điều kiện P(dữ liệu cực đoan ≥ quan sát | H₀ đúng).'
           }
@@ -1237,8 +1237,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['Khó bác bỏ H₀ hơn thì khả năng bỏ sót H₁ thật thay đổi thế nào?'],
             options: [
               { id: 'n71-1', label: 'Tăng lên (đánh đổi giữa α và β; muốn giảm cả hai phải tăng cỡ mẫu n)', isCorrect: true },
-              { id: 'n71-2', label: 'Giảm theo xuống 0,01', isCorrect: false, misconceptionId: 'misread-pvalue' },
-              { id: 'n71-3', label: 'Bằng 0', isCorrect: false, misconceptionId: 'misread-pvalue' }
+              { id: 'n71-2', label: 'Giảm theo xuống 0,01', isCorrect: false, misconceptionId: 'misread-pvalue', why: 'Giảm α làm vùng bác bỏ thu hẹp, nên tỷ lệ bỏ sót H₁ (sai lầm loại II β) phải TĂNG chứ không giảm.' },
+              { id: 'n71-3', label: 'Bằng 0', isCorrect: false, misconceptionId: 'misread-pvalue', why: 'Với cỡ mẫu n hữu hạn, β chỉ tiến về 0 khi n rất lớn hoặc hiệu ứng cực lớn; siết α xuống 0,01 càng đẩy β cao hơn.' }
             ],
             explanation: 'Với n cố định, giảm α làm tăng β (giảm Power).'
           }
@@ -1305,8 +1305,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Vì sao bài toán 16 gói cà phê dùng kiểm định Student t (df = 15) thay vì kiểm định Z?',
             options: [
               { id: 'e72-1', label: 'Vì chưa biết độ lệch chuẩn tổng thể σ nên phải ước lượng bằng s từ mẫu', isCorrect: true },
-              { id: 'e72-2', label: 'Vì đây là kiểm định 1 phía trái', isCorrect: false, misconceptionId: 'use-z-unknown-sigma' },
-              { id: 'e72-3', label: 'Vì t luôn lớn hơn Z', isCorrect: false, misconceptionId: 'use-z-unknown-sigma' }
+              { id: 'e72-2', label: 'Vì đây là kiểm định 1 phía trái', isCorrect: false, misconceptionId: 'use-z-unknown-sigma', why: 'Kiểm định Z cũng làm được một phía trái; lý do dùng Student t nằm ở chỗ chưa biết σ tổng thể.' },
+              { id: 'e72-3', label: 'Vì t luôn lớn hơn Z', isCorrect: false, misconceptionId: 'use-z-unknown-sigma', why: 'Cùng dữ liệu thì giá trị thống kê t = (x̄−μ₀)/(s/√n) có cùng công thức tính; phân phối t có đuôi dày hơn để bù bất định khi thay σ bằng s.' }
             ],
             explanation: 'Tiêu chí cốt lõi phân biệt Z và t là đã biết σ tổng thể hay chưa.'
           }
@@ -1337,8 +1337,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['Tính (248,625 − 248,5) / 0,2079.'],
             options: [
               { id: 'n72-1', label: '+0,60 (không bác bỏ H₀)', isCorrect: true },
-              { id: 'n72-2', label: '−6,61', isCorrect: false, misconceptionId: 'misread-pvalue' },
-              { id: 'n72-3', label: '+6,61', isCorrect: false, misconceptionId: 'misread-pvalue' }
+              { id: 'n72-2', label: '−6,61', isCorrect: false, misconceptionId: 'misread-pvalue', why: '−6,61 là khi so với μ₀ = 250 g; ở đây đề đổi giả thuyết sang μ₀ = 248,5 g (nhỏ hơn x̄ = 248,625 g) nên t dương nhỏ.' },
+              { id: 'n72-3', label: '+6,61', isCorrect: false, misconceptionId: 'misread-pvalue', why: 'Tử số mới là 248,625 − 248,5 = +0,125 g, chia SE ≈ 0,2079 chỉ ra +0,60 chứ không tới 6,61.' }
             ],
             explanation: '+0,125 / 0,2079 ≈ +0,60, rất gần 0 nên chưa có bằng chứng bác bỏ.'
           }
@@ -1406,8 +1406,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Trong kiểm định hai mẫu ĐỘC LẬP, khi chưa chắc hai tổng thể có cùng phương sai σ₁² = σ₂², lựa chọn an toàn hơn là:',
             options: [
               { id: 'e73-1', label: 'Kiểm định Welch t (không giả định phương sai bằng nhau)', isCorrect: true },
-              { id: 'e73-2', label: 'Luôn gộp phương sai (pooled t)', isCorrect: false, misconceptionId: 'paired-vs-independent' },
-              { id: 'e73-3', label: 'Dùng kiểm định ghép cặp', isCorrect: false, misconceptionId: 'paired-vs-independent' }
+              { id: 'e73-2', label: 'Luôn gộp phương sai (pooled t)', isCorrect: false, misconceptionId: 'paired-vs-independent', why: 'Gộp phương sai khi hai nhóm có phương sai thật rất khác nhau và cỡ mẫu lệch dễ làm sai lệch tỷ lệ báo động giả α.' },
+              { id: 'e73-3', label: 'Dùng kiểm định ghép cặp', isCorrect: false, misconceptionId: 'paired-vs-independent', why: 'Hai mẫu độc lập đến từ các đối tượng khác nhau, không tồn tại cặp ghép tự nhiên để tính hiệu từng cặp.' }
             ],
             explanation: 'Pooled t chỉ nên dùng khi giả định phương sai bằng nhau hợp lý; Welch t an toàn hơn khi phương sai khác nhau.'
           }
@@ -1498,8 +1498,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Tại sao kiểm định tỷ lệ dùng SE₀ = √(p₀(1−p₀)/n) thay vì √(p̂(1−p̂)/n)?',
             options: [
               { id: 'e74-1', label: 'Vì phân phối kiểm định được tính dưới giả định H₀: p = p₀ đang đúng', isCorrect: true },
-              { id: 'e74-2', label: 'Vì p₀ luôn lớn hơn p̂', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'e74-3', label: 'Vì p̂ không tính được phương sai', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'e74-2', label: 'Vì p₀ luôn lớn hơn p̂', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'p₀ có thể nhỏ hơn p̂ (như khi kiểm lỗi vượt chuẩn 10% với p̂ = 15%); dùng p₀ là do giả định H₀ đang đúng.' },
+              { id: 'e74-3', label: 'Vì p̂ không tính được phương sai', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'KTC ở Chương 6 vẫn dùng p̂(1−p̂)/n, nhưng khi kiểm định giả thuyết H₀ thì phải gán đúng phương sai theo p₀ của H₀.' }
             ],
             explanation: 'Trong kiểm định giả thuyết, mọi phân phối chuẩn hóa đều xây dựng dưới điều kiện H₀ đúng.'
           }
@@ -1522,8 +1522,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['Nhân đôi p-value một phía 0,0478.'],
             options: [
               { id: 'n74-1', label: '≈ 0,0956 (> 0,05 → chưa bác bỏ H₀ ở α = 0,05)', isCorrect: true },
-              { id: 'n74-2', label: 'Vẫn là 0,0478', isCorrect: false, misconceptionId: 'misread-pvalue' },
-              { id: 'n74-3', label: '0,0239', isCorrect: false, misconceptionId: 'misread-pvalue' }
+              { id: 'n74-2', label: 'Vẫn là 0,0478', isCorrect: false, misconceptionId: 'misread-pvalue', why: '0,0478 chỉ là diện tích MỘT đuôi trái; kiểm định hai phía H₁: p ≠ 0,90 phải cộng cả đuôi phải đối xứng (≥ +1,667).' },
+              { id: 'n74-3', label: '0,0239', isCorrect: false, misconceptionId: 'misread-pvalue', why: 'Từ 1 phía sang 2 phía phải NHÂN ĐÔI (2 × 0,0478 ≈ 0,0956), không phải chia đôi.' }
             ],
             explanation: '2 × 0,04779 ≈ 0,0956.'
           }
@@ -1590,8 +1590,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Khi chạy A/B test, việc mỗi ngày mở xem p-value rồi hễ thấy p < 0,05 là dừng sớm ngay (peeking / multiple testing) gây ra vấn đề gì?',
             options: [
               { id: 'e75-1', label: 'Thổi phồng tỷ lệ báo động giả (sai lầm loại I thực tế vượt xa 5%)', isCorrect: true },
-              { id: 'e75-2', label: 'Làm kết quả chính xác hơn', isCorrect: false, misconceptionId: 'misread-pvalue' },
-              { id: 'e75-3', label: 'Không ảnh hưởng gì tới α', isCorrect: false, misconceptionId: 'misread-pvalue' }
+              { id: 'e75-2', label: 'Làm kết quả chính xác hơn', isCorrect: false, misconceptionId: 'misread-pvalue', why: 'Xem và dừng mỗi khi vừa chạm p < 0,05 tạo thiên lệch chọn thời điểm may mắn, không làm tăng độ chính xác.' },
+              { id: 'e75-3', label: 'Không ảnh hưởng gì tới α', isCorrect: false, misconceptionId: 'misread-pvalue', why: 'Thử lại mỗi ngày nhiều lần làm xác suất ít nhất một lần ngẫu nhiên vượt ngưỡng α = 5% tăng lên 20–40%.' }
             ],
             explanation: 'Kiểm tra lặp nhiều lần không hiệu chỉnh làm α thực tế tăng vọt.'
           }
@@ -1618,8 +1618,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['Lấy (40 + 54) / (200 + 200).'],
             options: [
               { id: 'n75-1', label: '94 / 400 = 0,235 (23,5%)', isCorrect: true },
-              { id: 'n75-2', label: '0,27', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'n75-3', label: '0,07', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'n75-2', label: '0,27', isCorrect: false, misconceptionId: 'wrong-df-n', why: '0,27 là tỷ lệ riêng của nhóm B (54/200); tỷ lệ gộp p_pool phải nằm giữa 0,20 và 0,27.' },
+              { id: 'n75-3', label: '0,07', isCorrect: false, misconceptionId: 'wrong-df-n', why: '0,07 là hiệu hai tỷ lệ p̂_B − p̂_A; còn tỷ lệ gộp là tổng tử chia tổng mẫu (40 + 54)/(200 + 200).' }
             ],
             explanation: '(40 + 54) / 400 = 0,235.'
           }
@@ -1778,8 +1778,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Trong mô hình ŷ = a + bx, đại lượng eᵢ = yᵢ − ŷᵢ được gọi là gì?',
             options: [
               { id: 'e81-1', label: 'Phần dư (residual) — sai lệch theo phương thẳng đứng giữa giá trị quan sát và giá trị dự đoán', isCorrect: true },
-              { id: 'e81-2', label: 'Hệ số góc b', isCorrect: false, misconceptionId: 'extrapolation-causation' },
-              { id: 'e81-3', label: 'Hệ số tương quan r', isCorrect: false, misconceptionId: 'extrapolation-causation' }
+              { id: 'e81-2', label: 'Hệ số góc b', isCorrect: false, misconceptionId: 'extrapolation-causation', why: 'b là độ dốc chung của đường thẳng (Δŷ/Δx), còn eᵢ = yᵢ − ŷᵢ là sai lệch riêng tại từng điểm dữ liệu.' },
+              { id: 'e81-3', label: 'Hệ số tương quan r', isCorrect: false, misconceptionId: 'extrapolation-causation', why: 'r đo mức liên kết tuyến tính chung không đơn vị của toàn bộ đám điểm, không phải độ lệch tại một điểm i.' }
             ],
             explanation: 'Phần dư eᵢ = yᵢ − ŷᵢ đo sai số tại từng điểm quan sát.'
           }
@@ -1805,8 +1805,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['Tính ŷ = 1,10 + 0,312×50 = 16,70 rồi lấy y − ŷ.'],
             options: [
               { id: 'n81-1', label: '16,9 − 16,7 = +0,2 phút', isCorrect: true },
-              { id: 'n81-2', label: '−0,2 phút', isCorrect: false, misconceptionId: 'extrapolation-causation' },
-              { id: 'n81-3', label: '16,7 phút', isCorrect: false, misconceptionId: 'extrapolation-causation' }
+              { id: 'n81-2', label: '−0,2 phút', isCorrect: false, misconceptionId: 'extrapolation-causation', why: 'Chú ý thứ tự trừ của phần dư: e = quan sát y trừ dự đoán ŷ = 16,9 − 16,7 = +0,2 (điểm nằm PHÍA TRÊN đường).' },
+              { id: 'n81-3', label: '16,7 phút', isCorrect: false, misconceptionId: 'extrapolation-causation', why: '16,7 phút mới là giá trị dự đoán ŷ trên đường thẳng, chưa trừ đi khỏi quan sát thật y = 16,9.' }
             ],
             explanation: 'e = y − ŷ = 16,9 − 16,7 = +0,2 phút.'
           }
@@ -2088,8 +2088,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Điều kiện miền bắt buộc khi dùng phép biến đổi log-log (ln x, ln y) là gì?',
             options: [
               { id: 'e84-1', label: 'Tất cả giá trị x và y phải dương hẳn (x > 0, y > 0)', isCorrect: true },
-              { id: 'e84-2', label: 'Chỉ cần x ≥ 0', isCorrect: false, misconceptionId: 'extrapolation-causation' },
-              { id: 'e84-3', label: 'Không cần điều kiện miền', isCorrect: false, misconceptionId: 'extrapolation-causation' }
+              { id: 'e84-2', label: 'Chỉ cần x ≥ 0', isCorrect: false, misconceptionId: 'extrapolation-causation', why: 'Thứ nhất ln(0) không xác định (phải > 0 hẳn); thứ hai biến đổi log-log lấy ln của CẢ x lẫn y nên y cũng phải > 0.' },
+              { id: 'e84-3', label: 'Không cần điều kiện miền', isCorrect: false, misconceptionId: 'extrapolation-causation', why: 'Logarit tự nhiên ln(t) vô nghĩa với mọi giá trị 0 hoặc âm — gặp y = 0 là công thức hỏng ngay.' }
             ],
             explanation: 'Hàm ln(t) không xác định tại t ≤ 0.'
           }
@@ -2112,8 +2112,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['Tính ln(y) = 1,0 + 0,5×2 = 2,0 rồi lấy e².'],
             options: [
               { id: 'n84-1', label: 'e² ≈ 7,389', isCorrect: true },
-              { id: 'n84-2', label: '2,000', isCorrect: false, misconceptionId: 'extrapolation-causation' },
-              { id: 'n84-3', label: 'ln(2) ≈ 0,693', isCorrect: false, misconceptionId: 'extrapolation-causation' }
+              { id: 'n84-2', label: '2,000', isCorrect: false, misconceptionId: 'extrapolation-causation', why: '2,0 là giá trị của ln(ŷ) trên trục biến đổi; bắt buộc lấy hàm mũ e² ≈ 7,389 mới quay về thang đo gốc của y.' },
+              { id: 'n84-3', label: 'ln(2) ≈ 0,693', isCorrect: false, misconceptionId: 'extrapolation-causation', why: 'Phép nghịch đảo của ln(ŷ) = 2 là hàm mũ exp(2) = e², không phải lấy thêm ln(2).' }
             ],
             explanation: 'ln(ŷ) = 2 ⇒ ŷ = e² ≈ 7,389 (lưu ý có độ chệch nhẹ khi đổi ngược thang log sang trung bình gốc).'
           }
@@ -2204,8 +2204,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['SE(b) = 3 / √36 = 0,5; df = 10.'],
             options: [
               { id: 'n85-1', label: 'SE(b) = 0,5 và t = +4,0 (df = 10)', isCorrect: true },
-              { id: 'n85-2', label: 'SE(b) = 0,5 và t = +4,0 (df = 11)', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'n85-3', label: 'SE(b) = 3/36 và t = 24', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'n85-2', label: 'SE(b) = 0,5 và t = +4,0 (df = 11)', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Hồi quy đơn ước lượng 2 tham số (a và b) nên bậc tự do là df = n − 2 = 12 − 2 = 10, không phải n − 1 = 11.' },
+              { id: 'n85-3', label: 'SE(b) = 3/36 và t = 24', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Công thức SE(b) = s/√S_{xx} phải LẤY CĂN bậc hai của S_{xx} = 36 (ra 3/6 = 0,5), không chia thẳng cho 36.' }
             ],
             explanation: 'SE(b) = 3/6 = 0,5 ⇒ t = 2,0/0,5 = 4,0 với df = 12 − 2 = 10.'
           }
@@ -2272,8 +2272,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Tại giá trị x₀ nào thì cả CI và PI đều HẸP NHẤT?',
             options: [
               { id: 'e86-1', label: 'Tại x₀ = x̄ (vì số hạng (x₀ − x̄)²/S_{xx} bằng 0)', isCorrect: true },
-              { id: 'e86-2', label: 'Tại x₀ = 0', isCorrect: false, misconceptionId: 'mean-vs-prediction-interval' },
-              { id: 'e86-3', label: 'Tại x₀ = x_max', isCorrect: false, misconceptionId: 'mean-vs-prediction-interval' }
+              { id: 'e86-2', label: 'Tại x₀ = 0', isCorrect: false, misconceptionId: 'mean-vs-prediction-interval', why: 'Khi x₀ = 0 khác x̄, số hạng (0 − x̄)²/S_{xx} > 0 làm cả hai khoảng phình rộng thêm so với tại tâm x̄.' },
+              { id: 'e86-3', label: 'Tại x₀ = x_max', isCorrect: false, misconceptionId: 'mean-vs-prediction-interval', why: 'Tại rìa x_max khoảng cách |x_max − x̄| đạt cực đại trong mẫu khiến hai dải mở rộng nhất chứ không hẹp nhất.' }
             ],
             explanation: 'Càng xa tâm x̄, bất định của độ dốc b càng khuếch đại sai số dự đoán.'
           }
@@ -2299,8 +2299,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['1/n → 0 nhưng số hạng “+ 1” trong PI không mất đi!'],
             options: [
               { id: 'n86-1', label: 'CI co về 0, còn PI vẫn giữ độ rộng tối thiểu ±z*·σ do nhiễu cá thể', isCorrect: true },
-              { id: 'n86-2', label: 'Cả hai đều co về 0', isCorrect: false, misconceptionId: 'mean-vs-prediction-interval' },
-              { id: 'n86-3', label: 'Cả hai đều không đổi', isCorrect: false, misconceptionId: 'mean-vs-prediction-interval' }
+              { id: 'n86-2', label: 'Cả hai đều co về 0', isCorrect: false, misconceptionId: 'mean-vs-prediction-interval', why: 'Khi n → ∞ chỉ đường hồi quy chính xác hơn (CI → 0), nhưng nhiễu cá thể s vẫn còn nên PI dừng ở ±z*·σ chứ không về 0.' },
+              { id: 'n86-3', label: 'Cả hai đều không đổi', isCorrect: false, misconceptionId: 'mean-vs-prediction-interval', why: 'Trong CI không có số 1 nên khi n → ∞ thì 1/n + (x₀−x̄)²/S_{xx} → 0 làm CI hẹp dần về 0.' }
             ],
             explanation: 'Nhiễu không thể khử ε của một quan sát cá thể luôn tồn tại ngay cả khi biết chính xác đường thẳng thật.'
           }

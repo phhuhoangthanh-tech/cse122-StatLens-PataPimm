@@ -1,56 +1,8 @@
 // Đợt 01B · Adaptive Solve. Chạy: node --test tests/v11b-adaptive.test.mjs
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-
-const store = new Map();
-globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
-globalThis.sessionStorage = globalThis.localStorage;
-
-const api = await import('../js/api.js');
-const { CHAPTER_PLANS, getMicroLesson } = await import('../js/modules/curriculum/registry.js');
-const { createAdaptive, stageOf, normalizeState, LADDERS } = await import('../js/modules/adaptive/engine.js');
-const { catalogFor, isAuthored } = await import('../js/modules/adaptive/catalog.js');
-const { materialize, fingerprintOf, makeSelector } = await import('../js/modules/adaptive/select.js');
-const { createGrader, withinTolerance, toleranceOf } = await import('../js/modules/adaptive/grade.js');
-const { buildSteps } = await import('../js/modules/adaptive/solution.js');
-const { createScheduler } = await import('../js/modules/adaptive/schedule.js');
-const { renderFigure } = await import('../js/modules/adaptive/fallback.js');
-const { diagnoses } = await import('../js/modules/curriculum/s-rubric.js');
-
-const lessons = Object.values(CHAPTER_PLANS).flatMap((p) => p.lessons);
-const AUTHORED = ['ch01-conditional', 'ch08-intervals'];
-const UID = 'sv-01b';
+import { store, api, LADDERS, UID, lessons, AUTHORED, getMicroLesson, stageOf, normalizeState, catalogFor, isAuthored, materialize, fingerprintOf, makeSelector, createGrader, withinTolerance, toleranceOf, buildSteps, createScheduler, renderFigure, diagnoses, mount, rightOf, wrongOf, put, solve, fail, next, lens } from './adaptive-kit.mjs';
 beforeEach(() => store.clear());
-
-/** Lõi nối với kho thật như giao diện, đồng hồ giả chỉnh được. */
-function mount(lessonId, { uid = UID, day = '2026-03-02' } = {}) {
-  const lesson = getMicroLesson(lessonId);
-  const box = { day, attempts: [], changes: 0 };
-  const parts = catalogFor(lesson);
-  const engine = createAdaptive({
-    lesson, ...parts, clock: () => new Date(`${box.day}T09:00:00`),
-    load: () => api.getAdaptive(lesson.id, uid),
-    onChange: (s) => { box.changes += 1; return api.saveAdaptive(lesson.id, s, uid); },
-    onAttempt: (a, s) => { box.attempts.push(a); return api.recordLensAttempt({ ...a, adaptive: s }, uid); },
-    isSeen: (t) => Boolean(t.questionId && api.getItemExposure(t.questionId, t.variantId, uid))
-  });
-  return { ...box, box, lesson, engine, ...parts, uid };
-}
-const rightOf = (step) => (step.options ? step.options.find((o) => o.ok).id : String(step.answer));
-const wrongOf = (step, code) => {
-  if (step.options) return (step.options.find((o) => !o.ok && o.code === code) || step.options.find((o) => !o.ok)).id;
-  return String((step.wrongs?.find((w) => w.code === code) || step.wrongs?.[0])?.value ?? step.answer * 3 + 7);
-};
-const put = (m, slot, raw) => { const v = m.engine.view(slot); return m.engine.answer(slot, v.cur.id, v.step.id, raw); };
-/** Làm đúng hết đề đang mở. */
-const solve = (m, slot) => {
-  const v = m.engine.view(slot);
-  v.task.steps.slice(v.cur.step).forEach((step, i, all) => { put(m, slot, rightOf(step)); if (i < all.length - 1) m.engine.advance(slot, v.cur.id); });
-  return m.engine.view(slot);
-};
-const fail = (m, slot, code) => { put(m, slot, wrongOf(m.engine.view(slot).step, code)); return m.engine.view(slot); };
-const next = (m, slot) => m.engine.next(slot, m.engine.view(slot).cur.id);
-const lens = (uid = UID) => api.getStudentProgress(uid).lens;
 
 const authored = AUTHORED.flatMap((id) => catalogFor(getMicroLesson(id)).templates);
 
@@ -63,7 +15,7 @@ test('HOF nhận callback thật: compare, filter/rank, renderFigure, clock', ()
   assert.equal(makeSelector((x) => x > 1, (x) => [-x])([1, 5, 3], {}), 5);
   assert.equal(makeSelector(() => false, () => [0])([1], {}), null);
   const calls = [];
-  const task = materialize(authored[0]);
+  const task = materialize(authored.find((t) => t.id === '1.6-S1-a'));
   buildSteps((fig, o) => { calls.push(o.current || ''); return 'x'; })(task, 0).forEach((s) => s.figure());
   assert.ok(calls.includes('r0') && calls[0] === '');
   assert.deepEqual(createScheduler(() => new Date('2026-12-30T10:00:00')).recallFrom(), ['2026-12-31', '2027-01-02', '2027-01-06']);
@@ -74,6 +26,7 @@ test('Nhập liệu: dạng tương đương được nhận; trống, sai đị
   const grade = createGrader(withinTolerance);
   ['0,75', '0.75', '75%', '75 %', '3/4', '30/40'].forEach((raw) => assert.equal(grade(step, raw).ok, true, raw));
   ['', '  ', 'abc', '75', '7 5'].forEach((raw) => assert.notEqual(grade(step, raw).status, 'ok', raw));
+  assert.deepEqual([grade(step, '7/6').status, grade(step, '7/6').ok], ['ok', false], 'phân số lớn hơn 1 là câu trả lời sai, không phải nhập thiếu %');
   assert.equal(toleranceOf({ answer: 12 }), 1e-9);
   const m = mount('ch01-conditional'); m.engine.open('S1');
   const before = JSON.stringify(m.engine.view('S1').state);
@@ -242,6 +195,14 @@ test('Cách ly hồ sơ và giữ dữ liệu cũ khi chưa có trường adapti
   assert.equal(api.getAdaptive('ch01-conditional', 'sv-khac'), null);
   assert.equal(api.getAdaptive('ch08-intervals', 'sv-cu'), null);
   ['hỏng', 7, [], { slots: 3, log: 'x' }].forEach((bad) => assert.deepEqual(normalizeState(bad).log, []));
+});
+
+test('Trạng thái luyện bị mất nhưng lịch sử còn: vẫn trả lời được, lượt mới không bị nuốt', () => {
+  const m = mount('ch01-conditional'); m.engine.open('S1'); fail(m, 'S1');
+  api.saveAdaptive('ch01-conditional', null, UID); m.box.day = '2026-03-03';
+  m.engine.open('S1');
+  assert.equal(fail(m, 'S1').cur.status, 'wrong');
+  assert.equal(lens().attempts.length, 2);
 });
 
 test('Mẫu đổi phiên bản: bỏ đề cũ, không tính sai', () => {

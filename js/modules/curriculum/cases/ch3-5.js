@@ -23,7 +23,7 @@ export default {
         out: [['E(chi phí) mỗi request', e], ['Chi phí kỳ vọng 10.000 request', 10000 * e]]
       };
     },
-    steps: [['Liệt kê giá trị chi phí và xác suất của từng giá trị.', 'c1 c2'], ['Nhân từng cặp: 0,5 × 0,7 = 0,35 và 2 × 0,3 = 0,6.', '0.3 1.3'], ['Cộng: E = 0,95 đơn vị mỗi request.', '2.3'], ['Kỳ vọng cộng được: 10.000 request có chi phí kỳ vọng 9.500, không cần độc lập.', '2.3']],
+    steps: [['Liệt kê giá trị chi phí và xác suất của từng giá trị.', 'c1 c2'], ['Nhân từng cặp: 0,5 × 0,7 = 0,35 và 2 × 0,3 = 0,6.', '0.3 1.3'], ['Cộng: E = 0,95 đơn vị mỗi request.', '2.3'], ['Kỳ vọng cộng được: 10.000 request có chi phí kỳ vọng 9.500, không cần độc lập.', 'r2']],
     guide: ['Cột tích x·p của từng mô hình', 'Kỳ vọng là điểm cân bằng theo trọng số', 'Lập ngân sách, còn chất lượng kiểm tra riêng'],
     k: [0, 1],
     c: ['Vì sao E(chi phí) không phải trung bình cộng của 0,5 và 2?', 'Hai giá trị có xác suất khác nhau', 'Vì đơn vị không phải tiền', 'Vì có 10.000 request'],
@@ -117,7 +117,7 @@ export default {
         out: [['P(không lỗi)', pmf(0)], ['P(ít nhất một lỗi)', 1 - pmf(0)], ['Nhị thức xấp xỉ P(0)', (1 - K / 20) ** n]]
       };
     },
-    steps: [['Đếm mọi mẫu 4 cái: C(20,4) = 4845.', ''], ['Mẫu không lỗi chỉ rút từ 15 cái tốt: C(15,4) = 1365.', '0'], ['P(X = 0) = 1365/4845 ≈ 0,2817.', '0'], ['P(ít nhất một lỗi) ≈ 0,7183. Mỗi lần rút làm tỷ lệ còn lại thay đổi. Muốn khó bỏ lọt lô lỗi hơn thì rút nhiều linh kiện hơn.', '1 2 3 4']],
+    steps: [['Đếm mọi mẫu 4 cái: C(20,4) = 4845.', '0 1 2 3 4'], ['Mẫu không lỗi chỉ rút từ 15 cái tốt: C(15,4) = 1365.', ''], ['P(X = 0) = 1365/4845 ≈ 0,2817.', '0'], ['P(ít nhất một lỗi) ≈ 0,7183. Mỗi lần rút làm tỷ lệ còn lại thay đổi. Muốn khó bỏ lọt lô lỗi hơn thì rút nhiều linh kiện hơn.', '1 2 3 4']],
     guide: ['Cột không lỗi', 'Không hoàn lại nên các lần rút phụ thuộc', 'Thiết kế cỡ mẫu kiểm lô'],
     k: [0, 1],
     c: ['Vì sao không dùng nhị thức ở đây?', 'Rút không hoàn lại từ lô nhỏ làm p đổi sau mỗi lần', 'Vì có nhiều hơn hai kết quả', 'Vì n quá lớn'],
@@ -135,7 +135,7 @@ export default {
       cut: `:${c}`,
       out: [['z', (c - m) / s], [`P(X < ${c})`, Phi((c - m) / s)], ['Phương sai (g²)', s * s]]
     }),
-    steps: [['X ~ N(250; 4²): độ lệch chuẩn 4 g, phương sai 16 g².', ''], ['Chuẩn hóa: z = (246 − 250)/4 = −1.', '246:250'], ['Xác suất là diện tích bên trái 246 g.', ':246'], ['Φ(−1) ≈ 0,1587. Đây là ước tính theo mô hình, cần kiểm bằng dữ liệu thật.', ':246']],
+    steps: [['X ~ N(250; 4²): độ lệch chuẩn 4 g, phương sai 16 g².', '246:254'], ['Chuẩn hóa: z = (246 − 250)/4 = −1.', '246:250'], ['Xác suất là diện tích bên trái 246 g.', ':246'], ['Φ(−1) ≈ 0,1587. Đây là ước tính theo mô hình, cần kiểm bằng dữ liệu thật.', '']],
     guide: ['Vùng tô bên trái ngưỡng', 'z đếm số độ lệch chuẩn so với trung bình', 'Kiểm độ khớp dữ liệu trước khi đổi quy trình đóng gói'],
     k: [0, 1],
     c: ['f(246) có phải là P(X < 246) không?', 'Không, xác suất là diện tích dưới đường cong', 'Đúng', 'Đúng khi σ = 4'],
@@ -232,7 +232,7 @@ export default {
         out: [['D̄ (s)', mean(d)], ['s_D (s)', sd], ['SE của D̄ (s)', sd / 2]]
       };
     },
-    steps: [['Mỗi thiết bị đo hai lần nên dữ liệu ghép cặp.', 'c0'], ['Lập hiệu D = sau − trước: −2, −1, −2, 0.', 'c3'], ['D̄ = −1,25 s; s_D ≈ 0,9574.', 'c3'], ['SE = s_D/√4 ≈ 0,4787; n nhỏ nên chưa tự kết luận. Trung bình giảm cũng chưa chứng minh bản cập nhật gây ra, vì còn yếu tố đổi theo thời gian.', 'c3']],
+    steps: [['Mỗi thiết bị đo hai lần nên dữ liệu ghép cặp.', 'c0'], ['Lập hiệu D = sau − trước: −2, −1, −2, 0.', 'c1 c2'], ['D̄ = −1,25 s; s_D ≈ 0,9574.', 'c3'], ['SE = s_D/√4 ≈ 0,4787; n nhỏ nên chưa tự kết luận. Trung bình giảm cũng chưa chứng minh bản cập nhật gây ra, vì còn yếu tố đổi theo thời gian.', 'c0 c3']],
     guide: ['Cột hiệu D', 'Ghép cặp loại bỏ khác biệt giữa các thiết bị', 'Giữ thiết kế đo cùng thiết bị, thêm thiết bị trước khi chốt'],
     k: [0, 2],
     c: ['Vì sao không coi là hai mẫu độc lập?', 'Hai số đo đến từ cùng một thiết bị', 'Vì n bằng nhau', 'Vì đơn vị là giây'],

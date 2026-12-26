@@ -101,7 +101,7 @@ export default {
       need(j <= Math.min(a, b) && j >= a + b - 100, 'Giao phải nằm trong [max(0, a+b−100%), min(a, b)].');
       const [pa, pb, pj] = [a / 100, b / 100, j / 100];
       const or = pa + pb - pj;
-      return { fig: B([['Chỉ giao diện', pa - pj, true], ['Cả hai', pj, true], ['Chỉ API', pb - pj, true], ['Không lỗi', 1 - or, true]]), out: [['P(ít nhất một lỗi)', or], ['P(không lỗi)', 1 - or]] };
+      return { fig: B([['Chỉ giao diện', pa - pj, true], ['Cả hai', pj, true], ['Chỉ API', pb - pj, true], ['Không lỗi', 1 - or, true]], 1), out: [['P(ít nhất một lỗi)', or], ['P(không lỗi)', 1 - or]] };
     },
     steps: [['Tách thành các phần rời nhau, bắt đầu từ phần chung 0,03.', '1'], ['Chỉ giao diện 0,09; chỉ API 0,05.', '0 2'], ['Ít nhất một lỗi = 0,09 + 0,03 + 0,05 = 0,17.', '0 1 2'], ['Biến cố đối: không lỗi = 1 − 0,17 = 0,83.', '3']],
     guide: ['Ba phần lỗi và phần không lỗi', 'Cộng phần rời nhau thì không đếm trùng', 'Dùng biến cố đối khi hỏi “không có lỗi nào”'],
@@ -221,7 +221,7 @@ export default {
       cut: `${c}:0.5`,
       out: [['Mật độ f', 2], [`P(X > ${vi(c)})`, (0.5 - c) / 0.5], [`F(${vi(c)})`, c / 0.5]]
     }),
-    steps: [['Đều trên [0; 0,5] nên f = 1/0,5 = 2: mật độ lớn hơn 1 vẫn hợp lệ. Mọi kết quả phía sau đều dựa trên giả định phân phối đều này.', '0:0.5'], ['Toàn bộ diện tích = 0,5 × 2 = 1.', '0:0.5'], ['P(X > 0,35) = diện tích từ 0,35 đến 0,5 = 0,15 × 2 = 0,30.', '0.35:0.5'], ['Tại đúng một điểm diện tích bằng 0 nên P(X = 0,35) = 0.', '0.35:0.35']],
+    steps: [['Đều trên [0; 0,5] nên f = 1/0,5 = 2: mật độ lớn hơn 1 vẫn hợp lệ. Mọi kết quả phía sau đều dựa trên giả định phân phối đều này.', '0:0.5 f'], ['Toàn bộ diện tích = 0,5 × 2 = 1.', '0:0.5 S'], ['P(X > 0,35) = diện tích từ 0,35 đến 0,5 = 0,15 × 2 = 0,30.', '0.35:0.5 S'], ['Tại đúng một điểm diện tích bằng 0 nên P(X = 0,35) = 0.', '0.35:0.35']],
     guide: ['Vùng tô bên phải ngưỡng', 'Xác suất là diện tích, không phải chiều cao', 'So diện tích đuôi với mức SLA cho phép'],
     k: [1, 2],
     c: ['Vì sao f = 2 không vi phạm xác suất ≤ 1?', 'f là mật độ; xác suất là diện tích và tổng bằng 1', 'Vì đơn vị là giây', 'Vì x nhỏ hơn 1'],
@@ -238,7 +238,7 @@ export default {
       fig: T(['', 'Thành công', 'Lỗi', 'Biên hàng'], [['Nhanh', '40', '10', q(0.5)], ['Chậm', vi(50 - e), vi(e), q(0.5)], ['Biên cột', q((90 - e) / 100), q((10 + e) / 100), '1']]),
       out: [['P(chậm, lỗi)', e / 100], ['P(lỗi)', (10 + e) / 100], ['P(chậm)·P(lỗi)', 0.5 * (10 + e) / 100]]
     }),
-    steps: [['Mỗi request nằm đúng một ô.', ''], ['Cộng hàng cho biên tốc độ: 0,5 và 0,5.', '0.3 1.3'], ['Cộng cột cho biên kết quả: 0,7 và 0,3.', '2.1 2.2'], ['Ô chung P(chậm, lỗi) = 0,2, lớn hơn tích hai biên 0,15. Hai báo cáo biên riêng lẻ không cho biết ô này; cần dữ liệu ghép theo từng request.', '1.2']],
+    steps: [['Mỗi request nằm đúng một ô.', '0.1 0.2 1.1 1.2'], ['Cộng hàng cho biên tốc độ: 0,5 và 0,5.', '0.3 1.3'], ['Cộng cột cho biên kết quả: 0,7 và 0,3.', '2.1 2.2'], ['Ô chung P(chậm, lỗi) = 0,2, lớn hơn tích hai biên 0,15. Hai báo cáo biên riêng lẻ không cho biết ô này; cần dữ liệu ghép theo từng request.', '1.2']],
     guide: ['Ô giao và hai biên', 'Hai biên không đủ để suy ra ô giao', 'Ghi độ trễ và lỗi trên cùng một request'],
     k: [0, 1],
     c: ['Hai bảng có cùng biên thì ô giao có chắc giống nhau không?', 'Không, ô giao còn phụ thuộc mối liên hệ', 'Có, biên quyết định mọi ô', 'Có, nếu tổng là 100'],
@@ -252,7 +252,7 @@ export default {
     reveal: 'P(lỗi | WiFi) = 0,28; P(lỗi | di động) = 0,52.',
     in: [slide('w', 'Lỗi trong 50 request WiFi', 0, 50, 1, 14), slide('m', 'Lỗi trong 50 request di động', 0, 50, 1, 26)],
     run: ({ w, m }) => ({
-      fig: B([['P(lỗi | WiFi)', w / 50, true], ['P(lỗi | di động)', m / 50, true], ['P(lỗi) chung', (w + m) / 100, true]]),
+      fig: B([['P(lỗi | WiFi)', w / 50, true], ['P(lỗi | di động)', m / 50, true], ['P(lỗi) chung', (w + m) / 100, true]], 1),
       out: [['P(lỗi | WiFi)', w / 50], ['P(lỗi | di động)', m / 50], ['P(di động, lỗi)', m / 100], ['P(di động)·P(lỗi)', 0.5 * (w + m) / 100]]
     }),
     steps: [['Trong riêng nhóm WiFi: 14/50 = 0,28.', '0'], ['Trong riêng nhóm di động: 26/50 = 0,52.', '1'], ['Gộp lại: P(lỗi) = 40/100 = 0,40.', '2'], ['P(di động, lỗi) = 0,26 khác 0,5 × 0,4 = 0,20: trong mẫu này hai biến không độc lập.', '1 2']],

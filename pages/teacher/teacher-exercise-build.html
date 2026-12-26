@@ -35,22 +35,35 @@
               <textarea id="ex-q" class="form-control" rows="2" required placeholder="Nhập đề bài Xác suất Thống kê..."></textarea>
             </div>
             <div class="grid grid-2 gap-sm">
-              <div class="form-group"><label class="form-label" for="opt-0">Đáp án A (Đúng)</label><input id="opt-0" class="form-control" required /></div>
               <div class="form-group">
-                <label class="form-label" for="opt-1">Đáp án B (Sai)</label>
+                <label class="form-label" for="opt-0">Đáp án A</label>
+                <input id="opt-0" class="form-control mb-1" required />
+                <select id="misc-0" class="form-control form-control-compact" aria-label="Ngộ nhận gắn với đáp án A"></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="opt-1">Đáp án B</label>
                 <input id="opt-1" class="form-control mb-1" required />
                 <select id="misc-1" class="form-control form-control-compact" aria-label="Ngộ nhận gắn với đáp án B"></select>
               </div>
               <div class="form-group">
-                <label class="form-label" for="opt-2">Đáp án C (Sai)</label>
+                <label class="form-label" for="opt-2">Đáp án C</label>
                 <input id="opt-2" class="form-control mb-1" required />
                 <select id="misc-2" class="form-control form-control-compact" aria-label="Ngộ nhận gắn với đáp án C"></select>
               </div>
               <div class="form-group">
-                <label class="form-label" for="opt-3">Đáp án D (Sai)</label>
+                <label class="form-label" for="opt-3">Đáp án D</label>
                 <input id="opt-3" class="form-control mb-1" required />
                 <select id="misc-3" class="form-control form-control-compact" aria-label="Ngộ nhận gắn với đáp án D"></select>
               </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="ex-correct">Đáp án đúng</label>
+              <select id="ex-correct" class="form-control">
+                <option value="0">A</option>
+                <option value="1">B</option>
+                <option value="2">C</option>
+                <option value="3">D</option>
+              </select>
             </div>
             <div class="form-group">
               <label class="form-label" for="ex-exp">Giải thích đáp án</label>
@@ -94,7 +107,7 @@
 
       const miscOptionsHtml = '<option value="">-- Gắn hiểu lầm cho đáp án sai --</option>' +
         Object.values(MISCONCEPTIONS).map((m) => `<option value="${escapeHtml(m.id)}">[CH0${m.chapterId}] ${escapeHtml(m.label)}</option>`).join('');
-      [miscSel, document.getElementById('misc-1'), document.getElementById('misc-2'), document.getElementById('misc-3')].forEach((el) => {
+      [miscSel, document.getElementById('misc-0'), document.getElementById('misc-1'), document.getElementById('misc-2'), document.getElementById('misc-3')].forEach((el) => {
         if (el) el.innerHTML = miscOptionsHtml;
       });
 
@@ -104,7 +117,8 @@
         bankEl.innerHTML = items.length
           ? items.map((q, i) => {
             const distMap = q.distractorMisconceptions || {};
-            const tags = [1, 2, 3]
+            const tags = [0, 1, 2, 3]
+              .filter((idx) => idx !== q.correctIndex)
               .map((idx) => distMap[idx] && MISCONCEPTIONS[distMap[idx]] ? `<span class="badge badge-warning">Đáp án ${['A','B','C','D'][idx]}: ${escapeHtml(MISCONCEPTIONS[distMap[idx]].label)}</span>` : '')
               .filter(Boolean);
             return `
@@ -137,17 +151,19 @@
         const cid = parseInt(sel.value, 10);
         const miscId = miscSel.value;
         const misc = MISCONCEPTIONS[miscId];
-        const distractorMisconceptions = {
-          1: document.getElementById('misc-1').value || miscId,
-          2: document.getElementById('misc-2').value || miscId,
-          3: document.getElementById('misc-3').value || miscId
-        };
+        const correctRaw = Number(document.getElementById('ex-correct').value);
+        const correctIndex = Number.isInteger(correctRaw) && correctRaw >= 0 && correctRaw < 4 ? correctRaw : 0;
+        const distractorMisconceptions = Object.fromEntries(
+          [0, 1, 2, 3]
+            .filter((idx) => idx !== correctIndex)
+            .map((idx) => [idx, document.getElementById(`misc-${idx}`).value || miscId])
+        );
         try {
           createLecturerExercise({
             chapterId: cid,
             question: document.getElementById('ex-q').value.trim(),
             options: [0, 1, 2, 3].map((i) => document.getElementById('opt-' + i).value.trim()),
-            correctIndex: 0,
+            correctIndex,
             errorType: misc?.errorType || 'Sai suy luận',
             misconceptionId: miscId,
             distractorMisconceptions,

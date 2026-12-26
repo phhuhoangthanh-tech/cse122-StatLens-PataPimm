@@ -12,7 +12,9 @@ import { getMisconception } from '../lens-content.js';
 import { computeConditionalTable } from '../lens-math.js';
 import DEEP from '../curriculum/n-deep.js';
 import { DRILLS } from '../curriculum/drills.js';
-import { getDrafts } from '../../api.js';
+import { getDrafts, getAdaptive } from '../../api.js';
+import { normalizeState } from '../adaptive/engine.js';
+import { contextReply } from './mentor-context.js';
 import { formatSafeMentorMarkdown } from './tutor-format.js';
 import { buildSafeRemotePayload, getMentorConfig, streamMentorResponse } from './tutor-remote.js';
 
@@ -182,9 +184,18 @@ export function evaluateMentorRequest({
   misconceptionId = '',
   hintCount = 0,
   assessmentMode = 'practice',
-  flashcards = []
+  flashcards = [],
+  context = {}
 }) {
-  if (assessmentMode === 'independent') {
+  const lesson = lessonId ? getMicroLesson(lessonId) : null;
+  const independent = assessmentMode === 'independent';
+  const special = lesson?.anchor ? contextReply(plain(String(question)), lesson, context, { hintCount: Number(hintCount) || 0, independent }) : null;
+  const specialReply = () => ({
+    diagnosis: '', hintLevel: 1, suggestedLessonId: lesson.id, sourceIds: ['gaise-2026'], uncertainty: 'rule-matched', ...special
+  });
+  // Đang làm bài độc lập chỉ còn hướng dẫn bấm máy, không kèm phương pháp hay số của đề.
+  if (independent && special?.mode === 'context-calc') return specialReply();
+  if (independent) {
     return {
       mode: 'blocked-assessment',
       diagnosis: '',
@@ -211,9 +222,11 @@ export function evaluateMentorRequest({
     };
   }
 
-  const lesson = lessonId ? getMicroLesson(lessonId) : null;
+  if (special) return specialReply();
   const own = answerForLesson(question, lesson);
   if (own) {
+    // Bước L còn đang dự đoán nên không kèm lời giải của case mở đầu.
+    if (step === 'L') own.text = own.text.split(' Ở case mở đầu: ')[0];
     return {
       mode: 'rule-based-lesson',
       intent: own.intent,
@@ -452,8 +465,10 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
   const contextChapterId = contextLesson?.chapterId || (topicId === 'context' && Number(arg1) ? Number(arg1) : null);
   const mentorCfg = getMentorConfig(db);
 
-  // Bất kỳ bài S nào đang làm dở đều khóa gợi ý (kể cả khi đổi sang thẻ #aitutor).
-  const solvingNow = () => Object.keys(getDrafts(user.id) || {}).length > 0;
+  // Bất kỳ bài S nào đang làm dở (hoặc bài luyện thích ứng của bài đang mở) đều khóa gợi ý.
+  const solvingNow = () => Object.keys(getDrafts(user.id) || {}).length > 0
+    || (Boolean(contextLesson) && Object.values(normalizeState(getAdaptive(contextLesson.id, user.id)).slots).some(({ cur }) => cur && ['open', 'review'].includes(cur.status)
+      && (cur.answers.length || sessionStorage.getItem(`statlens_ad_draft:${user.id}:${cur.id}:${cur.step}`))));
 
   const buildLocalReply = (text, topic) => {
     const own = !/^(lesson|misc)-/.test(topic?.id || '') && topic?.label !== text && answerForLesson(text, contextLesson);

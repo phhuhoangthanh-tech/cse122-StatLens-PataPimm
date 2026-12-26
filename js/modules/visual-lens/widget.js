@@ -4,10 +4,11 @@
  */
 import { defaultParams, restoreParams, createFieldEvaluator } from './core.js';
 import { esc, num } from './svg.js';
+import { createLabWidget } from './lab-widget.js';
 
 const noop = () => {};
 
-function controlHtml(c, value, uid) {
+export function controlHtml(c, value, uid) {
   const id = `${uid}-${c.key}`;
   if (c.type === 'select') {
     return `<label class="vl-ctl" for="${id}"><span>${esc(c.label)}</span>
@@ -22,7 +23,7 @@ function controlHtml(c, value, uid) {
     <input id="${id}" type="range" data-ctl="${c.key}" min="${c.min}" max="${c.max}" step="${c.step}" value="${value}"></label>`;
 }
 
-function fieldHtml(f, uid) {
+export function fieldHtml(f, uid) {
   const id = `${uid}-f-${f.key}`;
   if (f.type === 'choice') {
     return `<label class="vl-field" for="${id}"><span>${esc(f.label)}</span>
@@ -34,7 +35,7 @@ function fieldHtml(f, uid) {
       `<button type="button" class="vl-chip" data-set="${f.key}" data-value="${esc(v)}" aria-pressed="false">${esc(t)}</button>`).join('')}</fieldset>`;
   }
   return `<label class="vl-field" for="${id}"><span>${esc(f.label)}</span>
-    <input id="${id}" class="form-control font-mono" data-field="${f.key}" inputmode="decimal" autocomplete="off" placeholder="0,25 · 1/4 · 25%"></label>`;
+    <input id="${id}" class="form-control font-mono" data-field="${f.key}" inputmode="decimal" autocomplete="off" placeholder="${esc(f.placeholder || '0,25 · 1/4 · 25%')}"></label>`;
 }
 
 let widgetCount = 0;
@@ -44,7 +45,9 @@ let widgetCount = 0;
  * @param {object} callbacks onChange(snapshot) khi đổi tham số; onObservation(record) khi người học
  *   gửi quan sát; onError(error) khi tham số không hợp lệ.
  */
-export function createVisualWidget(host, spec, { initial, draft, onChange = noop, onDraft = noop, onObservation = noop, onError = noop } = {}) {
+export function createVisualWidget(host, spec, options = {}) {
+  if (spec.lab) return createLabWidget(host, spec, options);
+  const { initial, draft, onChange = noop, onDraft = noop, onObservation = noop, onError = noop } = options;
   widgetCount += 1;
   const uid = `vl${widgetCount}`;
   const evaluate = createFieldEvaluator(spec.fields);

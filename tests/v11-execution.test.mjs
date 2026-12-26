@@ -256,5 +256,6 @@ test('E: 42 bài, câu “đại lượng nào đổi” chấm từ mô hình, 
 
 test('Tham số phân phối do quản trị viên nhập phải được escape', () => {
   const html = readFileSync(new URL('../pages/admin/admin-distribution-config.html', import.meta.url), 'utf8');
-  assert.match(html, /escapeHtml\(\(d\.params \|\| \[\]\)\.join/);
+  assert.match(html, /escapeHtml\(\(?d\.params( \|\| \[\]\))?\.join/);
+  assert.doesNotMatch(html, /\$\{\(?d\.params( \|\| \[\]\))?\.join/);
 });

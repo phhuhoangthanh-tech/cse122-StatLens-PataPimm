@@ -50,8 +50,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Quan sát từ cây xác suất: vì sao công thức cổ điển |A|/|Ω| = 2/8 không dùng được cho biến cố {N5, N6}?',
             options: [
               { id: 'e11-1', label: 'Vì các điểm mẫu có trọng số khác nhau (SS, SN là 1/4 còn N1..N6 là 1/12)', isCorrect: true },
-              { id: 'e11-2', label: 'Vì 8 là số chẵn nên không chia hết cho 6', isCorrect: false, misconceptionId: 'equiprobability-bias' },
-              { id: 'e11-3', label: 'Vì cây xác suất luôn có tổng lớn hơn 1', isCorrect: false, misconceptionId: 'equiprobability-bias' }
+              { id: 'e11-2', label: 'Vì 8 là số chẵn nên không chia hết cho 6', isCorrect: false, why: 'Số chẵn hay lẻ không quyết định gì. Công thức đếm hỏng vì tám lá nặng khác nhau.' },
+              { id: 'e11-3', label: 'Vì cây xác suất luôn có tổng lớn hơn 1', isCorrect: false, why: 'Các lá của một cây luôn cộng lại đúng bằng 1.' }
             ],
             explanation: 'Định nghĩa cổ điển P(A) = |A|/|Ω| đòi hỏi mọi điểm mẫu trong Ω phải đồng khả năng.'
           }
@@ -107,8 +107,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Xác định mỗi lá N2, N4, N6 có trọng số bao nhiêu?', 'Cộng trọng số của đúng 3 lá thuộc C.'],
             options: [
               { id: 'n11-1', label: '3 × (1/12) = 1/4 (25%)', isCorrect: true },
-              { id: 'n11-2', label: '3/8 (37,5%)', isCorrect: false, misconceptionId: 'equiprobability-bias' },
-              { id: 'n11-3', label: '3/6 = 1/2 (50%)', isCorrect: false, misconceptionId: 'equiprobability-bias' }
+              { id: 'n11-2', label: '3/8 (37,5%)', isCorrect: false, misconceptionId: 'equiprobability-bias', why: 'Bạn đếm 3 lá trên 8 lá, như thể tám lá nặng bằng nhau. Mỗi lá N chỉ nặng 1/12.' },
+              { id: 'n11-3', label: '3/6 = 1/2 (50%)', isCorrect: false, why: '1/2 là xác suất ra mặt chẵn khi đã biết đồng xu Ngửa. Còn phải nhân với P(Ngửa) = 1/2.' }
             ],
             explanation: 'C gồm 3 lá, mỗi lá có xác suất 1/12 ⇒ P(C) = 3/12 = 1/4.'
           }
@@ -171,8 +171,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Từ bảng 2×2 (N = 1000, A = 200, B = 150, A∩B = 120), có bao nhiêu email rơi vào biến cố “đúng một trong hai” (chỉ A hoặc chỉ B)?',
             options: [
               { id: 'e12-1', label: '80 + 30 = 110 email', isCorrect: true },
-              { id: 'e12-2', label: '200 + 150 − 120 = 230 email', isCorrect: false, misconceptionId: 'union-double-count' },
-              { id: 'e12-3', label: '120 email', isCorrect: false, misconceptionId: 'de-morgan-negation' }
+              { id: 'e12-2', label: '200 + 150 − 120 = 230 email', isCorrect: false, why: '230 là số email thuộc ít nhất một biến cố, vẫn còn 120 email thuộc cả hai. Hỏi đúng một thì bỏ hẳn phần đó: 230 − 120 = 110.' },
+              { id: 'e12-3', label: '120 email', isCorrect: false, why: '120 là phần chung của A và B. Câu hỏi lấy hai phần nằm ngoài phần chung.' }
             ],
             explanation: 'Chỉ A = 200 − 120 = 80; chỉ B = 150 − 120 = 30 ⇒ đúng một trong hai = 80 + 30 = 110.'
           }
@@ -203,8 +203,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Viết biến cố “gặp cả hai lỗi cùng lúc” trước rồi lấy phần bù theo De Morgan.'],
             options: [
               { id: 'n12-1', label: '(L₁ ∩ L₂)ᶜ = L₁ᶜ ∪ L₂ᶜ', isCorrect: true },
-              { id: 'n12-2', label: 'L₁ᶜ ∩ L₂ᶜ', isCorrect: false, misconceptionId: 'de-morgan-negation' },
-              { id: 'n12-3', label: 'L₁ ∪ L₂', isCorrect: false, misconceptionId: 'de-morgan-negation' }
+              { id: 'n12-2', label: 'L₁ᶜ ∩ L₂ᶜ', isCorrect: false, misconceptionId: 'de-morgan-negation', why: 'Biểu thức này là không gặp lỗi nào. Gặp đúng một lỗi vẫn thỏa “không gặp cả hai cùng lúc”.' },
+              { id: 'n12-3', label: 'L₁ ∪ L₂', isCorrect: false, misconceptionId: 'de-morgan-negation', why: 'Biểu thức này là gặp ít nhất một lỗi, kể cả trường hợp gặp cả hai.' }
             ],
             explanation: 'Phủ định của “cả hai cùng xảy ra” (L₁ ∩ L₂) là L₁ᶜ ∪ L₂ᶜ (ít nhất một lỗi không xảy ra).'
           }
@@ -272,7 +272,7 @@ export const CH01_TO_CH04 = {
             options: [
               { id: 'e13-1', label: '5! / (2! · 2! · 1!) = 30 cách', isCorrect: true },
               { id: 'e13-2', label: '5! = 120 cách', isCorrect: false, misconceptionId: 'counting-order' },
-              { id: 'e13-3', label: 'C(5, 2) + C(5, 2) + C(5, 1) = 25 cách', isCorrect: false, misconceptionId: 'counting-order' }
+              { id: 'e13-3', label: 'C(5, 2) + C(5, 2) + C(5, 1) = 25 cách', isCorrect: false, why: 'Các nhóm được chọn lần lượt nên nhân chứ không cộng, và người đã chọn không còn để chọn lại: C(5,2)·C(3,2)·C(1,1) = 30.' }
             ],
             explanation: 'Công thức phân hoạch vào các ngăn có nhãn: n! / (n₁! n₂! … nᵣ!) = 120 / (2×2×1) = 30.'
           }
@@ -315,7 +315,7 @@ export const CH01_TO_CH04 = {
             options: [
               { id: 'n13-1', label: '10⁴ = 10.000 mã', isCorrect: true },
               { id: 'n13-2', label: 'A(10, 4) = 5.040 mã', isCorrect: false, misconceptionId: 'counting-replacement' },
-              { id: 'n13-3', label: 'C(10, 4) = 210 mã', isCorrect: false, misconceptionId: 'counting-order' }
+              { id: 'n13-3', label: 'C(10, 4) = 210 mã', isCorrect: false, misconceptionId: 'counting-order', why: '210 là số nhóm 4 chữ số khác nhau, không xét thứ tự. Mã 0123 và 3210 là hai mã khác nhau, và chữ số được lặp.' }
             ],
             explanation: 'Có thứ tự và có lặp: mỗi trong 4 vị trí có 10 cách chọn ⇒ 10⁴ = 10.000.'
           }
@@ -382,8 +382,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Sau khi quan sát mô phỏng 60 lần vs 6.000 lần, phát biểu nào đúng về tần suất thực nghiệm?',
             options: [
               { id: 'e14-1', label: 'Tần suất thực nghiệm là ước lượng ngẫu nhiên từ mẫu; khi số lượt tăng lớn, sai lệch so với 4/9 thường giảm nhưng vẫn có biến thiên mẫu', isCorrect: true },
-              { id: 'e14-2', label: 'Tung đúng 90 lần chắc chắn ra đúng 40 lần nhỏ hơn 4', isCorrect: false, misconceptionId: 'sample-vs-model' },
-              { id: 'e14-3', label: 'Tần suất thực nghiệm luôn chính xác hơn mô hình lý thuyết', isCorrect: false, misconceptionId: 'sample-vs-model' }
+              { id: 'e14-2', label: 'Tung đúng 90 lần chắc chắn ra đúng 40 lần nhỏ hơn 4', isCorrect: false, misconceptionId: 'sample-vs-model', why: '40 chỉ là số lần trung bình. Mỗi đợt 90 lần tung ra một số khác nhau quanh đó.' },
+              { id: 'e14-3', label: 'Tần suất thực nghiệm luôn chính xác hơn mô hình lý thuyết', isCorrect: false, misconceptionId: 'sample-vs-model', why: 'Tần suất đổi theo từng mẫu và dao động quanh xác suất của mô hình. Nó là ước lượng, không phải số đúng hơn.' }
             ],
             explanation: 'Xác suất lý thuyết là tính chất của mô hình; tần suất quan sát là kết quả mẫu hữu hạn có dao động ngẫu nhiên.'
           }
@@ -415,7 +415,7 @@ export const CH01_TO_CH04 = {
             options: [
               { id: 'n14-1', label: '6/9 = 2/3 (≈ 66,67%)', isCorrect: true },
               { id: 'n14-2', label: '3/6 = 1/2 (50%)', isCorrect: false, misconceptionId: 'equiprobability-bias' },
-              { id: 'n14-3', label: '2/9 (≈ 22,22%)', isCorrect: false, misconceptionId: 'equiprobability-bias' }
+              { id: 'n14-3', label: '2/9 (≈ 22,22%)', isCorrect: false, why: '2/9 là xác suất của một mặt chẵn. Cần cộng cả ba mặt 2, 4, 6.' }
             ],
             explanation: '(2 + 2 + 2) / 9 = 6/9 = 2/3.'
           }
@@ -483,7 +483,7 @@ export const CH01_TO_CH04 = {
             options: [
               { id: 'e15-1', label: 'A và B không thể xung khắc vì 0,7 + 0,6 = 1,3 > 1; phần giao phải ít nhất 0,30', isCorrect: true },
               { id: 'e15-2', label: 'P(A ∪ B) = 1,30', isCorrect: false, misconceptionId: 'union-double-count' },
-              { id: 'e15-3', label: 'P(A ∩ B) chắc chắn bằng 0,42', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent' }
+              { id: 'e15-3', label: 'P(A ∩ B) chắc chắn bằng 0,42', isCorrect: false, why: '0,7 × 0,6 = 0,42 chỉ đúng khi A và B độc lập. Đề chưa cho điều đó.' }
             ],
             explanation: 'Vì P(A ∪ B) ≤ 1 ⇒ P(A ∩ B) = P(A) + P(B) − P(A ∪ B) ≥ 0,7 + 0,6 − 1 = 0,30.'
           }
@@ -514,8 +514,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Tính P(A∪B) trước rồi lấy 1 trừ đi.'],
             options: [
               { id: 'n15-1', label: '0,35', isCorrect: true },
-              { id: 'n15-2', label: '0,65', isCorrect: false, misconceptionId: 'de-morgan-negation' },
-              { id: 'n15-3', label: '0,20', isCorrect: false, misconceptionId: 'union-double-count' }
+              { id: 'n15-2', label: '0,65', isCorrect: false, why: '0,65 là P(A ∪ B), phần có ít nhất một biến cố. Câu hỏi cần phần còn lại: 1 − 0,65.' },
+              { id: 'n15-3', label: '0,20', isCorrect: false, misconceptionId: 'union-double-count', why: '0,20 = 1 − (0,45 + 0,35): phần giao 0,15 đã bị trừ hai lần. Trả lại một lần: 0,20 + 0,15 = 0,35.' }
             ],
             explanation: 'P(A∪B) = 0,45 + 0,35 − 0,15 = 0,65 ⇒ P(Aᶜ∩Bᶜ) = 1 − 0,65 = 0,35.'
           }
@@ -582,8 +582,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Khi điều kiện B có số phần tử bằng 0 (P(B) = 0), giá trị P(A|B) là gì?',
             options: [
               { id: 'e16-1', label: 'Không xác định vì mẫu số P(B) = 0', isCorrect: true },
-              { id: 'e16-2', label: 'Luôn bằng 0', isCorrect: false, misconceptionId: 'conditional-denominator' },
-              { id: 'e16-3', label: 'Bằng P(A)', isCorrect: false, misconceptionId: 'conditional-denominator' }
+              { id: 'e16-2', label: 'Luôn bằng 0', isCorrect: false, misconceptionId: 'conditional-denominator', why: 'Không có trường hợp nào thuộc B để tính tỷ lệ. 0/0 không xác định, không phải bằng 0.' },
+              { id: 'e16-3', label: 'Bằng P(A)', isCorrect: false, why: 'P(A|B) = P(A) chỉ có nghĩa khi P(B) > 0 và hai biến cố độc lập. Ở đây phép chia cho P(B) không thực hiện được.' }
             ],
             explanation: 'Định nghĩa P(A|B) = P(A∩B)/P(B) bắt buộc yêu cầu P(B) > 0.'
           }
@@ -692,8 +692,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Từ lô 100 linh kiện (80 tốt), lấy 3 chiếc KHÔNG hoàn lại. Xác suất cả 3 đều tốt bằng:',
             options: [
               { id: 'e17-1', label: '(80/100)·(79/99)·(78/98) ≈ 0,5081', isCorrect: true },
-              { id: 'e17-2', label: '0,8³ = 0,5120', isCorrect: false, misconceptionId: 'counting-order' },
-              { id: 'e17-3', label: '3 × 0,8 = 2,4', isCorrect: false, misconceptionId: 'union-double-count' }
+              { id: 'e17-2', label: '0,8³ = 0,5120', isCorrect: false, misconceptionId: 'counting-replacement', why: '0,8³ là trường hợp có hoàn lại. Không hoàn lại thì số chiếc tốt và tổng số đều giảm sau mỗi lần.' },
+              { id: 'e17-3', label: '3 × 0,8 = 2,4', isCorrect: false, why: 'Cần cả ba lần đều tốt nên phải nhân dọc nhánh. Một xác suất bằng 2,4 lớn hơn 1 là dấu hiệu chọn sai phép tính.' }
             ],
             explanation: 'Không hoàn lại làm cả tử số lẫn mẫu số giảm 1 sau mỗi lượt rút: (80/100)(79/99)(78/98) ≈ 0,508101.'
           }
@@ -723,8 +723,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['So sánh P(A∩B) = 0,24 với tích P(A)·P(B) = 0,12.'],
             options: [
               { id: 'n17-1', label: 'A và B phụ thuộc dương vì P(B|A) = 0,8 > 0,4 = P(B)', isCorrect: true },
-              { id: 'n17-2', label: 'A và B độc lập', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent' },
-              { id: 'n17-3', label: 'A và B xung khắc', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent' }
+              { id: 'n17-2', label: 'A và B độc lập', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent', why: 'Độc lập cần P(A∩B) = 0,3 × 0,4 = 0,12. Ở đây phần giao là 0,24.' },
+              { id: 'n17-3', label: 'A và B xung khắc', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent', why: 'Xung khắc cần P(A∩B) = 0. Ở đây phần giao là 0,24.' }
             ],
             explanation: 'P(A∩B) = 0,24 ≠ 0,12 và P(B|A) = 0,24/0,3 = 0,80 gấp đôi P(B).'
           }
@@ -791,8 +791,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Điều kiện bắt buộc để một họ biến cố {B₁, B₂, …, Bₙ} là một phân hoạch (hệ đầy đủ) của Ω là gì?',
             options: [
               { id: 'e18-1', label: 'Đôi một xung khắc (Bᵢ∩Bⱼ = ∅) và hợp lại phủ toàn bộ Ω (ΣP(Bᵢ) = 1)', isCorrect: true },
-              { id: 'e18-2', label: 'Các biến cố phải độc lập và có xác suất bằng nhau', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent' },
-              { id: 'e18-3', label: 'Chỉ cần tổng xác suất nhỏ hơn 1', isCorrect: false, misconceptionId: 'equiprobability-bias' }
+              { id: 'e18-2', label: 'Các biến cố phải độc lập và có xác suất bằng nhau', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent', why: 'Các phần của phân hoạch phải rời nhau, và hai phần rời nhau có xác suất dương thì không độc lập. Chúng cũng không cần bằng nhau.' },
+              { id: 'e18-3', label: 'Chỉ cần tổng xác suất nhỏ hơn 1', isCorrect: false, why: 'Phân hoạch phải phủ hết Ω nên tổng đúng bằng 1. Nhỏ hơn 1 là còn sót trường hợp.' }
             ],
             explanation: 'Phân hoạch chia Ω thành các mảnh không chồng lấn và không bỏ sót mảnh nào.'
           }
@@ -822,8 +822,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Tính 0,70 × 0,01 + 0,30 × 0,04.'],
             options: [
               { id: 'n18-1', label: '0,019 (1,9%)', isCorrect: true },
-              { id: 'n18-2', label: '0,025 (2,5%)', isCorrect: false, misconceptionId: 'equiprobability-bias' },
-              { id: 'n18-3', label: '0,050 (5,0%)', isCorrect: false, misconceptionId: 'union-double-count' }
+              { id: 'n18-2', label: '0,025 (2,5%)', isCorrect: false, why: '0,025 là trung bình cộng của 1% và 4%, như thể hai dây làm số lượng bằng nhau. Phải cân theo 70% và 30%.' },
+              { id: 'n18-3', label: '0,050 (5,0%)', isCorrect: false, why: '0,05 là cộng thẳng hai tỷ lệ lỗi. Mỗi tỷ lệ phải nhân với tỷ trọng của dây trước khi cộng.' }
             ],
             explanation: 'P(lỗi) = 0,70×0,01 + 0,30×0,04 = 0,007 + 0,012 = 0,019 (1,9%).'
           }
@@ -900,7 +900,7 @@ export const CH01_TO_CH04 = {
         {
           id: 'cp1-q4', variantId: 'v1', objectiveId: 'ch1.total-prob', isTransfer: true, kind: 'numeric',
           prompt: 'Tự tính số (không cho sẵn công thức): Hai máy A (60% sản phẩm, 2% lỗi) và B (40% sản phẩm, 5% lỗi) cùng sản xuất. Chọn ngẫu nhiên 1 sản phẩm, tính xác suất nó bị lỗi:',
-          answer: 0.032, tolerance: 0.002, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'equiprobability-bias',
+          answer: 0.032, tolerance: 0.002, placeholder: 'Nhập số thập phân, phân số hoặc %',
           explanation: 'Công thức xác suất đầy đủ: 0,60×0,02 + 0,40×0,05 = 0,012 + 0,020 = 0,032 (3,2%).'
         },
         {
@@ -982,8 +982,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Khi giảm tỷ lệ spam π từ 10% xuống 1% (giữ TPR = 90%, FPR = 5%), Precision P(spam | cảnh báo) đổi thành:',
             options: [
               { id: 'e21-1', label: '15,38% (= 9 / 58,5)', isCorrect: true },
-              { id: 'e21-2', label: '66,67% (không đổi)', isCorrect: false, misconceptionId: 'bayes-inversion' },
-              { id: 'e21-3', label: '90,00%', isCorrect: false, misconceptionId: 'bayes-inversion' }
+              { id: 'e21-2', label: '66,67% (không đổi)', isCorrect: false, misconceptionId: 'bayes-inversion', why: '66,67% là kết quả khi π = 10%. Spam hiếm đi thì báo nhầm từ thư thường chiếm phần lớn hơn trong các cảnh báo.' },
+              { id: 'e21-3', label: '90,00%', isCorrect: false, misconceptionId: 'bayes-inversion', why: '90% là TPR, tức phần spam bị bắt. Câu hỏi ngược lại: trong các cảnh báo, bao nhiêu là spam thật?' }
             ],
             explanation: 'TP = 9, FP = 49,5 ⇒ 9 / (9 + 49,5) ≈ 15,38% (số kỳ vọng trên 1.000 email).'
           }
@@ -1038,8 +1038,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Kiểm tra mẫu số P(cảnh báo).'],
             options: [
               { id: 'n21-1', label: 'Không xác định vì mẫu số P(cảnh báo) = 0', isCorrect: true },
-              { id: 'n21-2', label: '0%', isCorrect: false, misconceptionId: 'conditional-denominator' },
-              { id: 'n21-3', label: '100%', isCorrect: false, misconceptionId: 'bayes-inversion' }
+              { id: 'n21-2', label: '0%', isCorrect: false, misconceptionId: 'conditional-denominator', why: 'Không có cảnh báo nào nên mẫu số bằng 0. 0/0 không xác định, không phải bằng 0.' },
+              { id: 'n21-3', label: '100%', isCorrect: false, why: 'TP cũng bằng 0 nên không có cảnh báo nào để nói là đúng hết.' }
             ],
             explanation: 'Không có email nào bị cảnh báo nên P(flag) = 0, biểu thức Bayes không xác định.'
           }
@@ -1102,8 +1102,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Với PMF (0,25; 0,50; 0,25) tại X = {0, 1, 2}, giá trị F(1) = P(X ≤ 1) và P(X < 1) lần lượt bằng:',
             options: [
               { id: 'e22-1', label: '0,75 và 0,25 (khác nhau vì biến rời rạc có khối lượng tại X = 1)', isCorrect: true },
-              { id: 'e22-2', label: 'Đều bằng 0,75', isCorrect: false, misconceptionId: 'pmf-vs-pdf' },
-              { id: 'e22-3', label: '0,50 và 0,25', isCorrect: false, misconceptionId: 'pmf-vs-pdf' }
+              { id: 'e22-2', label: 'Đều bằng 0,75', isCorrect: false, why: 'P(X < 1) không lấy cột x = 1, nên nhỏ hơn F(1) đúng P(X = 1) = 0,5.' },
+              { id: 'e22-3', label: '0,50 và 0,25', isCorrect: false, why: '0,50 là P(X = 1), chỉ một cột. F(1) cộng mọi cột từ trái tới 1.' }
             ],
             explanation: 'P(X ≤ 1) = P(0) + P(1) = 0,75; còn P(X < 1) = P(0) = 0,25.'
           }
@@ -1134,8 +1134,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Cộng tất cả các giá trị xᵢ ≤ 2,5.'],
             options: [
               { id: 'n22-1', label: '0,70 (= P(1) + P(2))', isCorrect: true },
-              { id: 'n22-2', label: '0 vì X không nhận giá trị 2,5', isCorrect: false, misconceptionId: 'pmf-vs-pdf' },
-              { id: 'n22-3', label: '0,50', isCorrect: false, misconceptionId: 'pmf-vs-pdf' }
+              { id: 'n22-2', label: '0 vì X không nhận giá trị 2,5', isCorrect: false, why: 'F(2,5) không phải P(X = 2,5). Nó cộng mọi giá trị không vượt 2,5, nên vẫn có p(1) và p(2).' },
+              { id: 'n22-3', label: '0,50', isCorrect: false, why: '0,50 là P(X = 2), chỉ một cột. F(2,5) còn gồm cả p(1) = 0,2.' }
             ],
             explanation: 'F(2,5) = P(X ≤ 2,5) = P(X=1) + P(X=2) = 0,2 + 0,5 = 0,70.'
           }
@@ -1202,8 +1202,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Với f(x) = 2x trên [0, 1] (F(x) = x²), xác suất P(0,25 < X ≤ 0,75) bằng:',
             options: [
               { id: 'e23-1', label: '0,75² − 0,25² = 0,5625 − 0,0625 = 0,50', isCorrect: true },
-              { id: 'e23-2', label: '2 × (0,75 − 0,25) = 1,00', isCorrect: false, misconceptionId: 'pmf-vs-pdf' },
-              { id: 'e23-3', label: 'f(0,75) = 1,50', isCorrect: false, misconceptionId: 'pmf-vs-pdf' }
+              { id: 'e23-2', label: '2 × (0,75 − 0,25) = 1,00', isCorrect: false, misconceptionId: 'pmf-vs-pdf', why: 'Chiều cao f(x) = 2x đổi theo x nên không thể lấy một chiều cao 2 cho cả khoảng. Dùng F(0,75) − F(0,25).' },
+              { id: 'e23-3', label: 'f(0,75) = 1,50', isCorrect: false, misconceptionId: 'pmf-vs-pdf', why: '1,5 là chiều cao của mật độ tại 0,75. Xác suất là diện tích trên khoảng, không thể vượt 1.' }
             ],
             explanation: '∫₀.₂₅⁰.⁷⁵ 2x dx = [x²]₀.₂₅⁰.⁷⁵ = 0,5625 − 0,0625 = 0,50.'
           }
@@ -1224,7 +1224,7 @@ export const CH01_TO_CH04 = {
             steps: [
               'Trên [0, 2], mật độ đều f(x) = 1/(2−0) = 0,5.',
               'P(0,5 < X < 1,5) = 0,5 × (1,5 − 0,5) = 0,50.',
-              'Kiểm tra hợp lý: khoảng [0,5; 1,5] dài 1 bằng đúng một nửa đoạn [0, 2].'
+              'Kiểm tra hợp lý: khoảng [0,5; 1,5] dài 1 bằng đúng một nửa đoạn [0, 2]; hai phần còn lại cũng cộng ra 0,25 + 0,25 = 0,50.'
             ]
           },
           guidedCheck: {
@@ -1233,8 +1233,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Giải phương trình ∫₀¹ c·x² dx = c · (1/3) = 1.'],
             options: [
               { id: 'n23-1', label: 'c = 3', isCorrect: true },
-              { id: 'n23-2', label: 'c = 1/3', isCorrect: false, misconceptionId: 'pmf-vs-pdf' },
-              { id: 'n23-3', label: 'c = 2', isCorrect: false, misconceptionId: 'pmf-vs-pdf' }
+              { id: 'n23-2', label: 'c = 1/3', isCorrect: false, why: '1/3 là diện tích dưới đường x². Muốn tổng bằng 1 thì c phải là nghịch đảo của số đó.' },
+              { id: 'n23-3', label: 'c = 2', isCorrect: false, why: 'c = 2 cho diện tích 2 × 1/3 = 2/3, chưa bằng 1.' }
             ],
             explanation: '∫₀¹ cx² dx = c/3 = 1 ⇒ c = 3.'
           }
@@ -1301,8 +1301,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Từ bảng đồng thời trên, xác suất P(X + Y ≥ 1) bằng bao nhiêu?',
             options: [
               { id: 'e24-1', label: '0,1 + 0,2 + 0,3 = 0,60 (= 1 − p₀₀)', isCorrect: true },
-              { id: 'e24-2', label: '0,30', isCorrect: false, misconceptionId: 'union-double-count' },
-              { id: 'e24-3', label: '0,90', isCorrect: false, misconceptionId: 'union-double-count' }
+              { id: 'e24-2', label: '0,30', isCorrect: false, why: '0,30 chỉ là ô (1,1). Biến cố X + Y ≥ 1 gồm ba ô.' },
+              { id: 'e24-3', label: '0,90', isCorrect: false, misconceptionId: 'union-double-count', why: '0,90 = 0,5 + 0,4 là cộng hai biên, nên ô (1,1) bị đếm hai lần.' }
             ],
             explanation: 'X + Y ≥ 1 gồm 3 ô (0,1), (1,0), (1,1) có tổng 0,60.'
           }
@@ -1332,8 +1332,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Tích phân theo y từ 0 đến x.'],
             options: [
               { id: 'n24-1', label: 'f_X(x) = 4x³', isCorrect: true },
-              { id: 'n24-2', label: 'f_X(x) = 8x', isCorrect: false, misconceptionId: 'pmf-vs-pdf' },
-              { id: 'n24-3', label: 'f_X(x) = 4x(1 − x²)', isCorrect: false, misconceptionId: 'pmf-vs-pdf' }
+              { id: 'n24-2', label: 'f_X(x) = 8x', isCorrect: false, why: 'Biên lấy tích phân theo y trên 0 < y < x, không phải bỏ chữ y khỏi công thức.' },
+              { id: 'n24-3', label: 'f_X(x) = 4x(1 − x²)', isCorrect: false, why: 'Bạn cho biến kia chạy từ x tới 1. Khi giữ x, y chỉ chạy từ 0 đến x.' }
             ],
             explanation: '∫₀ˣ 8xy dy = 8x·x²/2 = 4x³.'
           }
@@ -1400,8 +1400,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Với cùng hai biên P(X=1) = 0,5 và P(Y=1) = 0,4, giá trị ô p₁₁ phải bằng bao nhiêu để X và Y độc lập?',
             options: [
               { id: 'e25-1', label: '0,5 × 0,4 = 0,20 (và mọi ô khác đều bằng tích biên)', isCorrect: true },
-              { id: 'e25-2', label: '0,30', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent' },
-              { id: 'e25-3', label: '0,00', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent' }
+              { id: 'e25-2', label: '0,30', isCorrect: false, why: '0,30 là ô đang có trong bảng, lớn hơn tích hai biên 0,20, nên hai biến phụ thuộc.' },
+              { id: 'e25-3', label: '0,00', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent', why: 'Ô bằng 0 nghĩa là X = 1 và Y = 1 không cùng xảy ra: xung khắc, không phải độc lập.' }
             ],
             explanation: 'Độc lập đòi hỏi p_{XY}(x,y) = p_X(x)·p_Y(y) với MỌI cặp (x,y), tức bảng (0,3; 0,2; 0,3; 0,2).'
           }
@@ -1431,8 +1431,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Tính biên p_X(0)=0,5; p_Y(0)=0,5 rồi so tích 0,25 với ô p₀₀=0,2.'],
             options: [
               { id: 'n25-1', label: 'Không độc lập vì p₀₀ = 0,2 ≠ 0,5 × 0,5 = 0,25', isCorrect: true },
-              { id: 'n25-2', label: 'Độc lập vì bảng đối xứng', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent' },
-              { id: 'n25-3', label: 'Độc lập vì tổng bảng bằng 1', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent' }
+              { id: 'n25-2', label: 'Độc lập vì bảng đối xứng', isCorrect: false, why: 'Bảng đối xứng chỉ cho biết hai biên giống nhau. Độc lập cần từng ô bằng tích hai biên: 0,5 × 0,5 = 0,25, khác 0,2.' },
+              { id: 'n25-3', label: 'Độc lập vì tổng bảng bằng 1', isCorrect: false, why: 'Bảng xác suất nào cũng có tổng 1, kể cả khi hai biến phụ thuộc.' }
             ],
             explanation: 'p_X(0)·p_Y(0) = 0,25 ≠ 0,20 ⇒ không độc lập.'
           }
@@ -1499,7 +1499,7 @@ export const CH01_TO_CH04 = {
         {
           id: 'cp2-q3', variantId: 'v1', objectiveId: 'ch2.joint-marginal', isTransfer: true, kind: 'numeric',
           prompt: 'Tự tính số: Bảng đồng thời (X,Y) ∈ {0,1}² có p₀₀=0,25; p₀₁=0,15; p₁₀=0,35; p₁₁=k. Tính P(Y = 1):',
-          answer: 0.4, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'conditional-denominator',
+          answer: 0.4, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %',
           explanation: 'k = 1 − (0,25+0,15+0,35) = 0,25 ⇒ P(Y=1) = p₀₁ + p₁₁ = 0,15 + 0,25 = 0,40.'
         },
         {
@@ -1515,7 +1515,7 @@ export const CH01_TO_CH04 = {
         {
           id: 'cp2-q5', variantId: 'v1', objectiveId: 'ch2.discrete-pmf', isTransfer: true, kind: 'numeric',
           prompt: 'Tự tính số: Biến rời rạc X có PMF p(0)=0,2; p(1)=0,5; p(2)=0,3. Tính giá trị hàm phân phối tích lũy F(1) = P(X ≤ 1):',
-          answer: 0.7, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'pmf-vs-pdf',
+          answer: 0.7, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %',
           explanation: 'F(1) = P(X ≤ 1) = p(0) + p(1) = 0,2 + 0,5 = 0,7.'
         },
         {
@@ -1590,8 +1590,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Nếu đổi xác suất của X thành P(X=2) = 0,8 và P(X=8) = 0,2 thì E(X) dịch chuyển về:',
             options: [
               { id: 'e31-1', label: '2×0,8 + 8×0,2 = 3,2 giây', isCorrect: true },
-              { id: 'e31-2', label: '(2 + 8)/2 = 5,0 giây', isCorrect: false, misconceptionId: 'equiprobability-bias' },
-              { id: 'e31-3', label: '6,8 giây', isCorrect: false, misconceptionId: 'equiprobability-bias' }
+              { id: 'e31-2', label: '(2 + 8)/2 = 5,0 giây', isCorrect: false, misconceptionId: 'equiprobability-bias', why: 'Trung bình cộng (2 + 8)/2 chỉ đúng khi hai giá trị cùng xác suất 0,5; ở đây 2 giây chiếm tới 80%.' },
+              { id: 'e31-3', label: '6,8 giây', isCorrect: false, misconceptionId: 'equiprobability-bias', why: '6,8 = 2×0,2 + 8×0,8 là kết quả khi đổi ngược hai trọng số 0,8 và 0,2 cho nhau.' }
             ],
             explanation: 'Kỳ vọng là trung bình CÓ TRỌNG SỐ theo xác suất, không phải trung bình cộng giản đơn.'
           }
@@ -1620,8 +1620,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Tính 0×0,5 + 1×0,25 + 4×0,25.'],
             options: [
               { id: 'n31-1', label: '1,25', isCorrect: true },
-              { id: 'n31-2', label: '5/3 ≈ 1,67', isCorrect: false, misconceptionId: 'equiprobability-bias' },
-              { id: 'n31-3', label: '1,00', isCorrect: false, misconceptionId: 'equiprobability-bias' }
+              { id: 'n31-2', label: '5/3 ≈ 1,67', isCorrect: false, misconceptionId: 'equiprobability-bias', why: '5/3 = (0 + 1 + 4)/3 là trung bình cộng không nhân xác suất tương ứng của từng giá trị.' },
+              { id: 'n31-3', label: '1,00', isCorrect: false, misconceptionId: 'equiprobability-bias', why: '1,00 mới tính riêng phần đóng góp của giá trị 4 (4×0,25 = 1), bỏ sót đóng góp 1×0,25 = 0,25.' }
             ],
             explanation: '0 + 0,25 + 1,00 = 1,25.'
           }
@@ -1688,8 +1688,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Với X ~ Uniform(0, 2) có E(X) = 1 và E(X²) = ∫₀² x²·(0,5)dx = 4/3, giá trị Var(X) bằng:',
             options: [
               { id: 'e32-1', label: '4/3 − 1² = 1/3 (≈ 0,3333)', isCorrect: true },
-              { id: 'e32-2', label: '4/3 (≈ 1,3333)', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'e32-3', label: '1/12', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'e32-2', label: '4/3 (≈ 1,3333)', isCorrect: false, misconceptionId: 'wrong-df-n', why: '4/3 là E(X²) của Uniform(0,2); muốn ra Var(X) phải trừ thêm [E(X)]² = 1².' },
+              { id: 'e32-3', label: '1/12', isCorrect: false, misconceptionId: 'wrong-df-n', why: '1/12 là phương sai của Uniform(0,1) có độ rộng 1; trên [0,2] độ rộng là 2 nên Var = 2²/12 = 1/3.' }
             ],
             explanation: 'Var(X) = E(X²) − [E(X)]² = 4/3 − 1 = 1/3 (khớp công thức (b−a)²/12 = 4/12 = 1/3).'
           }
@@ -1718,8 +1718,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Tính E(X²) = 0×0,25 + 1×0,50 + 4×0,25 = 1,5 rồi trừ 1².'],
             options: [
               { id: 'n32-1', label: '0,50', isCorrect: true },
-              { id: 'n32-2', label: '1,50', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'n32-3', label: '1,00', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'n32-2', label: '1,50', isCorrect: false, misconceptionId: 'wrong-df-n', why: '1,50 = E(X²) chưa trừ [E(X)]² = 1²; quên trừ bình phương kỳ vọng làm phương sai bị thổi phồng.' },
+              { id: 'n32-3', label: '1,00', isCorrect: false, misconceptionId: 'wrong-df-n', why: '1,00 là E(X), chưa phải phương sai; hai giá trị 0 và 2 mỗi cái cách tâm 1 đơn vị với xác suất 0,25 nên Var = 0,50.' }
             ],
             explanation: 'E(X²) = 1,5 ⇒ Var(X) = 1,5 − 1² = 0,50.'
           }
@@ -1786,8 +1786,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Nếu X và Y là hai BNN ĐỘC LẬP với σ_X = 3 và σ_Y = 4, độ lệch chuẩn của hiệu (X − Y) bằng:',
             options: [
               { id: 'e33-1', label: '√(3² + 4²) = 5 (phương sai của hiệu VẪN cộng lại!)', isCorrect: true },
-              { id: 'e33-2', label: '|3 − 4| = 1', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'e33-3', label: '3 + 4 = 7', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'e33-2', label: '|3 − 4| = 1', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Hiệu hai biến độc lập không làm triệt tiêu bất định: Var(X − Y) = Var(X) + Var(Y), không trừ phương sai.' },
+              { id: 'e33-3', label: '3 + 4 = 7', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Không cộng thẳng độ lệch chuẩn; phải cộng phương sai 3² + 4² = 25 rồi mới lấy căn ra 5.' }
             ],
             explanation: 'Var(X − Y) = Var(X) + (−1)²Var(Y) = 9 + 16 = 25 ⇒ SD = 5 (không bao giờ trừ phương sai hay cộng thẳng SD!).'
           }
@@ -1817,8 +1817,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['(−3)² bằng bao nhiêu? Hằng số +10 có ảnh hưởng không?'],
             options: [
               { id: 'n33-1', label: '36 (= (−3)² × 4)', isCorrect: true },
-              { id: 'n33-2', label: '−12', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'n33-3', label: '46', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'n33-2', label: '−12', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Phương sai không bao giờ âm: hệ số −3 phải bình phương thành (−3)² = 9 rồi nhân với 4.' },
+              { id: 'n33-3', label: '46', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Hằng số +10 chỉ dịch tâm chứ không làm thay đổi độ phân tán, nên không cộng thêm 10 vào phương sai.' }
             ],
             explanation: 'Var(−3X + 10) = 9 × 4 = 36.'
           }
@@ -1885,8 +1885,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Nếu đổi đơn vị X từ mét sang centimet (nhân 100), hệ số tương quan ρ(X,Y) thay đổi thế nào?',
             options: [
               { id: 'e34-1', label: 'Giữ nguyên không đổi vì ρ đã chuẩn hóa theo σ_X·σ_Y', isCorrect: true },
-              { id: 'e34-2', label: 'Tăng gấp 100 lần', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'e34-3', label: 'Tăng gấp 10.000 lần', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'e34-2', label: 'Tăng gấp 100 lần', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Hiệp phương sai tăng gấp 100×100 = 10.000 lần, còn hệ số tương quan r đã chia cho tích hai độ lệch chuẩn nên không đổi.' },
+              { id: 'e34-3', label: 'Tăng gấp 10.000 lần', isCorrect: false, misconceptionId: 'wrong-df-n', why: '10.000 là hệ số nhân của Cov(100X, 100Y), nhưng ở mẫu số của r thì σ_X·σ_Y cũng nhân 10.000 nên triệt tiêu hoàn toàn.' }
             ],
             explanation: 'Cov(100X, Y) = 100·Cov(X,Y) và σ_{100X} = 100·σ_X ⇒ tỷ số ρ triệt tiêu hệ số 100.'
           }
@@ -1915,8 +1915,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Lấy căn bậc hai của 9 và 16 trước khi chia!'],
             options: [
               { id: 'n34-1', label: '−6 / (3 × 4) = −0,50', isCorrect: true },
-              { id: 'n34-2', label: '−6 / (9 × 16) = −0,0417', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'n34-3', label: '+0,50', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'n34-2', label: '−6 / (9 × 16) = −0,0417', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Mẫu số của ρ là tích hai độ lệch chuẩn σ_X·σ_Y = √9 × √16 = 3 × 4 = 12, không phải tích hai phương sai.' },
+              { id: 'n34-3', label: '+0,50', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Vì Cov(X,Y) = −6 âm nên hệ số tương quan ρ phải mang dấu âm (−0,50), không đổi sang dấu dương.' }
             ],
             explanation: 'σ_X = 3, σ_Y = 4 ⇒ ρ = −6 / 12 = −0,50.'
           }
@@ -2170,8 +2170,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Với N = 12, K = 3, n = 4, giá trị lớn nhất mà X (số gói rách rút được) có thể nhận là:',
             options: [
               { id: 'e42-1', label: 'min(n, K) = 3 (không thể rút được 4 gói rách khi thùng chỉ có 3 gói rách)', isCorrect: true },
-              { id: 'e42-2', label: '4 (bằng cỡ mẫu n)', isCorrect: false, misconceptionId: 'counting-order' },
-              { id: 'e42-3', label: '12', isCorrect: false, misconceptionId: 'counting-order' }
+              { id: 'e42-2', label: '4 (bằng cỡ mẫu n)', isCorrect: false, misconceptionId: 'counting-order', why: 'Trong cả lô chỉ có K = 3 gói rách nên dù rút 4 gói cũng không thể lấy ra quá 3 gói rách.' },
+              { id: 'e42-3', label: '12', isCorrect: false, misconceptionId: 'counting-order', why: '12 là tổng cỡ lô N; số gói rách trong mẫu không thể vượt quá min(n, K) = min(4, 3) = 3.' }
             ],
             explanation: 'Miền giá trị support của Siêu bội là max(0, n − (N−K)) ≤ k ≤ min(n, K).'
           }
@@ -2200,8 +2200,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Dùng E(X) = n · (K/N).'],
             options: [
               { id: 'n42-1', label: '3 × (4/10) = 1,2 linh kiện lỗi', isCorrect: true },
-              { id: 'n42-2', label: '4 / 3 ≈ 1,33', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'n42-3', label: '0,4', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'n42-2', label: '4 / 3 ≈ 1,33', isCorrect: false, misconceptionId: 'wrong-df-n', why: '4/3 chia K cho n; kỳ vọng của siêu bội là n·(K/N) = 3 × (4/10) = 1,2.' },
+              { id: 'n42-3', label: '0,4', isCorrect: false, misconceptionId: 'wrong-df-n', why: '0,4 = K/N là tỷ lệ lỗi trong lô (cho 1 lần rút), cần nhân thêm cỡ mẫu n = 3 để được kỳ vọng 1,2.' }
             ],
             explanation: 'E(X) = 3 × 0,4 = 1,2.'
           }
@@ -2269,8 +2269,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Khi kéo σ từ 2,2 g lên 4,0 g (giữ μ = 250 g), điều nào xảy ra với khoảng động μ ± σ?',
             options: [
               { id: 'e43-1', label: 'Diện tích P(μ − σ ≤ X ≤ μ + σ) luôn giữ nguyên 68,27%, còn vùng cố định [245; 255] giảm xuống 78,87%', isCorrect: true },
-              { id: 'e43-2', label: 'Cả hai xác suất đều giảm', isCorrect: false, misconceptionId: 'sample-vs-model' },
-              { id: 'e43-3', label: 'Cả hai xác suất đều giữ nguyên 97,70%', isCorrect: false, misconceptionId: 'sample-vs-model' }
+              { id: 'e43-2', label: 'Cả hai xác suất đều giảm', isCorrect: false, misconceptionId: 'sample-vs-model', why: 'Chỉ xác suất nằm trong dải cố định [245; 255] giảm khi σ lớn hơn; xác suất trong μ ± 1σ luôn cố định bằng Φ(1)−Φ(−1) ≈ 68,27%.' },
+              { id: 'e43-3', label: 'Cả hai xác suất đều giữ nguyên 97,70%', isCorrect: false, misconceptionId: 'sample-vs-model', why: 'Khi σ tăng lên 4 g, khoảng [245; 255] chỉ còn rộng ±1,25σ thay vì ±2,27σ nên xác suất trong [245; 255] giảm xuống 78,87%.' }
             ],
             explanation: 'Khoảng μ ± σ tự giãn theo σ nên luôn 68,27%, còn ngưỡng kỹ thuật cố định [245; 255] bị thu hẹp tương đối theo đơn vị σ.'
           }
@@ -2299,8 +2299,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Lấy (255 − 250) chia cho σ = 4 (không chia cho 16!).'],
             options: [
               { id: 'n43-1', label: '+1,25', isCorrect: true },
-              { id: 'n43-2', label: '+0,3125 (chia cho 16)', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'n43-3', label: '−1,25', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'n43-2', label: '+0,3125 (chia cho 16)', isCorrect: false, misconceptionId: 'wrong-df-n', why: '16 là phương sai σ²; công thức chuẩn hóa Z = (x − μ)/σ phải chia cho độ lệch chuẩn σ = √16 = 4.' },
+              { id: 'n43-3', label: '−1,25', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Vì x = 255 lớn hơn μ = 250 nên độ lệch (255 − 250) mang dấu dương (+1,25), không phải âm.' }
             ],
             explanation: 'z = (255 − 250)/4 = +1,25.'
           }
@@ -2368,8 +2368,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Nếu đề chỉ nói “đo thời gian phản hồi của 10 truy vấn” mà không nói hình dạng phân phối, ta có được tự khẳng định X ~ Chuẩn không?',
             options: [
               { id: 'e44-1', label: 'Không: cần kiểm tra dữ liệu/giả định (thời gian phản hồi thường lệch phải mạnh)', isCorrect: true },
-              { id: 'e44-2', label: 'Có: mọi biến liên tục đều là phân phối chuẩn', isCorrect: false, misconceptionId: 'sample-vs-model' },
-              { id: 'e44-3', label: 'Có: miễn n ≥ 5', isCorrect: false, misconceptionId: 'sample-vs-model' }
+              { id: 'e44-2', label: 'Có: mọi biến liên tục đều là phân phối chuẩn', isCorrect: false, misconceptionId: 'sample-vs-model', why: 'Biến liên tục có thể là Đều, Mũ hoặc lệch phải mạnh (như thời gian phản hồi); không bao giờ mặc định là Chuẩn.' },
+              { id: 'e44-3', label: 'Có: miễn n ≥ 5', isCorrect: false, misconceptionId: 'sample-vs-model', why: 'Cỡ mẫu n ≥ 5 không biến phân phối của từng quan sát X thành phân phối Chuẩn.' }
             ],
             explanation: 'Không bao giờ mặc định mọi đại lượng liên tục đều tuân theo phân phối chuẩn.'
           }

@@ -30,6 +30,8 @@ export default {
       const se = (m) => Math.sqrt(p * (1 - p) / m);
       return { fig: B([['SE với n đang chọn', se(n), true], ['SE với n = 1000', se(1000), true]]), out: [['p̂ quan sát', 0.8], ['SE của p̂', se(n)], ['SE khi n = 1000', se(1000)]] };
     },
+    nfig: B([['p̂ quan sát', 0.8], ['SE với n = 100', 0.04, true], ['SE với n = 1000', Math.sqrt(0.16 / 1000), true]]),
+    nsteps: [['Ước lượng điểm p̂ = số đúng / n = 0,8 ở cả hai bộ.', '0'], ['Var(p̂) = p(1 − p)/n = 0,16/n.', ''], ['n = 100: SE = 0,04.', '1'], ['n = 1000: SE ≈ 0,0126. Mẫu lệch thì tăng n không sửa được. Không chệch nghĩa là trung bình của p̂ qua nhiều mẫu bằng p, không phải mọi mẫu đều đúng.', '2']],
     steps: [['Ước lượng điểm p̂ = số đúng / n = 0,8 ở cả hai bộ.', ''], ['Var(p̂) = p(1 − p)/n = 0,16/n.', ''], ['n = 100: SE = 0,04.', '0'], ['n = 1000: SE ≈ 0,0126. Mẫu lệch thì tăng n không sửa được. Không chệch nghĩa là trung bình của p̂ qua nhiều mẫu bằng p, không phải mọi mẫu đều đúng.', '1']],
     guide: ['Hai thanh sai số chuẩn', 'Cùng ước lượng điểm, độ bất định khác nhau', 'Báo p̂ kèm n và SE'],
     k: [1, 2],
@@ -47,7 +49,7 @@ export default {
       const se = s / Math.sqrt(n); const t = tQ(0.975, n - 1); const [lo, hi] = [250.5 - t * se, 250.5 + t * se];
       return { fig: I([[lo, hi, 'KTC 95% cho μ', 250.5]], [[250, 'mốc 250 g']], 'Khối lượng (g)'), out: [['SE (g)', se], ['t* (df = n − 1)', t], ['Cận dưới (g)', lo], ['Cận trên (g)', hi]] };
     },
-    steps: [['σ chưa biết nên dùng pivot t với df = 15.', ''], ['SE = s/√n = 4/4 = 1 g.', ''], ['t* = 2,1314 cho 95% hai phía.', ''], ['Khoảng 250,5 ± 2,1314 = [248,37; 252,63] g: đây là khoảng cho μ, không phải cho từng gói. 95% nói về quy trình: lặp lại nhiều lần thì khoảng 95% số khoảng chứa μ.', '0']],
+    steps: [['σ chưa biết nên dùng pivot t với df = 15.', 'm0'], ['SE = s/√n = 4/4 = 1 g.', 'v0'], ['t* = 2,1314 cho 95% hai phía.', 'e0'], ['Khoảng 250,5 ± 2,1314 = [248,37; 252,63] g: đây là khoảng cho μ, không phải cho từng gói. 95% nói về quy trình: lặp lại nhiều lần thì khoảng 95% số khoảng chứa μ.', '0 v0']],
     guide: ['Hai đầu khoảng và tâm', '95% là độ tin cậy của phương pháp khi lặp lại', 'Báo trung bình kèm khoảng'],
     k: [2, 3],
     c: ['“95% tin cậy” nghĩa là gì?', 'Lặp quy trình nhiều lần, khoảng 95% khoảng chứa μ', 'μ có 95% xác suất nằm trong khoảng vừa tính', '95% gói nằm trong khoảng'],
@@ -64,7 +66,7 @@ export default {
       const x = Math.round(n * p / 100); const ph = x / n; const [lo, hi] = wilson(x, n); const h = Z * Math.sqrt(ph * (1 - ph) / n);
       return { fig: I([[lo, hi, 'Wilson 95%', ph], [ph - h, ph + h, 'Wald 95%', ph]], [[1, 'p = 1']], 'Tỷ lệ'), out: [['p̂', ph], ['Wilson dưới', lo], ['Wilson trên', hi], ['Wald trên', ph + h]] };
     },
-    steps: [['p̂ = 8/10 = 0,8.', ''], ['Wald lấy p̂ ± 1,96·SE: cận trên 1,048 vượt 1.', '1'], ['Wilson giải bất phương trình score theo p.', '0'], ['Wilson ≈ [0,490; 0,943]; cắt Wald về 1 không sửa được phương pháp.', '0']],
+    steps: [['p̂ = 8/10 = 0,8.', ''], ['Wald lấy p̂ ± 1,96·SE: cận trên 1,048 vượt 1.', '1'], ['Wilson giải bất phương trình score theo p.', '0'], ['Wilson ≈ [0,490; 0,943]; cắt Wald về 1 không sửa được phương pháp.', '0 1 v0']],
     guide: ['Hai khoảng trên cùng trục', 'Mẫu nhỏ làm khoảng rất rộng', 'Thu thêm mẫu trước khi tuyên bố mô hình tốt'],
     k: [1, 2],
     c: ['Vì sao Wald vượt quá 1?', 'Xấp xỉ chuẩn đối xứng kém khi n nhỏ và p gần biên', 'Vì tính sai p̂', 'Vì độ tin cậy 95%'],
@@ -81,7 +83,7 @@ export default {
       const d = 3 - m; const se = s * Math.sqrt(2 / n); const t = tQ(0.975, 2 * n - 2); const [lo, hi] = [d - t * se, d + t * se];
       return { fig: I([[lo, hi, 'KTC 95% của (cũ − mới)', d]], [[0, 'không đổi']], 'Chênh (s)'), out: [['Hiệu cũ − mới (s)', d], ['SE (s)', se], ['Cận dưới (s)', lo], ['Cận trên (s)', hi]] };
     },
-    steps: [['Hai nhóm request khác nhau nên là hai mẫu độc lập.', ''], ['Hiệu = 3,0 − 2,6 = 0,4 s; SE = √(0,25/25 + 0,25/25) ≈ 0,1414.', ''], ['Welch df = 48, t* ≈ 2,0106.', ''], ['Khoảng [0,116; 0,684] s không chứa 0; so với ngưỡng cải thiện có ý nghĩa thực tế. Nếu khoảng chứa 0 thì chỉ là chưa đủ bằng chứng khác nhau, không chứng minh bằng nhau.', '0']],
+    steps: [['Hai nhóm request khác nhau nên là hai mẫu độc lập.', 'v0'], ['Hiệu = 3,0 − 2,6 = 0,4 s; SE = √(0,25/25 + 0,25/25) ≈ 0,1414.', 'm0'], ['Welch df = 48, t* ≈ 2,0106.', 'e0'], ['Khoảng [0,116; 0,684] s không chứa 0; so với ngưỡng cải thiện có ý nghĩa thực tế. Nếu khoảng chứa 0 thì chỉ là chưa đủ bằng chứng khác nhau, không chứng minh bằng nhau.', '0 v0']],
     guide: ['Vị trí khoảng so với 0', 'Dấu của hiệu phụ thuộc thứ tự trừ', 'So với ngưỡng đã định trước, không chỉ so với 0'],
     k: [2, 3],
     c: ['Khoảng chứa 0 có chứng minh hai phiên bản bằng nhau không?', 'Không, chỉ chưa đủ bằng chứng khác nhau', 'Có', 'Có khi n lớn hơn 25'],
@@ -98,6 +100,8 @@ export default {
       const raw = 1.96 ** 2 * p * (1 - p) / (e / 100) ** 2; const n = Math.ceil(raw - 1e-9);
       return { fig: B([['n cần cho E đang chọn', n, true], ['n nếu E giảm một nửa', Math.ceil(raw * 4 - 1e-9), true]]), out: [['Giá trị trước làm tròn', raw], ['n tối thiểu', n]] };
     },
+    nfig: B([['Sai số mục tiêu E (%)', 3], ['n cần cho E đang chọn', 1068, true], ['n nếu E giảm một nửa', 4269, true]]),
+    nsteps: [['Đặt E = 0,03 và z = 1,96.', '0'], ['Chưa biết p thì chọn p = 0,5 vì p(1 − p) lớn nhất.', ''], ['n ≥ 1,96²·0,25/0,03² ≈ 1067,11.', '1'], ['Làm tròn LÊN: n = 1068. Muốn E còn một nửa cần khoảng gấp bốn mẫu. Làm tròn lên vì n nhỏ hơn không đạt sai số; mẫu lớn cũng không bù được việc chỉ chọn dữ liệu dễ.', '1 2']],
     steps: [['Đặt E = 0,03 và z = 1,96.', ''], ['Chưa biết p thì chọn p = 0,5 vì p(1 − p) lớn nhất.', ''], ['n ≥ 1,96²·0,25/0,03² ≈ 1067,11.', '0'], ['Làm tròn LÊN: n = 1068. Muốn E còn một nửa cần khoảng gấp bốn mẫu. Làm tròn lên vì n nhỏ hơn không đạt sai số; mẫu lớn cũng không bù được việc chỉ chọn dữ liệu dễ.', '0 1']],
     guide: ['Hai thanh cỡ mẫu', 'n tỉ lệ nghịch với E²', 'Cân ngân sách gán nhãn với độ chính xác'],
     k: [0, 1],
@@ -112,7 +116,7 @@ export default {
     reveal: 'p = P(Z > 1,5) ≈ 0,0668 > 0,05.',
     in: [slide('z', 'z quan sát', -3, 3, 0.1, 1.5)],
     run: ({ z }) => ({ fig: D('normal', [0, 1], 'Phân phối của Z khi H₀ đúng'), cut: `${z}:`, out: [['p-value (phía phải)', 1 - Phi(z)], ['z tới hạn với α = 0,05', 1.644854]] }),
-    steps: [['Đặt H₀, H₁ và α = 0,05 trước khi nhìn dữ liệu.', ''], ['Vùng bác bỏ là z > 1,645.', '1.645:'], ['p-value là diện tích bên phải z = 1,5: ≈ 0,0668.', '1.5:'], ['p > α nên không bác bỏ H₀; không đổi α sau khi thấy kết quả.', '1.5:']],
+    steps: [['Đặt H₀, H₁ và α = 0,05 trước khi nhìn dữ liệu.', ''], ['Vùng bác bỏ là z > 1,645.', '1.645:'], ['p-value là diện tích bên phải z = 1,5: ≈ 0,0668.', '1.5:'], ['p > α (1,5 nằm bên trái ngưỡng 1,645) nên không bác bỏ H₀; không đổi α sau khi thấy kết quả.', '1.5:1.645']],
     guide: ['Diện tích đuôi so với vùng bác bỏ', 'p-value tính khi giả sử H₀ đúng', 'Báo kèm mức cải thiện quan sát được'],
     k: [0],
     c: ['p-value 0,067 nghĩa là gì?', 'Khi H₀ đúng, khoảng 6,7% lần cho z từ 1,5 trở lên', 'Xác suất H₀ đúng là 6,7%', 'Xác suất kết quả do ngẫu nhiên đã chứng minh'],
@@ -129,7 +133,7 @@ export default {
       const t = (m - 250) / (s / Math.sqrt(n)); const crit = -tQ(0.95, n - 1);
       return { fig: D('t', [n - 1], `Student t, df = ${n - 1}`), cut: `:${Number(t.toFixed(3))}`, out: [['t', t], ['df', n - 1], ['p-value (trái)', tCDF(t, n - 1)], ['Giá trị tới hạn', crit]] };
     },
-    steps: [['σ chưa biết: dùng t với df = 15.', ''], ['t = (246 − 250)/(8/√16) = −2.', ':-2'], ['p trái ≈ 0,0320 là diện tích bên trái −2.', ':-2'], ['p < 0,05: bác bỏ H₀ ở ranh giới μ = 250.', ':-1.753']],
+    steps: [['σ chưa biết: dùng t với df = 15.', ''], ['t = (246 − 250)/(8/√16) = −2.', '-2:0'], ['p trái ≈ 0,0320 là diện tích bên trái −2.', ':-2'], ['p < 0,05: bác bỏ H₀ ở ranh giới μ = 250.', ':-1.753']],
     guide: ['Đuôi trái của đường t', 'Bằng chứng nói về trung bình, không về từng gói', 'Xem thêm mức thiếu có đáng xử lý không'],
     k: [0, 2],
     c: ['Vì sao dùng t chứ không dùng Z?', 'σ chưa biết và được thay bằng s', 'Vì n lẻ', 'Vì H₁ một phía'],
@@ -146,7 +150,7 @@ export default {
       const se = s * Math.sqrt(2 / n); const t = d / se; const df = 2 * n - 2;
       return { fig: D('t', [df], `Student t, df = ${df}`), cut: `${Number(t.toFixed(3))}:`, out: [['SE (s)', se], ['t', t], ['df (Welch)', df], ['p-value hai phía', twoSidedT(t, df)]] };
     },
-    steps: [['Hai nhóm không ghép cặp: dùng Welch.', ''], ['SE = √(4/10 + 4/10) ≈ 0,8944.', ''], ['t = 2/0,8944 ≈ 2,236 với df = 18.', '2.236:'], ['p hai phía ≈ 0,0382: gồm cả đuôi trái đối xứng.', '2.236: :-2.236']],
+    steps: [['Hai nhóm không ghép cặp: dùng Welch.', ''], ['SE = √(4/10 + 4/10) ≈ 0,8944.', '-0.8944:0.8944'], ['t = 2/0,8944 ≈ 2,236 với df = 18.', '2.236:'], ['p hai phía ≈ 0,0382: gồm cả đuôi trái đối xứng.', '2.236: :-2.236']],
     guide: ['Hai đuôi của đường t', 'Hai phía nhân đôi diện tích một đuôi', 'Báo kèm khoảng tin cậy của hiệu'],
     k: [1, 3],
     c: ['Khi nào phải dùng kiểm định ghép cặp?', 'Khi hai số đo đến từ cùng đơn vị', 'Khi hai nhóm có cùng n', 'Khi p nhỏ'],
@@ -163,7 +167,7 @@ export default {
       const z = (x / 200 - p) / Math.sqrt(p * (1 - p) / 200);
       return { fig: D('normal', [0, 1], 'Phân phối xấp xỉ của Z khi p = p₀'), cut: `${Number(z.toFixed(3))}:`, out: [['p̂', x / 200], ['z', z], ['p-value (phải)', 1 - Phi(z)], ['Số lỗi kỳ vọng khi H₀', 200 * p]] };
     },
-    steps: [['Kiểm điều kiện: 200·0,1 = 20 và 200·0,9 = 180 đủ lớn. Còn cần các lượt độc lập: lỗi dồn cụm trong một giờ sự cố làm kết luận yếu đi.', ''], ['Sai số chuẩn tính dưới p₀, không dùng p̂.', ''], ['z = (0,15 − 0,10)/0,02121 ≈ 2,357.', '2.357:'], ['p ≈ 0,0092 < 0,05: có bằng chứng p > 0,10.', '2.357:']],
+    steps: [['Kiểm điều kiện: 200·0,1 = 20 và 200·0,9 = 180 đủ lớn. Còn cần các lượt độc lập: lỗi dồn cụm trong một giờ sự cố làm kết luận yếu đi.', ''], ['Sai số chuẩn tính dưới p₀, không dùng p̂.', '0:2.357'], ['z = (0,15 − 0,10)/0,02121 ≈ 2,357.', '2.357:'], ['p ≈ 0,0092 < 0,05: có bằng chứng p > 0,10.', '1.645:']],
     guide: ['Đuôi phải sau z', 'Kiểm định dùng SE theo giả thuyết', 'Rà soát lỗi và xem mức vượt có đáng kể'],
     k: [1, 2],
     c: ['Vì sao SE dùng p₀?', 'p-value tính trong thế giới H₀ đúng', 'Vì p₀ luôn đúng', 'Vì p̂ quá nhỏ'],
@@ -215,7 +219,7 @@ export default {
       const xs = [1, 2, 3]; const ys = [2, 4, y]; const m = ols(xs, ys);
       return { fig: P(points(xs, ys), [[m.b0, m.b1, `ŷ = ${vi(m.b0, 3)} + ${vi(m.b1, 3)}x`]], { x: 'x', y: 'y (s)' }), out: [['b₁', m.b1], ['b₀', m.b0], ['SSE', m.sse]] };
     },
-    steps: [['Tâm dữ liệu x̄ = 2, ȳ = 11/3.', 'pts'], ['Sxx = 2, Sxy = 3 nên b₁ = 1,5.', 'l0'], ['b₀ = ȳ − b₁x̄ = 2/3: đường đi qua tâm.', 'l0'], ['Phần dư −1/6, 1/3, −1/6; bình phương cộng lại SSE = 1/6. Bình phương để sai số hai phía không triệt tiêu; ba điểm chỉ minh họa cách tính, chưa đủ để tin mô hình bền vững.', 'q0 l0']],
+    steps: [['Tâm dữ liệu x̄ = 2, ȳ = 11/3.', 'pts'], ['Sxx = 2, Sxy = 3 nên b₁ = 1,5.', 'l0'], ['b₀ = ȳ − b₁x̄ = 2/3: đường đi qua tâm.', 'p1 l0'], ['Phần dư −1/6, 1/3, −1/6; bình phương cộng lại SSE = 1/6. Bình phương để sai số hai phía không triệt tiêu; ba điểm chỉ minh họa cách tính, chưa đủ để tin mô hình bền vững.', 'q0 l0']],
     guide: ['Đoạn thẳng đứng và ô vuông phần dư', 'OLS cân bằng phần dư quanh đường', 'Đọc b₁ theo đơn vị: y đổi 1,5 s khi x tăng 1'],
     k: [0, 2],
     c: ['Vì sao bình phương phần dư?', 'Để sai số hai phía không triệt tiêu và phạt lệch lớn', 'Để luôn bằng 0', 'Để đổi đơn vị'],
@@ -235,7 +239,7 @@ export default {
         out: [['SSE', m.sse], ['R²', m.sst ? 1 - m.sse / m.sst : NaN], ['s² = SSE/(n − 2)', m.sse]]
       };
     },
-    steps: [['Tính giá trị khớp ŷ tại từng x.', 'c2'], ['Phần dư e = y − ŷ, tổng bằng 0 khi có hệ số chặn. Phần dư xếp hình chữ U gợi ý quan hệ cong, đường thẳng chưa phù hợp.', 'c3'], ['SSE = 1/6, SST = 14/3 nên R² = 27/28.', 'c3'], ['df = n − 2 = 1, s² = 1/6: quá ít để kiểm giả định.', 'r0']],
+    steps: [['Tính giá trị khớp ŷ tại từng x.', 'c2'], ['Phần dư e = y − ŷ, tổng bằng 0 khi có hệ số chặn. Phần dư xếp hình chữ U gợi ý quan hệ cong, đường thẳng chưa phù hợp.', 'c3'], ['SSE = 1/6, SST = 14/3 nên R² = 27/28.', 'r1 c3'], ['df = n − 2 = 1, s² = 1/6: quá ít để kiểm giả định.', 'r0']],
     guide: ['Cột phần dư', 'R² đo phần biến thiên được giải thích, không kiểm mô hình đúng', 'Vẽ phần dư theo x khi có thêm dữ liệu'],
     k: [0, 1],
     c: ['Phần dư có hình chữ U gợi ý điều gì?', 'Quan hệ cong, đường thẳng chưa phù hợp', 'Mô hình rất tốt', 'R² bằng 0'],
@@ -255,7 +259,7 @@ export default {
         out: [['Độ dốc của ln y', Math.log(g)], [`ŷ ngày ${x}`, 100 * g ** x], ['Dự đoán ngày 4', 100 * g ** 4]]
       };
     },
-    steps: [['Tỷ số liên tiếp không đổi bằng 1,2: dấu hiệu dạng mũ.', 'c3'], ['Lấy ln: biến y dương thành ln y.', 'c2'], ['ln y tăng đều 0,1823 mỗi ngày.', 'c2'], ['Đổi ngược: ngày 2 là 100·1,2² = 144, khớp dữ liệu; ngày 4 dự đoán 100·1,2⁴ = 207,36. Không ngoại suy tăng mãi.', '2.1']],
+    steps: [['Tỷ số liên tiếp không đổi bằng 1,2: dấu hiệu dạng mũ.', 'c3'], ['Lấy ln: biến y dương thành ln y.', 'c2'], ['ln y tăng đều 0,1823 mỗi ngày.', '1.2 2.2 3.2'], ['Đổi ngược: ngày 2 là 100·1,2² = 144, khớp dữ liệu; ngày 4 dự đoán 100·1,2⁴ = 207,36. Không ngoại suy tăng mãi.', '2.1']],
     guide: ['Cột tỷ số và cột ln y', 'Tăng theo cấp số nhân thành đường thẳng sau khi lấy ln', 'Kiểm miền y > 0 và phần dư trước khi dùng'],
     k: [0, 2],
     c: ['Khi nào không lấy được ln y?', 'Khi y ≤ 0', 'Khi y > 100', 'Khi x = 0'],
@@ -273,7 +277,7 @@ export default {
       const se = Math.sqrt(m.sse / 3 / m.sxx); const t = m.b1 / se; const h = tQ(0.975, 3) * se;
       return { fig: I([[m.b1 - h, m.b1 + h, 'KTC 95% cho β₁', m.b1]], [[0, 'β₁ = 0']], 'Độ dốc'), out: [['b₁', m.b1], ['SE(b₁)', se], ['t', t], ['p-value hai phía', twoSidedT(t, 3)]] };
     },
-    steps: [['Khớp OLS: b₁ = 6/10 = 0,6; b₀ = 2,2. Suy luận này cần: tuyến tính, sai số độc lập, phương sai đều và gần chuẩn.', ''], ['SSE = 2,4; s² = 2,4/3 = 0,8.', ''], ['SE(b₁) = √(0,8/10) ≈ 0,2828; t ≈ 2,121 với df = 3.', ''], ['KTC [−0,30; 1,50] chứa 0: chưa đủ bằng chứng. Chưa đủ bằng chứng không có nghĩa β₁ chắc chắn bằng 0.', '0']],
+    steps: [['Khớp OLS: b₁ = 6/10 = 0,6; b₀ = 2,2. Suy luận này cần: tuyến tính, sai số độc lập, phương sai đều và gần chuẩn.', 'm0'], ['SSE = 2,4; s² = 2,4/3 = 0,8.', 'e0'], ['SE(b₁) = √(0,8/10) ≈ 0,2828; t ≈ 2,121 với df = 3.', '0'], ['KTC [−0,30; 1,50] chứa 0: chưa đủ bằng chứng. Chưa đủ bằng chứng không có nghĩa β₁ chắc chắn bằng 0.', '0 v0']],
     guide: ['Vị trí khoảng so với 0', 'Độ dốc mẫu có sai số riêng', 'Thu thêm dữ liệu thay vì kết luận'],
     k: [2, 3],
     c: ['Không bác bỏ β₁ = 0 nghĩa là gì?', 'Chưa đủ bằng chứng, không phải β₁ chắc bằng 0', 'β₁ bằng 0', 'x không bao giờ liên quan y'],

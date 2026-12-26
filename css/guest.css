@@ -814,6 +814,15 @@
     white-space: nowrap;
   }
 
+  /* Đã đăng nhập, nút "Vào không gian của tôi" dài hơn chỗ còn lại ở 360 px. */
+  .public-header-inner .public-actions .btn-primary {
+    white-space: normal;
+  }
+
+  .public-header-inner .public-actions {
+    min-width: 0;
+  }
+
   .guest-hero {
     padding-top: 0.5rem;
   }

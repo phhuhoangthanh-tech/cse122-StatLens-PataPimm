@@ -14,8 +14,12 @@ const DRAWS = 30;
 function paramsFor(template, seed) {
   if (!seed || !template.draw) return seed ? null : template.sample;
   const rng = createSeededRng(hashText(`${template.id}:${seed}`));
-  const tries = Array.from({ length: DRAWS }, () => template.draw(rng));
-  return tries.find((p) => template.valid(p)) || null;
+  // Dừng ở bộ số hợp lệ đầu tiên, không rút tiếp cho đủ 30.
+  return Array.from({ length: DRAWS }).reduce((hit) => {
+    if (hit) return hit;
+    const p = template.draw(rng);
+    return template.valid(p) ? p : null;
+  }, null);
 }
 
 /** Bước lớn được tách thành các quyết định nhỏ khi cần hỗ trợ. */

@@ -472,7 +472,7 @@ export const CHECKPOINT_TASKS = {
   'cp2-q1': cp('bayes-inversion', 'bộ phát hiện mã độc có TPR = 95%, FPR = 8%; tỷ lệ file độc trong luồng là 2%.',
     [n4('alarm', 'P(báo độc)', 0.0974, 0.0005), n4('prec', 'P(độc | báo độc)', 0.019 / 0.0974, 0.002), n4('miss', 'P(độc | KHÔNG báo)', 0.001 / 0.9026, 0.0002)],
     'P(báo) = 0,019 + 0,0784 = 0,0974; precision ≈ 0,195; P(độc | không báo) = 0,001/0,9026 ≈ 0,0011.'),
-  'cp2-q4': cp('conditional-denominator', 'mật độ đồng thời f(x, y) = 8xy trên miền 0 < y < x < 1.',
+  'cp2-q4': cp('', 'mật độ đồng thời f(x, y) = 8xy trên miền 0 < y < x < 1.',
     [n4('fx', 'f_X(0,5)', 0.5), n4('fy', 'f_Y(0,5)', 1.5), n4('prod', 'Tích f_X(0,5) · f_Y(0,25)', 0.46875), pick('ind', 'X và Y có độc lập không?', YN, 'Không')],
     'f_X(x) = 4x³; f_Y(y) = 4y(1 − y²). f(0,5; 0,25) = 1 khác tích 0,469, và miền của y phụ thuộc x.'),
   'cp3-q1': cp('', 'E(X) = 5, Var(X) = 4 và Y = 3 − 2X.',
