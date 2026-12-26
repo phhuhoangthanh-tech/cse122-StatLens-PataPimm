@@ -5,6 +5,9 @@
  */
 import { escapeHtml } from '../../main.js';
 import { createSeededRng } from '../lens-math.js';
+import { FOUNDATION, FOUNDATION_BY_ID, mountFoundation } from './foundation.js';
+import { getStudentProgress, recordFoundation, getCurrentUser } from '../../api.js';
+import { getMicroLesson } from './registry.js';
 
 export const CH00_CHAPTER_MAP = [
   { id: 1, q: 'Biết cơ chế ngẫu nhiên, cơ hội xảy ra của một sự kiện là bao nhiêu?', topic: 'Không gian mẫu, tổ hợp, điều kiện & độc lập' },
@@ -79,7 +82,27 @@ function buildCoinSvg(sim) {
     </svg>`;
 }
 
-export function renderIntroView(mount) {
+/** Một bài nền; `back` là ID bài chính đã gửi người học sang đây. */
+function renderFoundation(mount, lesson, back) {
+  const next = FOUNDATION[FOUNDATION.indexOf(lesson) + 1];
+  const from = back && getMicroLesson(back);
+  const userId = getCurrentUser()?.id;
+  mount.innerHTML = '<article class="sv-sheet"></article>';
+  mountFoundation(mount.firstElementChild, lesson, {
+    onAnswer: (ok, helped) => recordFoundation(lesson.id, { ok, helped }, userId),
+    footer: `<div class="lens-nav-foot">
+      <a class="btn btn-secondary" href="#curriculum/intro">Danh sách bài nền</a>
+      ${from ? `<a class="btn btn-primary" href="#curriculum/${from.chapterId}/lens/${from.id}/L">Quay lại Bài ${from.code}</a>`
+    : next ? `<a class="btn btn-primary" href="#curriculum/intro/${next.id}">Bài nền ${next.id} →</a>`
+      : '<a class="btn btn-primary" href="#curriculum/1/lens/ch01-sample-space/L">Bắt đầu Bài 1.1 →</a>'}
+    </div>`
+  });
+}
+
+export function renderIntroView(mount, foundationId, back) {
+  const lesson = FOUNDATION_BY_ID[foundationId];
+  if (lesson) return renderFoundation(mount, lesson, back);
+  const done = getStudentProgress(getCurrentUser()?.id).foundation || {};
   let trials = 10;
   let seed = 2026;
   const seenSizes = new Set([10]);
@@ -92,8 +115,16 @@ export function renderIntroView(mount) {
           <h2 class="mt-2" tabindex="-1" id="ch00-title">Bắt đầu từ đây — Vì sao tôi cần học Xác suất &amp; Thống kê?</h2>
           <p class="sv-hint mb-0">Dành cho người học lần đầu: mất ~5 phút để nắm bức tranh lớn trước khi vào Chương 1. Không tính điểm và không bắt buộc.</p>
         </div>
-        <a class="btn btn-primary" href="#curriculum/1">Vào thẳng Chương 1 →</a>
+        <a class="btn btn-secondary" href="#curriculum/1/lens/ch01-sample-space/L">Vào thẳng Chương 1 →</a>
       </header>
+
+      <section class="mt-3" aria-labelledby="fd-list-title">
+        <h3 id="fd-list-title">10 bài nền, mỗi bài vài phút</h3>
+        <p class="sv-hint">Học lần lượt, nhảy cóc hay bỏ qua đều được. Không tính vào 42 bài và không chấm điểm.</p>
+        <ol class="fd-list">
+          ${FOUNDATION.map((f) => `<li><a href="#curriculum/intro/${f.id}"><b>${f.id}</b> ${f.title}<small>${done[f.id]?.ok ? '✓ Đã làm đúng câu tự làm' : done[f.id] ? 'Đã thử, chưa đúng' : 'Chưa làm'}</small></a></li>`).join('')}
+        </ol>
+      </section>
 
       <section class="lens-prose mt-3">
         <h3>1. Xác suất khác Thống kê ở điểm nào?</h3>
@@ -161,7 +192,7 @@ export function renderIntroView(mount) {
 
       <div class="lens-nav-foot">
         <span class="sv-hint">Bạn có thể quay lại mục CH00 bất cứ lúc nào từ đầu lộ trình chương.</span>
-        <a class="btn btn-primary" href="#curriculum/1">Bắt đầu Chương 1: Xác suất cơ bản →</a>
+        <a class="btn btn-primary" href="#curriculum/1/lens/ch01-sample-space/L">Bắt đầu Chương 1: Xác suất cơ bản →</a>
       </div>
     </article>`;
 

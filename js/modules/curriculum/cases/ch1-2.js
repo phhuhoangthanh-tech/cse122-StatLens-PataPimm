@@ -2,20 +2,20 @@ import { T, B, R, D, F, G, C, vi, q, sum, need, slide } from './kit.js';
 
 export default {
   '1.1': {
-    s: 'Cửa hàng giả lập: 70% đơn đặt online, trong đó 10% bị hủy; 30% đơn COD, trong đó 25% bị hủy.',
+    s: 'Cửa hàng giả lập: 70% đơn thanh toán trước, trong đó 10% bị hủy; 30% đơn thanh toán khi nhận hàng, trong đó 25% bị hủy.',
     ask: 'Nhóm nào đóng góp nhiều đơn hủy hơn, và tỷ lệ đơn bị hủy chung là bao nhiêu?',
     pred: ['Phải nhân tỷ trọng nhánh với tỷ lệ hủy rồi mới cộng', 'Hủy chiếm 2 trên 4 kết quả nên là 50%', 'Lấy trung bình 10% và 25%'],
     reveal: 'Bốn kết quả cuối không đồng khả năng: 0,07 + 0,075 = 0,145.',
-    in: [slide('w', 'Tỷ trọng online (%)', 0, 100, 5, 70), slide('a', 'Tỷ lệ hủy online (%)', 0, 100, 5, 10), slide('b', 'Tỷ lệ hủy COD (%)', 0, 100, 5, 25)],
+    in: [slide('w', 'Tỷ trọng đơn trả trước (%)', 0, 100, 5, 70), slide('a', 'Tỷ lệ hủy đơn trả trước (%)', 0, 100, 5, 10), slide('b', 'Tỷ lệ hủy đơn trả khi nhận (%)', 0, 100, 5, 25)],
     run: ({ w, a, b }) => {
       const [p, x, y] = [w / 100, a / 100, b / 100];
       const [oh, ch] = [p * x, (1 - p) * y];
       return {
-        fig: R([['Online', vi(p), [['hủy', vi(x), q(oh)], ['giữ', vi(1 - x), q(p - oh)]]], ['COD', vi(1 - p), [['hủy', vi(y), q(ch)], ['giữ', vi(1 - y), q(1 - p - ch)]]]]),
-        out: [['P(online và hủy)', oh], ['P(COD và hủy)', ch], ['P(hủy)', oh + ch]]
+        fig: R([['Trả trước', vi(p), [['hủy', vi(x), q(oh)], ['giữ', vi(1 - x), q(p - oh)]]], ['Trả khi nhận', vi(1 - p), [['hủy', vi(y), q(ch)], ['giữ', vi(1 - y), q(1 - p - ch)]]]]),
+        out: [['P(trả trước và hủy)', oh], ['P(khi nhận và hủy)', ch], ['P(hủy)', oh + ch]]
       };
     },
-    steps: [['Liệt kê bốn kết quả cuối: online–hủy, online–giữ, COD–hủy, COD–giữ.', '0 1'], ['Nhân dọc nhánh: online–hủy 0,7 × 0,1 = 0,07.', '0.0 0.1'], ['COD–hủy 0,3 × 0,25 = 0,075.', '1.0 1.1'], ['Cộng hai lá “hủy”: 0,07 + 0,075 = 0,145. Online chỉ hủy 10% nhưng chiếm 70% đơn nên đóng góp gần bằng COD.', '0.0 1.0']],
+    steps: [['Liệt kê bốn kết quả cuối: trả trước–hủy, trả trước–giữ, khi nhận–hủy, khi nhận–giữ.', '0 1'], ['Nhân dọc nhánh: trả trước–hủy 0,7 × 0,1 = 0,07.', '0.0 0.1'], ['khi nhận–hủy 0,3 × 0,25 = 0,075.', '1.0 1.1'], ['Cộng hai lá “hủy”: 0,07 + 0,075 = 0,145. Nhóm trả trước chỉ hủy 10% nhưng chiếm 70% đơn nên đóng góp gần bằng COD.', '0.0 1.0']],
     guide: ['Trọng số ghi trên từng nhánh và xác suất ở lá', 'Lá không đồng khả năng nên không đếm lá', 'Cộng đúng các lá thuộc biến cố “đơn bị hủy”'],
     k: [0, 2],
     c: ['Vì sao không được lấy 2 lá “hủy” chia 4 lá?', 'Bốn lá có xác suất khác nhau', 'Vì thiếu lá thứ năm', 'Vì tỷ lệ hủy đã tính bằng %'],
@@ -23,25 +23,25 @@ export default {
     limit: 'Tỷ lệ là giả lập; hai nhóm đơn phải phủ hết và không chồng nhau.'
   },
   '1.2': {
-    s: 'Trong 100 ticket hỗ trợ (giả lập): 40 ticket về đăng nhập (A), 30 ticket về thanh toán (B), 12 ticket dính cả hai.',
-    ask: 'Bộ lọc “có ít nhất một trong hai lỗi” sẽ trả về bao nhiêu ticket, không đếm trùng?',
-    pred: ['Ít hơn 70 vì 12 ticket bị tính hai lần', 'Đúng 70 ticket', 'Đúng 12 ticket'],
-    reveal: 'Hợp = 40 + 30 − 12 = 58; ngoài cả hai còn 42.',
-    in: [slide('a', 'Số ticket đăng nhập |A|', 0, 100, 1, 40), slide('b', 'Số ticket thanh toán |B|', 0, 100, 1, 30), slide('j', 'Số ticket cả hai', 0, 100, 1, 12)],
+    s: 'Lớp 60 sinh viên (giả lập): 30 bạn ở CLB AI (A), 25 bạn ở CLB Web (B), 12 bạn ở cả hai.',
+    ask: 'Có bao nhiêu bạn ở ít nhất một câu lạc bộ, không đếm ai hai lần?',
+    pred: ['Ít hơn 55 vì 12 bạn bị tính hai lần', 'Đúng 55 bạn', 'Đúng 12 bạn'],
+    reveal: 'Hợp = 30 + 25 − 12 = 43; không CLB nào còn 17.',
+    in: [slide('a', 'Số bạn CLB AI |A|', 0, 60, 1, 30), slide('b', 'Số bạn CLB Web |B|', 0, 60, 1, 25), slide('j', 'Số bạn ở cả hai', 0, 60, 1, 12)],
     run: ({ a, b, j }) => {
-      need(j <= Math.min(a, b) && a + b - j <= 100, 'Giao phải ≤ min(|A|, |B|) và hợp không vượt 100.');
+      need(j <= Math.min(a, b) && a + b - j <= 60, 'Số bạn ở cả hai phải ≤ mỗi CLB, và tổng không vượt sĩ số 60.');
       const or = a + b - j;
       return {
-        fig: T(['', 'B', 'không B', 'Tổng'], [['A', vi(j), q(a - j), vi(a)], ['không A', q(b - j), q(100 - or), vi(100 - a)], ['Tổng', vi(b), vi(100 - b), '100']]),
-        out: [['Chỉ A', a - j], ['Chỉ B', b - j], ['A ∪ B', or], ['Ngoài cả hai', 100 - or]]
+        fig: T(['', 'B', 'không B', 'Tổng'], [['A', vi(j), q(a - j), vi(a)], ['không A', q(b - j), q(60 - or), vi(60 - a)], ['Tổng', vi(b), vi(60 - b), '60']]),
+        out: [['Chỉ A', a - j], ['Chỉ B', b - j], ['A ∪ B', or], ['Ngoài cả hai', 60 - or]]
       };
     },
-    steps: [['Ô chung: 12 ticket vừa đăng nhập vừa thanh toán.', '0.1'], ['Chỉ A = 40 − 12 = 28; chỉ B = 30 − 12 = 18. 12 ticket đó đã nằm trong cả |A| lẫn |B|.', '0.2 1.1'], ['Hợp gồm ba ô rời nhau: 12 + 28 + 18 = 58.', '0.1 0.2 1.1'], ['Luật De Morgan: ngoài A ∪ B chính là (không A) và (không B) = 100 − 58 = 42.', '1.2']],
-    guide: ['Bốn ô của bảng phân vùng', 'Mỗi ticket nằm đúng một ô nên cộng ô không trùng', 'Chọn ô theo câu hỏi “hoặc”, “chỉ”, “không”'],
+    steps: [['Ô chung: 12 bạn vừa ở CLB AI vừa ở CLB Web.', '0.1'], ['Chỉ AI = 30 − 12 = 18; chỉ Web = 25 − 12 = 13. 12 bạn chung đã nằm trong cả |A| lẫn |B|.', '0.2 1.1'], ['Hợp gồm ba ô rời nhau: 12 + 18 + 13 = 43.', '0.1 0.2 1.1'], ['Luật De Morgan: ngoài A ∪ B chính là (không A) và (không B) = 60 − 43 = 17.', '1.2']],
+    guide: ['Bốn ô của bảng phân vùng', 'Mỗi bạn nằm đúng một ô nên cộng ô không trùng', 'Chọn ô theo câu hỏi “hoặc”, “chỉ”, “không”'],
     k: [2, 3],
-    c: ['Vì sao phải trừ 12 khi tính hợp?', '12 ticket đã nằm trong cả |A| và |B|', 'Vì A và B xung khắc', 'Vì 12 ticket không hợp lệ'],
-    t: ['Gửi hướng dẫn cho mọi ticket có ít nhất một lỗi thì lọc điều kiện nào?', 'Đăng nhập HOẶC thanh toán', 'Đăng nhập VÀ thanh toán', 'Chỉ đăng nhập'],
-    limit: 'Các số đếm phải cùng một tập ticket và cùng khoảng thời gian.'
+    c: ['Vì sao phải trừ 12 khi tính hợp?', '12 bạn đã được đếm trong cả |A| và |B|', 'Vì A và B xung khắc', 'Vì 12 bạn không hợp lệ'],
+    t: ['Gửi thư cho mọi bạn ở ít nhất một CLB thì lọc điều kiện nào?', 'CLB AI HOẶC CLB Web', 'CLB AI VÀ CLB Web', 'Chỉ CLB AI'],
+    limit: 'Các số đếm phải cùng một lớp và cùng thời điểm.'
   },
   '1.3': {
     s: 'Nhóm dự án giả lập có 8 thành viên, cần chọn 3 người kiểm thử.',

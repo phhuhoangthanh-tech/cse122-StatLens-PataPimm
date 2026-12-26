@@ -31,20 +31,21 @@ export const CH01_TO_CH04 = {
         dataNote: 'Phép thử 2 giai đoạn đồng xu–xúc xắc minh họa trọng số nhánh không đồng khả năng.',
         refPages: { start: 1, end: 1 },
         locate: {
-          scenario: 'Sáng mai đi học, bạn chưa biết chắc thời tiết hay tình trạng xe buýt. Tương tự, xét một quy trình chọn ngẫu nhiên 2 bước: tung đồng xu cân đối; nếu ra Sấp (S) thì tung đồng xu lần 2, nếu ra Ngửa (N) thì tung xúc xắc cân đối 6 mặt.',
-          decisionQuestion: 'Không gian mẫu Ω có 8 kết quả cuối (SS, SN, N1…N6). Liệu xác suất ra “nhánh xúc xắc và mặt 5 hoặc 6” có bằng đúng 2/8 = 25% không?',
-          predictionPrompt: 'Dự đoán trước khi dựng sơ đồ cây: P(N5 hoặc N6) so với 25% như thế nào?',
+          scenario: 'Một cửa hàng giả lập có 1.000 đơn: 700 đơn thanh toán trước và 300 đơn thanh toán khi nhận hàng. Trong nhóm trả trước có 10% đơn bị hủy, trong nhóm trả khi nhận hàng có 25% bị hủy.',
+          decisionQuestion: 'Chọn ngẫu nhiên một đơn. Mỗi đơn rơi vào 1 trong 4 loại (trả trước hay khi nhận, hủy hay giữ). Có 2 loại là “hủy”, vậy khả năng đơn bị hủy có phải 2/4 = 50% không?',
+          predictionPrompt: 'Dự đoán trước khi đếm: tỷ lệ đơn bị hủy trong cả 1.000 đơn thế nào?',
           predictionOptions: [
-            { id: 'p11-a', label: 'Nhỏ hơn 25% (mỗi kết quả nhánh xúc xắc có khả năng nhỏ hơn nhánh đồng xu)', isCorrect: true },
-            { id: 'p11-b', label: 'Đúng bằng 25% vì có 2 kết quả trên tổng 8 kết quả cuối', isCorrect: false, misconceptionId: 'equiprobability-bias' },
-            { id: 'p11-c', label: 'Lớn hơn 25% vì xúc xắc có nhiều mặt hơn đồng xu', isCorrect: false, misconceptionId: 'equiprobability-bias' }
+            { id: 'p11-a', label: 'Thấp hơn nhiều so với 50%, vì mỗi loại có số đơn khác nhau', isCorrect: true },
+            { id: 'p11-b', label: 'Đúng 50%, vì 2 loại “hủy” trên 4 loại', isCorrect: false, misconceptionId: 'equiprobability-bias' },
+            { id: 'p11-c', label: 'Đúng 35%, vì cộng 10% với 25%', isCorrect: false, misconceptionId: 'equiprobability-bias' }
           ],
-          predictionReveal: '8 lá trên cây KHÔNG đồng khả năng: nhánh đồng xu chia đôi (1/2 × 1/2 = 1/4 mỗi lá), còn nhánh xúc xắc chia sáu (1/2 × 1/6 = 1/12 mỗi lá). Vậy P(N5 hoặc N6) = 2 × 1/12 = 1/6 ≈ 16,67% < 25%.'
+          predictionReveal: 'Bốn loại đơn không đông như nhau: 70 + 75 = 145 đơn hủy trên 1.000 đơn, tức 14,5%.'
         },
         explore: {
           widget: 'event-tree',
           preset: { mode: 'coin-die' },
           intro: 'Quan sát sơ đồ cây 2 tầng bên dưới, kiểm tra tổng trọng số 8 lá = 1 và đối chiếu mô phỏng có seed với xác suất lý thuyết.',
+          checkIntro: 'Thí nghiệm này: tung đồng xu cân đối (N = ngửa, S = sấp). Ra S thì tung xu lần nữa, được SS hoặc SN. Ra N thì gieo xúc xắc, được N1 đến N6 (N5 nghĩa là ngửa rồi gieo ra mặt 5).',
           check: {
             id: 'e11-check',
             prompt: 'Quan sát từ cây xác suất: vì sao công thức cổ điển |A|/|Ω| = 2/8 không dùng được cho biến cố {N5, N6}?',
@@ -152,29 +153,29 @@ export const CH01_TO_CH04 = {
         dataNote: 'Tập 1.000 email minh họa: A = spam (200), B = chứa link rút gọn (150), giao A∩B = 120.',
         refPages: { start: 1, end: 3 },
         locate: {
-          scenario: 'Trong 1.000 email minh họa có 200 spam (A), 150 email chứa link rút gọn (B) và 120 email có cả hai (A∩B).',
-          decisionQuestion: 'Biến cố “email KHÔNG phải spam VÀ KHÔNG chứa link rút gọn” được viết bằng ký hiệu tập hợp nào và có bao nhiêu email?',
-          predictionPrompt: 'Dự đoán: Phủ định của biến cố (A ∪ B) (“spam hoặc có link”) bằng biểu thức nào?',
+          scenario: 'Lớp 60 sinh viên: 30 bạn ở CLB AI (A), 25 bạn ở CLB Web (B), 12 bạn ở cả hai.',
+          decisionQuestion: 'Những bạn KHÔNG ở CLB AI VÀ KHÔNG ở CLB Web viết bằng ký hiệu nào, và có bao nhiêu bạn?',
+          predictionPrompt: 'Dự đoán: phủ định của “ở ít nhất một CLB” (A ∪ B) là biểu thức nào?',
           predictionOptions: [
-            { id: 'p12-a', label: 'Aᶜ ∩ Bᶜ (không A VÀ không B) — gồm 770 email', isCorrect: true },
-            { id: 'p12-b', label: 'Aᶜ ∪ Bᶜ (không A HOẶC không B)', isCorrect: false, misconceptionId: 'de-morgan-negation' },
-            { id: 'p12-c', label: '1000 − 200 − 150 = 650 email', isCorrect: false, misconceptionId: 'union-double-count' }
+            { id: 'p12-a', label: 'Aᶜ ∩ Bᶜ (không AI VÀ không Web), gồm 17 bạn', isCorrect: true },
+            { id: 'p12-b', label: 'Aᶜ ∪ Bᶜ (không AI HOẶC không Web), gồm 48 bạn', isCorrect: false, misconceptionId: 'de-morgan-negation' },
+            { id: 'p12-c', label: '60 − 30 − 25, gồm 5 bạn', isCorrect: false, misconceptionId: 'union-double-count' }
           ],
-          predictionReveal: 'Theo luật De Morgan: (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ. Vì |A ∪ B| = 200 + 150 − 120 = 230, nên số email không thuộc cả A lẫn B là 1.000 − 230 = 770.'
+          predictionReveal: 'Ít nhất một CLB: 30 + 25 − 12 = 43 bạn. Không CLB nào: 60 − 43 = 17 bạn, tức (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ.'
         },
         explore: {
           widget: 'conditional-table',
           preset: { total: 1000, countA: 200, countB: 150, joint: 120, focusMode: 'algebra' },
-          intro: 'Điều chỉnh số lượng giao A∩B trên bảng 2×2 bên dưới (luôn nằm trong cận hợp lệ) để thấy 4 vùng rời nhau: A∩B, chỉ A, chỉ B, và Aᶜ∩Bᶜ luôn cộng đủ 1.000.',
+          intro: 'Đổi số bạn ở cả hai CLB và xem bốn nhóm: cả hai, chỉ AI, chỉ Web, không CLB nào. Bốn nhóm luôn cộng đủ sĩ số.',
           check: {
             id: 'e12-check',
-            prompt: 'Từ bảng 2×2 (N = 1000, A = 200, B = 150, A∩B = 120), có bao nhiêu email rơi vào biến cố “đúng một trong hai” (chỉ A hoặc chỉ B)?',
+            prompt: 'Lớp 60 bạn, 30 ở CLB AI, 25 ở CLB Web, 12 ở cả hai. Bao nhiêu bạn ở ĐÚNG MỘT câu lạc bộ?',
             options: [
-              { id: 'e12-1', label: '80 + 30 = 110 email', isCorrect: true },
-              { id: 'e12-2', label: '200 + 150 − 120 = 230 email', isCorrect: false, why: '230 là số email thuộc ít nhất một biến cố, vẫn còn 120 email thuộc cả hai. Hỏi đúng một thì bỏ hẳn phần đó: 230 − 120 = 110.' },
-              { id: 'e12-3', label: '120 email', isCorrect: false, why: '120 là phần chung của A và B. Câu hỏi lấy hai phần nằm ngoài phần chung.' }
+              { id: 'e12-1', label: '18 + 13 = 31 bạn', isCorrect: true },
+              { id: 'e12-2', label: '30 + 25 − 12 = 43 bạn', isCorrect: false, why: '43 là số bạn ở ít nhất một CLB, vẫn gồm 12 bạn ở cả hai. Đúng một thì bỏ 12 bạn đó: 43 − 12 = 31.' },
+              { id: 'e12-3', label: '12 bạn', isCorrect: false, why: '12 là phần chung. Câu hỏi lấy hai phần nằm ngoài phần chung.' }
             ],
-            explanation: 'Chỉ A = 200 − 120 = 80; chỉ B = 150 − 120 = 30 ⇒ đúng một trong hai = 80 + 30 = 110.'
+            explanation: 'Chỉ AI = 30 − 12 = 18; chỉ Web = 25 − 12 = 13; đúng một CLB = 31 bạn.'
           }
         },
         navigate: {

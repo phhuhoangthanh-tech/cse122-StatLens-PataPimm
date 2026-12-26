@@ -11,6 +11,8 @@ import {
 } from '../../api.js';
 import { escapeHtml, renderKatexIn, optionOrder } from '../../main.js';
 import { getMisconception } from '../lens-content.js';
+import { mountPrecheck } from './foundation.js';
+import { mountLessonLadders } from './warmups.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
 import { mountNExamples, extraExample, outcomesHtml, pairName } from './n-stage.js';
 import { mountMechanism } from './mechanisms/index.js';
@@ -648,6 +650,8 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[0].full}</p>
+          <div id="deep-precheck"></div>
+          <div id="deep-ladders"></div>
           <p>${escapeHtml(lesson.locate.scenario)}</p>
           <div class="lens-decision-q"><strong>Câu hỏi quyết định:</strong> ${escapeHtml(lesson.locate.decisionQuestion)}</div>
           ${conceptHtml(lesson.id)}
@@ -665,6 +669,8 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <button type="button" class="btn btn-primary" data-next="E">Sang bước E: Khám phá bằng chứng →</button>
           </div>
         </div>`;
+      mountPrecheck(host.querySelector('#deep-precheck'), lesson.id, user ? getStudentProgress(user.id).foundation : {});
+      mountLessonLadders(host.querySelector('#deep-ladders'), lesson.id, 'L');
       host.querySelectorAll('[data-poi]').forEach((b) => b.addEventListener('click', () => {
         const val = b.dataset.poi;
         host.querySelectorAll('[data-poi]').forEach((x) => x.classList.remove('is-right', 'is-wrong'));
@@ -682,14 +688,16 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[1].full}</p>
+          <div id="deep-e-ladders"></div>
           <div id="deep-e-anchor"></div>
-          <details class="worked-box mt-3"><summary><strong>Thí nghiệm mở rộng của bài (dữ liệu khác)</strong></summary><div id="deep-e-widget"></div></details>
-          <div id="deep-e-check" class="mt-3"></div>
+          <details class="worked-box mt-3"><summary><strong>Thí nghiệm mở rộng của bài (dữ liệu khác)</strong></summary><div id="deep-e-widget"></div>${lesson.explore.checkIntro
+    ? `<p class="mt-3">${escapeHtml(lesson.explore.checkIntro)}</p><div id="deep-e-check" class="mt-3"></div></details>` : '</details>\n          <div id="deep-e-check" class="mt-3"></div>'}
           <div class="lens-nav-foot">
             <button type="button" class="btn btn-secondary" data-next="L">← Quay lại L</button>
             <button type="button" class="btn btn-primary" data-next="N">Sang bước N: Bài giảng toán học →</button>
           </div>
         </div>`;
+      mountLessonLadders(host.querySelector('#deep-e-ladders'), lesson.id, 'E');
       const quiz = ALL_QUIZ[lesson.code];
       const anchorOptions = { onObservation: (record) => markStepEvidence('E', record) };
       lastLab = 'main';

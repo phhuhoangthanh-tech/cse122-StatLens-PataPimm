@@ -1,0 +1,145 @@
+/**
+ * Thang dẫn từng bước cho ba bài mẫu (V12, đợt B): mỗi màn một quyết định, có “Tôi chưa hiểu”.
+ * Không chấm điểm, không ghi Error DNA: đây là phần làm quen trước khi tự giải ở bước S.
+ */
+import { gradePrecheck } from './foundation.js';
+import { starterLadder } from './starters.js';
+
+const dots = (items, label) => `<div class="fd-grid" style="--fd-cols:5" role="img" aria-label="${label}">${items.map(([text, cls]) => `<i class="${cls}">${text}</i>`).join('')}</div>`;
+const bag = (hot) => dots(Array.from({ length: 5 }, (_, i) => [`${i < 3 ? 'Đ' : 'X'}${i + 1}`, hot(i) ? 'a' : 'b']), 'Túi có bi 1, 2, 3 màu đỏ và bi 4, 5 màu xanh');
+// 10 bạn: 0–3 đeo kính (0–2 là nữ).
+const glasses = (show) => dots(Array.from({ length: 10 }, (_, i) => [`${[0, 1, 2, 5, 6].includes(i) ? '♀' : '♂'}${i < 4 ? '👓' : ''}`, show(i)]), '10 bạn, 4 bạn đeo kính, trong đó 3 nữ');
+// 10 thư: 4 thư bị gắn cờ (3 spam, 1 thư thường), 6 thư ngoài nhóm.
+const mails = (show) => dots(Array.from({ length: 10 }, (_, i) => [`${i < 4 ? '⚑' : ''}${i < 3 ? '✕' : ''}`, show(i)]), '10 thư, 4 thư bị gắn cờ, trong đó 3 thư spam');
+
+export const LADDERS = {
+  bag: {
+    title: 'Làm quen: túi 3 bi đỏ, 2 bi xanh',
+    steps: [
+      { ask: 'Nhắm mắt rút 1 viên. Bạn có thể lấy được màu nào?', fig: bag(() => false), simpler: 'Nhìn từng viên: Đ là đỏ, X là xanh. Có chữ nào khác không?',
+        options: [['Chỉ màu đỏ', false, 'Trong túi vẫn có 2 viên xanh, nên có thể rút trúng.'], ['Đỏ hoặc xanh', true, 'Đúng. Đó là hai màu có thể xảy ra.'], ['Đỏ, xanh hoặc vàng', false, 'Trong túi không có bi vàng.']] },
+      { ask: 'Rút thử vài lần (rút xong trả bi lại túi), rồi bấm “Đã thử”.', draw: true, fig: bag(() => false), simpler: 'Cứ bấm “Rút 1 viên” năm sáu lần và xem viên nào ra.',
+        options: [['Đã thử', true, 'Mỗi viên đều có thể ra, lần sau không nhớ lần trước.']] },
+      { ask: 'Đếm từng viên theo số 1–5: có mấy viên đỏ? (nhập số)', fig: bag(() => false), answer: '3', simpler: 'Đếm các ô ghi Đ: Đ1, Đ2, …', why: 'Đ1, Đ2, Đ3: ba viên đỏ trong năm viên.' },
+      { ask: 'Có hai màu thì khả năng lấy bi đỏ có phải 50% không?', fig: bag((i) => i < 3), simpler: 'Năm viên được rút đều như nhau. Bao nhiêu viên trong 5 viên là đỏ?',
+        options: [['Có, vì có 2 màu', false, 'Hai màu nhưng số viên khác nhau: 3 đỏ, 2 xanh. Ta rút viên, không rút màu.'], ['Không, là 3/5 = 60%', true, 'Đúng. Năm viên đồng khả năng, 3 viên đỏ: 3/5 = 60%.'], ['Không, là 3/2', false, '3/2 so đỏ với xanh và lớn hơn 1. Mẫu số phải là cả 5 viên.']] }
+    ],
+    end: 'Tập các viên có thể rút {1, 2, 3, 4, 5} gọi là <strong>không gian mẫu</strong>. Biến cố “đỏ” là nhóm {1, 2, 3}.'
+  },
+  orders: {
+    title: 'Đếm trước đã: 1.000 đơn hàng',
+    steps: [
+      { ask: '700 đơn thanh toán trước, 10% trong đó bị hủy. Là mấy đơn?', answer: '70', simpler: '10% của 100 là 10. Vậy 10% của 700 là 7 lần như thế.', why: '10% của 700 = 70 đơn.' },
+      { ask: '300 đơn thanh toán khi nhận hàng, 25% bị hủy. Là mấy đơn?', answer: '75', simpler: '25% là một phần tư. Chia 300 thành 4 phần bằng nhau.', why: '300 : 4 = 75 đơn. Nhóm nhỏ hơn mà lại hủy nhiều đơn hơn (75 > 70).' },
+      { ask: 'Trong cả 1.000 đơn, có bao nhiêu phần trăm bị hủy? (nhập số)', answer: '14.5', simpler: 'Cộng 70 với 75, rồi xem 145 đơn trên 1.000 đơn là bao nhiêu trên 100.', why: '145/1.000 = 14,5%.' }
+    ],
+    end: 'Giờ thử đổi tỷ trọng đơn trả trước ở thí nghiệm bên dưới: tỷ lệ hủy của mỗi nhóm giữ nguyên, chỉ số đơn mỗi nhóm đổi.'
+  },
+  glasses: {
+    title: 'Bước làm quen: chọn đúng nhóm rồi mới chia',
+    steps: [
+      { ask: 'Lớp 10 bạn, 4 bạn đeo kính, trong đó 3 nữ. Chọn một bạn trong số đeo kính. Ta cần quan tâm đến bao nhiêu người?', fig: glasses(() => ''), simpler: 'Đề đã biết bạn được chọn đeo kính. Ai không đeo kính thì không thể được chọn.',
+        options: [['10 người', false, 'Bạn không đeo kính không thể là bạn được chọn.'], ['4 người', true, 'Đúng: chỉ còn 4 bạn đeo kính.'], ['3 người', false, '3 là số nữ trong nhóm, tức phần cần đếm, chưa phải cả nhóm đang xét.']] },
+      { ask: 'Trong 4 bạn đang tô, mấy bạn là nữ? (nhập số)', fig: glasses((i) => (i < 4 ? 'a' : 'off')), answer: '3', simpler: 'Chỉ đếm ký hiệu ♀ trong các ô được tô.', why: '3 bạn nữ trong nhóm đeo kính.' },
+      { ask: 'Vậy khả năng bạn được chọn là nữ? (dạng a/b hoặc %)', fig: glasses((i) => (i < 3 ? 'a' : i === 3 ? 'b' : 'off')), answer: '3/4', simpler: 'Số nữ trong nhóm chia cho số người trong nhóm.', why: '3/4 = 75%.' },
+      { ask: 'Con số 75% nói điều gì?', fig: glasses((i) => (i < 3 ? 'a' : i === 3 ? 'b' : 'off')), simpler: 'Mẫu số là 4 người nào?',
+        options: [['Trong các bạn đeo kính, 75% là nữ', true, 'Đúng: “trong các bạn đeo kính” chính là nhóm đang xét.'], ['Trong các bạn nữ, 75% đeo kính', false, 'Cả lớp có 5 nữ, chỉ 3 bạn đeo kính: đó là 3/5, một câu hỏi khác.'], ['Cả lớp có 75% là nữ', false, 'Cả lớp 10 người có 5 nữ, tức 50%.']] }
+    ],
+    end: 'Người ta viết <strong>P(nữ ∣ đeo kính) = 3/4</strong>: sau dấu gạch đứng là nhóm đang xét.'
+  },
+  inbox: {
+    title: 'Áp dụng: 300 email, bộ lọc gắn cờ 50 thư',
+    steps: [
+      { ask: '50 thư bị gắn cờ, trong đó 45 là spam; ngoài nhóm gắn cờ còn 15 spam. Biết một thư ĐÃ bị gắn cờ, khả năng nó là spam: mẫu số là bao nhiêu?', simpler: '“Biết thư đã bị gắn cờ” nghĩa là chỉ nhìn các thư bị gắn cờ.',
+        options: [['50', true, 'Đúng: chỉ xét 50 thư bị gắn cờ.'], ['300', false, 'Ta thu nhỏ đề xuống 10 thư để đếm bằng mắt.'], ['60', false, '60 là tổng số spam (45 + 15), dùng khi đề hỏi “biết thư là spam”.']],
+        fallbackOn: '300',
+        fallback: [
+          { ask: '10 thư: có mấy thư bị gắn cờ ⚑? (nhập số)', fig: mails(() => ''), answer: '4', simpler: 'Đếm các ô có ⚑.', why: '4 thư bị gắn cờ.' },
+          { ask: 'Trong 4 thư đó, mấy thư là spam ✕? (nhập số)', fig: mails((i) => (i < 4 ? 'a' : 'off')), answer: '3', simpler: 'Chỉ đếm ✕ trong các ô được tô.', why: '3 thư spam, 1 thư thường.' },
+          { ask: 'Khả năng thư bị gắn cờ là spam? (dạng a/b)', fig: mails((i) => (i < 3 ? 'a' : i === 3 ? 'b' : 'off')), answer: '3/4', simpler: 'Số spam trong nhóm chia số thư trong nhóm.', why: '3/4 = 75%. Sáu thư ngoài nhóm không tham gia phép chia.' }
+        ] },
+      { ask: 'Quay lại 300 email: tỷ lệ spam trong các thư bị gắn cờ? (dạng a/b hoặc %)', answer: '45/50', simpler: 'Làm đúng như với 10 thư: đếm nhóm gắn cờ, đếm spam trong nhóm, rồi chia.', why: '45/50 = 90%.' },
+      { ask: 'Vì sao không cộng thêm 15 spam ngoài nhóm vào tử số?', simpler: '15 thư đó có bị gắn cờ không?',
+        options: [['Vì chúng không bị gắn cờ, nên không thuộc nhóm đang xét', true, 'Đúng: cả tử và mẫu đều nằm trong nhóm gắn cờ.'], ['Vì 15 là số nhỏ', false, 'Lớn hay nhỏ không quyết định; thuộc nhóm đang xét hay không mới quyết định.'], ['Vì chúng không phải spam', false, 'Chúng là spam, chỉ là bộ lọc không gắn cờ.']] }
+    ],
+    end: 'Đến bước S bạn sẽ tự làm trên đề mới, không có gợi ý này.'
+  }
+};
+
+export const LESSON_LADDERS = {
+  'ch01-sample-space': { L: ['bag'], E: ['orders'] },
+  'ch01-conditional': { L: ['glasses', 'inbox'] }
+};
+
+/** true đúng, false sai, null là trống/sai định dạng. */
+export const gradeStep = (step, input) => (step.answer !== undefined ? gradePrecheck(input, step.answer) : step.options[input][1]);
+
+/** HOF: dựng một thang; `queue` thay đổi khi cần chèn các bước nhỏ rồi mới đi tiếp. */
+export function mountLadder(host, ladder) {
+  let queue = ladder.steps;
+  let at = 0;
+  host.innerHTML = `<section class="fd-pre fd-ladder"><h3>${ladder.title}</h3><div data-body></div></section>`;
+  const body = host.querySelector('[data-body]');
+
+  const paint = (focus) => {
+    const step = queue[at];
+    if (!step) {
+      body.innerHTML = `<p class="ok" tabindex="-1">✓ Xong phần làm quen.</p><p>${ladder.end}</p><button type="button" class="btn btn-soft" data-again>Làm lại từ đầu</button>`;
+      body.querySelector('[data-again]').addEventListener('click', () => { queue = ladder.steps; at = 0; paint(true); });
+      if (focus) body.querySelector('p').focus({ preventScroll: true });
+      return;
+    }
+    body.innerHTML = `
+      <p class="sv-hint">Câu ${at + 1}/${queue.length}</p>
+      <p tabindex="-1" data-ask><strong>${step.ask}</strong></p>
+      ${step.fig || ''}
+      ${step.draw ? '<button type="button" class="btn btn-secondary" data-draw>Rút 1 viên (trả lại túi)</button><p data-drawn aria-live="polite"></p>' : ''}
+      ${step.answer !== undefined
+    ? '<form class="flex wrap gap-2"><input class="form-control" aria-label="Câu trả lời" autocomplete="off"><button class="btn btn-primary">Kiểm tra</button></form>'
+    : `<div class="choices">${step.options.map(([label], i) => `<button type="button" class="choice" data-opt="${i}">${label}</button>`).join('')}</div>`}
+      <button type="button" class="btn btn-soft mt-2" data-help>Tôi chưa hiểu, giải thích đơn giản hơn</button>
+      <div class="exercise-fb" data-fb aria-live="polite"></div>`;
+    const fb = body.querySelector('[data-fb]');
+    const go = () => { at += 1; paint(true); };
+    const offerNext = (why) => {
+      fb.innerHTML = `<p><strong class="ok">Đúng.</strong> ${why}</p><button type="button" class="btn btn-primary" data-go>Tiếp</button>`;
+      fb.querySelector('[data-go]').addEventListener('click', go);
+    };
+    body.querySelector('[data-help]').addEventListener('click', () => { fb.innerHTML = `<p>${step.simpler}</p>`; });
+    body.querySelector('form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const result = gradeStep(step, body.querySelector('input').value);
+      if (result === null) fb.innerHTML = '<p>Hãy nhập một số hoặc phân số. Chưa tính là sai.</p>';
+      else if (result) offerNext(step.why);
+      else fb.innerHTML = `<p><strong class="bad">Chưa đúng.</strong> ${step.simpler}</p>`;
+    });
+    body.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
+      const [label, ok, why] = step.options[b.dataset.opt];
+      body.querySelectorAll('[data-opt]').forEach((x) => x.classList.remove('is-right', 'is-wrong'));
+      b.classList.add(ok ? 'is-right' : 'is-wrong');
+      if (ok) return offerNext(why);
+      fb.innerHTML = `<p><strong class="bad">Chưa đúng.</strong> ${why}</p>`;
+      if (step.fallbackOn === label) {
+        fb.insertAdjacentHTML('beforeend', '<button type="button" class="btn btn-primary" data-small>Thử với 10 thư</button>');
+        fb.querySelector('[data-small]').addEventListener('click', () => {
+          queue = [...queue.slice(0, at), ...step.fallback, ...queue.slice(at + 1)];
+          paint(true);
+        });
+      }
+    }));
+    let draws = 0;
+    body.querySelector('[data-draw]')?.addEventListener('click', () => {
+      draws += 1;
+      const n = 1 + Math.floor(Math.random() * 5);
+      body.querySelector('[data-drawn]').textContent = `Lần ${draws}: viên số ${n}, màu ${n <= 3 ? 'đỏ' : 'xanh'}.`;
+    });
+    if (focus) body.querySelector('[data-ask]').focus({ preventScroll: true });
+  };
+  paint(false);
+}
+
+export function mountLessonLadders(host, lessonId, stage) {
+  const own = LESSON_LADDERS[lessonId]?.[stage]?.map((key) => LADDERS[key]);
+  const ladders = own || (stage === 'L' && !LESSON_LADDERS[lessonId] ? [starterLadder(lessonId)].filter(Boolean) : []);
+  ladders.forEach((ladder) => mountLadder(host.appendChild(host.ownerDocument.createElement('div')), ladder));
+}

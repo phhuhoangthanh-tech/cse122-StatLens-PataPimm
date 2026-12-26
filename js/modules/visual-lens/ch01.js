@@ -367,17 +367,17 @@ const addition = {
 /* 1.6 — xác suất có điều kiện */
 const COND_SCENES = {
   mail: { total: 1000, countA: 200, per: 10, cols: 20, unit: 'email', A: 'spam', notA: 'thư thường', B: 'có link', notB: 'không link', ab: '●', a: 'S', b: 'L' },
-  order: { total: 1000, countA: 145, per: 5, cols: 20, unit: 'đơn', A: 'bị hủy', notA: 'giao đủ', B: 'đặt online', notB: 'COD', ab: '●', a: 'H', b: 'O' }
+  order: { total: 1000, countA: 145, per: 5, cols: 20, unit: 'đơn', A: 'bị hủy', notA: 'giao đủ', B: 'trả trước', notB: 'Trả khi nhận', ab: '●', a: 'H', b: 'O' }
 };
 const givenText = (g, s) => ({ link: `${s.unit} ${s.B}`, spam: `${s.unit} ${s.A}`, all: `tất cả ${s.total} ${s.unit}` }[g]);
 const conditional = {
   id: 'ch01-conditional',
   title: 'Cùng một phần giao, vì sao xác suất khác nhau?',
-  intro: 'Chọn nhóm đang biết, rồi tự chỉ ra mẫu số và tử số. Thử cho nhóm điều kiện bằng 0. Bộ đơn hàng là đúng dữ kiện của bài 1.1: 70 đơn online bị hủy, 75 đơn COD bị hủy.',
+  intro: 'Chọn nhóm đang biết, rồi tự chỉ ra mẫu số và tử số. Thử cho nhóm điều kiện bằng 0. Bộ đơn hàng là đúng dữ kiện của bài 1.1: 70 đơn trả trước bị hủy, 75 đơn thanh toán khi nhận hàng bị hủy.',
   controls: [
-    select('scene', 'Bộ dữ liệu', [['mail', '1.000 email: spam và link'], ['order', '1.000 đơn của bài 1.1: hủy và online']]),
-    select('given', 'Đang biết điều gì?', [['link', 'Nhóm B (có link / đặt online)'], ['spam', 'Nhóm A (spam / bị hủy)'], ['all', 'Chưa biết gì (xét tất cả)']]),
-    range('countB', 'Số phần tử nhóm B (có link / online)', 0, 1000, 10, 150),
+    select('scene', 'Bộ dữ liệu', [['mail', '1.000 email: spam và link'], ['order', '1.000 đơn của bài 1.1: hủy và cách thanh toán']]),
+    select('given', 'Đang biết điều gì?', [['link', 'Nhóm B (có link / trả trước)'], ['spam', 'Nhóm A (spam / bị hủy)'], ['all', 'Chưa biết gì (xét tất cả)']]),
+    range('countB', 'Số phần tử nhóm B (có link / trả trước)', 0, 1000, 10, 150),
     range('joint', 'Số phần tử thuộc cả A và B', 0, 200, 10, 120)
   ],
   model: ({ given, countB, joint, scene = 'mail', total = 1000, countA = COND_SCENES[scene].countA }) => {
@@ -421,7 +421,7 @@ const conditional = {
     track: (r) => [['Tử số (phần giao)', String(r.num)], ['Mẫu số (nhóm đang xét)', String(r.den)], ['Tỷ lệ', n4(r.value)], ['P(A∩B) trên cả tập', n4(r.joint / r.total)]],
     say: (r, p, before, key) => {
       const now = r.value === null ? `Nhóm đang xét không có ${r.s.unit} nào: ${r.num}/0 không xác định, không phải bằng 0.` : `Trong ${givenText(p.given, r.s)}: ${r.num}/${r.den} = ${pct(r.value)}.`;
-      if (!before || key === 'scene') return { did: now, why: p.scene === 'order' ? 'Đây là 1.000 đơn của bài 1.1. Biết đơn đặt online thì chia cho 700; biết đơn bị hủy thì chia cho 145.' : 'Ô sáng là nhóm đang xét, tức mẫu số.', mean: p.scene === 'order' ? 'Câu hỏi “đơn hủy đến từ đâu” chính là chiều ngược mà bài 2.1 (Bayes) sẽ trả lời.' : '' };
+      if (!before || key === 'scene') return { did: now, why: p.scene === 'order' ? 'Đây là 1.000 đơn của bài 1.1. Biết đơn thanh toán trước thì chia cho 700; biết đơn bị hủy thì chia cho 145.' : 'Ô sáng là nhóm đang xét, tức mẫu số.', mean: p.scene === 'order' ? 'Câu hỏi “đơn hủy đến từ đâu” chính là chiều ngược mà bài 2.1 (Bayes) sẽ trả lời.' : '' };
       if (key === 'given') return { did: now, why: `Mẫu số ${before.r.den} → ${r.den}. Tử số vẫn là ${r.num} ${r.s.unit} thuộc cả hai nhóm.`, mean: 'Dữ liệu không đổi một ô nào; chỉ nhóm tham chiếu đổi nên tỷ lệ đổi.' };
       if (key === 'countB') return { did: now, why: p.given === 'link' ? `Mẫu số đi theo nhóm B: ${before.r.den} → ${r.den}.` : `Nhóm B đổi ${before.r.countB} → ${r.countB} nhưng nhóm đang xét không phải B, nên mẫu số giữ ${r.den}.`, mean: r.clamped ? `Phần giao bị kéo về ${r.joint} vì không thể vượt hai nhóm chứa nó.` : '' };
       return { did: now, why: `Phần giao ${before.r.joint} → ${r.joint}; mẫu số giữ ${r.den}.`, mean: 'Tử số đổi thì cả hai chiều P(A|B) và P(B|A) cùng đổi, nhưng với hai mẫu số khác nhau.' };

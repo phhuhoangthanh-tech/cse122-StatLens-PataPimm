@@ -18,26 +18,26 @@ export default {
   '1.1': {
     title: 'Vì sao không đếm lá mà phải cộng trọng số?',
     ask: ['Nếu coi bốn lá đồng khả năng, P(hủy) sẽ thành bao nhiêu?', '0,5, cao hơn hẳn giá trị thật', 'Vẫn 0,145', '0,25'],
-    stages: ['200 đơn chia theo nhánh thứ nhất: 140 online, 60 COD. Hai nhánh đã không bằng nhau.', 'Trong từng nhánh mới tách đơn hủy: 10% của 140 là 14, 25% của 60 là 15.', 'Biến cố “hủy” gồm hai vùng: 14 + 15 = 29 ô trên 200, tức 0,07 + 0,075 = 0,145. Nhân dọc nhánh chính là lấy phần của một phần.', 'Phá điều kiện: coi bốn lá đồng khả năng thì mỗi lá có 50 đơn, và P(hủy) = 100/200 = 0,5. Đếm lá chỉ đúng khi các lá có trọng số bằng nhau.'],
+    stages: ['200 đơn chia theo nhánh thứ nhất: 140 đơn trả trước, 60 đơn trả khi nhận. Hai nhánh đã không bằng nhau.', 'Trong từng nhánh mới tách đơn hủy: 10% của 140 là 14, 25% của 60 là 15.', 'Biến cố “hủy” gồm hai vùng: 14 + 15 = 29 ô trên 200, tức 0,07 + 0,075 = 0,145. Nhân dọc nhánh chính là lấy phần của một phần.', 'Phá điều kiện: coi bốn lá đồng khả năng thì mỗi lá có 50 đơn, và P(hủy) = 100/200 = 0,5. Đếm lá chỉ đúng khi các lá có trọng số bằng nhau.'],
     guide: ['So diện tích hai vùng hủy, không so số lá', 'Mỗi lá chiếm một số ô khác nhau', 'Cộng trọng số các lá thuộc biến cố'],
     view: (at) => cells([
-      [g('Online', 140, 'a', 'O'), g('COD', 60, 'b', 'C')],
-      [g('Online, hủy', 14, 'c', 'H'), g('Online, giữ', 126, 'a', 'O'), g('COD, hủy', 15, 'c', 'H'), g('COD, giữ', 45, 'b', 'C')],
-      [g('Online, hủy', 14, 'c', 'H'), g('Online, giữ', 126, 'a', 'O', true), g('COD, hủy', 15, 'c', 'H'), g('COD, giữ', 45, 'b', 'C', true)],
-      [g('Online, hủy', 50, 'c', 'H'), g('Online, giữ', 50, 'a', 'O', true), g('COD, hủy', 50, 'c', 'H'), g('COD, giữ', 50, 'b', 'C', true)]
+      [g('Trả trước', 140, 'a', 'O'), g('Trả khi nhận', 60, 'b', 'C')],
+      [g('Trả trước, hủy', 14, 'c', 'H'), g('Trả trước, giữ', 126, 'a', 'O'), g('Khi nhận, hủy', 15, 'c', 'H'), g('Khi nhận, giữ', 45, 'b', 'C')],
+      [g('Trả trước, hủy', 14, 'c', 'H'), g('Trả trước, giữ', 126, 'a', 'O', true), g('Khi nhận, hủy', 15, 'c', 'H'), g('Khi nhận, giữ', 45, 'b', 'C', true)],
+      [g('Trả trước, hủy', 50, 'c', 'H'), g('Trả trước, giữ', 50, 'a', 'O', true), g('Khi nhận, hủy', 50, 'c', 'H'), g('Khi nhận, giữ', 50, 'b', 'C', true)]
     ][at], { label: '200 đơn hàng', unit: 'đơn' })
   },
   '1.2': {
     title: 'Vì sao hợp không phải là tổng hai số đếm?',
-    ask: ['Cộng thẳng 40 + 30 thì ticket nào bị tính sai?', '12 ticket dính cả hai lỗi, mỗi ticket tính hai lần', '42 ticket không dính lỗi nào', 'Không ticket nào'],
-    stages: ['100 ticket. Mỗi ô là một ticket, chưa phân loại.', 'Hai câu hỏi “có A không”, “có B không” chia bảng thành bốn vùng rời nhau: 28, 12, 18, 42.', 'Vùng mờ là A ∪ B. Phần còn lại vừa không A vừa không B: (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ = 42. Đó là luật De Morgan nhìn bằng vùng.', 'Phá điều kiện “hai tập rời nhau”: ghép |A| = 40 với |B| = 30 thành 70 ô. 12 ticket xuất hiện hai lần nên chỉ có 58 ticket thật.'],
+    ask: ['Cộng thẳng 30 + 25 thì bạn nào bị tính sai?', '12 bạn ở cả hai CLB, mỗi bạn bị tính hai lần', '17 bạn không ở CLB nào', 'Không bạn nào'],
+    stages: ['60 sinh viên. Mỗi ô là một bạn, chưa phân nhóm.', 'Hai câu hỏi “có A không”, “có B không” chia bảng thành bốn vùng rời nhau: 18, 12, 13, 17.', 'Vùng mờ là A ∪ B. Phần còn lại vừa không A vừa không B: (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ = 17. Đó là luật De Morgan nhìn bằng vùng.', 'Phá điều kiện “hai tập rời nhau”: ghép |A| = 30 với |B| = 25 thành 55 ô. 12 bạn xuất hiện hai lần nên chỉ có 43 bạn thật.'],
     guide: ['Vùng nào được giữ, vùng nào mờ', 'Bốn vùng không chồng nhau', 'Đổi câu “ít nhất một”, “không cái nào” thành vùng trước khi cộng'],
     view: (at) => cells([
-      [g('Ticket', 100, 'd', '·')],
-      [g('Chỉ A', 28, 'a', 'A'), g('Cả A và B', 12, 'c', '2'), g('Chỉ B', 18, 'b', 'B'), g('Không A, không B', 42, 'd', '·')],
-      [g('Chỉ A', 28, 'a', 'A', true), g('Cả A và B', 12, 'c', '2', true), g('Chỉ B', 18, 'b', 'B', true), g('Không A, không B', 42, 'd', '·')],
-      [g('Chỉ A', 28, 'a', 'A'), g('Cả hai, tính trong |A|', 12, 'c', '1'), g('Cả hai, tính lại trong |B|', 12, 'e', '2'), g('Chỉ B', 18, 'b', 'B')]
-    ][at], { label: 'Ticket theo vùng', unit: 'ô' })
+      [g('Sinh viên', 60, 'd', '·')],
+      [g('Chỉ A', 18, 'a', 'A'), g('Cả A và B', 12, 'c', '2'), g('Chỉ B', 13, 'b', 'B'), g('Không A, không B', 17, 'd', '·')],
+      [g('Chỉ A', 18, 'a', 'A', true), g('Cả A và B', 12, 'c', '2', true), g('Chỉ B', 13, 'b', 'B', true), g('Không A, không B', 17, 'd', '·')],
+      [g('Chỉ A', 18, 'a', 'A'), g('Cả hai, tính trong |A|', 12, 'c', '1'), g('Cả hai, tính lại trong |B|', 12, 'e', '2'), g('Chỉ B', 13, 'b', 'B')]
+    ][at], { label: 'Sinh viên theo vùng', unit: 'ô' })
   },
   '1.4': {
     title: 'Tần suất tiến về đâu khi thử nhiều lần?',

@@ -7,22 +7,22 @@
  */
 export const QUIZ = {
   '1.1': {
-    ask: 'Online chiếm 90% đơn thay vì 70%, hai tỷ lệ hủy giữ nguyên. Hai lá “hủy” trên cây đổi ra sao?',
-    options: [['Lá online–hủy nặng thêm, lá COD–hủy nhẹ đi, tổng hủy giảm', '+--'], ['Lá online–hủy nặng thêm nên tổng hủy cũng tăng', '+.+'], ['Hai lá không đổi vì tỷ lệ hủy trong nhánh không đổi', '000']],
+    ask: 'Đơn trả trước chiếm 90% đơn thay vì 70%, hai tỷ lệ hủy giữ nguyên. Hai lá “hủy” trên cây đổi ra sao?',
+    options: [['Lá trả trước–hủy nặng thêm, lá khi nhận–hủy nhẹ đi, tổng hủy giảm', '+--'], ['Lá trả trước–hủy nặng thêm nên tổng hủy cũng tăng', '+.+'], ['Hai lá không đổi vì tỷ lệ hủy trong nhánh không đổi', '000']],
     test: { w: 90 }, hl: '0.0 1.0',
-    why: 'Mỗi lá bằng trọng số nhánh nhân tỷ lệ hủy. Đơn chuyển từ nhánh COD (hủy 25%) sang nhánh online (hủy 10%), nên phần mất lớn hơn phần thêm.',
+    why: 'Mỗi lá bằng trọng số nhánh nhân tỷ lệ hủy. Đơn chuyển từ nhánh trả khi nhận (hủy 25%) sang nhánh trả trước (hủy 10%), nên phần mất lớn hơn phần thêm.',
     counter: { set: { w: 50, a: 50, b: 50 }, hl: '0.0 1.0', say: 'Ở bộ số này bốn lá cùng nặng 0,25, nên đếm 2 lá trên 4 lá cho đúng 0,5. Đếm lá chỉ đúng khi các lá đồng khả năng.' },
     pick: { ask: 'Trong 1.000 đơn có bao nhiêu đơn bị hủy? Chọn các lá thuộc biến cố “đơn bị hủy”.', total: 1000, unit: 'đơn', right: [0, 2],
-      parts: ({ w, a, b }) => [['online–hủy', w * a / 10, '0.0'], ['online–giữ', w * (100 - a) / 10, '0.1'], ['COD–hủy', (100 - w) * b / 10, '1.0'], ['COD–giữ', (100 - w) * (100 - b) / 10, '1.1']] }
+      parts: ({ w, a, b }) => [['trả trước–hủy', w * a / 10, '0.0'], ['trả trước–giữ', w * (100 - a) / 10, '0.1'], ['khi nhận–hủy', (100 - w) * b / 10, '1.0'], ['khi nhận–giữ', (100 - w) * (100 - b) / 10, '1.1']] }
   },
   '1.2': {
-    ask: 'Số ticket dính cả hai tăng từ 12 lên 20, còn |A| = 40 và |B| = 30 giữ nguyên. Bốn ô của bảng đổi thế nào?',
-    options: [['Hai ô “chỉ A”, “chỉ B” giảm, hợp giảm, ô ngoài tăng', '---+'], ['Hợp tăng vì có thêm ticket dính lỗi', '..+.'], ['Chỉ ô chung đổi, ba ô còn lại giữ nguyên', '00.0']],
+    ask: 'Số bạn ở cả hai CLB tăng từ 12 lên 20, còn |A| = 30 và |B| = 25 giữ nguyên. Bốn ô của bảng đổi thế nào?',
+    options: [['Hai ô “chỉ A”, “chỉ B” giảm, hợp giảm, ô ngoài tăng', '---+'], ['Hợp tăng vì thêm người vào câu lạc bộ', '..+.'], ['Chỉ ô chung đổi, ba ô còn lại giữ nguyên', '00.0']],
     test: { j: 20 }, hl: '0.1 0.2 1.1 1.2',
-    why: 'Hàng A phải cộng lại 40, cột B phải cộng lại 30. Ô chung thêm 8 thì mỗi ô “chỉ” mất 8, hợp mất 8 và ô ngoài thêm 8.',
-    counter: { set: { j: 0 }, hl: '0.1', say: 'Khi ô chung bằng 0, hợp đúng bằng 40 + 30 = 70. Chỉ lúc xung khắc như vậy mới được cộng thẳng.' },
-    pick: { ask: 'Chọn các ô của “ít nhất một trong hai vấn đề”.', total: 100, unit: 'ticket', right: [0, 1, 2],
-      parts: ({ a, b, j }) => [['A và B', j, '0.1'], ['chỉ A', a - j, '0.2'], ['chỉ B', b - j, '1.1'], ['ngoài cả hai', 100 - a - b + j, '1.2']] }
+    why: 'Hàng A phải cộng lại 30, cột B phải cộng lại 25. Ô chung thêm 8 thì mỗi ô “chỉ” mất 8, hợp mất 8 và ô ngoài thêm 8.',
+    counter: { set: { j: 0 }, hl: '0.1', say: 'Khi ô chung bằng 0, hợp đúng bằng 30 + 25 = 55. Chỉ lúc xung khắc như vậy mới được cộng thẳng.' },
+    pick: { ask: 'Chọn các ô của “ở ít nhất một câu lạc bộ”.', total: 60, unit: 'bạn', right: [0, 1, 2],
+      parts: ({ a, b, j }) => [['A và B', j, '0.1'], ['chỉ A', a - j, '0.2'], ['chỉ B', b - j, '1.1'], ['ngoài cả hai', 60 - a - b + j, '1.2']] }
   },
   '1.3': {
     ask: 'Nhóm có 9 người thay vì 8, vẫn chọn 3. Số nhóm và số cách phân vai đổi thế nào so với nhau?',
