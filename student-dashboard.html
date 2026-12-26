@@ -33,7 +33,7 @@
     import { renderOverview } from './js/modules/student/overview.js';
     import { renderAttendance, stopCamera } from './js/modules/student/attendance.js';
     import { renderCurriculum, closeChapter, startReadingTimer } from './js/modules/student/curriculum.js';
-    import { renderTutor } from './js/modules/student/tutor.js';
+    import { renderTutor, cancelActiveTutorStream } from './js/modules/student/tutor.js';
     import { renderErrorDNA } from './js/modules/student/error-dna.js';
     import { renderDetective } from './js/modules/student/detective.js';
     import { renderQuiz } from './js/modules/student/quiz.js';
@@ -42,7 +42,7 @@
       dashboard: { title: 'Tổng quan', render: renderOverview },
       attendance: { title: 'Điểm danh', render: renderAttendance, leave: stopCamera },
       curriculum: { title: 'Giáo trình 8 chương', render: renderCurriculum, leave: closeChapter },
-      aitutor: { title: 'AI Tutor (Demo)', render: renderTutor },
+      aitutor: { title: 'AI Tutor', render: renderTutor, leave: cancelActiveTutorStream },
       errordna: { title: 'Error DNA', render: renderErrorDNA },
       detective: { title: 'Statistical Detective', render: renderDetective },
       quiz: { title: 'Flashcard & Thi thử', render: renderQuiz }

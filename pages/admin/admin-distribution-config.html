@@ -62,6 +62,30 @@
         </section>
       </div>
 
+      <section class="sv-sheet mb-4" aria-labelledby="mentor-cfg-title">
+        <div class="sv-sheet-head">
+          <div>
+            <h2 id="mentor-cfg-title">Cấu hình Chatbot AI (Cloudflare Workers + Gemini)</h2>
+            <p class="sv-hint">Kết nối proxy Cloudflare Worker giữ bí mật <code>GEMINI_API_KEY</code> trên máy chủ biên. Khi tắt hoặc mất mạng, sinh viên tự động dùng chế độ Offline (Local Verified).</p>
+          </div>
+          <span class="badge badge-muted" id="mentor-cfg-badge">Offline</span>
+        </div>
+        <form id="mentor-cfg-form" class="flex wrap gap-2 items-end">
+          <div class="form-group m-0" style="flex:1; min-width:260px;">
+            <label class="form-label" for="mentor-endpoint-input">URL Cloudflare Worker</label>
+            <input id="mentor-endpoint-input" type="url" class="form-control font-mono" placeholder="https://statlens-mentor-proxy.your-subdomain.workers.dev" />
+          </div>
+          <label class="flex items-center gap-1 text-sm mb-2" style="cursor:pointer;">
+            <input type="checkbox" id="mentor-enabled-chk" /> Kích hoạt Gemini AI
+          </label>
+          <div class="flex wrap gap-2">
+            <button type="submit" class="btn btn-primary btn-sm">Lưu cấu hình AI</button>
+            <button type="button" id="btn-test-mentor-health" class="btn btn-secondary btn-sm">Kiểm tra kết nối</button>
+          </div>
+        </form>
+        <div id="mentor-health-status" class="text-sm text-muted mt-2" aria-live="polite"></div>
+      </section>
+
       <section class="sv-sheet mb-4" aria-labelledby="flags-title">
         <div class="sv-sheet-head">
           <div>
@@ -91,10 +115,11 @@
   <script type="module">
     import {
       ACTIONS, requirePermission, ensureDB, getDBSync, saveDBSync, CURRENT_SCHEMA_VERSION,
-      adminUpdateDistributionConfig, adminUpdateClassFeatureFlag,
+      adminUpdateDistributionConfig, adminUpdateMentorConfig, adminUpdateClassFeatureFlag,
       adminExportBackup, adminImportBackup
     } from '../../js/api.js';
     import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from '../../js/main.js';
+    import { checkMentorHealth } from '../../js/modules/student/tutor-remote.js';
 
     const user = requirePermission(ACTIONS.MANAGE_SYSTEM_CONFIG);
     if (user) {
@@ -240,9 +265,55 @@
         });
       }
 
+      function renderMentorConfig() {
+        const db = getDBSync();
+        const cfg = db?.systemConfig?.mentor || { enabled: false, endpoint: '', updatedAt: '' };
+        const urlInput = document.getElementById('mentor-endpoint-input');
+        const chk = document.getElementById('mentor-enabled-chk');
+        const badge = document.getElementById('mentor-cfg-badge');
+        const statusEl = document.getElementById('mentor-health-status');
+        if (urlInput) urlInput.value = cfg.endpoint || '';
+        if (chk) chk.checked = Boolean(cfg.enabled);
+        if (badge) {
+          badge.className = `badge ${cfg.enabled ? 'badge-success' : 'badge-muted'}`;
+          badge.textContent = cfg.enabled ? '✓ Gemini Edge Đang bật' : 'Chế độ Offline';
+        }
+        if (statusEl && cfg.updatedAt) {
+          statusEl.textContent = `Lần cập nhật gần nhất: ${cfg.updatedAt}`;
+        }
+      }
+
+      document.getElementById('mentor-cfg-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const endpoint = document.getElementById('mentor-endpoint-input').value.trim();
+        const enabled = document.getElementById('mentor-enabled-chk').checked;
+        try {
+          adminUpdateMentorConfig({ enabled, endpoint }, user);
+          renderMentorConfig();
+          showToast('Đã lưu cấu hình Chatbot AI (có thể hoàn tác tại Cỗ máy thời gian A2).', 'success');
+        } catch (err) {
+          showToast(err.message || 'Không thể lưu cấu hình Chatbot AI.', 'danger');
+        }
+      });
+
+      document.getElementById('btn-test-mentor-health')?.addEventListener('click', async () => {
+        const endpoint = document.getElementById('mentor-endpoint-input').value.trim();
+        const statusEl = document.getElementById('mentor-health-status');
+        statusEl.textContent = 'Đang kiểm tra kết nối tới /api/mentor/v1/health...';
+        const res = await checkMentorHealth(endpoint);
+        if (res.ok) {
+          statusEl.textContent = `✓ Kết nối thành công (${res.latencyMs} ms) · Model: ${res.model} · API Key trên Worker: ${res.configured ? 'Đã cấu hình' : 'Chưa đặt GEMINI_API_KEY'}`;
+          showToast('Cloudflare Worker phản hồi ổn định!', 'success');
+        } else {
+          statusEl.textContent = `✕ ${res.error}`;
+          showToast(res.error || 'Không thể kết nối Worker.', 'danger');
+        }
+      });
+
       try {
         const db = await ensureDB();
         renderDistConfig();
+        renderMentorConfig();
         renderFeatureFlagsMatrix();
         const chapters = db.chapters || [];
         chapListEl.innerHTML = chapters.length

@@ -268,10 +268,18 @@ export function migrateDB(rawDb) {
   db.guestFeedback = Array.isArray(db.guestFeedback) ? db.guestFeedback : [];
 
   if (!db.systemConfig || typeof db.systemConfig !== 'object') {
-    db.systemConfig = { distributions: { ...DEFAULT_DISTRIBUTIONS }, updatedAt: new Date().toLocaleString('vi-VN') };
+    db.systemConfig = {
+      distributions: { ...DEFAULT_DISTRIBUTIONS },
+      mentor: { enabled: false, endpoint: '', updatedAt: '' },
+      updatedAt: new Date().toLocaleString('vi-VN')
+    };
     changed = true;
   } else {
     db.systemConfig.distributions = { ...DEFAULT_DISTRIBUTIONS, ...(db.systemConfig.distributions || {}) };
+    if (!db.systemConfig.mentor || typeof db.systemConfig.mentor !== 'object') {
+      db.systemConfig.mentor = { enabled: false, endpoint: '', updatedAt: '' };
+      changed = true;
+    }
   }
 
   if (!db.featureFlagsByClass || typeof db.featureFlagsByClass !== 'object') {
@@ -1872,6 +1880,52 @@ export function adminUpdateDistributionConfig(distKey, enabled, actorUser = null
   return db.systemConfig;
 }
 
+export function adminUpdateMentorConfig({ enabled = false, endpoint = '' } = {}, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.MANAGE_SYSTEM_CONFIG);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const cleanEndpoint = String(endpoint || '').trim().replace(/\/+$/, '');
+  if (cleanEndpoint) {
+    let parsed;
+    try {
+      parsed = new URL(cleanEndpoint);
+    } catch {
+      throw new Error('URL Cloudflare Worker không hợp lệ.');
+    }
+    const okProto = parsed.protocol === 'https:' ||
+      (parsed.protocol === 'http:' && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1'));
+    if (!okProto) {
+      throw new Error('URL Worker phải dùng giao thức https:// (hoặc http://localhost khi thử nghiệm cục bộ).');
+    }
+  } else if (enabled) {
+    throw new Error('Vui lòng nhập URL Cloudflare Worker trước khi bật chế độ AI từ xa.');
+  }
+  db.systemConfig = db.systemConfig || { distributions: { ...DEFAULT_DISTRIBUTIONS } };
+  const before = { ...(db.systemConfig.mentor || { enabled: false, endpoint: '', updatedAt: '' }) };
+  const after = {
+    enabled: Boolean(enabled) && Boolean(cleanEndpoint),
+    endpoint: cleanEndpoint,
+    updatedAt: new Date().toLocaleString('vi-VN')
+  };
+  db.systemConfig.mentor = after;
+  db.systemConfig.updatedAt = after.updatedAt;
+  saveDBSync(db);
+  addAuditLog(
+    user.githubHandle || user.name,
+    `${after.enabled ? 'Bật' : 'Tắt'} kết nối Chatbot AI Gemini (${after.endpoint || 'chưa gắn URL'})`,
+    {
+      category: 'admin',
+      entityType: 'systemConfig',
+      entityId: 'mentor',
+      before,
+      after,
+      undoable: true
+    }
+  );
+  return after;
+}
+
 export function adminExportBackup(actorUser = null) {
   const user = actorUser || getCurrentUser();
   assertCan(user, ACTIONS.MANAGE_SYSTEM_CONFIG);
@@ -1975,6 +2029,10 @@ export function adminUndoAuditLog(logId, actorUser = null) {
   } else if (log.entityType === 'systemConfig' && log.entityId === 'distributions') {
     db.systemConfig = db.systemConfig || {};
     db.systemConfig.distributions = JSON.parse(JSON.stringify(log.before || DEFAULT_DISTRIBUTIONS));
+    db.systemConfig.updatedAt = new Date().toLocaleString('vi-VN');
+  } else if (log.entityType === 'systemConfig' && log.entityId === 'mentor') {
+    db.systemConfig = db.systemConfig || {};
+    db.systemConfig.mentor = JSON.parse(JSON.stringify(log.before || { enabled: false, endpoint: '', updatedAt: '' }));
     db.systemConfig.updatedAt = new Date().toLocaleString('vi-VN');
   } else if (log.entityType === 'featureFlags') {
     db.featureFlagsByClass = db.featureFlagsByClass || {};
@@ -2414,17 +2472,29 @@ export function loginGuest() {
   return guest;
 }
 
+function getSyncedCurrentUser() {
+  let user = getCurrentUser();
+  if (!user) return null;
+  // Đồng bộ trạng thái khóa / vai trò mới nhất từ kho demo cục bộ (không thay thế kiểm quyền server-side).
+  const latest = getDBSync()?.users?.find((u) => u.id === user.id);
+  if (latest && (latest.role !== user.role || latest.status !== user.status)) {
+    user = { ...user, role: latest.role, status: latest.status };
+    setCurrentUser(user);
+  }
+  return user;
+}
+
 /** Bảo vệ URL qua một nguồn phân quyền duy nhất (js/permissions.js) */
 export function requirePermission(action, resource = {}) {
   return guardPage(action, resource, {
-    getCurrentUser,
+    getCurrentUser: getSyncedCurrentUser,
     resolvePath
   });
 }
 
 /** Tương thích ngược cho mã cũ: vẫn chuyển qua cơ chế 403/login thống nhất */
 export function requireRole(allowedRoles) {
-  const user = getCurrentUser();
+  const user = getSyncedCurrentUser();
   if (!user) {
     window.location.href = resolvePath('login.html');
     return null;

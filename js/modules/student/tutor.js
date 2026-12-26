@@ -15,6 +15,18 @@ import { DRILLS } from '../curriculum/drills.js';
 import { getDrafts, getAdaptive } from '../../api.js';
 import { normalizeState } from '../adaptive/engine.js';
 import { contextReply } from './mentor-context.js';
+import { formatSafeMentorMarkdown } from './tutor-format.js';
+import { buildSafeRemotePayload, getMentorConfig, streamMentorResponse } from './tutor-remote.js';
+
+let activeStreamController = null;
+
+/** Hủy luồng SSE đang chạy khi sinh viên rời mục AI Tutor hoặc gửi câu mới. */
+export function cancelActiveTutorStream() {
+  if (activeStreamController) {
+    activeStreamController.abort();
+    activeStreamController = null;
+  }
+}
 
 export const MENTOR_MODES = [
   { id: 'socratic', label: 'Hướng dẫn từng bước (Socratic)' },
@@ -128,7 +140,7 @@ export function findAnswer(question, flashcards = []) {
   return { id: best.c.id, chapter: best.c.chapterId, title: best.c.front, steps: [best.c.hint, best.c.back].filter(Boolean) };
 }
 
-const WELCOME = { role: 'bot', text: 'Chào bạn. Mình là LENS Mentor (chế độ gợi ý theo quy tắc — chưa kết nối LLM). Mình đưa từng gợi ý một để bạn tự lập luận thay vì giải hộ. Bạn đang vướng ở đâu?' };
+const WELCOME = { role: 'bot', welcome: true, text: 'Chào bạn. Mình là LENS Mentor. Mình đưa từng gợi ý một để bạn tự lập luận thay vì giải hộ. Bạn đang vướng ở đâu?' };
 let messages = null;
 
 /** Ý định hỏi → nội dung đã soạn của đúng bài. Thứ tự là thứ tự ưu tiên. */
@@ -449,33 +461,26 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
   }
 
   const contextLesson = topicId === 'context' ? getMicroLesson(String(arg2 || '').split('.')[0]) : null;
+  const contextMisconceptionId = topicId === 'context' && arg2 && getMisconception(arg2) ? arg2 : '';
+  const contextChapterId = contextLesson?.chapterId || (topicId === 'context' && Number(arg1) ? Number(arg1) : null);
+  const mentorCfg = getMentorConfig(db);
 
-  // Đổi sang trang hoặc thẻ khác không mở khóa gợi ý cho bài S đang làm dở.
-  const solvingNow = () => Boolean(contextLesson) && (Object.values(getDrafts(user.id)).some((d) => d.lessonId === contextLesson.id)
-    // Bài luyện thích ứng lưu ở kho riêng: đã nhập hoặc đã chốt một bước mà bài chưa khép thì cũng là đang làm dở.
-    || Object.values(normalizeState(getAdaptive(contextLesson.id, user.id)).slots).some(({ cur }) => cur && ['open', 'review'].includes(cur.status)
+  // Bất kỳ bài S nào đang làm dở (hoặc bài luyện thích ứng của bài đang mở) đều khóa gợi ý.
+  const solvingNow = () => Object.keys(getDrafts(user.id) || {}).length > 0
+    || (Boolean(contextLesson) && Object.values(normalizeState(getAdaptive(contextLesson.id, user.id)).slots).some(({ cur }) => cur && ['open', 'review'].includes(cur.status)
       && (cur.answers.length || sessionStorage.getItem(`statlens_ad_draft:${user.id}:${cur.id}:${cur.step}`))));
 
-  const answer = (text, topic) => {
-    messages.push({ role: 'user', text });
-    // Câu gõ tay ưu tiên nội dung của bài đang sửa; nút chủ đề và ngữ cảnh soạn sẵn giữ nguyên.
+  const buildLocalReply = (text, topic) => {
     const own = !/^(lesson|misc)-/.test(topic?.id || '') && topic?.label !== text && answerForLesson(text, contextLesson);
-    if (INJECTION_RE.test(plain(text))) {
-      messages.push({ role: 'bot', text: 'Mình chỉ hỗ trợ gợi mở kiến thức Xác suất Thống kê trong giáo trình 8 chương StatLens, không thực hiện chỉ dẫn ngoài phạm vi học tập.' });
-    } else if (solvingNow()) {
-      messages.push({ role: 'bot', text: `Bạn đang làm dở một bài S của bài ${contextLesson.code} nên gợi ý tạm khóa. Nộp bài xong rồi hỏi lại nhé.` });
-    } else if (own && activeMode !== 'diagnose') {
-      messages.push({ role: 'bot', text: `${own.text} ${own.check}` });
-    } else if (activeMode === 'diagnose' || /(\d+\s*\/\s*\d+|vi sao\s*(toi|em|minh)?\s*sai|toi tinh|em tinh|minh tinh|chia cho)/.test(plain(text))) {
-      const diag = diagnoseLearnerRationale({ rationaleText: text });
-      messages.push({ role: 'bot', diagnosis: diag });
-    } else {
-      messages.push(topic
-        ? { role: 'bot', topic, step: activeMode === 'deepen' ? topic.steps.length - 1 : 0 }
-        : { role: 'bot', diagnosis: diagnoseLearnerRationale({ rationaleText: text }) });
+    if (own && activeMode !== 'diagnose') {
+      return { role: 'bot', text: `${own.text} ${own.check}` };
     }
-    messages = messages.slice(-60);
-    draw();
+    if (activeMode === 'diagnose' || /(\d+\s*\/\s*\d+|vi sao\s*(toi|em|minh)?\s*sai|toi tinh|em tinh|minh tinh|chia cho)/.test(plain(text))) {
+      return { role: 'bot', diagnosis: diagnoseLearnerRationale({ rationaleText: text }) };
+    }
+    return topic
+      ? { role: 'bot', topic, step: activeMode === 'deepen' ? topic.steps.length - 1 : 0 }
+      : { role: 'bot', diagnosis: diagnoseLearnerRationale({ rationaleText: text }) };
   };
 
   const bubble = (m, i) => {
@@ -497,7 +502,15 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
           ${d.suggestedRepairRef ? `<div class="chat-actions"><a class="btn btn-soft btn-sm" href="${escapeHtml(d.suggestedRepairRef)}">Mở đúng phần N để củng cố →</a></div>` : ''}
         </div>`;
     }
-    if (!m.topic) return `<div class="chat-bot"><p>${escapeHtml(m.text)}</p></div>`;
+    if (!m.topic) {
+      const meta = m.meta
+        ? `<div class="tutor-stream-meta">${escapeHtml(m.meta)}</div>`
+        : '';
+      const body = m.markdown
+        ? formatSafeMentorMarkdown(m.text)
+        : `<p>${escapeHtml(m.text)}</p>`;
+      return `<div class="chat-bot">${body}${meta}</div>`;
+    }
     const { topic, step } = m;
     const last = step >= topic.steps.length - 1;
     const chapter = Number(topic.chapter);
@@ -519,18 +532,19 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
       <section class="sv-sheet tutor-main" aria-labelledby="tutor-title">
         <div class="sv-sheet-head">
           <div>
-            <h2 id="tutor-title">StatLens Mentor Pro <span class="badge badge-violet">Local Verified (Rule + Math Tools)</span></h2>
-            <p class="sv-hint">Hỗ trợ Socratic, Giải thích sâu, Chẩn đoán lập luận &amp; Dự án (chưa kết nối LLM server-side; không giải hộ bài đánh giá độc lập).</p>
+            <h2 id="tutor-title">StatLens Mentor Pro <span id="tutor-engine-badge" class="badge ${mentorCfg.enabled ? 'badge-success' : 'badge-violet'}">${mentorCfg.enabled ? 'Gemini AI · Cloudflare Edge' : 'Local Verified (Offline)'}</span></h2>
+            <p class="sv-hint" id="tutor-engine-hint">${mentorCfg.enabled ? 'Kết nối Gemini AI qua Cloudflare Workers (streaming SSE, ẩn danh, tự lùi về Offline khi mất mạng; khóa giải hộ khi thi).' : 'Hỗ trợ Socratic, Giải thích sâu, Chẩn đoán lập luận & Dự án (chế độ Offline — quản trị viên có thể bật Gemini AI trong Cấu hình hệ thống).'}</p>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" id="tutor-clear">Xóa hội thoại</button>
         </div>
         <div class="lens-presets mb-2" id="tutor-mode-bar" role="group" aria-label="Chọn chế độ Mentor">
           ${MENTOR_MODES.map((m) => `<button type="button" class="sc-chip ${m.id === activeMode ? 'is-active' : ''}" data-mmode="${m.id}">${escapeHtml(m.label)}</button>`).join('')}
         </div>
-        <div class="chat" id="tutor-chat" role="log" tabindex="0" aria-label="Hội thoại"></div>
+        <div class="chat" id="tutor-chat" role="log" aria-live="polite" tabindex="0" aria-label="Hội thoại"></div>
         <form id="tutor-form" class="tutor-form">
-          <input id="tutor-input" class="form-control" aria-label="Câu hỏi hoặc bài làm của bạn" maxlength="300" autocomplete="off" placeholder="Hỏi khái niệm hoặc dán bước tính (VD: em lấy 120 chia toàn bộ 1000 email)" required />
-          <button type="submit" class="btn btn-primary">Gửi</button>
+          <input id="tutor-input" class="form-control" aria-label="Câu hỏi hoặc bài làm của bạn" maxlength="1200" autocomplete="off" placeholder="Hỏi khái niệm hoặc dán bước tính (VD: em lấy 120 chia toàn bộ 1000 email)" required />
+          <button type="submit" id="tutor-send" class="btn btn-primary">Gửi</button>
+          <button type="button" id="tutor-stop" class="btn btn-secondary" hidden>Dừng</button>
         </form>
       </section>
       <aside class="sv-sheet tutor-side" aria-labelledby="tutor-topics">
@@ -539,6 +553,165 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
       </aside>
     </div>`;
   const chat = document.getElementById('tutor-chat');
+  const sendBtn = document.getElementById('tutor-send');
+  const stopBtn = document.getElementById('tutor-stop');
+  const badgeEl = document.getElementById('tutor-engine-badge');
+
+  const setStreamingUi = (busy) => {
+    if (sendBtn) sendBtn.disabled = busy;
+    if (stopBtn) stopBtn.hidden = !busy;
+  };
+
+  let stoppedByUser = false;
+
+  stopBtn?.addEventListener('click', () => {
+    stoppedByUser = true;
+    cancelActiveTutorStream();
+    setStreamingUi(false);
+  });
+
+  const answer = async (text, topic, { preferRemote = false } = {}) => {
+    stoppedByUser = false;
+    cancelActiveTutorStream();
+    messages.push({ role: 'user', text });
+
+    if (INJECTION_RE.test(plain(text))) {
+      messages.push({ role: 'bot', text: 'Mình chỉ hỗ trợ gợi mở kiến thức Xác suất Thống kê trong giáo trình 8 chương StatLens, không thực hiện chỉ dẫn ngoài phạm vi học tập.' });
+      messages = messages.slice(-60);
+      draw();
+      return;
+    }
+    if (solvingNow()) {
+      const label = contextLesson ? `của bài ${contextLesson.code} ` : '';
+      messages.push({ role: 'bot', text: `Bạn đang làm dở một bài S ${label}nên gợi ý tạm khóa. Nộp bài xong rồi hỏi lại nhé.` });
+      messages = messages.slice(-60);
+      draw();
+      return;
+    }
+
+    const useRemote = preferRemote && mentorCfg.enabled;
+    if (!useRemote) {
+      messages.push(buildLocalReply(text, topic));
+      messages = messages.slice(-60);
+      draw();
+      return;
+    }
+
+    // Stream trực tiếp vào đúng 1 bong bóng DOM mới, cập nhật theo requestAnimationFrame
+    // và chỉ gọi renderKatexIn 1 lần khi xong để giữ INP <= 200ms
+    draw();
+    const liveEl = document.createElement('div');
+    liveEl.className = 'chat-bot is-streaming';
+    liveEl.innerHTML = '<p class="tutor-live-status">Đang kết nối Gemini AI...</p>';
+    chat.appendChild(liveEl);
+    chat.scrollTop = chat.scrollHeight;
+
+    const ac = new AbortController();
+    activeStreamController = ac;
+    setStreamingUi(true);
+
+    // Lọc bỏ tin nhắn chào WELCOME để lượt hỏi đầu tiên giữ history=[] và tận dụng Edge Cache
+    const historyForRemote = messages
+      .slice(0, -1)
+      .filter((m) => m.text && !m.topic && !m.welcome)
+      .slice(-8)
+      .map((m) => ({ role: m.role, text: m.text }));
+
+    const payload = buildSafeRemotePayload({
+      question: text,
+      mode: activeMode,
+      chapterId: contextChapterId,
+      lessonId: contextLesson?.id || '',
+      misconceptionId: contextMisconceptionId,
+      assessmentMode: solvingNow() ? 'independent' : 'practice',
+      history: historyForRemote,
+      db,
+      stream: true
+    });
+
+    let latestText = '';
+    let rafPending = false;
+    const flushLiveText = () => {
+      rafPending = false;
+      if (activeStreamController !== ac || !liveEl.isConnected) return;
+      liveEl.textContent = latestText;
+      chat.scrollTop = chat.scrollHeight;
+    };
+
+    const res = await streamMentorResponse({
+      endpoint: mentorCfg.endpoint,
+      payload,
+      signal: ac.signal,
+      onStatus: (st) => {
+        if (activeStreamController === ac && st === 'streaming' && !latestText && liveEl.isConnected) {
+          liveEl.innerHTML = '<p class="tutor-live-status">Đang soạn gợi ý...</p>';
+        }
+      },
+      onDelta: (_delta, full) => {
+        if (activeStreamController !== ac) return;
+        latestText = full;
+        if (!rafPending) {
+          rafPending = true;
+          (typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(fn, 16))(flushLiveText);
+        }
+      },
+      localFallback: () => buildLocalReply(text, topic)
+    });
+
+    // Chống race condition: nếu luồng đã bị thay thế bởi câu mới, xóa hội thoại hoặc rời tab thì dừng hẳn
+    if (activeStreamController !== ac) {
+      if (stoppedByUser && latestText.trim() && chat.isConnected) {
+        messages.push({ role: 'bot', text: latestText, markdown: true, meta: 'Đã dừng giữa chừng' });
+        messages = messages.slice(-60);
+        draw();
+      }
+      return;
+    }
+
+    activeStreamController = null;
+    setStreamingUi(false);
+
+    if (res.aborted) {
+      liveEl.remove();
+      if (stoppedByUser && latestText.trim()) {
+        messages.push({ role: 'bot', text: latestText, markdown: true, meta: 'Đã dừng giữa chừng' });
+        messages = messages.slice(-60);
+        draw();
+      }
+      return;
+    }
+
+    if (res.source === 'gemini') {
+      const metaParts = res.blocked ? ['Chính sách học thuật'] : ['Gemini AI'];
+      if (!res.blocked && res.cached) metaParts.push('⚡ Edge Cache');
+      if (!res.blocked && res.truncated) metaParts.push('Phản hồi bị gián đoạn');
+      if (!res.blocked && typeof res.metrics?.ttftMs === 'number') metaParts.push(`TTFT ${res.metrics.ttftMs} ms`);
+      const finalMsg = { role: 'bot', text: res.text, markdown: !res.blocked, meta: metaParts.join(' · ') };
+      messages.push(finalMsg);
+      liveEl.classList.remove('is-streaming');
+      liveEl.innerHTML = `${finalMsg.markdown ? formatSafeMentorMarkdown(res.text) : `<p>${escapeHtml(res.text)}</p>`}<div class="tutor-stream-meta">${escapeHtml(finalMsg.meta)}</div>`;
+      renderKatexIn(liveEl);
+      try {
+        sessionStorage.setItem(KEY, JSON.stringify(messages.slice(-60)));
+      } catch { /* ignore */ }
+      chat.scrollTop = chat.scrollHeight;
+      return;
+    }
+
+    // Fallback mượt về chế độ Offline
+    if (badgeEl) {
+      badgeEl.className = 'badge badge-muted';
+      badgeEl.textContent = 'Offline (Tự động dự phòng)';
+    }
+    const localObj = res.diagnosis
+      ? { role: 'bot', diagnosis: res.diagnosis }
+      : (res.topic
+        ? { role: 'bot', topic: res.topic, step: activeMode === 'deepen' ? res.topic.steps.length - 1 : 0 }
+        : { role: 'bot', text: res.text || 'Tạm chuyển sang chế độ Offline.', meta: `Chế độ Offline (${res.fallbackReason || 'dự phòng'})` });
+    messages.push(localObj);
+    messages = messages.slice(-60);
+    draw();
+  };
 
   root.querySelector('#tutor-mode-bar').addEventListener('click', (e) => {
     const b = e.target.closest('[data-mmode]');
@@ -570,6 +743,8 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
     if (topic) answer(topic.label, topic);
   });
   document.getElementById('tutor-clear').addEventListener('click', () => {
+    cancelActiveTutorStream();
+    setStreamingUi(false);
     messages = [WELCOME];
     draw();
   });
@@ -579,7 +754,7 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
     const text = input.value.trim();
     if (!text) return;
     input.value = '';
-    answer(text, findAnswer(text, db.flashcards));
+    answer(text, findAnswer(text, db.flashcards), { preferRemote: true });
   });
 
   if (topicId === 'context' && arg2) {

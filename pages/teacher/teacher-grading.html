@@ -88,8 +88,10 @@
         document.querySelectorAll('.gr-save').forEach((btn) => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.id;
-            const scoreVal = parseFloat(document.querySelector(`.gr-score[data-id="${id}"]`).value);
-            const fbVal = document.querySelector(`.gr-fb[data-id="${id}"]`).value.trim();
+            const card = btn.closest('.card');
+            if (!card) return;
+            const scoreVal = parseFloat(card.querySelector('.gr-score').value);
+            const fbVal = card.querySelector('.gr-fb').value.trim();
             try {
               const updated = gradeStudentSubmission(id, { score: scoreVal, feedback: fbVal }, user);
               const idx = db.submissions.findIndex((x) => x.id === id);
