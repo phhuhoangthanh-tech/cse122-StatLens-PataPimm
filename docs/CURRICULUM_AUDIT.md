@@ -730,3 +730,28 @@ Nhánh `feature/sv1-team-assignment`, bắt đầu từ `ea90c12`; SHA sau đợ
 | Tab mới, hai câu gửi liên tiếp với mạng chậm thật, người học thật, trình đọc màn hình | chưa làm | NOT_RUN |
 
 Không thay đổi ngưỡng mở khóa; trợ giảng không ghi điểm hay năng lực.
+
+## V12.1 đợt 07: dịch vụ AI, kiểm số và bộ hội thoại (AI-06, AI-07, AI-08)
+
+Nhánh `feature/sv1-team-assignment`, bắt đầu từ `20d42bd`; SHA sau đợt xem `git log`. Lệnh: `node --test tests/` (309 test đạt), `CONV_OUT=docs/qa/V12_1_HOI_THOAI_27.md node --test tests/v12-conversation.test.mjs`. **LOCAL** đã chạy trên trình duyệt; **MOCK** chạy trong test và qua mã worker thật với mô hình giả trên máy cục bộ; **LIVE = NOT_RUN** (không có khóa, không gọi dịch vụ tính phí).
+
+**Lỗi đã tái hiện và sửa**
+- Chọn “Hỏi chung, không đính dữ liệu bài” vẫn gửi dữ kiện đang xem và lịch sử của bài cho dịch vụ. Nay không gửi.
+- Đọc hình, hỏi chỗ sai, xin vận dụng mới trả câu “Mình chưa rõ ý bạn”. Nay có câu trả lời theo bài.
+- Enter hai lần khi đang chờ thì hủy rồi gửi lại cùng câu. Nay không gửi trùng.
+
+**Thêm:** `js/modules/student/tutor-verify.js` (tính lại phép tính, bỏ câu có số không có căn cứ hoặc xác suất ngoài miền, rồi hiện số của bộ tính trong trang); nhãn LOCAL, MOCK, LIVE; dặn mô hình không bịa số, nguồn; `tests/v12-conversation.test.mjs`; [phản hồi 27 ca](qa/V12_1_HOI_THOAI_27.md); [phiếu quan sát](qa/V12_1_PHIEU_QUAN_SAT.md).
+
+| Yêu cầu | Bằng chứng | Kết quả |
+|---|---|---|
+| AI-06: số lấy từ bộ tính, mâu thuẫn thì bỏ phần số | test số lạ, phép tính sai, số của đề cũ, đổi đơn vị; trình duyệt với mô hình giả | PASS (mock) |
+| AI-06: tra nội dung theo lessonId, mục tiêu, phiên bản; kiểm đơn vị, miền giá trị, làm tròn | theo lessonId; nội dung chưa có số phiên bản; đơn vị chưa kiểm riêng | PARTIAL |
+| AI-06: lý giải sai dùng đúng số | không bắt được tự động, có test ghi rõ giới hạn | FAIL ở bộ kiểm tự động, cần người chấm |
+| AI-07: adapter tách, không khóa trong client, dữ liệu tối thiểu, xóa lịch sử, hủy, chống trùng, lỗi mạng, hành động cố định | test và trình duyệt | PASS (LOCAL, MOCK) |
+| AI-07: xác thực quyền và quy chế thi ở server | chưa có đăng nhập thật; worker tin `assessmentMode` do trang gửi | PARTIAL |
+| AI-07: `wrangler dev`, khóa thật, 429 thật, lưu giữ dữ liệu phía nhà cung cấp, tên mô hình và giá | chưa chạy | NOT_RUN |
+| AI-08: 27 ca ba bài mẫu | 27 đạt theo chấm của trợ lý; chưa có chuyên gia | PASS phần tự động và tự chấm |
+| AI-08: 378 ca cho 42 ID, ca bổ sung CH00 | còn 39 ID (351 ca) và CH00 | NOT_RUN |
+| §6: thử với người học | có phiếu, chưa mời ai | NOT_RUN |
+
+**Giới hạn:** nhãn LIVE nghĩa là máy chủ đã cấu hình có trả lời; trang không biết phía sau máy chủ đó là mô hình thật hay giả. Bộ kiểm số có thể bỏ nhầm câu đúng nhưng dùng số giáo trình không có.

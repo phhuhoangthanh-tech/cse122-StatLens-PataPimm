@@ -63,7 +63,7 @@ Mọi tối ưu hiệu năng đã được thiết kế theo nguyên tắc đo �
 | Giảm độ trễ chữ đầu tiên (TTFT) | SSE streaming trực tiếp từ `v1/interactions` + `gemini-helium` (`thinking_level: "minimal"`, `max_output_tokens: 650`) + `<link rel="preconnect">` | Xem nhãn `TTFT ... ms` trên bong bóng trả lời & header `Server-Timing: edge;dur=...` (mục tiêu TTFT < 1.000 ms). |
 | Giảm tải & độ trễ câu hỏi lặp | Edge Cache (`caches.default`) khóa SHA-256 cho câu hỏi khái niệm 1 lượt (TTL 3600s; bỏ qua multi-turn & `diagnose`) | Kiểm tra header `X-Cache: MISS` → `HIT` (mục tiêu HIT < 50 ms, 0 lượt gọi Gemini lặp). |
 | Giữ giao diện mượt khi stream (INP) | Cập nhật đúng 1 bong bóng DOM qua `requestAnimationFrame`; chỉ chạy `renderKatexIn(liveEl)` 1 lần khi nhận `done` | Đo Chrome DevTools Performance trace khi stream 400 từ có công thức LaTeX (mục tiêu INP ≤ 200 ms, 0 long task > 50 ms). |
-| Không làm nặng tải trang ban đầu (LCP) | Nút chat nổi `Hỏi AI` dùng dynamic `import('./modules/student/tutor-widget.js')` chỉ khi sinh viên bấm mở | Kiểm tra Network tab khi tải `student-dashboard.html`: 0 KB tải cho `tutor-widget.js` trước khi click. |
+| Không làm nặng tải trang ban đầu (LCP) | Khung `Hỏi AI` chỉ dựng khi người học mở trong thanh công cụ bài | Mở bài mà chưa bấm `Hỏi AI` thì không có yêu cầu mạng tới Worker. |
 
 ## 7. Chạy bộ kiểm thử tự động
 
@@ -72,3 +72,15 @@ Mọi tối ưu hiệu năng đã được thiết kế theo nguyên tắc đo �
   node --test tests/chatbot-worker.test.mjs tests/chatbot-client.test.mjs tests/lens.test.mjs tests/mentor-dna.test.mjs tests/v11-quality.test.mjs tests/v8-salc-ai.test.mjs
   ```
 - **Trên trình duyệt (không cần Node.js):** Mở `tests/browser-test-runner.html` để chạy trực tiếp toàn bộ kiểm thử Worker (Web Standards), Client SSE, XSS, RBAC Admin và toàn bộ bộ test StatLens.
+
+## 8. Ba trạng thái LOCAL, MOCK, LIVE (V12.1 đợt 07)
+
+| Trạng thái | Khi nào | Nhãn trên câu trả lời |
+|---|---|---|
+| LOCAL | chưa bật dịch vụ, mất mạng, 429, 5xx, quá giờ, hoặc câu bị bộ kiểm số loại | `Hướng dẫn có sẵn • AI đang ngoại tuyến` |
+| MOCK | bộ trả lời giả trong test (`adapter.kind = 'mock'`) | `MOCK • bộ trả lời giả` |
+| LIVE | Worker có khóa trả lời thật | `AI trực tuyến (LIVE)` |
+
+LIVE hiện là **NOT_RUN**: chưa có khóa, chưa gọi Gemini lần nào. Mã `gemini-helium` trong cấu hình chưa được đối chiếu với nhà cung cấp; kiểm lại tên mô hình và giá trước khi bật.
+
+Số trong câu trả lời được `js/modules/student/tutor-verify.js` đối chiếu với dữ kiện đang xem và nội dung bài trước khi hiện. Bộ kiểm không phát hiện được lý giải sai dùng đúng số.

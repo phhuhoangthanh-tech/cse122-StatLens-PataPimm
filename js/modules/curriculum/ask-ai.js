@@ -11,6 +11,8 @@ import { contextKey, checkQuestion, checkTurn, newCheck } from '../student/mento
 import {
   PROBES, buildTutorContext, contextText, numberReply, needOf, keySteps, fullExplanation, probeStep, probeTurn
 } from '../student/tutor-teach.js';
+import { DRILLS } from './drills.js';
+import { verifyAnswer } from '../student/tutor-verify.js';
 import { failedDimensions, DIMENSIONS } from './s-rubric.js';
 
 const CHIPS = [
@@ -20,6 +22,7 @@ const CHIPS = [
   ['retry', 'Cho tôi thử lại']
 ];
 const LIMIT = 40;
+export const OFFLINE_LABEL = 'Hướng dẫn có sẵn • AI đang ngoại tuyến';
 const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
 /** Câu đang gõ dở, giữ qua lần đóng mở trong cùng phiên trang. */
 const unsent = new Map();
@@ -83,7 +86,7 @@ export async function askRemote({ adapter, context, signal, ...request }) {
  */
 export function mountAskAi(body, {
   lesson = null, step = '', user, mentorContext = () => ({ lessonId: lesson?.id, step }),
-  point, openReview, openPractice, assist, adapter = streamMentorResponse
+  point, openReview, openPractice, assist, adapter = streamMentorResponse, config: fixedConfig = null
 }) {
   const threadId = lesson?.id || 'ch00';
   const scopeName = lesson ? `Bài ${lesson.code} · bước ${step}` : 'CH00 · Khởi động';
@@ -103,11 +106,16 @@ export function mountAskAi(body, {
 
   const context = () => ({ ...mentorContext(), error, support: check.support });
   const general = () => find('#qm-scope').value === 'general';
+  const service = () => fixedConfig || getMentorConfig(getDBSync());
+  // Bộ trả lời giả phải tự khai; chỉ dịch vụ thật trả lời mới được gắn nhãn AI trực tuyến.
+  const liveLabel = adapter.kind === 'mock' ? 'MOCK • bộ trả lời giả' : 'AI trực tuyến (LIVE)';
   const locked = (c) => step === 'S' || (c.experiment?.mode === 'check' && !c.experiment.open);
 
   body.innerHTML = `
     <div class="ask">
-      <p class="sv-hint m-0">Trợ giảng xác suất thống kê. ${getMentorConfig(getDBSync()).enabled ? 'Câu hỏi tự do gửi tới dịch vụ AI đã cấu hình.' : 'Đang trả lời theo quy tắc, chạy offline, không phải mô hình AI tạo sinh.'}</p>
+      <p class="sv-hint m-0">Trợ giảng xác suất thống kê. ${service().enabled
+    ? 'Chỉ khi bạn bấm Gửi: câu hỏi, tối đa 8 lượt gần nhất và dữ kiện đang xem của bài được gửi tới dịch vụ AI đã cấu hình. Số trong câu trả lời được đối chiếu lại; đừng nhập thông tin cá nhân.'
+    : `${OFFLINE_LABEL}. Trả lời theo quy tắc và nội dung bài, không phải mô hình AI tạo sinh.`}</p>
       <div class="ask-scope">
         <label for="qm-scope">Phạm vi</label>
         <select id="qm-scope" class="form-control"><option value="lesson">${escapeHtml(scopeName)}</option><option value="general">Hỏi chung, không đính dữ liệu bài</option></select>
@@ -172,6 +180,23 @@ export function mountAskAi(body, {
       return need === 'solution' ? { text: 'Bạn đang tự làm nên mình chưa mở lời giải. Chốt câu trả lời trước, hoặc xin một câu gợi mở.', actions: step === 'S' ? [['hint', 'Xin một gợi mở (tính là có hỗ trợ)']] : [] } : null;
     }
     if (need === 'vague') return { text: 'Bạn đang vướng ở đâu: đề hỏi gì, một ký hiệu, một vùng trên hình hay một bước tính?', actions: [['point', 'Chỉ trên hình'], ['symbols', 'Giải nghĩa ký hiệu'], ...(PROBES[lesson.code] ? [['probe', 'Hỏi từng bước']] : [])] };
+    if (need === 'figure') {
+      return {
+        text: `${current.experiment?.given ? `Hình đang vẽ theo: ${current.experiment.given}. ` : ''}Nhìn vào đâu: ${lesson.anchor.guide[0]}. Chọn một vùng để mình viền.`,
+        actions: (current.experiment?.parts || []).map(([label, , code]) => [`point:${code}`, label])
+      };
+    }
+    if (need === 'error') {
+      const [ask, why] = lesson.anchor.c;
+      const base = current.experiment?.atBase !== false ? ` Với đề gốc: ${ask} ${why}.` : '';
+      const worked = current.experiment?.open && current.experiment.atBase !== false;
+      return {
+        detail: worked ? lesson.anchor.steps.map(([line]) => line) : [],
+        text: `${wrong ? `Lần sai gần nhất: ${wrong.errorType || 'Chưa đúng'}. ` : ''}Chỗ hay nhầm (mới là nghi vấn): ${DRILLS[lesson.code].trap[1]}${base}`,
+        actions: [...(PROBES[lesson.code] ? [['probe', 'Kiểm tra bằng câu nhỏ']] : []), ['review', 'Xem lại bước này']]
+      };
+    }
+    if (need === 'apply') return { text: `Tình huống mới, bạn tự chọn trước: ${checkQuestion(lesson).text}`, actions: [['apply', 'Chọn đáp án']] };
     const number = numberReply(text, current.experiment);
     if (number) return { text: number, actions: [['full', 'Mở lời giải đầy đủ'], ...(PROBES[lesson.code] ? [['probe', 'Kiểm tra bằng câu nhỏ']] : [])] };
     if (need === 'symbol') return { text: `Ký hiệu của bài: ${(lesson.navigate.symbols || []).join('; ')}.`, actions: [['review', 'Xem lại bước này']] };
@@ -182,6 +207,10 @@ export function mountAskAi(body, {
   };
 
   const offline = (question, current) => {
+    const answer = rules(question, current);
+    return { ...answer, meta: [OFFLINE_LABEL, answer.meta].filter(Boolean).join(' · ') };
+  };
+  const rules = (question, current) => {
     const ready = taught(question, current);
     if (ready) return ready;
     if (general() || !lesson) {
@@ -216,12 +245,15 @@ export function mountAskAi(body, {
   };
 
   const reply = async (question) => {
+    // Enter liên tiếp cùng một câu khi còn đang chờ thì không gửi trùng.
+    if (stream && question === lastQuestion && contextKey(context()) === askedKey) return undefined;
     stop();
     lastQuestion = question;
     find('[data-again]').hidden = false;
     const current = context();
     askedKey = contextKey(current);
-    const config = getMentorConfig(getDBSync());
+    const config = service();
+    const shared = !general();
     try {
       if (!config.enabled || locked(current) || taught(question, current)) return say({ role: 'bot', ...offline(question, current) });
       const own = new AbortController();
@@ -234,9 +266,9 @@ export function mountAskAi(body, {
         signal: own.signal,
         payload: buildSafeRemotePayload({
           question, mode: 'socratic', assessmentMode: 'practice', db: getDBSync(), stream: true,
-          chapterId: general() ? null : lesson?.chapterId, lessonId: general() ? '' : lesson?.id || '',
-          history: thread.slice(0, -1).slice(-8).map(({ role, text }) => ({ role, text })),
-          live: contextText(buildTutorContext({ lesson, step, context: current, revision }))
+          chapterId: shared ? lesson?.chapterId : null, lessonId: shared ? lesson?.id || '' : '',
+          history: shared ? thread.slice(0, -1).slice(-8).map(({ role, text }) => ({ role, text })) : [],
+          live: shared ? contextText(buildTutorContext({ lesson, step, context: current, revision })) : ''
         }),
         localFallback: () => offline(question, current)
       });
@@ -244,15 +276,37 @@ export function mountAskAi(body, {
       stream = null;
       busy(false);
       if (!result) return undefined; // dữ kiện đã đổi trong lúc chờ
-      return say({
-        role: 'bot', text: result.text || offline(question, current).text,
-        markdown: result.source === 'gemini' && !result.blocked,
-        meta: result.source === 'gemini' ? 'Dịch vụ AI' : 'Chế độ offline'
-      });
+      if (result.blocked) return say({ role: 'bot', text: result.text, meta: liveLabel });
+      if (result.source !== 'gemini' || !result.text) return say({ role: 'bot', ...offline(question, current) });
+      const { ok } = verifyAnswer(result.text, grounds(question, current));
+      if (!ok) {
+        // Thay bằng số của bộ tính trong trang, không dùng số nào của câu vừa bỏ.
+        const rows = current.experiment?.open ? current.experiment.rows || [] : [];
+        return say({
+          role: 'bot',
+          text: `Câu trả lời của AI có số không khớp bộ tính hoặc bài học nên mình đã bỏ.\n\n${rows.length ? 'Bộ tính với dữ kiện đang xem:' : 'Chưa có kết quả nào của bộ tính đang mở; bạn chốt một dự đoán hoặc hỏi rõ dữ kiện cần tính.'}`,
+          detail: rows.map(([k, v]) => `${k} = ${v}`),
+          actions: lesson ? [['full', 'Mở lời giải đầy đủ'], ['review', 'Xem lại bước này']] : [],
+          meta: OFFLINE_LABEL
+        });
+      }
+      const source = shared && lesson ? ` · Đối chiếu: Bài ${lesson.code} “${lesson.title}”` : '';
+      return say({ role: 'bot', text: result.text, markdown: true, meta: `${liveLabel}${source}` });
     } catch {
       busy(false);
       return say({ role: 'bot', text: 'Chưa tạo được gợi ý. Bấm “Thử lại”; bài làm của bạn vẫn giữ nguyên.' });
     }
+  };
+
+  /** Mọi thứ câu trả lời được phép lấy số: câu hỏi, dữ kiện đang xem và nội dung bài. */
+  const grounds = (question, current) => {
+    const { given = '', rows = [], parts = [], outOf = '', atBase = true } = current.experiment || {};
+    // Đã đổi dữ kiện thì số của đề gốc không còn được coi là đúng.
+    const { s: story, reveal, steps, ...method } = lesson?.anchor || {};
+    return [
+      question, given, outOf, JSON.stringify([rows, parts.map(([, v]) => v)]), current.task?.prompt || '',
+      ...(general() || !lesson ? [] : [lesson.code, JSON.stringify([method, lesson.navigate, atBase ? [story, reveal, steps] : ''])])
+    ];
   };
 
   const send = () => {
@@ -337,6 +391,7 @@ export function mountAskAi(body, {
     hint: () => say({ role: 'bot', text: 'Nhận gợi mở thì lượt đang làm không còn tính là tự làm. Bạn muốn nhận không?', actions: [['hint-yes', 'Nhận gợi mở'], ['hint-no', 'Tự làm tiếp']] }),
     'hint-yes': () => { assist?.(); say({ role: 'bot', text: `Nhìn vào đâu: ${lesson.anchor.guide[0]}. Đề đang hỏi nhóm nào?`, meta: 'Lượt này có hỗ trợ' }); },
     'hint-no': () => say({ role: 'bot', text: 'Được. Làm xong rồi hỏi lại mình.' }),
+    apply: () => (locked(context()) ? undefined : askCheck()),
     review: () => openReview?.(),
     practice: () => openPractice?.()
   };

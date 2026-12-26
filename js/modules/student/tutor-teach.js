@@ -78,6 +78,9 @@ export function needOf(text) {
   if (/^[\d\s+\-−–×x*÷:/().,%]+$/.test(text) && /\d/.test(text) && /[+\-−–×x*÷:/%]/.test(text)) return 'keys';
   if (/^(sao the|the nao|la sao|sao vay|khong hieu|chua hieu|hu+|\?+)[\s?!.]*$/.test(text)) return 'vague';
   if (/giai ho|cho (toi |em |minh )?dap an|loi giai|giai day du|giai chi tiet/.test(text)) return 'solution';
+  if (/sai (o|cho) (dau|nao)|sai gi|sao (em |minh |toi )?(lai )?sai/.test(text)) return 'error';
+  if (/doc (cai )?hinh|hinh (nay )?(noi gi|the nao)/.test(text)) return 'figure';
+  if (/van dung|(so|tinh huong|de|vi du) moi/.test(text)) return 'apply';
   if (/ky hieu|nghia la gi|doc (la|the nao)|[∪∩|]/.test(text)) return 'symbol';
   if (/luyen|bai tuong tu|them bai|on lai/.test(text)) return 'practice';
   if (/giao.*hop|hop.*giao|it nhat mot|ca hai hay/.test(text)) return 'confused';
