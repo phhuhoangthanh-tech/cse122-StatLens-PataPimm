@@ -18,7 +18,7 @@ test('HOF nhận callback thật: compare, filter/rank, renderFigure, clock', ()
   const task = materialize(authored.find((t) => t.id === '1.6-S1-a'));
   buildSteps((fig, o) => { calls.push(o.current || ''); return 'x'; })(task, 0).forEach((s) => s.figure());
   assert.ok(calls.includes('r0') && calls[0] === '');
-  assert.deepEqual(createScheduler(() => new Date('2026-12-30T10:00:00')).recallFrom(), ['2026-12-31', '2027-01-02', '2027-01-06']);
+  assert.deepEqual(createScheduler(() => new Date('2026-12-30T10:00:00')).recallFrom(), ['2026-12-31', '2027-01-02', '2027-01-06', '2027-01-13', '2027-01-29']);
 });
 
 test('Nhập liệu: dạng tương đương được nhận; trống, sai định dạng, thiếu % không bị tính sai', () => {
@@ -53,7 +53,7 @@ test('Nhập liệu: dạng tương đương được nhận; trống, sai đị
   assert.deepEqual(stages, ['peer', 'contrast', 'split', 'theory', 'base']);
   assert.equal(new Set(seen).size, 6);
   const contexts = m.engine.view('S1').state.contexts;
-  assert.ok(new Set(contexts).size >= 5, String(contexts));
+  assert.ok(new Set(contexts).size <= 3, `đang sửa lỗi mà nhảy quá nhiều bối cảnh: ${contexts}`);
   const v = m.engine.view('S1');
   assert.equal(v.task.template.level, 'F');
   // Sang nhiệm vụ khác khi đang ở nấc bài nền: chỉ bài nền thật mới mang nhãn “base”.
@@ -66,6 +66,7 @@ test('Nhập liệu: dạng tương đương được nhận; trống, sai đị
 }));
 
 test('Mẫu nào sai cũng dẫn tới ví dụ khác nội dung; đúng cũng được giải thích và có bài tiếp', () => {
+  const kept = { all: 0, same: 0 };
   AUTHORED.forEach((id) => catalogFor(getMicroLesson(id)).templates.forEach((t) => ['wrong', 'right', 'helped'].forEach((mode) => {
     store.clear();
     const m = mount(id); const slot = t.level === 'F' ? 'S1' : t.level;
@@ -75,7 +76,9 @@ test('Mẫu nào sai cũng dẫn tới ví dụ khác nội dung; đúng cũng �
     const v = mode === 'wrong' ? fail(m, slot) : solve(m, slot);
     assert.equal(v.cur.status, mode === 'wrong' ? 'wrong' : 'done', `${t.id} ${mode}`);
     assert.ok(v.hasNext && v.next.fp !== ref.fp, `${t.id} ${mode}: không có bài khác`);
-    assert.notEqual(v.next.template.context, t.context, `${t.id} ${mode}: chưa đổi bối cảnh`);
+    // V12: đang sửa lỗi thì giữ bối cảnh (chỉ đổi dữ kiện); đúng thì đổi bối cảnh.
+    if (mode !== 'wrong') assert.notEqual(v.next.template.context, t.context, `${t.id} ${mode}: chưa đổi bối cảnh`);
+    else if (t.draw && t.level !== 'F') { kept.all += 1; kept.same += Number(v.next.template.context === t.context); }
     const [a] = lens().attempts;
     if (mode === 'wrong' && t.level === 'F') { assert.equal(a, undefined); return; }
     assert.equal(a.isCorrect, mode !== 'wrong');
@@ -83,6 +86,7 @@ test('Mẫu nào sai cũng dẫn tới ví dụ khác nội dung; đúng cũng �
     assert.equal(a.isTransfer, t.level === 'S3');
     assert.equal(m.engine.view(slot).state.run.length, mode === 'right' && !t.practiced ? 1 : 0);
   })));
+  assert.ok(kept.same / kept.all >= 0.9, `giữ bối cảnh khi sửa lỗi: ${kept.same}/${kept.all}`);
 });
 
 test('Lỗi khác nhau không cộng dồn; lỗi tính có thang riêng; đổi bối cảnh không xóa chuỗi', () => {
@@ -111,7 +115,7 @@ test('Sai chưa rõ nguyên nhân: chỉ lưu giả thuyết, hỏi câu phân b
   assert.equal(v.state.log.filter((l) => l.attemptId === v.cur.id && l.stepId === 'ratio').length, 1);
 });
 
-[['ch01-conditional', 'ch1.conditional', 'reverse-condition'], ['ch08-intervals', 'ch8.intervals', 'mean-vs-individual']].forEach(([id, objective, code]) => test(`${id}: tạm đạt sau hai lượt độc lập ở hai bối cảnh, có chuyển giao; lịch 1, 3, 7 ngày; ôn sai mở lại rồi xếp lịch mới`, () => {
+[['ch01-conditional', 'ch1.conditional', 'reverse-condition'], ['ch08-intervals', 'ch8.intervals', 'mean-vs-individual']].forEach(([id, objective, code]) => test(`${id}: tạm đạt sau hai lượt độc lập ở hai bối cảnh, có chuyển giao; lịch 1, 3, 7, 14, 30 ngày; ôn sai mở lại rồi xếp lịch mới`, () => {
   const m = mount(id);
   const sched = () => lens().schedules[objective];
   m.engine.open('S1'); solve(m, 'S1');
@@ -120,14 +124,14 @@ test('Sai chưa rõ nguyên nhân: chỉ lưu giả thuyết, hỏi câu phân b
   assert.equal(m.engine.view('S2').state.mastery.state, 'none'); assert.equal(sched(), undefined, 'chưa tạm đạt thì chưa có lịch nhớ lại');
   m.engine.open('S3'); solve(m, 'S3');
   const { mastery } = m.engine.view('S3').state;
-  assert.deepEqual([mastery.state, mastery.due], ['provisional', ['2026-03-03', '2026-03-05', '2026-03-09']]);
+  assert.deepEqual([mastery.state, mastery.due], ['provisional', ['2026-03-03', '2026-03-05', '2026-03-09', '2026-03-16', '2026-04-01']]);
   assert.equal(sched().nextDueDate, '2026-03-03');
 
   // Ba lần nhớ lại bằng đề mới, đúng ngày.
   const used = new Set(m.engine.view('S3').state.seen);
   const recall = (day, rid) => { m.box.day = day; m.engine.open('review', { rid }); const v = m.engine.view('review'); assert.ok(!used.has(v.cur.fp)); used.add(v.cur.fp); return v; };
   recall('2026-03-03', 'r1'); solve(m, 'review'); assert.equal(sched().nextDueDate, '2026-03-05');
-  assert.deepEqual(m.engine.view('review').state.mastery.due, ['2026-03-05', '2026-03-09']);
+  assert.deepEqual(m.engine.view('review').state.mastery.due, ['2026-03-05', '2026-03-09', '2026-03-16', '2026-04-01']);
   recall('2026-03-05', 'r2'); solve(m, 'review'); assert.equal(sched().nextDueDate, '2026-03-09');
   recall('2026-03-09', 'r3'); fail(m, 'review', code);
   assert.equal(m.engine.view('review').state.mastery.state, 'reopened');

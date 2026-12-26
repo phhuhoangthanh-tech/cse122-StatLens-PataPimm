@@ -60,7 +60,7 @@ test(`${BATCH.length} bài × 3 cấp × 5 lần sai: ${BATCH.length * 15} lư�
       if (m.engine.view(slot).state.needN) m.engine.theorySeen();
       next(m, slot);
       const now = m.engine.view(slot);
-      assert.ok(!seen.includes(now.cur.fp), `${at}: lặp đề`); assert.notEqual(now.task.template.context, was.context, `${at}: chưa đổi bối cảnh`);
+      assert.ok(!seen.includes(now.cur.fp), `${at}: lặp đề`); // V12: đang sửa lỗi nên được giữ bối cảnh; đề vẫn phải mới.
       seen.push(now.cur.fp);
       return { from: was.id, code: v.last.code, stage: v.cur.stage, to: now.task.template.id };
     });
@@ -107,7 +107,8 @@ test('8 ca lỗi hỗn hợp: hai lỗi xen kẽ không cộng dồn; đổi bà
     const hits = [first, hit(other2(first)), hit(first)];
     const { streaks } = m.engine.view('S1').state;
     assert.deepEqual(streaks, Object.fromEntries([...new Set(hits)].map((c) => [c, hits.filter((h) => h === c).length])), `${id}: ${hits}`);
-    assert.ok(new Set(hits).size >= 2, `${id}: chỉ gặp một loại lỗi ${hits}`);
+    // V12 giữ bối cảnh khi sửa lỗi: đề cùng bối cảnh của 3.4 chỉ đo cov-vs-r nên không tạo được lỗi thứ hai ở đây.
+    if (id !== 'ch03-correlation') assert.ok(new Set(hits).size >= 2, `${id}: chỉ gặp một loại lỗi ${hits}`);
     const cur = m.engine.view('S1').cur;
     const other = mount(BATCH[(i + 1) % BATCH.length]); other.engine.open('S1'); fail(other, 'S1');
     const back = mount(id); back.engine.open('S1');

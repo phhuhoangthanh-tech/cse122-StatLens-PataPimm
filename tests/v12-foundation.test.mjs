@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { FOUNDATION, PRECHECK, gradePrecheck, flips } from '../js/modules/curriculum/foundation.js';
+
+test('V12: 10 bài nền, mỗi bài một đáp án đúng, mọi phương án có giải thích và hình vẽ được', () => {
+  assert.deepEqual(FOUNDATION.map((f) => f.id), Array.from({ length: 10 }, (_, i) => `0.${i + 1}`));
+  for (const f of FOUNDATION) {
+    assert.equal(f.check.options.filter((o) => o.ok).length, 1, f.id);
+    assert.ok(f.check.options.every((o) => o.why.length > 10), f.id);
+    for (const c of f.controls) {
+      for (const v of c.options ? c.options.map(([x]) => x) : [c.min, c.max]) assert.ok(f.draw({ ...f.start, [c.key]: v }).length > 20, `${f.id} ${c.key}=${v}`);
+    }
+  }
+});
+
+test('V12: tung xu cùng lượt giữ tiền tố, lượt khác ra chuỗi khác', () => {
+  assert.deepEqual(flips(1000, 3).slice(0, 100), flips(100, 3));
+  assert.notDeepEqual(flips(100, 3), flips(100, 4));
+});
+
+test('V12: kiểm tra nền không tính sai khi trống hay sai định dạng', () => {
+  assert.equal(gradePrecheck('', '60'), null);
+  assert.equal(gradePrecheck('1/2/3', '60'), null);
+  assert.equal(gradePrecheck('60%', '60'), true);
+  assert.equal(gradePrecheck('3 / 5', '3/5'), true);
+  assert.equal(gradePrecheck('15', '25'), false);
+  for (const [lesson, items] of Object.entries(PRECHECK)) {
+    for (const [fid, first, again] of items) {
+      assert.ok(FOUNDATION.some((f) => f.id === fid), lesson);
+      assert.notEqual(first[0], again[0]);
+      assert.equal(gradePrecheck(first[1], first[1]), true);
+      assert.equal(gradePrecheck(again[1], again[1]), true);
+    }
+  }
+});
+
+test('V12: thang dẫn ba bài mẫu có đúng một đáp án mỗi màn và nhánh 10 thư khi chọn 300', async () => {
+  const { LADDERS, gradeStep } = await import('../js/modules/curriculum/warmups.js');
+  const all = Object.values(LADDERS).flatMap((l) => l.steps.flatMap((s) => [s, ...(s.fallback || [])]));
+  for (const s of all) {
+    assert.ok(s.simpler.length > 5, s.ask);
+    if (s.answer !== undefined) assert.equal(gradeStep(s, s.answer), true, s.ask);
+    else assert.equal(s.options.filter((o) => o[1]).length, 1, s.ask);
+  }
+  const denom = LADDERS.inbox.steps[0];
+  assert.equal(denom.fallbackOn, '300');
+  assert.deepEqual(denom.fallback.map((s) => s.answer), ['4', '3', '3/4']);
+  assert.equal(gradeStep(LADDERS.orders.steps[2], '14,5'), true);
+});
+
+test('V12: cả 42 ID có điểm vào và kiểm tra nền; đáp số câu tính khớp phép tính viết lại', async () => {
+  const { CHAPTER_PLANS } = await import('../js/modules/curriculum/registry.js');
+  const { STARTERS, starterLadder } = await import('../js/modules/curriculum/starters.js');
+  const { LESSON_LADDERS, gradeStep } = await import('../js/modules/curriculum/warmups.js');
+  const { precheckFor } = await import('../js/modules/curriculum/foundation.js');
+  const ids = Object.values(CHAPTER_PLANS).flatMap((p) => p.lessons.map((l) => l.id));
+  assert.equal(ids.length, 42);
+  for (const id of ids) {
+    assert.ok(starterLadder(id) || LESSON_LADDERS[id] || id === 'ch01-event-algebra', id);
+    assert.ok(precheckFor(id).length, id);
+    precheckFor(id).forEach(([, a, b]) => { assert.equal(gradePrecheck(a[1], a[1]), true); assert.equal(gradePrecheck(b[1], b[1]), true); });
+  }
+  assert.ok(Object.keys(STARTERS).every((id) => ids.includes(id)));
+  const oracle = [3 * 2, 5 / 10, 12 + 10 - 4, 0.5 * 0.5, 60 * 0.1 + 40 * 0.2, 4 / (4 + 10), 2 / 4, 30, 100 * 8 / 40, 100 * 8 / 20,
+    0.7 * 30 + 0.3 * 50, (5 ** 2 + 5 ** 2) / 2, 10 + 12 * 3, 1, 0.75 ** 2, (2 / 5) * (1 / 4), (175 - 165) / 5, 100 * 0.3 ** 2, 0.7 * 4 + 0.3 * 1, (5 + 6) / 2,
+    10 / Math.sqrt(25), (2 + 3 + 1) / 3, ((4 - 6) ** 2 + 0 + (8 - 6) ** 2) / 2, 100 * 14 / 20, (248 + 249 + 251 + 247 + 250) / 5, 100 * 8 / 10, 80 - 60, 100 * 2 ** 2, 249 - 250, (249 - 250) / (2 / Math.sqrt(4)),
+    7 - 6.5, (0.6 - 0.5) / Math.sqrt(0.25 / 100), 8 - 5, 4 + 0.5 * 8, 7 - 8, 9 - 7.5, Math.log2(16), 0.5 - 0.6, 4 + 0.5 * 6];
+  const order = ids.filter((id) => STARTERS[id]);
+  assert.equal(order.length, oracle.length);
+  order.forEach((id, i) => {
+    const [first, calc] = starterLadder(id).steps;
+    assert.equal(first.options.filter((o) => o[1]).length, 1, id);
+    const [a, b] = String(calc.answer).split('/').map(Number);
+    assert.ok(Math.abs((b ? a / b : a) - oracle[i]) < 1e-9, `${id}: ${calc.answer} ≠ ${oracle[i]}`);
+    assert.equal(gradeStep(calc, calc.answer), true, id);
+  });
+});

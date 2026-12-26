@@ -35,8 +35,8 @@ test('41 bài có hình cơ chế riêng: 4 bước khác nhau, có chữ tươn
 
 test('Số ô trong lưới khớp dữ kiện của case', () => {
   const count = (code, at, name) => Number(plain(MECHANISMS[code].view(at)).match(new RegExp(`${name}: (\\d+)`))[1]);
-  assert.equal((count('1.1', 1, 'Online, hủy') + count('1.1', 1, 'COD, hủy')) / 200, 0.145);
-  assert.equal(count('1.2', 2, 'Không A, không B'), 100 - (40 + 30 - 12));
+  assert.equal((count('1.1', 1, 'Trả trước, hủy') + count('1.1', 1, 'Khi nhận, hủy')) / 200, 0.145);
+  assert.equal(count('1.2', 2, 'Không A, không B'), 60 - (30 + 25 - 12));
   assert.equal(count('1.6', 1, 'Thiếu sáng, lỗi') / (count('1.6', 1, 'Thiếu sáng, lỗi') + count('1.6', 1, 'Thiếu sáng, đúng')), 40 / 200);
   assert.deepEqual([count('1.7', 3, 'Cả hai hỏng') + count('1.7', 3, 'Chỉ máy 1 hỏng'), count('1.7', 3, 'Cả hai hỏng') + count('1.7', 3, 'Chỉ máy 2 hỏng')], [10, 20]);
   near(count('2.1', 2, 'Rác bị cờ') / 39, 90 / 585, 1e-12);

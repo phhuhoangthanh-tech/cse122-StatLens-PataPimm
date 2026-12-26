@@ -14,7 +14,7 @@ const lessons = Object.keys(CONSTRUCTED_TASKS).map(getMicroLesson);
  */
 const CASES = {
   '1.1': [['Cây có 4 lá thì hủy là 2/4 phải không?', 'Các lá luôn đồng khả năng nên chỉ cần đếm lá?', 'Sao không lấy số điểm mẫu chia nhau?'], /tích các xác suất trên đường/, '0,145', 'Mọi lá đồng khả năng nên P = 2/4.'],
-  '1.2': [['40 ticket A, 30 ticket B thì A hoặc B là 70?', 'Phủ định của hợp là hợp các phủ định đúng không?', 'Khi nào dùng giao, khi nào dùng hợp?'], /Phủ định của hợp là giao/, '58', 'A hoặc B là 40 + 30 = 70.'],
+  '1.2': [['30 bạn CLB AI, 25 bạn CLB Web thì A hoặc B là 55?', 'Phủ định của hợp là hợp các phủ định đúng không?', 'Khi nào dùng giao, khi nào dùng hợp?'], /Phủ định của hợp là giao/, '43', 'A hoặc B là 30 + 25 = 55.'],
   '1.3': [['Mã 4 chữ số được lặp sao không là A(10,4)?', 'Có thứ tự thì luôn dùng chỉnh hợp?', 'Chọn 3 người cùng vai thì tổ hợp hay gì?'], /KHÔNG lặp[\s\S]*n\^k/, '56', 'Có thứ tự thì luôn dùng A(n,k), kể cả được lặp.'],
   '1.4': [['Trọng số 5 : 3 : 2 mà log ra 480 thì mô hình sai?', 'Ba máy thì luôn chia đều 1/3?', 'Tần suất khác xác suất chỗ nào?'], /chuẩn hóa trọng số/, '0,5; 0,3; 0,2', 'Ba máy nên mỗi máy 1/3.'],
   '1.5': [['0,12 cộng 0,08 bằng 0,20 đúng chưa?', 'Cứ cộng hai xác suất là được P(ít nhất một)?', 'Sao phải trừ giao?'], /trừ một lần/, '0,17', 'P(ít nhất một) = 0,12 + 0,08 = 0,20.'],
