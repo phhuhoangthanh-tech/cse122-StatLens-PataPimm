@@ -146,6 +146,16 @@ Tự làm: (1) đổi `compare` để chấp nhận lệch 10%, đoán test nào
 - Thang cột: `B(items, top)` cố định `top` để số không đổi thì cột không đổi cỡ.
 - Phương án trắc nghiệm có thể mang `why`, lời giải thích riêng khi chọn sai.
 
+### Đợt 06: Mentor đọc đúng trạng thái đang mở
+
+- `js/modules/student/mentor-context.js`: hàm thuần. `contextKey` cho biết câu trả lời còn đúng không; `contextReply` chọn câu theo ý định và trạng thái; `checkTurn` là hội thoại nhiều lượt.
+- `js/modules/curriculum/workspace.js` `mountMentor`: giao diện ngăn; `deep-renderer.js` đưa vào callback `mentorContext()` để đọc bài tại lúc hỏi.
+- Callback: `mentorContext`, `sync`, `getSnapshot`, `snapshot`. Higher-order function: `find`, `filter`, `map`, `flatMap`, `reduce`.
+
+**Truy một lỗi từ giao diện tới hàm.** Triệu chứng: hỏi “Trang AI Tutor có khóa khi đang làm bài S không?” thì thấy vẫn trả lời. (1) Tìm hàm vẽ trang: `renderTutor` trong `tutor.js`. (2) Tìm điều kiện khóa: `solvingNow`, chỉ đọc `getDrafts`. (3) Tìm nơi bài luyện lưu: `adaptive/panel.js` dùng kho khác. (4) Viết ca tái hiện (làm dở một bước, mở Mentor, mong bị khóa). (5) Sửa điều kiện, chạy lại ca đó và `node --test tests/`.
+
+**Vì sao test đạt hết vẫn lọt lỗi.** Mỗi test cũ gọi một câu hỏi độc lập, không có “trước đó người học đã đổi gì”. Lỗi nằm giữa hai lượt: đổi dữ kiện rồi mà câu cũ còn đó. Muốn bắt được, test phải dựng hai trạng thái và so hai câu trả lời.
+
 ## 3. Khái niệm: hỏi – đáp – tự làm
 
 | Chủ đề | Xem ở | Thầy có thể hỏi | Gợi ý ý chính (tự diễn đạt lại) | Tự làm | Đúng khi | Phản biện |

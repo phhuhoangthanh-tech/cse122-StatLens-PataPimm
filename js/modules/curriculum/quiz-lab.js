@@ -146,4 +146,18 @@ export function mountQuizLab(host, lesson, quiz, { saved, storage = globalThis.s
     }
   });
   draw();
+  return {
+    /** Cho Mentor: chưa chọn dự đoán thì chỉ có đề, không có kết quả. */
+    getSnapshot: () => {
+      const open = guess !== '';
+      let out = [];
+      try { if (open) out = runCase(c, params).out; } catch { /* dữ kiện ngoài miền: không có số để đọc */ }
+      return {
+        title: 'Thí nghiệm trên case mở đầu', mode: open ? 'explore' : 'check', open, params: { ...params }, given: c.s, text: '',
+        picked: quiz.pick ? chosen.map((i) => parts()[i][0]) : [],
+        say: open ? { did: find('[data-now]').textContent, why: find('[data-say]').textContent, mean: '' } : null,
+        rows: out.map(([label, value]) => [label, vi(value)])
+      };
+    }
+  };
 }

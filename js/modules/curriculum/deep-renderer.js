@@ -17,6 +17,10 @@ import { mountMechanism } from './mechanisms/index.js';
 import { mountAnchorLab } from './anchor-lab.js';
 import { mountQuizLab } from './quiz-lab.js';
 import { QUIZ } from './cases/quiz-ch1-2.js';
+import { QUIZ_CH3_4 } from './cases/quiz-ch3-4.js';
+import { QUIZ_CH5_6 } from './cases/quiz-ch5-6.js';
+import { QUIZ_CH7_8 } from './cases/quiz-ch7-8.js';
+const ALL_QUIZ = { ...QUIZ, ...QUIZ_CH3_4, ...QUIZ_CH5_6, ...QUIZ_CH7_8 };
 import { runCase, caseSteps } from './cases/index.js';
 import { drawFigure, mountExample } from '../visual-lens/examples.js';
 import { mountTools, createTabs } from './workspace.js';
@@ -496,11 +500,23 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
   let examples = [];
   const visible = (selector) => [...host.querySelectorAll(selector)].filter((el) => el.offsetParent !== null);
   let lab = null;
-  /** Thí nghiệm đang mở; khi Tự kiểm tra, `text` chỉ có dữ kiện của đề. */
-  const experiment = () => (step === 'E' && visible('.vl-lab').length ? lab?.getSnapshot() : null);
+  /** Hai thí nghiệm ở bước E: Mentor đọc cái người học vừa dùng. */
+  let mainLab = null;
+  let lastLab = 'main';
+  const experiment = () => {
+    if (step !== 'E') return null;
+    const wide = host.querySelector('#deep-e-widget')?.closest('details')?.open ? lab?.getSnapshot?.() : null;
+    return (lastLab === 'widget' && wide) || mainLab?.getSnapshot() || wide || null;
+  };
+  const mentorContext = () => ({
+    userId: user?.id, lessonId: lesson.id, step,
+    experiment: experiment(),
+    reading: step === 'N' ? examples[pairTabs?.index]?.snapshot() || null : null,
+    task: step === 'S' ? { label: host.querySelector('[data-s-tab][aria-selected="true"]')?.textContent.trim() || '', prompt: visible('.exercise-q')[0]?.textContent.trim() || '' } : null
+  });
   const promptText = () => (step === 'S' ? visible('.exercise-q')[0]?.textContent.trim() || '' : experiment()?.text || '');
   const tools = mountTools(container.querySelector('[data-tools]'), container.querySelector('[data-drawer]'), () => ({
-    lesson, step, user, experiment,
+    lesson, step, user, mentorContext,
     prompt: promptText,
     facts: () => [...new Set(promptText().match(/\d+(?:[.,]\d+)?%?/g) || [])],
     targets: () => (step === 'S' ? visible(':is([data-vbuilt], [data-vnum-form], [data-ad-form]) input[inputmode="decimal"]:not([readonly]):not(:disabled)') : []).map((el) => ({
@@ -509,6 +525,13 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
     })),
     openTheory: () => { tools.close({ focus: false }); go('N'); pairTabs.select(4); },
     openRepair: (target) => { tools.close({ focus: false }); goRepair(target); }
+  }));
+
+  // Một bộ listener cho cả trang bài: đổi gì trong bài thì ngăn Mentor đối chiếu lại sau khi giao diện vẽ xong.
+  ['focusin', 'click', 'input', 'change'].forEach((type) => host.addEventListener(type, ({ target }) => {
+    if (target.closest('#deep-e-anchor')) lastLab = 'main';
+    else if (target.closest('details')?.querySelector('#deep-e-widget')) lastLab = 'widget';
+    setTimeout(tools.sync, 0);
   }));
 
   /** Mở đúng cặp ví dụ và bước cần sửa. */
@@ -667,10 +690,11 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <button type="button" class="btn btn-primary" data-next="N">Sang bước N: Bài giảng toán học →</button>
           </div>
         </div>`;
-      const quiz = QUIZ[lesson.code];
+      const quiz = ALL_QUIZ[lesson.code];
       const anchorOptions = { onObservation: (record) => markStepEvidence('E', record) };
-      if (quiz) mountQuizLab(host.querySelector('#deep-e-anchor'), lesson, quiz, anchorOptions);
-      else mountAnchorLab(host.querySelector('#deep-e-anchor'), lesson, anchorOptions);
+      lastLab = 'main';
+      mainLab = quiz ? mountQuizLab(host.querySelector('#deep-e-anchor'), lesson, quiz, anchorOptions) : null;
+      if (!quiz) mountAnchorLab(host.querySelector('#deep-e-anchor'), lesson, anchorOptions);
       lab = mountVisualStage(host.querySelector('#deep-e-widget'), lesson, {
         user,
         savedParams: (user ? getStudentProgress(user.id).lens?.lessons?.[lesson.id]?.steps?.E?.params : null),

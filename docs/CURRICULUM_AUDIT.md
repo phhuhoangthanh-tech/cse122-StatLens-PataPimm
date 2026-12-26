@@ -1,3 +1,104 @@
+# V11 đợt 06: Mentor theo từng bài (26/12/2026)
+
+Nhánh `dev`, làm trên cây đang có thay đổi đợt 03–05 chưa commit (HEAD `dbe7cbc`). Kết luận: **PARTIAL**. Máy kiểm và trình duyệt cục bộ đạt cho 42/42 bài; còn mục chưa thử ở cuối, và chưa có giảng viên rà câu chữ. Mentor vẫn là **theo quy tắc, chạy offline**, không gọi mô hình hay dịch vụ. Ma trận: `docs/lw_lesson_matrix.json` (khóa `v11_06` từng bài, `batch06`).
+
+Trước khi sửa: `node --test tests/` 228/228 trên cây hiện tại. Đợt này không xác nhận lại nội dung đợt 03–05.
+
+| Hạng mục | Đạt/tổng | Trạng thái |
+|---|---|---|
+| Hội thoại cơ sở V11 (`tests/v11-quality.test.mjs`) | 168/168 | PASS |
+| Câu dữ kiện cụ thể, sai tiền đề, nói khác (`tests/mentor-dna.test.mjs`) | 126/126 | PASS |
+| Đồng bộ: đổi dữ kiện đọc số mới; Tự kiểm tra chỉ hướng dẫn đọc (`tests/v11-06-mentor.test.mjs`, số tính tay) | 84/84 | PASS |
+| Nhiều lượt: sai lặp đổi ví dụ; đúng sau gợi ý thì rút hỗ trợ; hỏi máy khi đang làm bài | 126/126 | PASS |
+| Trình duyệt: E trước/sau dự đoán, thanh trượt chính, thí nghiệm mở rộng hai chế độ, N đổi bước, câu tự kiểm, S khóa | 42/42 | PASS |
+| 20 vòng đổi bài/bước/ngăn: mỗi lần hỏi 1 câu trả lời, 0 lần ghi lưu trữ, 0 yêu cầu mạng, 1 form | 20/20 | PASS |
+| Toàn bộ test | 237/237 | PASS |
+
+Lỗi đo được trước khi sửa và đã sửa:
+
+1. Hỏi cách bấm máy trả về “Mình chưa rõ ý bạn”.
+2. Hỏi số đang hiện trên hình chỉ nhận câu soạn sẵn, không đổi khi kéo thanh trượt.
+3. “Vì sao chọn hợp vẫn thấy giao?” không trả lời đúng điều hỏi; ở bài 1.6 lạc sang chứng minh.
+4. Tự kiểm tra bị khóa hoàn toàn thay vì hướng dẫn cách đọc.
+5. Câu trả lời cũ nằm nguyên sau khi đổi dữ kiện hoặc chế độ.
+6. Trang AI Tutor mở theo bài không khóa khi đang làm dở bài luyện thích ứng (chỉ khóa với bản nháp kiểu cũ).
+7. Ở bước L, câu trả lời kèm lời giải của case mở đầu trong lúc đang dự đoán.
+
+Giới hạn: Mentor trả lời theo mẫu nhận diện câu hỏi, câu ngoài mẫu sẽ được hỏi lại. Câu trả lời tính ngay nên không có khoảng “đang chờ”; việc bỏ câu cũ dựa trên so khóa ngữ cảnh. Trang AI Tutor chưa đọc hình của bài.
+
+NOT_RUN: trình đọc màn hình, zoom 200% thật, điện thoại thật, ngắt mạng thật, rà soát của giảng viên. Điều kiện sang đợt 07: chờ chủ dự án duyệt.
+
+---
+
+# V11 đợt 05: đồng bộ trực quan và luyện thích ứng chương 7–8 (25/12/2026)
+
+Nhánh `dev`. Kết luận: **PASS phạm vi máy kiểm và trình duyệt cục bộ cho 11 bài 7.1–8.6 (hoàn tất toàn khóa 42/42 bài với 378 mẫu S và 126 bài nền F); dừng đúng mốc Đợt 5/8 (không chuyển Đợt 6).** Ma trận từng bài: `docs/lw_lesson_matrix.json` (khóa `v11_05`).
+
+| Hạng mục | Đạt/tổng | Trạng thái |
+|---|---|---|
+| Bài trong phạm vi (7.1–7.5, 8.1–8.6) | 11/11 (cộng dồn 42/42) | PASS |
+| Mẫu S soạn riêng + bài nền F (bảo tồn `8.6 ch08-intervals`) | 99 S (cộng dồn 378/378) + 33 F (126/126) | PASS |
+| Oracle toán học độc lập cho 10 bài mới CH07–08 (`tests/oracles-ch7-8.mjs`) + 8.6 (`v11b`) | 132/132 mẫu | PASS |
+| Chuyển đề theo lỗi / đường lỗi / ca trộn | 165/165, 33/33, 11/11 (`tests/v11-05-adaptive.test.mjs`) | PASS |
+| Cặp ví dụ N, bước nào cũng đổi hình | 44/44 (`tests/v11-05-labs.test.mjs`) | PASS |
+| Thí nghiệm chính (E `QUIZ_CH7_8`) và mở rộng 2 chế độ | 11/11 và 11/11 (không lộ đáp án ở Tự kiểm tra) | PASS |
+| Checkpoint & Dự án chương 7–8 | 2/2, 2/2 (0 lỗi console trên trình duyệt) | PASS |
+| Toàn bộ test (bao gồm `tests/v11b-templates.test.mjs` 504/504 mẫu không lộ) | 228/228 | PASS (`node --test tests/`) |
+
+Ca kiểm chuẩn trọng tâm đã xác minh: đổi `α` chỉ đổi miền bác bỏ/sai lầm loại I còn `p-value` bất biến tại `7.1`; chọn hướng đuôi `H₁` trước dữ liệu và phân phối Student `t` thật `df = n − 1` tại `7.2`; ghép cặp `SE = s_D/√n` (`df = 4`) vs Welch vs Pooled tại `7.3`; `SE₀ = √[p₀(1−p₀)/n]` dùng `p₀` dưới `H₀` và cảnh báo `np₀ < 5` dùng nhị thức chính xác tại `7.4`; đảo chiều A/B giữ nguyên `p_pool`, `SE_pool` và `p-value` hai phía tại `7.5`; kéo điểm đòn bẩy `x = 80` cập nhật OLS/phần dư/`r` và cảnh báo ngoại suy/nhân quả tại `8.1`; bình phương tối thiểu OLS và trường hợp suy biến `Sxx = 0` tại `8.2`; thêm bộ `funnel` phân biệt cong/hình phễu/ngoại lai và `R²`, `s² = SSE/(n − 2)` tại `8.3`; biến đổi `ln y` chặn `y ≤ 0` bằng `RangeError` tại `8.4`; đổi độ tin cậy chỉ đổi `t*` và bề rộng KTC còn `SE(b)`, `t`, `df = n − 2` và `p-value` bất biến tại `8.5`; dải dự đoán `PI` (`√(1 + h)`) luôn rộng hơn `CI` (`√h`) và cả hai mở rộng khi kéo `x₀` ra xa `x̄` tại `8.6` (xác nhận không còn giới hạn độ dài 20 ký tự ở E).
+
+Lỗi thực tế tìm thấy qua kiểm thử và đã sửa trong Đợt 5: 30 bước trùng khóa tô hình trong `n-data-3.js` và `cases/ch6-8.js`; 32 phương án sai E/N dùng chung lời giải thích trong `ch05-ch08.js`; bổ sung toàn bộ `QUIZ_CH7_8` cho 11 bài; `ch08.js` từng gắn chuỗi mô tả vào khóa hàm `lab.adjust` (`lab-widget.js` gọi như hàm) và trả chuỗi ở `say` thay vì `{ did, why, mean }`; `ch07-one-mean.view` chưa hiện giá trị `α` nên đổi `α` không làm đổi hình; `ch07-ab.lab.good` giới hạn `n ≤ 500` trong dải `50..2000` khiến `drawTask` khó rút đủ 25 đề không lặp; `quiz-ch7-8` `8.2`/`8.3` tại `y = 7`/`8` đối xứng làm SSE/R² không đổi (đã chỉnh về `y = 8`/`3`); một số mẫu Adaptive mới ban đầu thiếu khóa `sample` khớp `draw`, thiếu chặng `calc`/`check`/`meaning`, để chuỗi prefix trước `=` trong bảng/hình hoặc chữ `không xác định` trong `explain`, hoặc chọn khoảng `apart` làm `sePool`/`seCi` quá sát nhau — tất cả đã được sửa và xác nhận PASS sau sửa.
+
+Giới hạn ghi nhận khi kiểm duyệt trình duyệt thật: hồi quy `1.2` và cả 11 bài `7.1–8.6` chạy với 0 lỗi console, 0 HTTP ≥ 400 và không `NaN`/`undefined`; ở `360x780`, nội dung và SVG lọt gọn `345px` không tràn ngang nhưng thẻ `<h1>` đầu trang bọc dòng hẹp và các hàng chip phụ cuộn ngang nội bộ; trên trình duyệt, `Sang bước S` ở cuối `N` có thể bị bỏ lỡ nếu không cuộn/điều hướng hash `#.../S/1` (kiểm mã `deep-renderer.js` xác nhận không chặn bước); screen-reader, zoom 200%, điện thoại thật và giảng viên/người học nghiệm thu thực địa chưa chạy (`NOT_RUN`).
+
+---
+
+# V11 đợt 04: đồng bộ trực quan và luyện thích ứng chương 5–6 (25/12/2026)
+
+Nhánh `dev`. Kết luận: **PASS phạm vi máy kiểm và trình duyệt cục bộ cho 10 bài 5.1–6.5; dừng đúng mốc Đợt 4/8 (chưa sang Đợt 5).** Ma trận từng bài: `docs/lw_lesson_matrix.json` (khóa `v11_04`).
+
+| Hạng mục | Đạt/tổng | Trạng thái |
+|---|---|---|
+| Bài trong phạm vi (5.1–5.5, 6.1–6.5) | 10/10 (cộng dồn 31/42) | PASS |
+| Mẫu S soạn riêng + bài nền F | 90 S (cộng dồn 279/378) + 30 F | PASS |
+| Oracle toán học độc lập cho toàn bộ mẫu CH05–06 | 120/120 mẫu (`tests/oracles-ch5-6.mjs`) | PASS |
+| Chuyển đề theo lỗi / đường lỗi / ca trộn | 150/150, 30/30, 10/10 (`tests/v11-04-adaptive.test.mjs`) | PASS |
+| Cặp ví dụ N, bước nào cũng đổi hình | 40/40 (`tests/v11-04-labs.test.mjs`) | PASS |
+| Thí nghiệm chính (E quiz-lab) và mở rộng 2 chế độ | 10/10 và 10/10 (không lộ đáp án ở Tự kiểm tra) | PASS |
+| Checkpoint & Dự án chương 5–6 | 2/2, 2/2 (0 lỗi console trên trình duyệt) | PASS |
+| Toàn bộ test | 218/218 | PASS (`node --test tests/`) |
+
+Ca kiểm chuẩn trọng tâm đã xác minh: phân tầng có trọng số `W_h` vs lấy đều ở `5.1`; ngoại lệ kéo lệch trung bình & `s²` (`n − 1`) trong khi trung vị giữ nguyên ở `5.2`; `n` vs `reps` và `12/√64 = 1,5` vs `12/√16 = 3` ở `5.3`; đảo chiều hiệu giữ bất biến `SE > 0` và ghép cặp ở `5.4`; `df = n − 1` trên trục χ² ở `5.5`; trung bình mô phỏng vs tham số cố định `θ = 0` ở `6.1`; `SE = 12/√64 = 1,5`, tăng mức tin cậy làm KTC rộng hơn và tỷ lệ phủ không bị ép 95% ở `6.2`; Wald vs Wilson ở `x = 0` / `x = n` kèm cảnh báo biên ở `6.3`; đảo hiệu `[L, U] → [−U, −L]` và chứa 0 ở `6.4`; làm tròn lên `⌈n⌉` và `1/E²` ở `6.5`.
+
+Lỗi thực tế tìm thấy qua kiểm thử và đã sửa trong Đợt 4: 17 lỗi trùng khóa tô bước N và 14 phương án sai E/N dùng chung lời giải thích; `6.5-F-a` lỗi cú pháp ngoặc `})`; `5.3-S1-a` và `6.2-S2-c` trùng tên tham số che mất helper (`n2`, `B`); `6.4-S1-c` thiếu tham số mẫu `n2`; `ch06-mean-ci` trong chế độ Tự kiểm tra bốc sai tham số `s` bước `0.001` kết hợp bộ lọc `0.5` khiến không rút được đề; `ch05-chi-square` (`df`) và `ch06-sample-size` (`n`) truyền số thay hàm `max()`; nhiều mẫu S khai báo mã lỗi ngoài bộ bước hoặc để `=` không ở đầu ô làm lộ đáp số / dẫn nhầm `focus`; `ch05-descriptive` và `ch05-clt` thiếu mẫu thứ hai cho `sample-vs-model-prop` / `dependent-se`.
+
+Giới hạn nhỏ ghi nhận khi kiểm duyệt trình duyệt thật: ở bề rộng 360px, `main` và toàn bộ SVG nằm gọn ≤ 345px không tràn ngang nhưng thẻ `<h1>` đầu trang bị bẻ dòng hẹp và các dải nút phụ cuộn ngang nội bộ; kiểm tra screen-reader, zoom thật, điện thoại thật và giảng viên/sinh viên nghiệm thu thực địa chưa chạy (`NOT_RUN`).
+
+---
+
+# V11 đợt 03: đồng bộ trực quan và luyện thích ứng chương 3–4 (25/12/2026)
+
+Nhánh `dev`, làm trên `dbe7cbc`. Kết luận: **PASS phạm vi máy kiểm và trình duyệt cục bộ cho 8 bài 3.1–4.4; dừng đúng mốc Đợt 3/8 (chưa sang Đợt 4).** Ma trận từng bài: `docs/lw_lesson_matrix.json` (khóa `v11_03`).
+
+| Hạng mục | Đạt/tổng | Trạng thái |
+|---|---|---|
+| Bài trong phạm vi (3.1–3.4, 4.1–4.4) | 8/8 (cộng dồn 21/42) | PASS |
+| Mẫu S soạn riêng + bài nền F | 72 S (cộng dồn 189/378) + 24 F | PASS |
+| Oracle toán học độc lập cho toàn bộ mẫu CH03–04 | 96/96 mẫu (`tests/oracles-ch3-4.mjs`) | PASS |
+| Chuyển đề theo lỗi / đường lỗi / ca trộn | 120/120, 24/24, 8/8 (`tests/v11-03-adaptive.test.mjs`) | PASS |
+| Cặp ví dụ N, bước nào cũng đổi hình | 32/32 (`tests/v11-03-labs.test.mjs`) | PASS |
+| Thí nghiệm chính (E quiz-lab) và mở rộng 2 chế độ | 8/8 và 8/8 (không lộ đáp án ở Tự kiểm tra) | PASS |
+| Checkpoint & Dự án chương 3–4 | 2/2, 2/2 (0 lỗi console trên trình duyệt) | PASS |
+| Toàn bộ test | 208/208 | PASS (`node --test tests/`) |
+
+Ca kiểm chuẩn trọng tâm đã xác minh: `[4, 5, 6]` (Var = 2/3) vs `[1, 5, 9]` (Var = 32/3) ở bài 3.2; biến đổi tuyến tính `a` vs `a²` và `2·Cov` ở bài 3.3; ngoại lệ kéo lệch `r`, hình chữ U `r = 0`, `x` hằng (`r` không xác định) và bất biến theo đơn vị ở bài 3.4; Siêu bội `H(5, 2, 2)` = `0,10` vs Nhị thức `B(2; 0,4)` = `0,16` ở bài 4.1–4.2; đuôi trái/phải Chuẩn và `z` ở bài 4.3; tình huống `"Chưa đủ thông tin"` ở bài 4.4.
+
+Lỗi tìm thấy và đã sửa: 13 cặp ví dụ N có bước trùng khóa tô hình; 13 phương án sai ở E/N dùng chung lời giải thích; 6 mẫu S ban đầu làm lộ số đáp án trung gian trong `fig` hoặc văn bản bước trước (đã che bằng tiền tố `=` và đảo thứ tự bước ở `4.2-S3-a`); `ch04-normal` bổ sung lại `tail` và `within` để giữ tương thích 100% với bộ test cũ.
+
+Giới hạn nhỏ ghi nhận khi kiểm duyệt trình duyệt thật: ở bề rộng 360px, thẻ `<h1>` đầu trang bị bẻ dòng hẹp (không gây tràn ngang `scrollWidth = 344.8 <= 360`); bài `4.4` dùng sơ đồ đường đi quyết định dạng bảng HTML (không có `<svg>`); truy cập trực tiếp `#curriculum/3/checkpoint` chuyển về bài học và cần mở Checkpoint qua thanh bên `#curriculum/3/lens/checkpoint`.
+
+**NOT_RUN:** trình đọc màn hình, zoom 200% bằng nút trình duyệt, thiết bị điện thoại thật, giảng viên và người học đánh giá thực tế.
+
 # V11 đợt 02: đồng bộ trực quan và luyện thích ứng chương 1–2 (25/12/2026)
 
 Nhánh `dev`, làm trên `d59f3a9`. Kết luận: **PASS phạm vi máy kiểm tại máy cục bộ cho 13 bài 1.1–2.5; V11 chưa hoàn thành.** Ma trận từng bài: `docs/lw_lesson_matrix.json` (khóa `v11_02`). Ảnh trước/sau bài 1.2: `docs/evidence/v11-02/`.

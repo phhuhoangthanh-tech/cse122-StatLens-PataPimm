@@ -12,6 +12,20 @@ const MODES = [['explore', 'Khám phá'], ['check', 'Tự kiểm tra']];
 const optionText = (field, id) => field.options.find(([v]) => v === id)?.[1] || id;
 const show = (field, value) => (field.type === 'set' ? value.map((v) => optionText(field, v)).join(', ') : field.type === 'choice' ? optionText(field, value) : num(value, 4));
 
+/** Trạng thái đang hiển thị cho Mentor. Chưa chốt ở Tự kiểm tra thì chỉ có dữ kiện và lựa chọn của người học. */
+export function labSnapshot(spec, { mode, view, params, result, before, key, task, tries = 0 }) {
+  const open = mode === 'explore' || Boolean(task?.done);
+  const base = { title: spec.title, mode, view, open, params: { ...params }, tries, picked: [], rows: [], say: null, given: '', text: '' };
+  if (!result) return { ...base, open: false };
+  const given = spec.lab.task(result, params);
+  const picked = mode === 'check'
+    ? spec.fields.map((f) => [f, task.responses[f.key]]).filter(([, v]) => v?.length).map(([f, v]) => show(f, v))
+    : [];
+  if (!open) return { ...base, given, picked, text: given };
+  const say = mode === 'explore' ? spec.lab.say(result, params, before, key) : null;
+  return { ...base, given, picked, say, rows: spec.lab.track(result, params), text: say?.did || given };
+}
+
 export function createLabWidget(host, spec, { initial, draft, onChange = noop, onDraft = noop, onObservation = noop, onError = noop, rng = Math.random } = {}) {
   const { lab } = spec;
   const uid = `vl-${spec.id}`;
@@ -286,7 +300,7 @@ export function createLabWidget(host, spec, { initial, draft, onChange = noop, o
 
   return {
     /** Cho Mentor: khi Tự kiểm tra chỉ có dữ kiện của đề, không có đáp án. */
-    getSnapshot: () => ({ mode, view, params: { ...now() }, tries: score.tries, text: !result ? '' : mode === 'explore' ? lab.say(result, explore.params, explore.before, explore.key).did : lab.task(result, task.params) }),
+    getSnapshot: () => labSnapshot(spec, { mode, view, params: now(), result, before: explore.before, key: explore.key, task, tries: score.tries }),
     destroy() {
       root.removeEventListener('input', onInput);
       root.removeEventListener('change', onInput);

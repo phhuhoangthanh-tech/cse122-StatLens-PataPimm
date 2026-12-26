@@ -1120,3 +1120,5 @@ body.lens-focus:has(.ws) .student-topnav-wrap { display: none; }
 .lab .vl-chip { min-height: 44px; }
 .lab [data-param]:disabled { opacity: .5; }
 .vl-ctl[hidden] { display: none; }
+
+.ws-check .lab-changed .btn { display: block; width: 100%; min-height: 44px; margin-top: 8px; text-align: left; white-space: normal; }

@@ -12,7 +12,9 @@ import { getMisconception } from '../lens-content.js';
 import { computeConditionalTable } from '../lens-math.js';
 import DEEP from '../curriculum/n-deep.js';
 import { DRILLS } from '../curriculum/drills.js';
-import { getDrafts } from '../../api.js';
+import { getDrafts, getAdaptive } from '../../api.js';
+import { normalizeState } from '../adaptive/engine.js';
+import { contextReply } from './mentor-context.js';
 
 export const MENTOR_MODES = [
   { id: 'socratic', label: 'Hướng dẫn từng bước (Socratic)' },
@@ -170,9 +172,18 @@ export function evaluateMentorRequest({
   misconceptionId = '',
   hintCount = 0,
   assessmentMode = 'practice',
-  flashcards = []
+  flashcards = [],
+  context = {}
 }) {
-  if (assessmentMode === 'independent') {
+  const lesson = lessonId ? getMicroLesson(lessonId) : null;
+  const independent = assessmentMode === 'independent';
+  const special = lesson?.anchor ? contextReply(plain(String(question)), lesson, context, { hintCount: Number(hintCount) || 0, independent }) : null;
+  const specialReply = () => ({
+    diagnosis: '', hintLevel: 1, suggestedLessonId: lesson.id, sourceIds: ['gaise-2026'], uncertainty: 'rule-matched', ...special
+  });
+  // Đang làm bài độc lập chỉ còn hướng dẫn bấm máy, không kèm phương pháp hay số của đề.
+  if (independent && special?.mode === 'context-calc') return specialReply();
+  if (independent) {
     return {
       mode: 'blocked-assessment',
       diagnosis: '',
@@ -199,9 +210,11 @@ export function evaluateMentorRequest({
     };
   }
 
-  const lesson = lessonId ? getMicroLesson(lessonId) : null;
+  if (special) return specialReply();
   const own = answerForLesson(question, lesson);
   if (own) {
+    // Bước L còn đang dự đoán nên không kèm lời giải của case mở đầu.
+    if (step === 'L') own.text = own.text.split(' Ở case mở đầu: ')[0];
     return {
       mode: 'rule-based-lesson',
       intent: own.intent,
@@ -438,7 +451,10 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
   const contextLesson = topicId === 'context' ? getMicroLesson(String(arg2 || '').split('.')[0]) : null;
 
   // Đổi sang trang hoặc thẻ khác không mở khóa gợi ý cho bài S đang làm dở.
-  const solvingNow = () => Boolean(contextLesson) && Object.values(getDrafts(user.id)).some((d) => d.lessonId === contextLesson.id);
+  const solvingNow = () => Boolean(contextLesson) && (Object.values(getDrafts(user.id)).some((d) => d.lessonId === contextLesson.id)
+    // Bài luyện thích ứng lưu ở kho riêng: đã nhập hoặc đã chốt một bước mà bài chưa khép thì cũng là đang làm dở.
+    || Object.values(normalizeState(getAdaptive(contextLesson.id, user.id)).slots).some(({ cur }) => cur && ['open', 'review'].includes(cur.status)
+      && (cur.answers.length || sessionStorage.getItem(`statlens_ad_draft:${user.id}:${cur.id}:${cur.step}`))));
 
   const answer = (text, topic) => {
     messages.push({ role: 'user', text });

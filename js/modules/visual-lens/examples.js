@@ -154,11 +154,13 @@ const DRAW = {
       refs.map(([v, name], i) => `<g data-k="v${i}" class="${mark(ctx, `v${i}`)}"><line x1="${sx(v)}" y1="18" x2="${sx(v)}" y2="${H - 26}" class="vl-line-d"/>${txt(sx(v), 13, name)}</g>`).join('')
       + intervals.map(([a, b, name, mid], i) => {
         const key = String(i);
-        if (ctx.reveal.has(key) && !ctx.seen.has(key)) return '';
         const y = 46 + i * 46;
+        const midDot = mid === undefined ? '' : `<g data-k="m${i}" class="${mark(ctx, key, `m${i}`)}"><circle cx="${sx(mid)}" cy="${y}" r="5" class="vl-fill-c"/></g>`;
+        const ticks = (ctx.reveal.has(key) && !ctx.seen.has(key) && !ctx.seen.has(`e${i}`)) ? '' : `<g data-k="e${i}" class="${mark(ctx, key, `e${i}`)}">${[a, b].map((v) => `<line x1="${sx(v)}" y1="${y - 7}" x2="${sx(v)}" y2="${y + 7}" class="vl-axis"/>${txt(sx(v), y + 20, num(v, 3))}`).join('')}</g>`;
+        if (ctx.reveal.has(key) && !ctx.seen.has(key)) return `${ticks}${midDot}`;
         return `<g data-k="${key}" class="${mark(ctx, key)}"><line x1="${sx(a)}" y1="${y}" x2="${sx(b)}" y2="${y}" class="vl-line-${i % 2 ? 'b' : 'a'} ex-thick"/>
           ${[a, b].map((v) => `<line x1="${sx(v)}" y1="${y - 7}" x2="${sx(v)}" y2="${y + 7}" class="vl-axis"/>${txt(sx(v), y + 20, num(v, 3))}`).join('')}
-          ${mid === undefined ? '' : `<circle cx="${sx(mid)}" cy="${y}" r="5" class="vl-fill-c"/>`}${txt(sx((a + b) / 2), y - 10, name, 'middle', 'vl-val vl-halo')}</g>`;
+          ${mid === undefined ? '' : `<circle cx="${sx(mid)}" cy="${y}" r="5" class="vl-fill-c"/>`}${txt(sx((a + b) / 2), y - 10, name, 'middle', 'vl-val vl-halo')}</g>${mid === undefined ? '' : `<g data-k="m${i}" hidden></g>`}<g data-k="e${i}" hidden></g>`;
       }).join('') + txt(280, H - 6, label, 'middle', 'vl-val'));
   },
 
@@ -288,5 +290,10 @@ export function mountExample(host, ex, { onStepChange = () => {}, onRegionSelect
   draw();
   // Bước đầu hiện sẵn để người mới thấy ngay mối nối chữ–hình.
   if (steps.length) go(0);
-  return { go, slot: host.querySelector('[data-slot]') };
+  return {
+    go,
+    slot: host.querySelector('[data-slot]'),
+    /** Cho Mentor: cặp và bước đang đọc. */
+    snapshot: () => ({ title: ex.title, step: Math.max(at, 0), total: steps.length, text: steps[Math.max(at, 0)]?.[0] || ex.question || '', look })
+  };
 }

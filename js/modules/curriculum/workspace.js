@@ -5,6 +5,7 @@
 import { escapeHtml, renderKatexIn } from '../../main.js';
 import { getStudentProgress } from '../../api.js';
 import { evaluateMentorRequest } from '../student/tutor.js';
+import { contextKey, checkQuestion, checkTurn, newCheck } from '../student/mentor-context.js';
 import { mountCalculator } from '../calc/panel.js';
 import { createCalcSession } from '../calc/session.js';
 import { CHAPTER_KEYS } from '../calc/keys.js';
@@ -92,29 +93,108 @@ const TOOLS = {
   },
   mentor: {
     label: 'LENS Mentor',
-    render(body, { lesson, step, user, experiment = () => null }) {
-      const last = user && (getStudentProgress(user.id).lens?.attempts || []).find((a) => a.lessonId === lesson.id);
-      const misconceptionId = last && !last.isCorrect ? last.misconceptionId : '';
-      let hints = 0;
-      body.innerHTML = `
-        <p class="sv-hint">Gợi ý theo luật, chạy offline, không phải mô hình AI tạo sinh. Bài ${escapeHtml(lesson.code)} · bước ${step}.</p>
-        ${experiment()?.text ? `<p class="sv-hint">Thí nghiệm đang mở: ${escapeHtml(experiment().text)}</p>` : ''}
-        <form novalidate><label for="qm-q">Bạn đang vướng ở đâu?</label>
-          <textarea id="qm-q" class="form-control" rows="2"></textarea>
-          <button class="btn btn-primary btn-sm mt-2">Hỏi gợi ý</button></form>
-        <div data-reply aria-live="polite"></div>`;
-      body.querySelector('form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const r = evaluateMentorRequest({
-          question: body.querySelector('textarea').value, lessonId: lesson.id, step, misconceptionId,
-          hintCount: hints, assessmentMode: step === 'S' || experiment()?.mode === 'check' ? 'independent' : 'practice'
-        });
-        hints += 1;
-        body.querySelector('[data-reply]').innerHTML = `<p>${escapeHtml(r.nextQuestion)}</p><p class="sv-hint">${escapeHtml(r.feedback)}</p>`;
-      });
-    }
+    render: (body, ctx) => mountMentor(body, ctx)
   }
 };
+
+const mentorReplyHtml = (r) => {
+  const [lead, sample] = r.nextQuestion.split(' Ở case mở đầu: ');
+  const detail = r.detail || (sample ? [`Ở case mở đầu: ${sample}`] : []);
+  return `<p>${escapeHtml(lead)}</p>
+    ${(r.formulas || []).map((f) => `<div class="side-formula" data-katex="${escapeHtml(f)}" data-display="true">${escapeHtml(f)}</div>`).join('')}
+    <p class="sv-hint">${escapeHtml(r.feedback)}</p>
+    ${detail.length ? `<details><summary>Xem ví dụ và phép tính</summary>${list(detail)}</details>` : ''}`;
+};
+
+/**
+ * Ngăn Mentor. `mentorContext()` đọc trạng thái đang mở tại lúc hỏi; `sync()` bỏ câu trả lời khi trạng thái đó đã đổi.
+ */
+function mountMentor(body, { lesson, step, user, mentorContext = () => ({ lessonId: lesson.id, step }) }) {
+  const latest = user && (getStudentProgress(user.id).lens?.attempts || []).find((a) => a.lessonId === lesson.id);
+  const wrong = latest && !latest.isCorrect ? latest : null;
+  const error = wrong ? { type: wrong.errorType || 'Chưa đúng', dims: failedDimensions(wrong.rubric) } : null;
+  const independent = step === 'S';
+  let hints = 0;
+  let askedKey = '';
+  let check = newCheck();
+  const context = () => ({ ...mentorContext(), error, support: check.support });
+  const locked = (c) => independent || (c.experiment?.mode === 'check' && !c.experiment.open);
+
+  body.innerHTML = `
+    <p class="sv-hint">Mentor theo quy tắc, chạy offline, không phải mô hình AI tạo sinh. Bài ${escapeHtml(lesson.code)} · bước ${step}.</p>
+    <p class="sv-hint" data-seeing></p>
+    <form novalidate><label for="qm-q">Bạn đang vướng ở đâu?</label>
+      <textarea id="qm-q" class="form-control" rows="2"></textarea>
+      <button class="btn btn-primary btn-sm mt-2">Hỏi gợi ý</button></form>
+    <div data-reply aria-live="polite"></div>
+    <div class="ws-check" data-check-area></div>`;
+  const find = (s) => body.querySelector(s);
+
+  const seeing = ({ experiment, reading, task }) => {
+    if (independent) return `${task?.label ? `Nhiệm vụ đang mở: ${task.label}. ` : ''}Gợi ý khóa tới khi nộp; vẫn hỏi được cách bấm máy.`;
+    if (experiment) return `Đang đọc: ${experiment.title}${experiment.open ? '' : ' (chưa chốt, chỉ hướng dẫn cách đọc)'}. ${experiment.given}`;
+    return reading ? `Đang đọc: ${reading.title}` : '';
+  };
+
+  const startButton = () => {
+    find('[data-check-area]').innerHTML = locked(context()) ? '' : '<button type="button" class="btn btn-soft btn-sm mt-2" data-check-start>Thử một câu tự kiểm</button>';
+  };
+  const askCheck = () => {
+    const q = checkQuestion(lesson);
+    find('[data-check-area]').innerHTML = `<fieldset class="lab-changed mt-2"><legend>${escapeHtml(q.text)}</legend>
+      ${q.options.map((o) => `<button type="button" class="btn btn-secondary" data-option="${o.id}">${escapeHtml(o.text)}</button>`).join('')}</fieldset>
+      <div data-check-reply aria-live="polite"></div>`;
+    find('[data-option]').focus();
+  };
+  const answerCheck = (button) => {
+    const turn = checkTurn(check, lesson, Number(button.dataset.option));
+    check = turn.state;
+    find('[data-check-reply]').innerHTML = `<p><strong class="${turn.reply.ok ? 'ok' : 'bad'}">${turn.reply.ok ? '✓' : '✗'}</strong> ${escapeHtml(turn.reply.text)}</p>
+      ${turn.reply.example ? `<p class="lens-callout-box">${escapeHtml(turn.reply.example)}</p>` : ''}`;
+    button.setAttribute('aria-pressed', 'true');
+    if (turn.reply.ok) body.querySelectorAll('[data-option]').forEach((b) => { b.disabled = true; });
+  };
+
+  const ask = () => {
+    const current = context();
+    const question = find('textarea').value.trim();
+    const reply = find('[data-reply]');
+    if (!question) { reply.innerHTML = '<p class="sv-hint">Viết câu bạn đang vướng rồi bấm “Hỏi gợi ý”.</p>'; return; }
+    try {
+      const r = evaluateMentorRequest({
+        question, lessonId: lesson.id, step, misconceptionId: wrong?.misconceptionId || '', context: current,
+        hintCount: hints, assessmentMode: independent ? 'independent' : 'practice'
+      });
+      hints += 1;
+      askedKey = contextKey(current);
+      reply.innerHTML = mentorReplyHtml(r);
+      renderKatexIn(reply);
+    } catch {
+      reply.innerHTML = '<p class="form-error">Chưa tạo được gợi ý. Hãy hỏi lại; bài làm của bạn vẫn giữ nguyên.</p>';
+    }
+  };
+
+  const sync = () => {
+    const current = context();
+    find('[data-seeing]').textContent = seeing(current);
+    if (locked(current)) find('[data-check-area]').innerHTML = '';
+    else if (!find('[data-check-area]').firstChild) startButton();
+    if (askedKey && contextKey(current) !== askedKey) {
+      askedKey = '';
+      find('[data-reply]').innerHTML = '<p class="sv-hint">Dữ kiện hoặc chế độ đã đổi nên câu trả lời cũ đã bỏ. Hỏi lại để đọc trạng thái mới.</p>';
+    }
+  };
+
+  find('form').addEventListener('submit', (e) => { e.preventDefault(); ask(); });
+  find('[data-check-area]').addEventListener('click', ({ target }) => {
+    const button = target.closest('button');
+    if (button?.matches('[data-check-start]')) askCheck();
+    else if (button?.matches('[data-option]')) answerCheck(button);
+  });
+  sync();
+  find('textarea').focus({ preventScroll: true });
+  return { sync };
+}
 
 /** Alt+K: một listener cho cả trang, luôn trỏ tới thanh công cụ đang dùng. */
 let activeTools = null;
@@ -171,7 +251,7 @@ export function mountTools(bar, panel, context) {
     e.stopPropagation();
     close();
   });
-  const api = { open, close, toggle, refresh: () => live?.refresh?.(), connected: () => bar.isConnected };
+  const api = { open, close, toggle, refresh: () => live?.refresh?.(), sync: () => live?.sync?.(), connected: () => bar.isConnected };
   if (!activeTools) document.addEventListener('keydown', onShortcut);
   activeTools = api;
   return api;
