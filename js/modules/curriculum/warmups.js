@@ -129,6 +129,7 @@ export function mountLadder(host, ladder) {
       <p class="sv-hint">Câu ${at + 1}/${queue.length}</p>
       <p tabindex="-1" data-ask><strong>${step.ask}</strong></p>
       ${step.fig || ''}
+      ${step.items ? `<div class="fd-items" role="group" aria-label="Chạm vào từng mục để đánh dấu và đếm">${step.items.map((label) => `<button type="button" class="fd-item" aria-pressed="false">${label}</button>`).join('')}</div><p class="sv-hint" data-marked aria-live="polite">Đã đánh dấu 0.</p>` : ''}
       ${step.draw ? '<button type="button" class="btn btn-secondary" data-draw>Rút 1 viên (trả lại túi)</button><p data-drawn aria-live="polite"></p>' : ''}
       ${step.answer !== undefined
     ? '<form class="flex wrap gap-2"><input class="form-control" aria-label="Câu trả lời" autocomplete="off"><button class="btn btn-primary">Kiểm tra</button></form>'
@@ -162,6 +163,10 @@ export function mountLadder(host, ladder) {
           paint(true);
         });
       }
+    }));
+    body.querySelectorAll('.fd-item').forEach((b) => b.addEventListener('click', () => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+      body.querySelector('[data-marked]').textContent = `Đã đánh dấu ${body.querySelectorAll('.fd-item[aria-pressed="true"]').length}.`;
     }));
     let draws = 0;
     body.querySelector('[data-draw]')?.addEventListener('click', () => {

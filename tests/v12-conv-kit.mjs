@@ -2,6 +2,7 @@
 import './adaptive-kit.mjs';
 import { mountAskAi, readThread, writeThread } from '../js/modules/curriculum/ask-ai.js';
 import { getMicroLesson } from '../js/modules/curriculum/registry.js';
+import { runCase, defaults, vi as show } from '../js/modules/curriculum/cases/index.js';
 
 globalThis.window ??= {}; // renderKatexIn chỉ cần biết không có KaTeX
 const element = () => {
@@ -35,6 +36,11 @@ export function openAsk(lessonId, step, context, options = {}) {
     set: (next) => { state.context = next; panel.sync(); },
     ask: async (text) => { find('textarea').value = text; find('form').fire('submit'); await settle(); return last(); },
     chip: async (id) => { find('.ask-chips').fire('click', { target: button({ chip: id }) }); await settle(); return last(); },
+    startCheck: () => find('[data-check-area]').fire('click', { target: { closest: () => ({ matches: (s) => s === '[data-check-start]' }) } }),
+    answerCheck: (id) => {
+      find('[data-check-area]').fire('click', { target: { closest: () => ({ matches: (s) => s === '[data-option]', dataset: { option: String(id) }, setAttribute() {} }) } });
+      return find('[data-check-reply]').innerHTML;
+    },
     act: async (name) => { find('[data-reply]').fire('click', { target: button({ act: name }) }); await settle(); return last(); }
   };
 }
@@ -81,3 +87,17 @@ export const LESSONS = {
     })
   }
 };
+
+/** Mười bài còn lại: ảnh chụp dựng từ đúng phép tính mà thí nghiệm bước E chạy; số kỳ vọng viết tay ở tệp test. */
+export const fromCase = (id) => ({
+  id,
+  data: ({ params: change = {}, mode = 'explore', open = true, atBase = true } = {}) => {
+    const c = getMicroLesson(id).anchor;
+    const params = { ...defaults(c), ...change };
+    const given = atBase ? c.s : `Đã đổi so với đề gốc. ${Object.entries(change).map(([k, v]) => `${c.in.find((i) => i.key === k).label}: ${v}`).join('; ')}.`;
+    return {
+      title: 'Thí nghiệm trên case mở đầu', mode, open, given, params, atBase, past: [], label: given, parts: [], right: [], outOf: '', picked: [],
+      rows: open ? runCase(c, params).out.map(([k, v]) => [k, show(v)]) : []
+    };
+  }
+});

@@ -755,3 +755,28 @@ Nhánh `feature/sv1-team-assignment`, bắt đầu từ `20d42bd`; SHA sau đợ
 | §6: thử với người học | có phiếu, chưa mời ai | NOT_RUN |
 
 **Giới hạn:** nhãn LIVE nghĩa là máy chủ đã cấu hình có trả lời; trang không biết phía sau máy chủ đó là mô hình thật hay giả. Bộ kiểm số có thể bỏ nhầm câu đúng nhưng dùng số giáo trình không có.
+
+## V12.1 đợt 08: Chương 1–2, 13 bài
+
+Ngày 2026-12-26. Nhánh `feature/sv1-team-assignment`, SHA đầu đợt `cfd053b`. Kết luận chung: **PARTIAL**.
+
+**Tệp sửa:** `starters.js` (ô chạm–đếm cho 10 bài, hạ số câu tính về 4–10 đối tượng), `warmups.js`, `css/lens.css` (ô chạm; nút L/E/N/S cao 44px thay 40px), `ch01-ch04.js` (thêm `cp1-q7`, `cp1-q8` cho hai mục tiêu chưa có câu), `project-tasks.js` (dự án chương 1 và 2 thêm ô và lời giải, `variantId` v2), `drills.js` (chỗ hay nhầm của 1.3), tests, `docs/qa/V12_1_HOI_THOAI_117.md`.
+
+**Lệnh:** `node --test tests/` (343/343 đạt); `CONV_OUT=docs/qa/V12_1_HOI_THOAI_117.md node --test tests/v12-conversation.test.mjs`. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ mẫu `sv-01`.
+
+| Yêu cầu | Trạng thái | Bằng chứng, phần thiếu |
+| --- | --- | --- |
+| 13 bài × bất biến Phụ lục A | PASS | `tests/v12-ch12.test.mjs`, số kỳ vọng viết tay. |
+| Số chuẩn Phụ lục B ở tình huống đầu bài | PASS | Cùng tệp. Ngữ cảnh S1/S2/S3 theo Phụ lục B từng bài: NOT_RUN. |
+| 52 cặp N, 39 cấp S, 195 lượt chuyển sau sai | PASS (tự động) | `v11-02-labs`, `v11-02-adaptive`, chạy lại trong bộ 343. "13 N3": chưa đối chiếu riêng. |
+| 117 mẫu đề S × ít nhất 3 seed | PASS | `v11b-templates` + `oracles-ch1-2`: 12 seed, mỗi mẫu ít nhất 10 biến thể. |
+| 117 hội thoại (9 × 13) | PARTIAL | Tự động 117/117 ở LOCAL và MOCK. Chấm tay mới đọc một phần 10 bài mới (bảng cuối tệp hội thoại). LIVE: NOT_RUN. |
+| 2 checkpoint đủ mục tiêu | PASS | Mọi `objectiveId` có ít nhất một câu; CH01 8 câu, CH02 6 câu. |
+| 2 dự án theo Phụ lục B | PARTIAL | Đã có cây/biến cố/đếm/tổng xác suất và retry/SLA, nhưng còn ghép bối cảnh cảm biến với bối cảnh dịch vụ, chưa phải một bản đồ dịch vụ thống nhất. |
+| 13 bài L, E, N, S và Hỏi AI trên UI | PASS | 52 màn ở 360×800 và 1366×768: không màn trống, không tràn ngang, không lỗi console; Hỏi AI mở và trả lời ở cả 13 bài (360×800). |
+| VS09 chạm–đếm | PASS cho 10 bài mới | Đánh dấu và bỏ đánh dấu chạy thật; ô cao 44px. |
+| VS03 "Tôi chưa biết" ở 10 bài mới | PARTIAL | Có "giải thích đơn giản hơn"; chưa có đủ "Thử lại", "Lưu và nghỉ" ở bước L. |
+| Ba tầng đời sống, học đường, chuyên ngành | PARTIAL | Có đời sống và chuyên ngành; tầng học đường chưa rà từng bài. |
+| Bàn phím, trình đọc màn hình, zoom 200%, 126 tổ hợp 1.2 bằng tay | NOT_RUN | Để đợt 12. |
+
+**ID còn thiếu:** không bài nào vắng; các dòng PARTIAL/NOT_RUN ở trên áp cho 10 bài ngoài 1.1, 1.2, 1.6.

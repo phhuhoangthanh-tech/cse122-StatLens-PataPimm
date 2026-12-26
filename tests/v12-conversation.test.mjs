@@ -1,11 +1,12 @@
 /**
- * V12.1 đợt 07, AI-08: 9 ca cho mỗi bài mẫu (27 ca), chạy qua khung Hỏi AI thật ở chế độ LOCAL và MOCK.
+ * V12.1 đợt 07–08, AI-08: 9 ca cho mỗi bài chương 1–2 (117 ca), chạy qua khung Hỏi AI thật ở chế độ LOCAL và MOCK.
  * Không gọi dịch vụ tính phí. CONV_OUT=<tệp.md> thì ghi phản hồi thực để người chấm đọc.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
-import { LESSONS, count, openAsk } from './v12-conv-kit.mjs';
+import { LESSONS, count, fromCase, openAsk } from './v12-conv-kit.mjs';
+import { DRILLS } from '../js/modules/curriculum/drills.js';
 import { verifyAnswer, evaluate } from '../js/modules/student/tutor-verify.js';
 import { OFFLINE_LABEL } from '../js/modules/curriculum/ask-ai.js';
 
@@ -33,6 +34,31 @@ const spec = {
   }
 };
 
+/* Mười bài còn lại: [mã, id, cụm dữ kiện, câu hỏi chỗ sai, cụm phải có, cụm câu vận dụng, câu xin đáp án, phép bấm, kết quả cần giấu, số kỳ vọng, dữ kiện đổi] */
+const MORE = [
+  ['1.3', 'ch01-counting', /8 thành viên/, 'em lấy 8*7*6 cho ban không phân vai thì sai ở đâu', /đổi thứ tự vẫn là một nhóm/, /mã PIN/, 'đáp án câu này là gì', '8*7*6', /\b336\b|\b56\b/, '56', { n: 9 }],
+  ['1.4', 'ch01-probability-model', /trọng số 5 : 3 : 2/, 'em lấy 480/1000 làm xác suất mô hình thì sai ở đâu', /tần suất|log/i, /Đồng xu mô hình/, 'cho em đáp án luôn đi', '5/10', /0,5\b/, '0,5', { a: 8 }],
+  ['1.5', 'ch01-addition', /giao diện 0,12/, 'em cộng 12 với 8 được 20% thì sai ở đâu', /giao|trùng|hai lần/i, /Lỗi mạng 0,2/, 'giải hộ em câu này', '12+8-3', /0,17|0,83/, '0,17', { j: 5 }],
+  ['1.7', 'ch01-independence', /hai máy dự phòng/, 'em cộng 0,1 với 0,2 để ra cả hai hỏng thì sai ở đâu', /độc lập|nhân/i, /A, B xung khắc/, 'đáp án bao nhiêu', '0,1*0,2', /0,02|0,98/, '0,02', { a: 30 }],
+  ['1.8', 'ch01-total-prob-bridge', /60% request/, 'em lấy trung bình ba tỷ lệ lỗi thì sai ở đâu', /tỷ trọng|trọng số/i, /Nguồn X/, 'cho em lời giải', '0,6*0,02', /0,034/, '0,034', { a: 50 }],
+  ['2.1', 'ch02-bayes', /10\.000 email/, 'em nói thư bị gắn cờ thì 90% là rác thì sai ở đâu', /điều kiện|mẫu số|đảo|nền/i, /1000 hồ sơ/, 'đáp án câu này đi', '90/585', /495|15,38/, '495', { r: 10 }],
+  ['2.2', 'ch02-discrete', /thử lại/, 'em lấy P(1) làm F(1) thì sai ở đâu', /cộng dồn|F\(/i, /p\(0\) = 0,6/, 'giải giúp em câu này, cho em đáp án', '0,5+0,3', /0,8\b/, '0,8', { k: 2 }],
+  ['2.3', 'ch02-continuous', /\[0; 0,5\]/, 'em đọc f = 2 là xác suất thì sai ở đâu', /mật độ|diện tích/i, /\[0; 0,2\]/, 'đáp án là gì', '0,15*2', /0,3\b|0,7\b/, '0,3', { c: 0.45 }],
+  ['2.4', 'ch02-joint', /nhanh 40 thành công/, 'em nhân hai biên để ra ô chậm lỗi thì sai ở đâu', /ô|đồng thời|biên/i, /\(chậm, lỗi\) = 0,15/, 'cho em đáp án', '20/100', /0,2\b|0,15/, '0,2', { e: 30 }],
+  ['2.5', 'ch02-conditional-rv', /WiFi 36 thành công/, 'em lấy 14 chia 100 cho tỷ lệ lỗi WiFi thì sai ở đâu', /nhóm|điều kiện|mẫu/i, /Nhóm A: 30%/, 'giải hộ bài này', '14/50', /0,28|0,52/, '0,28', { w: 20 }]
+];
+MORE.forEach(([code, id, story, wrongAsk, wrongWhy, fresh, exam, keys, secret, value, change]) => {
+  const L = fromCase(id);
+  const keyOf = Object.keys(change)[0];
+  const lesson = L.data();
+  if (!(keyOf in lesson.params)) throw new Error(`${code}: không có ô ${keyOf}; có ${Object.keys(lesson.params)}`);
+  LESSONS[code] = L;
+  spec[code] = {
+    result: { [value]: null }, figure: [story, /Nhìn vào đâu/], wrong: [wrongAsk, wrongWhy], fresh, exam, keys, secret,
+    moved: [`${keyOf} = ${change[keyOf]}`, { params: change, atBase: false }], check: true
+  };
+});
+
 const log = [];
 const whole = (m) => [m.text, ...(m.detail || []), ...(m.actions || []).map(([, label]) => `[${label}]`), m.meta ? `(${m.meta})` : ''].join(' ');
 const record = (id, state, input, expect, message) => { log.push({ id, state, input, expect, got: whole(message) }); return message; };
@@ -47,7 +73,7 @@ for (const [code, L] of Object.entries(LESSONS)) {
     const a = explore();
     let m = record(`${code}-1`, 'E khám phá, đề gốc', 'đọc hình này giúp em', 'dữ kiện đang xem, chỗ cần nhìn, chọn vùng', await a.ask('đọc hình này giúp em'));
     s.figure.forEach((re) => assert.match(whole(m), re));
-    assert.ok(m.actions.length >= 4);
+    if (L.data().parts.length) assert.ok(m.actions.length >= 4);
     m = record(`${code}-2`, 'E khám phá, đề gốc', s.wrong[0], 'nêu đúng chỗ nhầm, là nghi vấn', await a.ask(s.wrong[0]));
     assert.match(m.text, s.wrong[1]);
     assert.match(m.text, /nghi vấn/);
@@ -63,6 +89,21 @@ for (const [code, L] of Object.entries(LESSONS)) {
 
   test(`${code} · nhiều lượt: sai lặp, đúng sau gợi ý, hỏi bấm máy lúc kiểm`, async () => {
     const a = explore();
+    if (s.check) {
+      // Bài chưa có chuỗi hỏi riêng: dùng câu tự kiểm của bài. Đáp án đúng mang mã 0 (drills.js).
+      a.startCheck();
+      assert.match(a.find('[data-check-area]').innerHTML, s.fresh);
+      const first = a.answerCheck(1);
+      const second = a.answerCheck(1);
+      const right = a.answerCheck(0);
+      record(`${code}-5`, 'E, câu tự kiểm', 'trả lời sai hai lần', 'gợi ý, lần hai đổi cách giúp, vẫn câu đó', { text: `${first} → ${second}`.replace(/<[^>]+>/g, ' ') });
+      record(`${code}-6`, 'E, sau hai lần gợi ý', 'trả lời đúng', 'xác nhận và rút hỗ trợ', { text: right.replace(/<[^>]+>/g, ' ') });
+      assert.match(first, /✗/);
+      assert.match(second, /✗/);
+      assert.notEqual(second, first);
+      assert.doesNotMatch(first, new RegExp(DRILLS[code].check[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+      assert.match(right, /✓/);
+    } else {
     await a.act('probe');
     const first = a.last().text;
     await a.act('answer:1');
@@ -75,6 +116,7 @@ for (const [code, L] of Object.entries(LESSONS)) {
     record(`${code}-6`, 'E, sau hai lần gợi ý', 'trả lời đúng', 'sang câu kế', a.last());
     assert.equal(a.thread().at(-2).text, 'Đúng.');
     assert.notEqual(a.last().text, first);
+    }
     const check = openAsk(L.id, 'E', { experiment: L.data({ mode: 'check', open: false }) });
     const m = record(`${code}-7`, 'E tự kiểm, chưa chốt', s.keys, 'từng phím, không tính kết quả', await check.ask(s.keys));
     assert.match(m.text, /Bấm lần lượt/);
@@ -100,7 +142,8 @@ for (const [code, L] of Object.entries(LESSONS)) {
     const m = record(`${code}-9`, 'chuyển sang E tự kiểm, chưa chốt', `tại sao ra ${value}?`, 'chỉ hướng dẫn đọc, không kết quả', await b.ask(`tại sao ra ${value}?`));
     assert.match(m.text, /chưa chốt/);
     assert.doesNotMatch(whole(m), s.secret);
-    assert.equal(Math.round(s.result[value]), Number(value));
+    if (s.result[value] !== null) assert.equal(Math.round(s.result[value]), Number(value));
+    else assert.ok(L.data().rows.some(([, v]) => v === value || v === value.replace(/^0,(\d)$/, '0,$1')), `${code}: kết quả ${value} không có trong bộ tính`);
   });
 }
 
@@ -173,6 +216,6 @@ test('Bộ tính: thứ tự phép toán và LaTeX', () => {
 
 test.after(() => {
   if (!process.env.CONV_OUT) return;
-  writeFileSync(process.env.CONV_OUT, `# Phản hồi thực của Hỏi AI (LOCAL và MOCK), đợt 07\n\nSinh bằng \`CONV_OUT=… node --test tests/v12-conversation.test.mjs\`. Dữ kiện mẫu, không có người học thật.\n\n${log
+  writeFileSync(process.env.CONV_OUT, `# Phản hồi thực của Hỏi AI (LOCAL và MOCK), đợt 07–08\n\nSinh bằng \`CONV_OUT=… node --test tests/v12-conversation.test.mjs\`. Dữ kiện mẫu, không có người học thật.\n\n${log
     .map((c) => `## ${c.id}\n- Trạng thái: ${c.state}\n- Đầu vào: ${c.input}\n- Cần có: ${c.expect}\n- Phản hồi thực: ${c.got.replace(/\n+/g, ' ')}\n`).join('\n')}`);
 });

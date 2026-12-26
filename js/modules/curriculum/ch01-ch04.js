@@ -919,6 +919,18 @@ export const CH01_TO_CH04 = {
           prompt: 'Tự tính số: Một vòng quay có 4 vùng với trọng số 1 : 2 : 3 : 4. Tính xác suất mũi tên dừng ở vùng thứ 2 hoặc vùng thứ 3:',
           answer: 0.5, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'equiprobability-bias',
           explanation: 'Tổng trọng số = 1 + 2 + 3 + 4 = 10 ⇒ P(vùng 2 hoặc 3) = (2 + 3)/10 = 0,5 (50%).'
+        },
+        {
+          id: 'cp1-q7', variantId: 'v1', objectiveId: 'ch1.sample-space', isTransfer: true, kind: 'numeric',
+          prompt: 'Dữ liệu giả lập: kiểm một linh kiện tối đa 2 lần, dừng ngay khi đạt; mỗi lần đạt với xác suất 0,8, hai lần độc lập. Tính xác suất linh kiện được đạt:',
+          answer: 0.96, tolerance: 0.002, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'equiprobability-bias',
+          explanation: 'Các lá: đạt lần 1 = 0,8; hỏng rồi đạt = 0,2 × 0,8 = 0,16; hỏng cả hai = 0,04. P(đạt) = 0,8 + 0,16 = 0,96, không phải 2/3.'
+        },
+        {
+          id: 'cp1-q8', variantId: 'v1', objectiveId: 'ch1.addition', isTransfer: true, kind: 'numeric',
+          prompt: 'Dữ liệu giả lập: một đơn giao trễ với xác suất 0,15, bị hủy với xác suất 0,05, vừa trễ vừa hủy 0,02. Tính xác suất đơn gặp ít nhất một trong hai:',
+          answer: 0.18, tolerance: 0.002, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'union-double-count',
+          explanation: '0,15 + 0,05 − 0,02 = 0,18. Phần 0,02 nằm trong cả hai nên chỉ tính một lần.'
         }
       ]
     },

@@ -15,14 +15,23 @@ const TASKS = {
       num('ppv', 'P(có lỗi | bị gắn cờ)', 80 / 170, 0.005, 'conditional-denominator'),
       num('tpr', 'P(bị gắn cờ | có lỗi)', 0.8, 0.005, 'conditional-denominator'),
       why('c', 'Vì sao hai số đầu khác nhau dù cùng tử số 80?', ['Mẫu số khác nhau: cả 1.000 lần hay chỉ những lần bị gắn cờ', 'Một trong hai số bị tính sai', 'Vì lỗi và gắn cờ xung khắc'], 'Mẫu số khác nhau: cả 1.000 lần hay chỉ những lần bị gắn cờ', 'conditional-denominator'),
-      act('t', 'Một thiết bị vừa bị gắn cờ. Nên làm gì?', ['Cho người kiểm lại rồi mới thay', 'Thay ngay vì chắc chắn hỏng', 'Bỏ qua vì cờ không có ích'], 'Cho người kiểm lại rồi mới thay', 'bayes-inversion')]],
+      act('t', 'Một thiết bị vừa bị gắn cờ. Nên làm gì?', ['Cho người kiểm lại rồi mới thay', 'Thay ngay vì chắc chắn hỏng', 'Bỏ qua vì cờ không có ích'], 'Cho người kiểm lại rồi mới thay', 'bayes-inversion'),
+      num('union', 'P(có lỗi hoặc bị gắn cờ)', 0.19, 0.0005, 'union-double-count'),
+      num('ways', 'Cử 3 trong 8 người kiểm lại cảnh báo, không phân vai: có mấy nhóm?', 56, 0, 'counting-order'),
+      num('total', 'Dịch vụ còn dùng 3 mô hình: A nhận 60% request (lỗi 2%), B 30% (lỗi 4%), C 10% (lỗi 10%). Tỷ lệ lỗi chung?', 0.034, 0.0005),
+      act('g', 'Giả định nào phải ghi cạnh con số lỗi chung?', ['Tỷ trọng request của ba mô hình giữ như lúc đo', 'Ba mô hình có tỷ lệ lỗi bằng nhau', 'Mỗi request chạy qua cả ba mô hình'], 'Tỷ trọng request của ba mô hình giữ như lúc đo')],
+    'Bảng: 80 lỗi bị gắn cờ trên 1.000 lần nên P = 0,08; trong 170 lần bị gắn cờ có 80 lỗi nên ≈ 0,471; trong 100 lần lỗi có 80 bị gắn cờ nên 0,8. Lỗi hoặc cờ: (100 + 170 − 80)/1.000 = 0,19. Số nhóm: C(8,3) = 56. Lỗi chung: 0,6·0,02 + 0,3·0,04 + 0,1·0,1 = 0,034, chỉ đúng khi tỷ trọng request giữ như lúc đo.'],
   2: ['Giữ nguyên tỷ lệ gắn cờ đúng 80/100 và gắn cờ nhầm, nhưng ở nơi triển khai chỉ 1% lần đo có lỗi.',
     [num('fpr', 'P(bị gắn cờ | bình thường)', 0.1, 0.0005, 'conditional-denominator'),
       num('acc', 'Tỷ lệ phân loại đúng trên 1.000 lần test', 0.89, 0.0005),
       num('post', 'P(có lỗi | bị gắn cờ) khi tỷ lệ lỗi là 1%', 0.008 / (0.008 + 0.099), 0.002, 'bayes-inversion'),
       why('c', 'Vì sao kết quả cuối thấp hơn hẳn so với bộ test?', ['Lỗi hiếm hơn nên cờ nhầm từ nhóm bình thường chiếm đa số', 'Máy phát hiện lỗi kém đi', 'Vì cỡ mẫu nhỏ hơn'], 'Lỗi hiếm hơn nên cờ nhầm từ nhóm bình thường chiếm đa số', 'bayes-inversion'),
-      act('t', 'Một mô hình luôn báo “bình thường” đúng 90% trên bộ test. Có nên thay bằng nó?', ['Không, vì nó bỏ sót mọi lỗi', 'Có, vì tỷ lệ đúng cao hơn', 'Hai mô hình như nhau'], 'Không, vì nó bỏ sót mọi lỗi')],
-    'P(cờ | bình thường) = 90/900 = 0,1. Tỷ lệ đúng = (80 + 810)/1.000 = 0,89. Khi chỉ 1% có lỗi: 0,01·0,8 / (0,01·0,8 + 0,99·0,1) = 0,008/0,107 ≈ 0,0748. Mô hình luôn báo “bình thường” đúng 90% nhưng không tìm ra lỗi nào.'],
+      act('t', 'Một mô hình luôn báo “bình thường” đúng 90% trên bộ test. Có nên thay bằng nó?', ['Không, vì nó bỏ sót mọi lỗi', 'Có, vì tỷ lệ đúng cao hơn', 'Hai mô hình như nhau'], 'Không, vì nó bỏ sót mọi lỗi'),
+      num('f1', 'Số lần thử lại X có P(0..3) = 0,50; 0,30; 0,15; 0,05. F(1) = P(X ≤ 1)?', 0.8, 0.0005),
+      num('tail', 'P(X > 1)?', 0.2, 0.0005),
+      num('sla', 'Giả định độ trễ phân phối đều trên [0; 0,5] giây. P(trễ hơn 0,35 giây)?', 0.3, 0.0005),
+      why('d', 'Mật độ của độ trễ đó bằng 2. Số 2 nói gì?', ['Là chiều cao mật độ, xác suất là diện tích trên một khoảng', 'Xác suất tại mỗi điểm là 2', 'Mô hình sai vì xác suất không vượt quá 1'], 'Là chiều cao mật độ, xác suất là diện tích trên một khoảng')],
+    'P(cờ | bình thường) = 90/900 = 0,1. Tỷ lệ đúng = (80 + 810)/1.000 = 0,89. Khi chỉ 1% có lỗi: 0,01·0,8 / (0,01·0,8 + 0,99·0,1) = 0,008/0,107 ≈ 0,0748. Mô hình luôn báo “bình thường” đúng 90% nhưng không tìm ra lỗi nào. Số lần thử lại: F(1) = 0,50 + 0,30 = 0,8; P(X > 1) = 0,2. Độ trễ đều trên [0; 0,5]: f = 2 là mật độ, P(X > 0,35) = 0,15 · 2 = 0,3.'],
   3: ['Hai thiết bị đều có kỳ vọng sai số bằng 0. So sánh độ ổn định.',
     [num('vx', 'Var(X) (cm²)', 2, 0.005), num('vy', 'Var(Y) (cm²)', 1, 0.005), num('sx', 'Độ lệch chuẩn của X (cm)', Math.SQRT2, 0.005),
       why('c', 'Vì sao không thể so hai thiết bị chỉ bằng kỳ vọng?', ['Kỳ vọng bằng nhau vẫn có thể dao động khác nhau', 'Kỳ vọng bằng 0 nghĩa là không có sai số', 'Kỳ vọng chỉ dùng cho biến liên tục'], 'Kỳ vọng bằng nhau vẫn có thể dao động khác nhau'),
@@ -57,7 +66,8 @@ export function getProjectTask(chapterId) {
   const ms = getChapterProjectMilestone(chapterId);
   const [ask, fields, solution] = TASKS[chapterId] || [];
   return ms && fields ? {
-    id: `project-${chapterId}`, variantId: 'v1', kind: 'constructed', isTransfer: true,
+    // Chương 1 và 2 đã thêm ô (đợt V12.1-08): đổi variantId để không trộn minh chứng với đề cũ.
+    id: `project-${chapterId}`, variantId: chapterId <= 2 ? 'v2' : 'v1', kind: 'constructed', isTransfer: true,
     prompt: `Dữ liệu giả lập: ${ms.fixture.description} ${ask}`,
     fields: fields.map((f, i) => (f.options ? { ...f, options: rotate(f.options, (Number(chapterId) + i) % 3) } : f)),
     explanation: solution || ms.task

@@ -19,8 +19,8 @@ test('8 dự án: phần tính khớp lời giải tính lại từ dữ liệu 
   const b = (n * XY - X * Y) / det, a = (Y * XX - X * XY) / det;
   const s2 = sum(p.map((q) => (q.y - a - b * q.x) ** 2)) / (n - 2);
   const expected = {
-    1: [o.t1.pJoint, o.t1.pFaultGivenFlag, o.t1.pFlagGivenFault],
-    2: [fpr, o.t1.accuracy, 0.01 * 0.8 / (0.01 * 0.8 + 0.99 * fpr)],
+    1: [o.t1.pJoint, o.t1.pFaultGivenFlag, o.t1.pFlagGivenFault, (100 + 90) / 1000, (8 * 7 * 6) / (3 * 2), sum([60 * 2, 30 * 4, 10 * 10]) / 10000],
+    2: [fpr, o.t1.accuracy, 0.01 * 0.8 / (0.01 * 0.8 + 0.99 * fpr), 0.5 + 0.3, 0.15 + 0.05, (0.5 - 0.35) * (1 / 0.5)],
     3: [2 * 0.25 * 4, 1, Math.sqrt(2)],
     4: [1 - 0.9 ** 10, 1 - (10 * 9) / (20 * 19)],
     5: [sd(T4.values), sd(T4.values) / Math.sqrt(5), 5 * 4],

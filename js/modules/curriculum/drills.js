@@ -16,7 +16,7 @@ export const DRILLS = {
     check: ['Trong 100 máy: 30 cũ, 20 thiếu bản vá, 8 cả hai. Số máy không cũ và không thiếu bản vá?', '100 − (30 + 20 − 8) = 58', '100 − 30 − 20 = 50', '100 − 8 = 92']
   },
   '1.3': {
-    trap: [/lap|chinh hop|to hop|thu tu|phan hoach|chia nhom/, 'A(n,k) và C(n,k) đều giả định KHÔNG lặp. Nếu được lặp và thứ tự quan trọng, sau khi chọn một phần tử nó vẫn chọn được ở vị trí sau, nên mỗi vị trí đều có n lựa chọn: n^k. Ví dụ mã 4 chữ số: 10^4 = 10.000, còn A(10,4) = 5.040 chỉ đếm mã có 4 chữ số khác nhau.'],
+    trap: [/lap|chinh hop|to hop|thu tu|phan hoach|chia nhom/, 'Không phân vai thì đổi thứ tự vẫn là một nhóm: lấy A(n,k) rồi chia k!. A(n,k) và C(n,k) đều giả định KHÔNG lặp. Nếu được lặp và thứ tự quan trọng, sau khi chọn một phần tử nó vẫn chọn được ở vị trí sau, nên mỗi vị trí đều có n lựa chọn: n^k. Ví dụ mã 4 chữ số: 10^4 = 10.000, còn A(10,4) = 5.040 chỉ đếm mã có 4 chữ số khác nhau.'],
     check: ['Sau khi chọn chữ số đầu của một mã PIN được lặp, vị trí thứ hai còn bao nhiêu lựa chọn?', '10, vì chữ số đã chọn vẫn dùng lại được', '9, vì đã dùng mất một chữ số', '1, vì phải giống chữ số đầu']
   },
   '1.4': {

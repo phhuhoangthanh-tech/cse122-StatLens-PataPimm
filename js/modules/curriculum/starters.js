@@ -12,16 +12,16 @@ export const STARTERS = {
   ['Khả năng trúng A ở vòng quay đó? (dạng a/b hoặc %)', '5/10', '5 ô A trên 10 ô.', 'Số ô A chia tổng số ô.'], 'Bộ điều phối chia request theo trọng số 5 : 3 : 2 cũng chính là vòng quay này.'],
   'ch01-addition': [['Lớp có bạn mang ô, có bạn mang áo mưa, vài bạn mang cả hai. Đếm “có ít nhất một thứ” thì làm sao để không đếm ai hai lần?', 'Bạn mang cả hai xuất hiện trong cả hai danh sách.',
     ['Cộng hai danh sách rồi trừ số bạn mang cả hai', 'Đúng: người mang cả hai đã bị đếm hai lần.'], ['Cộng hai danh sách', 'Người mang cả hai bị đếm hai lần.'], ['Lấy danh sách dài hơn', 'Bỏ sót người chỉ mang thứ còn lại.']],
-  ['12 bạn mang ô, 10 bạn mang áo mưa, 4 bạn mang cả hai. Bao nhiêu bạn có ít nhất một thứ?', '18', '12 + 10 − 4 = 18.', 'Cộng rồi bỏ phần đếm trùng.'], 'Đếm ticket dính ít nhất một trong hai lỗi cũng làm đúng như vậy.'],
+  ['5 bạn mang ô, 4 bạn mang áo mưa, 2 bạn mang cả hai. Bao nhiêu bạn có ít nhất một thứ?', '7', '5 + 4 − 2 = 7.', 'Cộng rồi bỏ phần đếm trùng.'], 'Đếm ticket dính ít nhất một trong hai lỗi cũng làm đúng như vậy.'],
   'ch01-independence': [['Tung đồng xu lần một ra ngửa. Lần hai có bị ảnh hưởng không?', 'Đồng xu có nhớ lần trước không?',
     ['Không, lần hai vẫn 50/50', 'Đúng: hai lần tung độc lập.'], ['Có, lần hai dễ ra sấp hơn', 'Đồng xu không nhớ kết quả trước.'], ['Có, lần hai dễ ra ngửa hơn', 'Chuỗi trước không đổi khả năng của lần sau.']],
   ['Tung hai lần, khả năng cả hai đều ngửa? (dạng a/b)', '1/4', 'Một nửa của một nửa: 1/2 × 1/2.', 'Liệt kê SS, SN, NS, NN rồi đếm.'], 'Rút thẻ không trả lại thì khác: lần một làm đổi số thẻ còn lại, nên không độc lập.'],
   'ch01-total-prob-bridge': [['Bạn đi xe tuyến A nhiều ngày hơn tuyến B. Muốn biết tỷ lệ trễ chung, có lấy trung bình cộng hai tỷ lệ trễ được không?', 'Tuyến đi nhiều hơn nên nặng ký hơn.',
     ['Không, phải tính theo tỷ trọng số ngày đi mỗi tuyến', 'Đúng: tuyến đi nhiều kéo kết quả chung.'], ['Được, vì có hai tuyến', 'Chỉ đúng khi đi hai tuyến số ngày bằng nhau.'], ['Được, vì tỷ lệ đã là phần trăm', 'Phần trăm của hai nhóm khác cỡ không cộng chia đôi được.']],
-  ['60% ngày đi tuyến A (trễ 10%), 40% đi tuyến B (trễ 20%). Tỷ lệ trễ chung là bao nhiêu phần trăm?', '14', '0,6 × 10 + 0,4 × 20 = 14.', 'Tính phần trễ của từng tuyến rồi cộng.'], 'Tỷ lệ lỗi chung của hệ nhiều mô hình tính đúng như vậy.'],
-  'ch02-bayes': [['Cổng trường: 100 người vào, 5 người ngoài. Máy bật đèn đỏ cho 4 người ngoài và báo nhầm 10 sinh viên. Đèn đỏ thì chắc là người ngoài chứ?', 'Đếm tất cả người làm đèn đỏ bật.',
-    ['Chưa chắc: trong 14 lần đèn đỏ chỉ 4 là người ngoài', 'Đúng: sinh viên đông nên số báo nhầm lấn số bắt đúng.'], ['Chắc, vì máy bắt được 4/5 người ngoài', '4/5 là “người ngoài thì bị báo”, không phải “bị báo thì là người ngoài”.'], ['Chắc 90%, vì báo nhầm 10 người', '10 là số người, không phải tỷ lệ đúng của đèn.']],
-  ['Biết đèn đỏ, khả năng là người ngoài? (dạng a/b)', '4/14', '4 người ngoài trong 14 lần đèn đỏ.', 'Mẫu số là số lần đèn đỏ.'], 'Bộ lọc thư rác: TPR là phần thư rác bị bắt, FPR là phần thư thường bị báo nhầm. 10.000 thư cho 90 đúng và 495 nhầm, tức 90/585.'],
+  ['10 ngày: 6 ngày đi tuyến A, trong đó trễ 1 ngày; 4 ngày đi tuyến B, trong đó trễ 2 ngày. Tỷ lệ trễ chung là bao nhiêu phần trăm?', '30', '(1 + 2)/10 = 30%, không phải trung bình của 1/6 và 2/4.', 'Đếm mọi ngày trễ rồi chia cho 10 ngày.'], 'Tỷ lệ lỗi chung của hệ nhiều mô hình tính đúng như vậy.'],
+  'ch02-bayes': [['Cổng trường: 100 người vào, 5 người ngoài. Máy bật đèn đỏ cho 4 người ngoài và báo nhầm 6 sinh viên. Đèn đỏ thì chắc là người ngoài chứ?', 'Đếm tất cả người làm đèn đỏ bật.',
+    ['Chưa chắc: trong 10 lần đèn đỏ chỉ 4 là người ngoài', 'Đúng: sinh viên đông nên số báo nhầm lấn số bắt đúng.'], ['Chắc, vì máy bắt được 4/5 người ngoài', '4/5 là “người ngoài thì bị báo”, không phải “bị báo thì là người ngoài”.'], ['Chắc 90%, vì báo nhầm 6 người', '6 là số người, không phải tỷ lệ đúng của đèn.']],
+  ['Biết đèn đỏ, khả năng là người ngoài? (dạng a/b)', '4/10', '4 người ngoài trong 10 lần đèn đỏ.', 'Mẫu số là số lần đèn đỏ.'], 'Bộ lọc thư rác: TPR là phần thư rác bị bắt, FPR là phần thư thường bị báo nhầm. 10.000 thư cho 90 đúng và 495 nhầm, tức 90/585.'],
   'ch02-discrete': [['Gọi X là số mặt ngửa khi tung hai xu. X có thể là những số nào?', 'Đếm số mặt ngửa trong SS, SN, NS, NN.',
     ['0, 1 hoặc 2', 'Đúng: đó là mọi số mặt ngửa có thể.'], ['Chỉ 1, vì trung bình là 1', 'Trung bình không phải giá trị duy nhất xảy ra.'], ['SS, SN, NS, NN', 'Đó là kết quả tung; X là con số đếm từ kết quả.']],
   ['Khả năng X = 1? (dạng a/b)', '2/4', 'SN và NS: 2 trong 4 kết quả.', 'Đếm các kết quả có đúng một mặt ngửa.'], 'Số request lỗi trong một lô cũng là biến đếm kiểu này.'],
@@ -30,10 +30,10 @@ export const STARTERS = {
   ['Khả năng phải chờ không quá 3 phút? (%)', '30', 'Khoảng 3 phút trên 10 phút.', 'Lấy độ dài khoảng cần xét chia 10.'], 'Độ trễ của máy chủ cũng là đại lượng liên tục: hỏi “dưới 200 ms”, không hỏi “đúng 200 ms”.'],
   'ch02-joint': [['Bảng lớp học ghi mỗi bạn theo hai thứ: nam/nữ và đi bộ/đi xe. Một ô của bảng cho biết gì?', 'Ô nằm ở giao một hàng và một cột.',
     ['Số bạn thỏa cả hai điều cùng lúc', 'Đúng: ô là “và”.'], ['Số bạn thỏa một trong hai điều', 'Đó là hợp, gồm nhiều ô.'], ['Tổng số bạn cùng giới', 'Đó là tổng hàng.']],
-  ['Lớp 40 bạn, 8 bạn vừa là nữ vừa đi xe. Chọn ngẫu nhiên một bạn, khả năng rơi vào ô đó? (%)', '20', '8/40 = 20%.', 'Số trong ô chia cả lớp.'], 'Bảng “loại thiết bị × có lỗi” là phân phối đồng thời.'],
+  ['Nhóm 10 bạn, 2 bạn vừa là nữ vừa đi xe. Chọn ngẫu nhiên một bạn, khả năng rơi vào ô đó? (%)', '20', '2/10 = 20%.', 'Số trong ô chia cả lớp.'], 'Bảng “loại thiết bị × có lỗi” là phân phối đồng thời.'],
   'ch02-conditional-rv': [['Chỉ nhìn các bạn đi xe buýt trong bảng lớp. Tỷ lệ nữ tính trên tổng nào?', 'Đã biết bạn được chọn đi xe buýt.',
     ['Trên số bạn đi xe buýt', 'Đúng: nhóm đang biết là mẫu số.'], ['Trên cả lớp', 'Cả lớp gồm cả bạn không đi xe buýt.'], ['Trên số bạn nữ', 'Đó là câu hỏi ngược: trong bạn nữ, bao nhiêu đi xe buýt.']],
-  ['20 bạn đi xe buýt, trong đó 8 nữ. Tỷ lệ nữ trong nhóm này? (%)', '40', '8/20 = 40%.', 'Chia số nữ cho số người đi xe buýt.'], 'Nếu tỷ lệ này giống nhau ở mọi nhóm thì hai biến độc lập.'],
+  ['10 bạn, 5 bạn đi xe buýt, trong đó 2 nữ. Tỷ lệ nữ trong nhóm đi xe buýt? (%)', '40', '2/5 = 40%.', 'Chia số nữ cho số người đi xe buýt.'], 'Nếu tỷ lệ này giống nhau ở mọi nhóm thì hai biến độc lập.'],
   'ch03-expectation': [['Phần lớn ngày bạn ăn trưa 30 nghìn, vài ngày 50 nghìn. “Trung bình mỗi ngày” có phải là 40 nghìn?', '30 nghìn xảy ra thường hơn.',
     ['Không, phải tính theo tần suất nên gần 30 hơn', 'Đúng: giá trị hay gặp nặng ký hơn.'], ['Đúng, vì (30 + 50)/2', 'Chỉ đúng khi hai loại ngày nhiều bằng nhau.'], ['Không tính được vì mỗi ngày một khác', 'Từng ngày thì khác, nhưng trung bình dài hạn tính được.']],
   ['70% ngày ăn 30 nghìn, 30% ngày ăn 50 nghìn. Trung bình mỗi ngày bao nhiêu nghìn?', '36', '0,7 × 30 + 0,3 × 50 = 36.', 'Nhân mỗi mức tiền với tỷ lệ ngày rồi cộng.'], 'Request là một lượt gọi hệ thống: 70% × 0,5 + 30% × 2 = 0,95 mỗi lượt, tức kỳ vọng 9.500 cho 10.000 lượt.'],
@@ -123,6 +123,21 @@ export const STARTERS = {
   ['Đường: điểm = 4 + 0,5 × giờ. Học 6 giờ, dự đoán điểm?', '7', '4 + 0,5 × 6 = 7.', 'Thay 6 vào chỗ “giờ”.'], 'Đừng kéo đường ra ngoài vùng giờ học đã có dữ liệu.']
 };
 
+const many = (n, label) => Array.from({ length: n }, (_, i) => label(i));
+/** Đồ vật để chạm và đếm ở câu tính của chương 1–2 (4–10 đối tượng). Nhãn chỉ nói thuộc tính, không nói đáp số. */
+export const STARTER_ITEMS = {
+  'ch01-counting': many(6, (i) => `Áo ${Math.floor(i / 2) + 1} + quần ${(i % 2) + 1}`),
+  'ch01-probability-model': many(10, (i) => `Ô ${i + 1}: ${i < 5 ? 'A' : i < 8 ? 'B' : 'C'}`),
+  'ch01-addition': many(7, (i) => `Bạn ${i + 1}: ${i < 3 ? 'ô' : i < 5 ? 'ô, áo mưa' : 'áo mưa'}`),
+  'ch01-independence': ['Ngửa, ngửa', 'Ngửa, sấp', 'Sấp, ngửa', 'Sấp, sấp'],
+  'ch01-total-prob-bridge': many(10, (i) => `Ngày ${i + 1}: tuyến ${i < 6 ? 'A' : 'B'}${[0, 6, 7].includes(i) ? ', trễ' : ''}`),
+  'ch02-bayes': many(10, (i) => `Đèn đỏ ${i + 1}: ${i < 4 ? 'người ngoài' : 'sinh viên'}`),
+  'ch02-discrete': ['SS', 'SN', 'NS', 'NN'],
+  'ch02-continuous': many(10, (i) => `Phút ${i + 1}`),
+  'ch02-joint': many(10, (i) => `Bạn ${i + 1}: ${i < 5 ? 'nữ' : 'nam'}, ${[0, 1, 5, 6, 7].includes(i) ? 'đi xe' : 'đi bộ'}`),
+  'ch02-conditional-rv': many(10, (i) => `Bạn ${i + 1}: ${i % 2 ? 'nam' : 'nữ'}, ${[0, 1, 2, 3, 5].includes(i) ? 'xe buýt' : 'đi bộ'}`)
+};
+
 /** Đổi dữ liệu gọn thành một thang của warmups.js; vị trí đáp án đúng xoay theo mã bài. */
 export function starterLadder(lessonId) {
   const row = STARTERS[lessonId];
@@ -134,7 +149,7 @@ export function starterLadder(lessonId) {
     title: 'Làm quen bằng chuyện hằng ngày',
     steps: [
       { ask, simpler, options: [...options.slice(turn), ...options.slice(0, turn)] },
-      { ask: calc, answer, why, simpler: hint }
+      { ask: calc, answer, why, simpler: hint, items: STARTER_ITEMS[lessonId] }
     ],
     end: bridge
   };
