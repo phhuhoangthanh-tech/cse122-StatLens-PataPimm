@@ -547,3 +547,19 @@ Cảnh báo KaTeX "No character metrics" là do font không có số đo cho ch�
 ```
 node --test tests/
 ```
+
+## V12 • Người mới học (2026-12-26, nhánh dev; một phần đã commit cục bộ, chưa push)
+
+Kết luận chung: **PARTIAL**. Phần mã chạy được; chưa có bằng chứng từ người học thật.
+
+| Nhóm | Trạng thái | Đã làm và đã kiểm | Còn thiếu |
+|---|---|---|---|
+| Đợt A: lối vào, hồ sơ trắng, 10 bài nền, kiểm tra nền | PASS (máy) | Trình duyệt 360px: hồ sơ trắng không có tên/điểm mẫu; 10/10 bài nền đổi được hình, chọn được đáp án, lưu kết quả; quay lại đúng bài với đề tương đương | Chuyển tab, lỗi storage, đổi hồ sơ qua lại chưa thử tay; trình đọc màn hình |
+| Đợt B: 1.1, 1.2, 1.6 | PARTIAL | Thang túi bi, đếm đơn, 10 bạn, 300 email có nhánh 10 thư; 1.2 dùng 60 sinh viên ở L, E, case mở đầu; câu N5/N6 nằm trong đúng thí nghiệm | Bước N và một số đề S của 1.2 vẫn dùng ngữ cảnh email; chưa có bảng ký hiệu bấm-để-đọc trong bước N |
+| Đợt C: Adaptive, Recall | PARTIAL | Đang sửa lỗi thì giữ bối cảnh (cạn đề mới đổi); ôn 1/3/7/14/30; nút “Vì sao hệ thống gợi ý bài này?” | Chưa có kiểm tự động “câu hỏi dựa vào phần đang ẩn”; lần sai 1 chưa giảm cỡ số riêng |
+| Đợt D: quan sát người học | NOT_RUN | Kịch bản và phiếu ở docs/V12_PILOT.md | Cần người thật |
+| Đợt E: 39 bài còn lại | PARTIAL | 42/42 có điểm vào (1.2 dùng case CLB) và kiểm tra nền; quét UI 42/42 bước L ở 360px, hoàn thành mọi thang, không tràn ngang, không lỗi console; 5.1 và 7.1 có phương án cân bằng, không lộ số | Chỉ thêm tầng đời thường; chưa viết lại N/S theo 3 tầng; chưa đổi case mở đầu chương 2–8 sang tình huống trong bảng V12; chưa chạy lại toàn bộ cổng LQ |
+
+Lệnh: `node --test tests/` → 259/259. Số test xanh không chứng minh người học hiểu bài. Chưa kiểm: zoom 200%, điện thoại thật, bản public, vai trò giảng viên/quản trị. Chưa deploy.
+
+Kiểm thử đổi theo V12: mốc nhớ lại 1/3/7 → 1/3/7/14/30; bỏ yêu cầu “mỗi lần sai phải đổi bối cảnh”; oracle bài 1.2 từ 100 ticket sang 60 sinh viên.

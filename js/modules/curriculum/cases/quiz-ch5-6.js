@@ -6,9 +6,10 @@ export const QUIZ_CH5_6 = {
   '5.1': {
     ask: 'Giảm tỷ trọng mobile trong MẪU test từ 50% xuống 10% (trong khi tổng thể người dùng thật vẫn là 70% mobile). Ước lượng ngây thơ từ mẫu và ước lượng theo trọng số tổng thể đổi thế nào?',
     options: [
-      ['Ước lượng ngây thơ giảm mạnh về gần mức desktop, còn ước lượng có trọng số tổng thể giữ nguyên 3,1%', '-0'],
-      ['Cả hai ước lượng cùng giảm theo mẫu test mới', '--'],
-      ['Cả hai đều giữ nguyên vì tỷ lệ lỗi từng nhóm 4% và 1% không đổi', '00']
+      ['Ước lượng thô giảm, ước lượng theo trọng số giữ nguyên', '-0'],
+      ['Ước lượng thô giảm, ước lượng theo trọng số giảm', '--'],
+      ['Ước lượng thô giữ nguyên, ước lượng theo trọng số giảm', '0-'],
+      ['Ước lượng thô tăng, ước lượng theo trọng số giữ nguyên', '+0']
     ],
     test: { s: 10 },
     hl: '2.2 c2',

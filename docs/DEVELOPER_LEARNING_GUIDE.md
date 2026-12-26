@@ -278,3 +278,11 @@ Thêm vào máy tính chế độ "tỷ lệ": nhập số thành công và cỡ
 ## 10. Nhật ký trung thực
 
 Phần lớn mã trong đợt này do trợ lý AI viết. Ai hiểu phần nào **chưa được kiểm chứng**. Mỗi thành viên tự điền vào `docs/ai-usage-report.md`: phần AI sinh, phần mình đọc và kiểm, phần mình tự viết, lỗi mình tự tìm.
+
+## V12 • Lần theo một thao tác của người mới
+
+1. Bấm “Tôi mới bắt đầu” ở `login.html` → `startNewLearner()` trong `js/api.js` → `#curriculum/intro`.
+2. `renderIntroView()` (`curriculum/ch00-intro.js`) nhận mã bài nền → `mountFoundation()` (`curriculum/foundation.js`): hàm vẽ thuần `draw(state)`, callback `onAnswer` gọi `recordFoundation()`.
+3. Trong bài chính, `deep-renderer.js` gọi `mountPrecheck()` và `mountLessonLadders()` (`curriculum/warmups.js`, dữ liệu 39 bài ở `starters.js`).
+
+Tự viết lại: `gradePrecheck()` (chuỗi → đúng/sai/chưa hợp lệ) và `gradeStep()`.
