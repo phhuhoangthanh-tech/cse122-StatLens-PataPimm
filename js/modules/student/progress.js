@@ -110,7 +110,7 @@ export function nextMoves(progress, { find, due = [], drafts = {}, chapters = []
   const newcomer = !last && !due.length && !(lens.attempts || []).length && !(progress.completedExercises || []).length && !progress.completedChapters.length;
   const name = (l) => `Bài ${l.code}: ${l.title}`;
   const moves = [
-    newcomer && { kind: 'start', title: 'Làm quen trong 5 phút (CH00)', reason: 'Bạn chưa học bài nào. Phần này giải thích xác suất và thống kê khác nhau ra sao.', href: '#curriculum/intro', cta: 'Bắt đầu CH00' },
+    newcomer && { kind: 'start', title: 'Bắt đầu từ con số 0 (CH00)', reason: 'Bạn chưa học bài nào. Mười bài nền ngắn giúp bạn đọc phân số, phần trăm, bảng và ký hiệu trước khi vào Chương 1.', href: '#curriculum/intro', cta: 'Vào bài nền' },
     review && { kind: 'review', title: name(review[1]), reason: review[0].needsRepair ? 'Lần gần nhất bạn còn sai ở bài này. Làm một đề mới để kiểm tra lại.' : `Bài này đến hạn ôn từ ${String(review[0].nextDueDate).split('-').reverse().join('/')}.`, href: reviewHref(review[1], lens), cta: 'Ôn bằng đề mới' },
     draft && { kind: 'draft', title: find(draft.lessonId) ? name(find(draft.lessonId)) : `${draft.lessonId.startsWith('project-') ? 'Dự án' : 'Checkpoint'} chương ${draft.chapterId}`, reason: 'Bạn có lời giải đang viết dở, chưa nộp.', href: draft.href, cta: 'Tiếp tục bản nháp' },
     // Lối phụ phải dẫn tới bài khác, không lặp lại bài đang cần ôn.

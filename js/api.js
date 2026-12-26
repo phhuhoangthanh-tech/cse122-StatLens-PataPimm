@@ -210,7 +210,8 @@ function hydrateSeedProgress(rawSeed, chapters = []) {
     attendanceCheckedOn: rawSeed?.attendanceCheckedOn || null,
     flashcardKnown: Array.isArray(rawSeed?.flashcardKnown) ? [...rawSeed.flashcardKnown] : [],
     chapterProgress: cp,
-    lens: normalizeLensState(rawSeed?.lens)
+    lens: normalizeLensState(rawSeed?.lens),
+    foundation: { ...rawSeed?.foundation }
   };
 }
 
@@ -2336,6 +2337,29 @@ export async function loginStudent(code, className) {
   setCurrentUser(user);
   addAuditLog(`${user.code} (${user.name})`, 'Đăng nhập vai trò Sinh viên (Demo)', { category: 'auth' });
   return user;
+}
+
+/** Hồ sơ trắng cho người mới: không điểm, không lịch sử. Bấm lại thì học tiếp đúng hồ sơ này, không xóa gì. */
+export async function startNewLearner() {
+  const db = await ensureDB();
+  let user = db.users.find((u) => u.id === 'sv-new');
+  if (!user) {
+    user = { id: 'sv-new', role: 'student', name: 'Bạn', code: 'NGUOIMOI', className: '', email: '', status: 'active', attendanceScore: null, assignmentScore: null, quizScore: null };
+    db.users.push(user);
+    saveDBSync(db);
+  }
+  setCurrentUser(user);
+  return user;
+}
+
+/** Kết quả bài nền: đúng một lần thì giữ, `helped` ghi lại có chọn sai hoặc “chưa biết” trước đó. */
+export function recordFoundation(lessonId, { ok, helped }, studentId) {
+  const sid = resolveTargetStudentId(studentId);
+  getStudentProgress(sid);
+  const map = getProgressMap();
+  const before = map[sid].foundation?.[lessonId];
+  map[sid].foundation = { ...map[sid].foundation, [lessonId]: before?.ok ? before : { ok, helped } };
+  return saveProgressMap(map);
 }
 
 export async function loginLecturer(code, phone) {

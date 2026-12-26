@@ -39,6 +39,12 @@
         <button class="tab-btn" type="button" data-role="admin">Quản trị viên</button>
       </div>
 
+      <div class="start-choices">
+        <button type="button" class="btn btn-primary btn-auth-full" data-start="new">Tôi mới bắt đầu</button>
+        <button type="button" class="btn btn-secondary btn-auth-full" data-start="demo">Xem hồ sơ mẫu đã có tiến độ</button>
+        <p class="form-hint">“Tôi mới bắt đầu” mở hồ sơ trắng, học từ bài nền. Hoặc đăng nhập bằng mã bên dưới.</p>
+      </div>
+
       <!-- Tab 1: Sinh viên -->
       <form id="form-student" class="role-form">
         <div class="form-group">
@@ -85,7 +91,7 @@
 
   <script type="module">
     import { BELL_CURVE_SVG, renderPublicHeader, showToast } from './js/main.js';
-    import { loginStudent, loginLecturer, loginAdminGithubDemo } from './js/api.js';
+    import { loginStudent, startNewLearner, loginLecturer, loginAdminGithubDemo } from './js/api.js';
 
     renderPublicHeader('login');
 
@@ -117,6 +123,19 @@
         });
       });
     });
+
+    const start = async (kind) => {
+      try {
+        if (kind === 'new') await startNewLearner();
+        else await loginStudent('23110123', '23CT1');
+        window.location.href = kind === 'new' ? './student-dashboard.html#curriculum/intro' : './student-dashboard.html';
+      } catch (err) {
+        showToast(err.message || 'Không thể mở hồ sơ.', 'danger');
+      }
+    };
+    document.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => start(b.dataset.start)));
+    const wanted = new URLSearchParams(window.location.search).get('start');
+    if (wanted === 'new' || wanted === 'demo') start(wanted);
 
     forms.student.addEventListener('submit', async (e) => {
       e.preventDefault();

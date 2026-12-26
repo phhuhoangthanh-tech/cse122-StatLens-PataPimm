@@ -64,6 +64,15 @@ export function renderOverview(root, { user, db }) {
         <span class="sv-notice-more">${notifs.length > 1 ? `Xem ${notifs.length} thông báo` : 'Xem thông báo'}</span>
       </a>` : ''}
 
+    <nav class="sv-sheet ov-paths" aria-label="Chọn lối đi">
+      <strong>Bạn muốn làm gì?</strong>
+      <a class="btn btn-soft" href="#curriculum/intro">Học từ số 0</a>
+      <a class="btn btn-soft" href="#curriculum/1/lens/ch01-sample-space/L">Bắt đầu Chương 1</a>
+      <a class="btn btn-soft" href="#quiz">Ôn thi</a>
+      <a class="btn btn-soft" href="#detective">Xem tình huống ứng dụng</a>
+      ${[primary, secondary].filter((m) => m && (m.kind === 'draft' || m.kind === 'last')).slice(0, 1).map((m) => `<a class="btn btn-soft" href="${escapeHtml(m.href)}">Tiếp tục bài dang dở</a>`).join('')}
+    </nav>
+
     <div class="ov-top">
       <section class="sv-sheet ov-continue" aria-labelledby="ov-continue-title">
         <p class="sv-lead">Chào ${escapeHtml(firstName)}, việc nên làm bây giờ:</p>

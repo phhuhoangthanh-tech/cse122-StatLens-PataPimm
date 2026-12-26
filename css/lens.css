@@ -1122,3 +1122,31 @@ body.lens-focus:has(.ws) .student-topnav-wrap { display: none; }
 .vl-ctl[hidden] { display: none; }
 
 .ws-check .lab-changed .btn { display: block; width: 100%; min-height: 44px; margin-top: 8px; text-align: left; white-space: normal; }
+
+/* Bài nền (V12) */
+.fd-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
+.fd-list a { display: block; min-height: 44px; padding: 10px 12px; border: 1px solid #CFD7E4; border-radius: 8px; color: inherit; text-decoration: none; }
+.fd-list a:hover { border-color: var(--primary); }
+.fd-list small { display: block; color: #64748B; }
+.fd-ctl { display: grid; gap: 4px; flex: 1 1 220px; }
+.fd-ctl input[type="range"] { min-height: 44px; width: 100%; }
+.fd-grid { display: grid; grid-template-columns: repeat(var(--fd-cols), minmax(0, 1fr)); gap: 3px; max-width: 340px; margin: 12px 0; }
+.fd-grid i { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: .85rem; border: 1px solid #94A3B8; border-radius: 4px; }
+.fd-grid i.a { background: #1D4ED8; border-color: #1D4ED8; color: #fff; }
+.fd-grid i.b { background: #E2E8F0; }
+.fd-grid i.off { opacity: .35; }
+.fd-bar { display: flex; margin: 12px 0; min-height: 44px; border: 1px solid #94A3B8; border-radius: 6px; overflow: hidden; }
+.fd-bar span { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; white-space: nowrap; border-right: 1px solid #94A3B8; }
+.fd-bar span.a { background: #1D4ED8; color: #fff; }
+.fd-chart { display: flex; align-items: flex-end; gap: 16px; margin: 12px 0; }
+.fd-chart div { display: grid; justify-items: center; }
+.fd-chart span { width: 36px; background: #CBD5E1; }
+.fd-chart span.a { background: #1D4ED8; }
+.fd-table td.hot { background: #1D4ED8; color: #fff; }
+.ov-paths { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.start-choices { display: grid; gap: 8px; margin-bottom: 16px; }
+.fd-pre { border: 1px solid #CFD7E4; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+.fd-pre summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.fd-pre-q { display: grid; gap: 6px; margin: 10px 0; }
+.fd-pre-q input { max-width: 160px; }
+.fd button, .fd select, .fd a.btn, .fd-pre button, .fd-pre input, .ov-paths .btn, .start-choices .btn { min-height: 44px; }

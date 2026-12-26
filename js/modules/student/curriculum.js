@@ -733,8 +733,8 @@ export function renderCurriculum(root, ctx, [idArg, sectionArg, lessonArg, stepA
   });
 
   if (isIntro) {
-    renderIntroView(document.getElementById('cur-chapter'));
-    document.getElementById('ch00-title')?.focus({ preventScroll: true });
+    renderIntroView(document.getElementById('cur-chapter'), sectionArg, lessonArg);
+    document.querySelector('#ch00-title, #fd-title')?.focus({ preventScroll: true });
     return;
   }
 
