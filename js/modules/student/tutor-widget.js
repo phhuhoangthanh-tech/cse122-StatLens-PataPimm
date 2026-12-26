@@ -6,7 +6,7 @@
  */
 import { getDBSync, getDrafts } from '../../api.js';
 import { escapeHtml, renderKatexIn } from '../../main.js';
-import { detectContextFromLocation } from './tutor-context.js';
+import { detectContextFromLocation, getLiveContext } from './tutor-context.js';
 import { formatSafeMentorMarkdown } from './tutor-format.js';
 import { buildSafeRemotePayload, getMentorConfig, streamMentorResponse } from './tutor-remote.js';
 import { evaluateMentorRequest, diagnoseLearnerRationale } from './tutor.js';
@@ -127,7 +127,9 @@ export function toggleFloatingTutor({ user, triggerButton }) {
           question: q,
           lessonId: locCtx.lessonId,
           assessmentMode: locked ? 'independent' : 'practice',
-          flashcards: db?.flashcards || []
+          flashcards: db?.flashcards || [],
+          step: locCtx.step,
+          context: getLiveContext(locCtx.lessonId)
         });
         if (res.mode === 'rule-based-fallback') {
           const diag = diagnoseLearnerRationale({

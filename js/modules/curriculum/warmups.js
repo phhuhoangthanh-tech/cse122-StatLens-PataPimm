@@ -5,14 +5,49 @@
 import { gradePrecheck } from './foundation.js';
 import { starterLadder } from './starters.js';
 
-const dots = (items, label) => `<div class="fd-grid" style="--fd-cols:5" role="img" aria-label="${label}">${items.map(([text, cls]) => `<i class="${cls}">${text}</i>`).join('')}</div>`;
+const dots = (items, label, cols = 5) => `<div class="fd-grid" style="--fd-cols:${cols}" role="img" aria-label="${label}">${items.map(([text, cls]) => `<i class="${cls}">${text}</i>`).join('')}</div>`;
 const bag = (hot) => dots(Array.from({ length: 5 }, (_, i) => [`${i < 3 ? 'Đ' : 'X'}${i + 1}`, hot(i) ? 'a' : 'b']), 'Túi có bi 1, 2, 3 màu đỏ và bi 4, 5 màu xanh');
 // 10 bạn: 0–3 đeo kính (0–2 là nữ).
 const glasses = (show) => dots(Array.from({ length: 10 }, (_, i) => [`${[0, 1, 2, 5, 6].includes(i) ? 'Nữ' : 'Nam'}${i < 4 ? '<br>kính' : ''}`, show(i)]), '10 bạn, 4 bạn đeo kính, trong đó 3 nữ');
 // 10 thư: 4 thư bị gắn cờ (3 spam, 1 thư thường), 6 thư ngoài nhóm.
 const mails = (show) => dots(Array.from({ length: 10 }, (_, i) => [`${i < 4 ? '⚑' : ''}${i < 3 ? '✕' : ''}`, show(i)]), '10 thư, 4 thư bị gắn cờ, trong đó 3 thư spam');
 
+// 30 bạn CLB AI, `t` bạn đầu cũng ở CLB Web.
+const row = (t) => dots(Array.from({ length: 30 }, (_, i) => [i < t ? '✓✓' : '✓', i < t ? 'a' : 'b']), `30 bạn CLB AI, ${t} bạn đang tô cũng ở CLB Web`, 10);
+const FRIENDS = `<table class="data-table"><thead><tr><th scope="col">Bạn</th><th scope="col">Anh</th><th scope="col">Nhật</th></tr></thead><tbody>${[['An', 'Có', 'Không'], ['Bình', 'Không', 'Có'], ['Chi', 'Có', 'Có'], ['Dũng', 'Không', 'Không']]
+  .map(([n, a, b]) => `<tr><th scope="row">${n}</th><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>`;
+const atLeastOne = (name, ok, why) => ({ ask: `${name} có học ít nhất một trong hai thứ tiếng không?`, fig: FRIENDS, simpler: `Đọc hàng của ${name}: có chữ “Có” nào không?`,
+  options: [['Có', ok, ok ? why : 'Đọc lại hàng này: cả hai cột đều “Không”.'], ['Không', !ok, ok ? 'Hàng này có ít nhất một chữ “Có”.' : why]] });
+
 export const LADDERS = {
+  club: {
+    title: 'Làm quen: đếm bạn ở hai câu lạc bộ (lớp 60 bạn)',
+    steps: [
+      { ask: '30 ô là 30 bạn CLB AI. Ô ✓✓ là bạn cũng ở CLB Web. Có mấy ô ✓✓? (nhập số)', fig: row(12), answer: '12', simpler: 'Đếm hàng đầu 10 ô, rồi thêm các ô ✓✓ ở hàng hai.', why: '12 bạn ở cả hai.' },
+      { ask: '30 bạn CLB AI, bớt 12 bạn chung, còn mấy bạn chỉ ở CLB AI?', fig: row(12), answer: '18', simpler: 'Đếm các ô chỉ có một dấu ✓.', why: '30 − 12 = 18.' },
+      { ask: 'Thêm 8 bạn vào nhóm chung (thành 20), CLB AI vẫn 30 bạn. Còn mấy bạn chỉ ở CLB AI?', fig: row(20), answer: '10', simpler: 'Hàng vẫn đủ 30 ô. 20 ô đã là ✓✓.', why: '30 − 20 = 10: tổng hàng giữ nguyên 30.' },
+      { ask: 'Trở lại 12 bạn chung. CLB Web có 25 bạn. Bao nhiêu bạn ở ít nhất một câu lạc bộ?', simpler: 'Người chỉ ở CLB AI có được tính không? Người chỉ ở CLB Web thì sao?', fallbackOn: '12 bạn', fallbackLabel: 'Hỏi lại từng nhóm',
+        options: [['55 bạn', false, '30 + 25 đếm 12 bạn chung hai lần.'], ['43 bạn', true, '18 chỉ AI + 12 cả hai + 13 chỉ Web = 43.'], ['31 bạn', false, '31 là 18 + 13: số bạn ở đúng một câu lạc bộ, chưa có 12 bạn chung.'], ['12 bạn', false, '12 là số bạn ở cả hai.']],
+        fallback: [
+          { ask: 'Một bạn chỉ ở CLB AI có được tính là “ở ít nhất một câu lạc bộ” không?', fig: row(12), simpler: '“Ít nhất một” nghĩa là một hoặc nhiều hơn.',
+            options: [['Có', true, 'Đúng: ở một câu lạc bộ đã là ít nhất một.'], ['Không', false, '“Ít nhất một” không đòi hỏi phải ở cả hai.']] },
+          { ask: 'Vậy cộng 18 chỉ AI, 12 cả hai và 13 chỉ Web được bao nhiêu?', answer: '43', simpler: 'Cộng 18 với 12 trước.', why: '43 bạn, mỗi bạn đếm đúng một lần.' }
+        ] },
+      { ask: 'Lớp có 60 bạn. “Không ở câu lạc bộ nào” và “không ở cả hai cùng lúc” có giống nhau không?', simpler: 'Bạn chỉ ở CLB AI thuộc câu nào?',
+        options: [['Giống nhau, đều 17 bạn', false, 'Bạn chỉ ở một câu lạc bộ cũng “không ở cả hai cùng lúc”.'], ['Khác: 17 bạn và 48 bạn', true, '60 − 43 = 17 không ở đâu; 60 − 12 = 48 không ở cả hai. Chênh 31 bạn chỉ ở một nơi.'], ['Khác: 17 bạn và 31 bạn', false, '31 chỉ là các bạn ở đúng một nơi, còn thiếu 17 bạn không ở đâu.']] }
+    ],
+    end: 'Ký hiệu: cả hai là <strong>A∩B</strong> (12), ít nhất một là <strong>A∪B</strong> (43), không nơi nào là <strong>(A∪B)ᶜ</strong> (17), không cả hai là <strong>(A∩B)ᶜ</strong> (48).'
+  },
+  friends: {
+    title: 'Sửa lỗi: hỏi từng người “có ít nhất một không?”',
+    steps: [
+      atLeastOne('An', true, 'An học Anh.'), atLeastOne('Bình', true, 'Bình học Nhật.'), atLeastOne('Chi', true, 'Chi học cả hai, vẫn là ít nhất một.'), atLeastOne('Dũng', false, 'Dũng không học thứ tiếng nào.'),
+      { ask: 'Ai nằm ở ô chung (học cả hai)?', fig: FRIENDS, simpler: 'Tìm hàng có hai chữ “Có”.',
+        options: [['Chỉ Chi', true, 'Đúng: chỉ Chi có cả hai.'], ['An, Bình và Chi', false, 'Đó là những bạn học ít nhất một.'], ['An và Bình', false, 'Đó là những bạn học đúng một.']] },
+      { ask: 'Nhóm khác trong lớp: 5 bạn học Anh, 4 bạn học Nhật, 2 bạn học cả hai. Bao nhiêu bạn học ít nhất một thứ tiếng? (nhập số)', answer: '7', simpler: '2 bạn chung đã nằm trong cả 5 lẫn 4.', why: '5 + 4 − 2 = 7.' }
+    ],
+    end: 'Ít nhất một = chỉ Anh + chỉ Nhật + cả hai. Với lớp 90 bạn (40, 30, 14): 40 + 30 − 14 = 56.'
+  },
   bag: {
     title: 'Làm quen: túi 3 bi đỏ, 2 bi xanh',
     steps: [
@@ -40,7 +75,7 @@ export const LADDERS = {
     steps: [
       { ask: 'Lớp 10 bạn, 4 bạn đeo kính, trong đó 3 nữ. Chọn một bạn trong số đeo kính. Ta cần quan tâm đến bao nhiêu người?', fig: glasses(() => ''), simpler: 'Đề đã biết bạn được chọn đeo kính. Ai không đeo kính thì không thể được chọn.',
         options: [['10 người', false, 'Bạn không đeo kính không thể là bạn được chọn.'], ['4 người', true, 'Đúng: chỉ còn 4 bạn đeo kính.'], ['3 người', false, '3 là số nữ trong nhóm, tức phần cần đếm, chưa phải cả nhóm đang xét.']] },
-      { ask: 'Trong 4 bạn đang tô, mấy bạn là nữ? (nhập số)', fig: glasses((i) => (i < 4 ? 'a' : 'off')), answer: '3', simpler: 'Chỉ đếm ký hiệu ♀ trong các ô được tô.', why: '3 bạn nữ trong nhóm đeo kính.' },
+      { ask: 'Trong 4 bạn đang tô, mấy bạn là nữ? (nhập số)', fig: glasses((i) => (i < 4 ? 'a' : 'off')), answer: '3', simpler: 'Chỉ đếm chữ “Nữ” trong các ô được tô.', why: '3 bạn nữ trong nhóm đeo kính.' },
       { ask: 'Vậy khả năng bạn được chọn là nữ? (dạng a/b hoặc %)', fig: glasses((i) => (i < 3 ? 'a' : i === 3 ? 'b' : 'off')), answer: '3/4', simpler: 'Số nữ trong nhóm chia cho số người trong nhóm.', why: '3/4 = 75%.' },
       { ask: 'Con số 75% nói điều gì?', fig: glasses((i) => (i < 3 ? 'a' : i === 3 ? 'b' : 'off')), simpler: 'Mẫu số là 4 người nào?',
         options: [['Trong các bạn đeo kính, 75% là nữ', true, 'Đúng: “trong các bạn đeo kính” chính là nhóm đang xét.'], ['Trong các bạn nữ, 75% đeo kính', false, 'Cả lớp có 5 nữ, chỉ 3 bạn đeo kính: đó là 3/5, một câu hỏi khác.'], ['Cả lớp có 75% là nữ', false, 'Cả lớp 10 người có 5 nữ, tức 50%.']] }
@@ -68,6 +103,7 @@ export const LADDERS = {
 
 export const LESSON_LADDERS = {
   'ch01-sample-space': { L: ['bag'], E: ['orders'] },
+  'ch01-event-algebra': { L: ['club'] },
   'ch01-conditional': { L: ['glasses', 'inbox'] }
 };
 
@@ -120,7 +156,7 @@ export function mountLadder(host, ladder) {
       if (ok) return offerNext(why);
       fb.innerHTML = `<p><strong class="bad">Chưa đúng.</strong> ${why}</p>`;
       if (step.fallbackOn === label) {
-        fb.insertAdjacentHTML('beforeend', '<button type="button" class="btn btn-primary" data-small>Thử với 10 thư</button>');
+        fb.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn-primary" data-small>${step.fallbackLabel || 'Thử với 10 thư'}</button>`);
         fb.querySelector('[data-small]').addEventListener('click', () => {
           queue = [...queue.slice(0, at), ...step.fallback, ...queue.slice(at + 1)];
           paint(true);

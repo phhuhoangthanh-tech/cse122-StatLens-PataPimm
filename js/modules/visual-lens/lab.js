@@ -84,7 +84,13 @@ DRAWS.hidden = DRAWS.select;
 
 /** Rút đề hợp lệ, chưa nằm trong `seen`. Mô hình tự từ chối tham số sai; `good` loại đề tầm thường. */
 export function drawTask(spec, rng, seen = []) {
-  const tries = Array.from({ length: 400 }, () => Object.fromEntries(spec.controls.map((c) => [c.key, DRAWS[c.type](c, rng)])));
+  const drawOne = () => {
+    const params = Object.fromEntries(spec.controls.map((c) => [c.key, DRAWS[c.type](c, rng)]));
+    // Miền phụ thuộc tham số khác (vd phần giao theo bối cảnh): rút lại trong đúng miền.
+    spec.controls.filter((c) => c.bounds).forEach((c) => { const [min, max] = c.bounds(params); params[c.key] = DRAWS.range({ ...c, min, max }, rng); });
+    return params;
+  };
+  const tries = Array.from({ length: 400 }, drawOne);
   const usable = (params) => {
     try { const r = spec.model(params); return !spec.lab.good || spec.lab.good(r, params); } catch { return false; }
   };

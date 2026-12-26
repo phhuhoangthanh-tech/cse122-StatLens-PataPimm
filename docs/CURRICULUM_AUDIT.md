@@ -630,3 +630,27 @@ Lần chốt trước bỏ sót ba yêu cầu: sai thì có đề khác, hình �
 | Nhãn đọc màn hình nói vùng đang tô | 0.2, 0.7, 0.10 | nhãn đổi theo điều khiển | đã bổ sung, kiểm bằng test/DOM; chưa nghe bằng trình đọc thật | PARTIAL |
 
 Ma trận `lw_lesson_matrix.json` dành cho 42 bài nên CH00 ghi ở tệp CSV riêng. Vẫn NOT_RUN: thời lượng 3–5 phút với người thật, zoom thật của trình duyệt, trình đọc màn hình thật, điện thoại thật.
+
+## V12.1 đợt 03: ba bài mẫu 1.1, 1.2, 1.6
+
+Nhánh `feature/sv1-team-assignment`, bắt đầu từ `f600e57`; SHA sau đợt xem `git log`. Lệnh: `node --test tests/` → 277/277. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ demo. Oracle 1.2: t, 30−t, 25−t, 5+t, tính riêng trong test và trong kịch bản DOM.
+
+**Sửa:** thang “đếm hai CLB” ở bước L của 1.2; bảng An/Bình/Chi/Dũng khi sai S1; “Tôi chưa biết” ở bước E không còn công bố hết kết quả; lời giải theo trạng thái, dự đoán cũ thu vào lịch sử; Tự kiểm tra 1.2 lấy dữ kiện đang xem, giữ bản chụp đề, có nút về dữ kiện gốc; miền phần chung theo bối cảnh (80 máy nhận t=28); Hỏi AI nổi đọc trạng thái đang mở; tên bước N bằng tiếng Việt; bỏ phép tính cài trong đáp án câu kiểm 1.2; ô nhập cao 44px.
+
+| Yêu cầu | Thực tế | Kết quả |
+|---|---|---|
+| 126 tổ hợp ở 360×800 và 1366×768 | 126/126 mỗi cỡ, không lộ đáp án trước khi chốt, không chọn sẵn miền | PASS |
+| 182 cặp biểu thức–t | test `v11-07-qa` | PASS |
+| 12 → 20 → 0 → 25 → đặt lại | số 43, 35, 55, 30 đúng ở Venn, lưới, bảng | PASS |
+| Nhập trống, −1, 61, 1/4, 25%, 0,25, 12abc | bị từ chối, không tính lần sai | PASS |
+| VS01, VS02 (lời giải, bản chụp đề, Hỏi AI ngoại tuyến) | đúng ở t=20, t=0 | PASS |
+| VS03, VS08 | đã chạy trên trình duyệt | PASS |
+| VS04, VS05, VS07 | dựa vào cơ chế Error DNA và thang hỗ trợ có sẵn, chỉ chạy test | PARTIAL |
+| VS06 cân bằng độ dài đáp án | chỉ sửa câu kiểm E của 1.2, chưa rà toàn bộ 1.1, 1.6 | PARTIAL |
+| VS10 L, E, N, S và Hỏi AI từng ID | 3/3 ID mở đủ 4 bước; Hỏi AI chỉ thử sâu ở 1.2 | PARTIAL |
+| Thang 1.1 (túi bi, 1.000 đơn) và 1.6 (10 bạn, 300 email, nhánh 10 thư) | chạy hết từng màn | PASS |
+| Khung 683×384 (zoom 200%) | 1.2 E đúng số, không tràn | PASS |
+| Ảnh trước/sau, trình đọc màn hình, điện thoại, zoom thật, người học thật | chưa làm | NOT_RUN |
+| Hỏi AI dịch vụ thật có nhận trạng thái | thuộc đợt 07 | NOT_RUN |
+
+Còn mở: B02 (thanh công cụ bị cắt ở 360px) thuộc đợt 05. Theo yêu cầu file 03, kiểm lại ba bài sau khi đổi lõi ở đợt 04.

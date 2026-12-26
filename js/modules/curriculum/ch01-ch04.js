@@ -171,8 +171,8 @@ export const CH01_TO_CH04 = {
             id: 'e12-check',
             prompt: 'Lớp 60 bạn, 30 ở CLB AI, 25 ở CLB Web, 12 ở cả hai. Bao nhiêu bạn ở ĐÚNG MỘT câu lạc bộ?',
             options: [
-              { id: 'e12-1', label: '18 + 13 = 31 bạn', isCorrect: true },
-              { id: 'e12-2', label: '30 + 25 − 12 = 43 bạn', isCorrect: false, why: '43 là số bạn ở ít nhất một CLB, vẫn gồm 12 bạn ở cả hai. Đúng một thì bỏ 12 bạn đó: 43 − 12 = 31.' },
+              { id: 'e12-1', label: '31 bạn', isCorrect: true },
+              { id: 'e12-2', label: '43 bạn', isCorrect: false, why: '43 là số bạn ở ít nhất một CLB, vẫn gồm 12 bạn ở cả hai. Đúng một thì bỏ 12 bạn đó: 43 − 12 = 31.' },
               { id: 'e12-3', label: '12 bạn', isCorrect: false, why: '12 là phần chung. Câu hỏi lấy hai phần nằm ngoài phần chung.' }
             ],
             explanation: 'Chỉ AI = 30 − 12 = 18; chỉ Web = 25 − 12 = 13; đúng một CLB = 31 bạn.'

@@ -13,6 +13,7 @@ import { escapeHtml, renderKatexIn, optionOrder } from '../../main.js';
 import { getMisconception } from '../lens-content.js';
 import { mountPrecheck } from './foundation.js';
 import { mountLessonLadders } from './warmups.js';
+import { setLiveContext } from '../student/tutor-context.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
 import { mountNExamples, extraExample, outcomesHtml, pairName } from './n-stage.js';
 import { mountMechanism } from './mechanisms/index.js';
@@ -516,6 +517,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
     reading: step === 'N' ? examples[pairTabs?.index]?.snapshot() || null : null,
     task: step === 'S' ? { label: host.querySelector('[data-s-tab][aria-selected="true"]')?.textContent.trim() || '', prompt: visible('.exercise-q')[0]?.textContent.trim() || '' } : null
   });
+  setLiveContext(mentorContext);
   const promptText = () => (step === 'S' ? visible('.exercise-q')[0]?.textContent.trim() || '' : experiment()?.text || '');
   const tools = mountTools(container.querySelector('[data-tools]'), container.querySelector('[data-drawer]'), () => ({
     lesson, step, user, mentorContext,
@@ -722,8 +724,8 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[2].full}</p>
           <div class="n-tabs" role="tablist" aria-label="Các cặp ví dụ và phần đào sâu">
-            ${['Case mở đầu', 'Mẫu 1', 'Mẫu 2', 'Cùng làm', 'Đào sâu'].map((label) => `<button type="button" role="tab" class="sc-chip" data-n-tab>${label}</button>`).join('')}
-            <button type="button" class="btn btn-soft btn-sm" data-n-all aria-pressed="false">Xem toàn bài</button>
+            ${['Cùng hiểu tình huống', 'Xem cách giải', 'Thử trường hợp khác', 'Làm cùng hướng dẫn', 'Vì sao công thức đúng?'].map((label) => `<button type="button" role="tab" class="sc-chip" data-n-tab>${label}</button>`).join('')}
+            <button type="button" class="btn btn-soft btn-sm" data-n-all aria-pressed="false">Xem đầy đủ lý thuyết</button>
           </div>
           <div class="lens-prose">
             <div data-n-panel="0"><div data-ex></div><div data-mech></div></div>
@@ -760,7 +762,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <p class="lens-decision-q"><strong>Phản ví dụ / Lỗi hay gặp:</strong> ${escapeHtml(n.counterexample)}</p>
 
             <details class="worked-box mt-3" data-proof>
-              <summary><strong>Đào sâu: vì sao công thức đúng</strong></summary>
+              <summary><strong>Vì sao công thức đúng?</strong></summary>
               <p class="mt-2 mb-0">${escapeHtml(DEEP[lesson.code][0])}</p>
             </details>
 

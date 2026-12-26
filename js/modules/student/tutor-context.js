@@ -106,3 +106,8 @@ export function detectContextFromLocation(loc = globalThis.location) {
 
   return { chapterId, lessonId, isExamView };
 }
+
+// Trang bài đăng ký hàm đọc trạng thái đang mở để nút “Hỏi AI” nổi trả lời đúng cái đang xem.
+let live = () => ({});
+export const setLiveContext = (read) => { live = read; };
+export const getLiveContext = (lessonId) => { const now = live(); return now.lessonId === lessonId ? now : {}; };

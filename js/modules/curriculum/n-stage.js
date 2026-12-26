@@ -15,7 +15,7 @@ export function lessonExamples(lesson) {
   const data = N_DATA[lesson.code];
   const worked = lesson.navigate.workedExamples || [lesson.navigate.workedExample];
   const c = lesson.anchor;
-  const anchor = { id: `${lesson.id}-vd1`, title: 'Case mở đầu', question: `${c.s} ${c.ask}`, fig: c.nfig || runCase(c).fig, steps: c.nsteps || c.steps, deep: c.limit, guide: c.guide, tryStep: 'E' };
+  const anchor = { id: `${lesson.id}-vd1`, title: 'Cùng hiểu tình huống', question: `${c.s} ${c.ask}`, fig: c.nfig || runCase(c).fig, steps: c.nsteps || c.steps, deep: c.limit, guide: c.guide, tryStep: 'E' };
   const samples = worked.map((w, i) => {
     const [sampleFig, hl, look] = data.w[i];
     const keys = hl.split('|');
@@ -46,7 +46,7 @@ export function outcomesHtml(lesson) {
  * renderGuided(slot, onWrong) dựng câu cùng làm; sai thì có nút quay về đúng ví dụ và bước dùng kỹ năng đó.
  */
 /** Tên thẻ của cặp ví dụ, dùng chung cho thẻ và các nút sửa lỗi. */
-export const pairName = (i) => ['Case mở đầu', 'Mẫu 1', 'Mẫu 2'][i];
+export const pairName = (i) => ['Cùng hiểu tình huống', 'Xem cách giải', 'Thử trường hợp khác'][i];
 
 export function mountNExamples(hosts, lesson, { renderGuided, onShow = () => {}, storage = globalThis.sessionStorage }) {
   const controllers = lessonExamples(lesson).map((example, i) => {

@@ -8,6 +8,7 @@ import { buildSteps, openFigure } from './solution.js';
 import { renderFigure } from './fallback.js';
 import { catalogFor } from './catalog.js';
 import { inputNote } from './grade.js';
+import { mountLadder, LADDERS } from '../curriculum/warmups.js';
 
 const stagesOf = buildSteps(renderFigure);
 const figureOf = openFigure(renderFigure);
@@ -149,6 +150,8 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
       </div><figure class="s-fig" data-ad-fig>${asking ? figureOf(task, cur.step) : stages[local.stage].figure()}
         <figcaption class="sv-hint">${asking ? 'Dữ kiện của đề. Phần “?” là phần bạn tự tìm.' : `Hình của bước “${stages[local.stage].title}”.`}</figcaption></figure></div>
     </article>`;
+    // 1.2 sai ở S1: hỏi từng người trên bảng nhỏ, không chỉ đổi số rồi lặp đáp án.
+    if (!asking && task.template.id.startsWith('1.2-S1') && last?.ok === false) mountLadder(host.querySelector('.ad-main').appendChild(host.ownerDocument.createElement('div')), LADDERS.friends);
     if (focus) host.querySelector(focus)?.focus({ preventScroll: focus === '[data-ad-stage]' });
     onRender(view);
   };

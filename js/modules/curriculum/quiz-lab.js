@@ -18,6 +18,7 @@ export function mountQuizLab(host, lesson, quiz, { saved, storage = globalThis.s
   let guess = stored?.guess ?? '';
   let chosen = [];
   let changes = 0;
+  let simple = false;
   const base = runCase(c).out;
   const tested = runCase(c, { ...defaults(c), ...quiz.test }).out;
   const truth = signsOf(base, tested);
@@ -80,9 +81,15 @@ export function mountQuizLab(host, lesson, quiz, { saved, storage = globalThis.s
     find('[data-now]').textContent = !open ? 'Đang xem dữ kiện gốc. Chọn một dự đoán để mở thanh trượt.' : atBase ? `Đang xem dữ kiện gốc (${list(params)}).` : `Đang thử ${list(params)}.`;
     // Chưa dự đoán thì chỉ nhắc phải chọn; đã dự đoán thì đối chiếu bằng dấu của hai lần chạy mô hình.
     const right = guess !== UNKNOWN && open && fits(quiz.options[Number(guess)][1], truth);
+    const unknown = guess === UNKNOWN;
+    const answer = () => `<p><strong class="${right ? 'ok' : 'bad'}">${right ? '✓ Dự đoán khớp với mô hình.' : '✗ Mô hình cho kết quả khác.'}</strong> ${base.map(([label, v], i) => `${escapeHtml(label)}: ${vi(v)} → ${vi(tested[i][1])}`).join('; ')}.</p><p>${escapeHtml(quiz.why)}</p>`;
     find('[data-verdict]').innerHTML = !open ? '<p class="sv-hint">Kết quả sau khi đổi được che tới lúc bạn chọn.</p>'
-      : `<p><strong class="${guess === UNKNOWN ? '' : right ? 'ok' : 'bad'}">${guess === UNKNOWN ? 'Đã ghi nhận là chưa biết.' : right ? '✓ Dự đoán khớp với mô hình.' : '✗ Mô hình cho kết quả khác.'}</strong> ${base.map(([label, v], i) => `${escapeHtml(label)}: ${vi(v)} → ${vi(tested[i][1])}`).join('; ')}.</p><p>${escapeHtml(quiz.why)}</p>`;
-    find('[data-say]').textContent = atCounter ? quiz.counter.say : '';
+      // Chưa biết thì không công bố kết quả: cho một việc nhỏ rồi để tự thử.
+      : unknown ? `<p><strong>Đã ghi nhận là chưa biết.</strong> Thử một việc nhỏ: kéo một thanh trượt, rồi đọc dòng nào đổi.</p>${simple ? `<p>${escapeHtml(quiz.simpler || 'Chỉ nhìn một ô của hình và một dòng của bảng. Số đó tăng, giảm hay đứng yên?')}</p>` : ''}
+        <div class="lab-buttons"><button type="button" class="btn btn-soft btn-sm" data-go="simpler">Giải thích đơn giản hơn</button><button type="button" class="btn btn-soft btn-sm" data-go="retry">Thử lại</button><a class="btn btn-soft btn-sm" href="#dashboard">Lưu và nghỉ</a></div>`
+        // Dữ kiện đã khác mốc dự đoán: lời giải cũ thu vào lịch sử, không đứng cạnh kết quả mới.
+        : isAt(quiz.test) ? answer() : `<details><summary>Lịch sử dự đoán (mốc: ${escapeHtml(list({ ...defaults(c), ...quiz.test }))})</summary>${answer()}</details>`;
+    find('[data-say]').textContent = atCounter ? quiz.counter.say : open && !atBase && quiz.say ? quiz.say(params) : '';
     const error = find('[data-error]');
     try {
       const result = runCase(c, params);
@@ -106,6 +113,8 @@ export function mountQuizLab(host, lesson, quiz, { saved, storage = globalThis.s
   const summary = (out) => base.map(([label, v], i) => `${label}: ${vi(v)} → ${vi(out[i]?.[1])}`).join('; ');
 
   const GO = {
+    simpler: () => { simple = true; draw(); },
+    retry: () => { guess = ''; simple = false; move({}); find('[type="radio"]').focus(); },
     reset: () => move({}),
     test: () => move(quiz.test),
     counter: () => { move(quiz.counter.set); record(`Phản ví dụ (${list(params)}): ${quiz.counter.say}`); },
@@ -131,8 +140,8 @@ export function mountQuizLab(host, lesson, quiz, { saved, storage = globalThis.s
   root.addEventListener('change', ({ target }) => {
     if (target.type !== 'radio') return;
     guess = target.value;
-    move(quiz.test);
-    record(`Dự đoán: ${guess === UNKNOWN ? 'chưa biết' : quiz.options[Number(guess)][0]}. Kết quả: ${summary(tested)}`);
+    move(guess === UNKNOWN ? {} : quiz.test);
+    record(`Dự đoán: ${guess === UNKNOWN ? 'chưa biết' : quiz.options[Number(guess)][0]}. ${guess === UNKNOWN ? '' : ` Kết quả: ${summary(tested)}`}`);
   });
   root.addEventListener('click', ({ target }) => {
     const button = target.closest('button');
