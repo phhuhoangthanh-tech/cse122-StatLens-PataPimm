@@ -1,0 +1,9 @@
+.dev.vars
+.env
+.env.*
+!.dev.vars.example
+workers/mentor-proxy/.wrangler/
+workers/mentor-proxy/node_modules/
+.superpowers/
+.DS_Store
+Thumbs.db
