@@ -2390,17 +2390,29 @@ export function loginGuest() {
   return guest;
 }
 
+function getSyncedCurrentUser() {
+  let user = getCurrentUser();
+  if (!user) return null;
+  // Đồng bộ trạng thái khóa / vai trò mới nhất từ kho demo cục bộ (không thay thế kiểm quyền server-side).
+  const latest = getDBSync()?.users?.find((u) => u.id === user.id);
+  if (latest && (latest.role !== user.role || latest.status !== user.status)) {
+    user = { ...user, role: latest.role, status: latest.status };
+    setCurrentUser(user);
+  }
+  return user;
+}
+
 /** Bảo vệ URL qua một nguồn phân quyền duy nhất (js/permissions.js) */
 export function requirePermission(action, resource = {}) {
   return guardPage(action, resource, {
-    getCurrentUser,
+    getCurrentUser: getSyncedCurrentUser,
     resolvePath
   });
 }
 
 /** Tương thích ngược cho mã cũ: vẫn chuyển qua cơ chế 403/login thống nhất */
 export function requireRole(allowedRoles) {
-  const user = getCurrentUser();
+  const user = getSyncedCurrentUser();
   if (!user) {
     window.location.href = resolvePath('login.html');
     return null;
