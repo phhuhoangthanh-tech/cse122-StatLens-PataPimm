@@ -706,3 +706,27 @@ Nhánh `feature/sv1-team-assignment`, bắt đầu từ `8df640a`; SHA sau đợ
 | Trình đọc màn hình, điện thoại và bàn phím ảo thật, zoom thật, độ tương phản | chưa đo | NOT_RUN |
 
 Không đổi quyền thi.
+
+## V12.1 đợt 06: Hỏi AI theo ngữ cảnh và lỗi sai (AI-03, AI-04, AI-05)
+
+Nhánh `feature/sv1-team-assignment`, bắt đầu từ `ea90c12`; SHA sau đợt xem `git log`. Lệnh: `node --test tests/`. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ QA. Bộ trả lời là **quy tắc offline**; đường gọi dịch vụ ngoài chỉ thử bằng **adapter giả** trong test.
+
+**Lỗi đã tái hiện và sửa:** kéo thanh trượt ở bước E bài 1.2 thì trợ giảng vẫn đọc đề gốc (30, 25, 12). Nay đọc dữ kiện đang xem và giữ lịch sử trong phiên để phân biệt số cũ.
+
+**Thêm:** `js/modules/student/tutor-teach.js` (`buildTutorContext`, `numberReply`, `needOf`, `keySteps`, `fullExplanation`, câu hỏi nhỏ cho 1.1, 1.2, 1.6); nút trong khung cho viền vùng hình, xem lại bước N rồi quay lại, luyện đề mới, từng phím bấm, gợi mở có xác nhận ở bước S.
+
+| Yêu cầu | Đầu vào, kỳ vọng | Kết quả |
+|---|---|---|
+| Ca 1.2: t = 12, 20, 0, 25 | trình duyệt và test: 43, 35, 55, 30; 0 ở “chỉ B” không bị coi là thiếu | PASS |
+| “Vì sao lúc trước là 35?” khi đang t = 0 | nêu 35 thuộc t = 20 và 55 hiện tại | PASS (lịch sử mất khi tải lại, khi đó trợ giảng nói không đoán) |
+| Ngữ cảnh chỉ gồm phần được phép | test: không mã người dùng, chưa chốt thì không kèm kết quả | PASS |
+| Bỏ phản hồi đến muộn | adapter giả đổi dữ kiện giữa lúc chờ | PASS (mock); dịch vụ thật NOT_RUN |
+| Câu hỏi nhỏ, sai thì gợi ý, đúng thì quay về mục tiêu | 1.2 (An, Bình, Dũng), 1.1, 1.6 | PASS |
+| Viền đúng vùng, xem lại N và quay lại, luyện thêm, bấm máy, gợi mở ở S | trình duyệt | PASS cho ba bài mẫu |
+| Khung 360 px | không tràn, nút ≥ 44 px | PASS |
+| Đủ tám loại nhu cầu, khác nhau theo từng bước L/E/N/S | nhận diện bằng cụm từ; đọc đề, kiểm bước tính, vận dụng, ôn lại chưa có mẫu trả lời riêng | PARTIAL |
+| Lời giải đầy đủ có đủ dữ kiện, hình, nguyên lý, điều kiện, tính, đơn vị, ý nghĩa | ghép từ nội dung sẵn có; đơn vị chưa tách riêng | PARTIAL |
+| Viền vùng ở ngoài thí nghiệm bước E và ở 39 bài còn lại | chỉ viền cả hình | NOT_RUN |
+| Tab mới, hai câu gửi liên tiếp với mạng chậm thật, người học thật, trình đọc màn hình | chưa làm | NOT_RUN |
+
+Không thay đổi ngưỡng mở khóa; trợ giảng không ghi điểm hay năng lực.

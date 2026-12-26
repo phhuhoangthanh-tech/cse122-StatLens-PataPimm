@@ -530,7 +530,22 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       set: (text) => { el.value = text; el.dispatchEvent(new Event('input', { bubbles: true })); }
     })),
     openTheory: () => { tools.close({ focus: false }); go('N'); pairTabs.select(4); },
-    openRepair: (target) => { tools.close({ focus: false }); goRepair(target); }
+    openRepair: (target) => { tools.close({ focus: false }); goRepair(target); },
+    point: (region) => mainLab?.point?.(region),
+    openReview: () => {
+      const from = step;
+      tools.close({ focus: false });
+      go('N');
+      host.insertAdjacentHTML('afterbegin', `<button type="button" class="btn btn-secondary btn-sm mb-2" data-back>← Quay lại bước ${from}</button>`);
+      host.querySelector('[data-back]').addEventListener('click', () => go(from));
+    },
+    // Bài có bộ mẫu không có thẻ “Luyện từng câu”: S2 là bộ chọn đề dữ liệu mới.
+    openPractice: () => { wanted = { tab: isAuthored(lesson.id) ? 2 : 'luyen' }; tools.close({ focus: false }); go('S'); },
+    /** Xin gợi ý khi đang tự làm: lượt này được ghi là có hỗ trợ. */
+    assist: () => {
+      adaptive?.peek();
+      if (user && openQuestion) recordItemExposure(openQuestion.id, openQuestion.variantId || 'v1', 'viewed-theory', user.id);
+    }
   }));
 
   // Một bộ listener cho cả trang bài: đổi gì trong bài thì ngăn Mentor đối chiếu lại sau khi giao diện vẽ xong.

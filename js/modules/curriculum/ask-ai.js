@@ -8,6 +8,9 @@ import { evaluateMentorRequest, diagnoseLearnerRationale } from '../student/tuto
 import { formatSafeMentorMarkdown } from '../student/tutor-format.js';
 import { buildSafeRemotePayload, getMentorConfig, streamMentorResponse } from '../student/tutor-remote.js';
 import { contextKey, checkQuestion, checkTurn, newCheck } from '../student/mentor-context.js';
+import {
+  PROBES, buildTutorContext, contextText, numberReply, needOf, keySteps, fullExplanation, probeStep, probeTurn
+} from '../student/tutor-teach.js';
 import { failedDimensions, DIMENSIONS } from './s-rubric.js';
 
 const CHIPS = [
@@ -17,6 +20,7 @@ const CHIPS = [
   ['retry', 'Cho tôi thử lại']
 ];
 const LIMIT = 40;
+const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
 /** Câu đang gõ dở, giữ qua lần đóng mở trong cùng phiên trang. */
 const unsent = new Map();
 
@@ -60,14 +64,27 @@ const bubble = (m) => {
   return `<div class="chat-bot">${m.markdown ? formatSafeMentorMarkdown(m.text) : `<p>${escapeHtml(m.text).replace(/\n\n/g, '</p><p>')}</p>`}
     ${(m.formulas || []).map((f) => `<div class="side-formula" data-katex="${escapeHtml(f)}" data-display="true">${escapeHtml(f)}</div>`).join('')}
     ${m.detail?.length ? `<details><summary>Xem ví dụ và phép tính</summary><ul class="lens-list">${m.detail.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul></details>` : ''}
+    ${m.actions?.length ? `<div class="ask-actions">${m.actions.map(([act, label]) => `<button type="button" class="btn btn-soft btn-sm" data-act="${escapeHtml(act)}">${escapeHtml(label)}</button>`).join('')}</div>` : ''}
     ${m.meta ? `<div class="tutor-stream-meta">${escapeHtml(m.meta)}</div>` : ''}</div>`;
 };
+
+/**
+ * Gọi bộ trả lời ngoài (thay được, kể cả bản giả khi test). Trả null nếu đã dừng hoặc dữ kiện đã đổi trong lúc chờ.
+ */
+export async function askRemote({ adapter, context, signal, ...request }) {
+  const before = contextKey(context());
+  const result = await adapter({ ...request, signal });
+  return signal?.aborted || contextKey(context()) !== before ? null : result;
+}
 
 /**
  * @param ctx.mentorContext () => trạng thái đang mở tại lúc hỏi
  * `sync()` bỏ câu trả lời khi trạng thái đó đã đổi.
  */
-export function mountAskAi(body, { lesson = null, step = '', user, mentorContext = () => ({ lessonId: lesson?.id, step }) }) {
+export function mountAskAi(body, {
+  lesson = null, step = '', user, mentorContext = () => ({ lessonId: lesson?.id, step }),
+  point, openReview, openPractice, assist, adapter = streamMentorResponse
+}) {
   const threadId = lesson?.id || 'ch00';
   const scopeName = lesson ? `Bài ${lesson.code} · bước ${step}` : 'CH00 · Khởi động';
   const latest = lesson && user && (getStudentProgress(user.id).lens?.attempts || []).find((a) => a.lessonId === lesson.id);
@@ -80,6 +97,9 @@ export function mountAskAi(body, { lesson = null, step = '', user, mentorContext
   let check = newCheck();
   let stream = null;
   let lastQuestion = '';
+  let revision = 0;
+  let seenKey = '';
+  let probeAt = null;
 
   const context = () => ({ ...mentorContext(), error, support: check.support });
   const general = () => find('#qm-scope').value === 'general';
@@ -131,12 +151,39 @@ export function mountAskAi(body, { lesson = null, step = '', user, mentorContext
     log.scrollTop = log.scrollHeight;
   };
   const say = (message) => {
-    thread = [...thread, message].slice(-LIMIT);
+    // Mỗi câu ghi kèm bản dữ kiện để đọc lại không nhầm với số hiện tại.
+    const about = message.role === 'bot' ? context().experiment?.label : '';
+    thread = [...thread, about ? { ...message, meta: [message.meta, `Theo: ${about}`].filter(Boolean).join(' · ') } : message].slice(-LIMIT);
     writeThread(user?.id, threadId, thread);
     draw();
   };
 
+  /** Câu trả lời soạn sẵn theo nhu cầu; null thì dùng bộ quy tắc chung. */
+  const taught = (question, current) => {
+    if (!lesson || general()) return null;
+    const text = plain(question);
+    const need = needOf(text);
+    const practice = ['practice', 'Luyện thêm'];
+    if (need === 'keys') {
+      const keys = keySteps(question);
+      return { text: 'Bấm lần lượt trong “Tính nhanh”:', detail: keys.map((k, i) => `${i + 1}. Phím ${k.label} (${k.name})`), meta: 'Mình không tính hộ kết quả' };
+    }
+    if (locked(current)) {
+      return need === 'solution' ? { text: 'Bạn đang tự làm nên mình chưa mở lời giải. Chốt câu trả lời trước, hoặc xin một câu gợi mở.', actions: step === 'S' ? [['hint', 'Xin một gợi mở (tính là có hỗ trợ)']] : [] } : null;
+    }
+    if (need === 'vague') return { text: 'Bạn đang vướng ở đâu: đề hỏi gì, một ký hiệu, một vùng trên hình hay một bước tính?', actions: [['point', 'Chỉ trên hình'], ['symbols', 'Giải nghĩa ký hiệu'], ...(PROBES[lesson.code] ? [['probe', 'Hỏi từng bước']] : [])] };
+    const number = numberReply(text, current.experiment);
+    if (number) return { text: number, actions: [['full', 'Mở lời giải đầy đủ'], ...(PROBES[lesson.code] ? [['probe', 'Kiểm tra bằng câu nhỏ']] : [])] };
+    if (need === 'symbol') return { text: `Ký hiệu của bài: ${(lesson.navigate.symbols || []).join('; ')}.`, actions: [['review', 'Xem lại bước này']] };
+    if (need === 'solution') return { text: 'Lời giải đầy đủ gồm dữ kiện, cách đọc hình, điều kiện và phép tính.', actions: [['full', 'Mở lời giải đầy đủ']] };
+    if (need === 'practice') return { text: 'Mình chuyển bạn sang bộ luyện thêm của bài này khi bạn bấm.', actions: [practice] };
+    if (need === 'confused' && PROBES[lesson.code]) return { text: `${PROBES[lesson.code].why} Trả lời một câu nhỏ, mình chọn bước tiếp theo từ đó.`, actions: [['probe', 'Hỏi tôi']] };
+    return null;
+  };
+
   const offline = (question, current) => {
+    const ready = taught(question, current);
+    if (ready) return ready;
     if (general() || !lesson) {
       const d = diagnoseLearnerRationale({ rationaleText: question });
       const r = evaluateMentorRequest({ question, flashcards: getDBSync()?.flashcards || [], assessmentMode: locked(current) ? 'independent' : 'practice' });
@@ -153,6 +200,7 @@ export function mountAskAi(body, { lesson = null, step = '', user, mentorContext
     return {
       text: `${lead}\n\n${r.feedback}`,
       formulas: r.formulas,
+      actions: locked(current) ? [] : [['full', 'Mở lời giải đầy đủ'], ['review', 'Xem lại bước này']],
       detail: r.detail || (sample ? [`Ở case mở đầu: ${sample}`] : [])
     };
   };
@@ -175,23 +223,27 @@ export function mountAskAi(body, { lesson = null, step = '', user, mentorContext
     askedKey = contextKey(current);
     const config = getMentorConfig(getDBSync());
     try {
-      if (!config.enabled || locked(current)) return say({ role: 'bot', ...offline(question, current) });
+      if (!config.enabled || locked(current) || taught(question, current)) return say({ role: 'bot', ...offline(question, current) });
       const own = new AbortController();
       stream = own;
       busy(true);
-      const result = await streamMentorResponse({
+      const result = await askRemote({
+        adapter,
+        context,
         endpoint: config.endpoint,
         signal: own.signal,
         payload: buildSafeRemotePayload({
           question, mode: 'socratic', assessmentMode: 'practice', db: getDBSync(), stream: true,
           chapterId: general() ? null : lesson?.chapterId, lessonId: general() ? '' : lesson?.id || '',
-          history: thread.slice(0, -1).slice(-8).map(({ role, text }) => ({ role, text }))
+          history: thread.slice(0, -1).slice(-8).map(({ role, text }) => ({ role, text })),
+          live: contextText(buildTutorContext({ lesson, step, context: current, revision }))
         }),
         localFallback: () => offline(question, current)
       });
       if (stream !== own) return undefined; // đã dừng, hỏi câu khác hoặc đổi bối cảnh
       stream = null;
       busy(false);
+      if (!result) return undefined; // dữ kiện đã đổi trong lúc chờ
       return say({
         role: 'bot', text: result.text || offline(question, current).text,
         markdown: result.source === 'gemini' && !result.blocked,
@@ -242,21 +294,85 @@ export function mountAskAi(body, { lesson = null, step = '', user, mentorContext
     setTimeout(() => figure.classList.remove('ask-pointed'), 6000);
   };
 
+  const showProbe = () => {
+    const now = probeStep(lesson.code, probeAt);
+    say({ role: 'bot', text: now.ask, actions: now.options.map((label, i) => [`answer:${i}`, label]) });
+  };
+
+  const ACTIONS = {
+    probe: () => {
+      probeAt = 0;
+      const { table } = PROBES[lesson.code];
+      if (table) say({ role: 'bot', text: table });
+      showProbe();
+    },
+    answer: (choice) => {
+      if (probeAt === null) return say({ role: 'bot', text: 'Lượt hỏi đó đã đóng. Bấm “Cho tôi thử lại” để làm lại.' });
+      say({ role: 'user', text: probeStep(lesson.code, probeAt).options[Number(choice)] });
+      const turn = probeTurn(lesson.code, probeAt, Number(choice));
+      say({ role: 'bot', text: turn.text, actions: turn.index === null ? [['practice', 'Luyện thêm']] : [] });
+      probeAt = turn.index;
+      if (probeAt !== null) showProbe();
+      return undefined;
+    },
+    point: (region) => {
+      const experiment = context().experiment;
+      if (!region) {
+        pointAtFigure();
+        return say({
+          role: 'bot',
+          text: experiment?.parts?.length ? 'Chọn một vùng, mình viền đúng vùng đó trên hình.' : `Nhìn phần hình vừa được viền: ${lesson?.anchor?.guide?.[0] || 'đọc nhãn trước, số sau'}.`,
+          actions: (experiment?.parts || []).map(([label, , code]) => [`point:${code}`, label])
+        });
+      }
+      const [label, value] = experiment?.parts?.find(([, , code]) => code === region) || [];
+      if (!label) return undefined;
+      point?.(region);
+      return say({ role: 'bot', text: `Vùng đang viền là “${label}”${value === null ? '. Tự đếm vùng này trước khi chốt.' : `: ${value} trên ${experiment.outOf}.`}` });
+    },
+    symbols: () => say({ role: 'bot', text: `Ký hiệu của bài: ${(lesson.navigate.symbols || []).join('; ')}.` }),
+    full: () => (locked(context())
+      ? say({ role: 'bot', text: 'Bạn đang tự làm nên mình chưa mở lời giải.' })
+      : say({ role: 'bot', text: 'Lời giải theo dữ kiện đang xem:', detail: fullExplanation(lesson, context().experiment), meta: 'Đã xem lời giải' })),
+    hint: () => say({ role: 'bot', text: 'Nhận gợi mở thì lượt đang làm không còn tính là tự làm. Bạn muốn nhận không?', actions: [['hint-yes', 'Nhận gợi mở'], ['hint-no', 'Tự làm tiếp']] }),
+    'hint-yes': () => { assist?.(); say({ role: 'bot', text: `Nhìn vào đâu: ${lesson.anchor.guide[0]}. Đề đang hỏi nhóm nào?`, meta: 'Lượt này có hỗ trợ' }); },
+    'hint-no': () => say({ role: 'bot', text: 'Được. Làm xong rồi hỏi lại mình.' }),
+    review: () => openReview?.(),
+    practice: () => openPractice?.()
+  };
+
+  log.addEventListener('click', ({ target }) => {
+    const act = target.closest('[data-act]')?.dataset.act;
+    if (!act || !lesson) return;
+    const [name, arg] = act.split(':');
+    ACTIONS[name]?.(arg);
+  });
+
   const chip = (id) => {
     say({ role: 'user', text: CHIPS.find(([key]) => key === id)[1] });
     const current = context();
     askedKey = contextKey(current);
-    say({ role: 'bot', text: chipReply(id, { lesson, step, wrong, locked: locked(current), seeing: seeing(current) }) });
+    if (id === 'figure' && lesson) return ACTIONS.point();
+    const probing = lesson && PROBES[lesson.code] && !locked(current);
+    const actions = [
+      ...(probing && id === 'wrong' ? [['probe', 'Kiểm tra bằng câu nhỏ']] : []),
+      ...(lesson && !locked(current) && id !== 'retry' ? [['review', 'Xem lại bước này'], ['practice', 'Luyện thêm']] : []),
+      ...(lesson && step === 'S' && id !== 'retry' ? [['hint', 'Xin một gợi mở']] : [])
+    ];
+    say({ role: 'bot', text: chipReply(id, { lesson, step, wrong, locked: locked(current), seeing: seeing(current) }), actions });
     if (id === 'figure') pointAtFigure();
+    if (id === 'retry' && probing) return ACTIONS.probe();
     if (id === 'retry' && lesson && !locked(current)) askCheck();
+    return undefined;
   };
 
   const sync = () => {
     const current = context();
+    if (contextKey(current) !== seenKey) { seenKey = contextKey(current); revision += 1; }
     const about = seeing(current);
     find('[data-seeing]').textContent = about;
     // Tóm tắt luôn thấy được, kể cả khi khung che đề trên điện thoại.
-    find('[data-about]').textContent = `Đang xem: ${about.length > 60 ? `${about.slice(0, 60)}…` : about}`;
+    find('[data-about]').textContent = `Đang xem: ${about.replace(/^Đang đọc: /, '').slice(0, 60)}${about.length > 72 ? '…' : ''}`;
     if (locked(current)) find('[data-check-area]').innerHTML = '';
     else if (!find('[data-check-area]').firstChild) startButton();
     if (askedKey && contextKey(current) !== askedKey) {
