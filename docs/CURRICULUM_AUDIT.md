@@ -563,3 +563,23 @@ Kết luận chung: **PARTIAL**. Phần mã chạy được; chưa có bằng ch
 Lệnh: `node --test tests/` → 259/259. Số test xanh không chứng minh người học hiểu bài. Chưa kiểm: zoom 200%, điện thoại thật, bản public, vai trò giảng viên/quản trị. Chưa deploy.
 
 Kiểm thử đổi theo V12: mốc nhớ lại 1/3/7 → 1/3/7/14/30; bỏ yêu cầu “mỗi lần sai phải đổi bối cảnh”; oracle bài 1.2 từ 100 ticket sang 60 sinh viên.
+
+## V12.1 • Đợt 01/12: nhánh SV1 và hiện trạng (2026-12-26)
+
+Nhánh được giao: `feature/sv1-team-assignment` (chủ dự án xác nhận; không có ref `sv1` ở local và GitHub). Upstream `origin/feature/sv1-team-assignment`. SHA khi kiểm: `0a5ddd6`, cây sạch. Hơn `origin/dev` (`18a15eb`) 1 commit, chỉ đổi `README.md` và `docs/archive/team-assignment.md`. Đợt này không đổi tính năng.
+
+| Yêu cầu | Lệnh / input | Kỳ vọng | Thực tế | Kết quả |
+|---|---|---|---|---|
+| Nhánh SV1 | `git ls-remote --heads origin`, `git branch -vv` | Xác định một nhánh | Không có `sv1`; chủ dự án xác nhận tên dài | PASS |
+| Test gốc | `node --test tests/` (Node v26.15.0) | Không lỗi | 270/270 | PASS |
+| Tập ID | đối chiếu registry với bảng ID trong 01_Git.md | 42 ID, 8/5/4/4/5/5/5/6 | Khớp, không trùng, không thiếu; 10 bài nền | PASS |
+| Route | 42 bài × L/E/N/S, hồ sơ demo, 1366×768 | Mở được, không lỗi console, không tràn ngang | 168/168 | PASS |
+| Điều khiển | đếm `button,input,select,textarea,summary` trong bài | Kiểm kê | L 648, E 1092, N 2503, S 891 (đếm, chưa thao tác) | PARTIAL |
+| Bản public | so 5 tệp trên GitHub Pages với các ref | Biết public đang chạy gì | Trùng `dev` và nhánh SV1 | PASS |
+| Tái hiện lỗi | giao diện local và public | Ghi lỗi nền | B01, B02 dưới đây; đồng bộ 12 → 43 bài 1.2 chưa thử | PARTIAL |
+
+Lỗi nền (xử lý ở đợt 05):
+- **B01:** nhiều lối vào trợ giảng: “AI Tutor” trên thanh điều hướng, hai nút “LENS Mentor” trong bài, nút nổi “Hỏi AI”. V12.1 yêu cầu một.
+- **B02:** 360×800, bài 1.2 bước E: hàng nút công cụ bị cắt, tiêu đề đầu trang bị rút gọn, nút nổi “Hỏi AI” che tab bước E.
+
+Chưa thử: chat AI thật, vai trò giảng viên và quản trị, điện thoại thật. Điều kiện sang đợt 02: đạt.
