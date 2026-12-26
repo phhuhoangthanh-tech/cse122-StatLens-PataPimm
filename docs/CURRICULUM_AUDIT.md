@@ -583,3 +583,13 @@ Lỗi nền (xử lý ở đợt 05):
 - **B02:** 360×800, bài 1.2 bước E: hàng nút công cụ bị cắt, tiêu đề đầu trang bị rút gọn, nút nổi “Hỏi AI” che tab bước E.
 
 Chưa thử: chat AI thật, vai trò giảng viên và quản trị, điện thoại thật. Điều kiện sang đợt 02: đạt.
+
+### V12.1 đợt 01, bổ sung (SHA `c2c1c55`, 270/270 test)
+
+| Yêu cầu | Input | Kỳ vọng độc lập | Thực tế | Kết quả |
+|---|---|---|---|---|
+| Đồng bộ bài 1.2 bước E | chọn A ∩ B rồi A ∪ B ở Sơ đồ Venn, Lưới ô, Bảng 2×2 (60 SV: 30, 25, chung 12) | 12 rồi 18+12+13 = 43 | Lưới: 12 ô rồi 43 ô sáng; bảng: ô 12 rồi 12, 18, 13; Venn: 1 rồi 3 vùng được tính | PASS |
+| Kiểm kê điều khiển | 42 bài × L/E/N/S | đủ 168 dòng | `docs/evidence/v12.1-01-inventory.csv`; tổng L 648, E 1092, N 2503, S 891; không lỗi console | PASS |
+
+Hai mục PARTIAL “Điều khiển” và đồng bộ 12 → 43 ở trên được đóng. Đợt 01 chỉ kiểm kê; thao tác từng điều khiển thuộc đợt 12.
+- **B03:** ở cách nhìn “Lưới ô”, nhãn cho trình đọc màn hình không nói ô nào đang được tính (sơ đồ Venn thì có). Xử lý ở đợt 05.
