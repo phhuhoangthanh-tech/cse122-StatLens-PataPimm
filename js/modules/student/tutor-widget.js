@@ -31,9 +31,9 @@ function cancelWidgetStream() {
 
 function isAssessmentLocked(userId, locCtx) {
   if (locCtx.isExamView) return true;
-  if (locCtx.lessonId && userId) {
+  if (userId) {
     const drafts = getDrafts(userId);
-    if (Object.values(drafts || {}).some((d) => d.lessonId === locCtx.lessonId)) return true;
+    if (Object.keys(drafts || {}).length > 0) return true;
   }
   return false;
 }
@@ -98,6 +98,7 @@ export function toggleFloatingTutor({ user, triggerButton }) {
       if (!history.length) {
         history.push({
           role: 'bot',
+          welcome: true,
           text: 'Chào bạn! Bạn đang vướng chỗ nào trong bài học này? Mình sẽ gợi mở từng bước giúp bạn tự hiểu sâu.'
         });
       }
@@ -106,9 +107,12 @@ export function toggleFloatingTutor({ user, triggerButton }) {
       logEl.scrollTop = logEl.scrollHeight;
     };
 
+    let widgetStoppedByUser = false;
+
     const ask = async (question) => {
       const q = String(question || '').trim();
       if (!q) return;
+      widgetStoppedByUser = false;
       cancelWidgetStream();
 
       const db = getDBSync();
@@ -165,7 +169,7 @@ export function toggleFloatingTutor({ user, triggerButton }) {
         chapterId: locCtx.chapterId,
         lessonId: locCtx.lessonId,
         assessmentMode: 'practice',
-        history: history.slice(0, -1),
+        history: history.slice(0, -1).filter((m) => !m.welcome),
         db,
         stream: true
       });
@@ -174,7 +178,7 @@ export function toggleFloatingTutor({ user, triggerButton }) {
       let rafQueued = false;
       const flush = () => {
         rafQueued = false;
-        if (!liveEl.isConnected) return;
+        if (widgetStreamCtrl !== ac || !liveEl.isConnected) return;
         liveEl.textContent = latest;
         logEl.scrollTop = logEl.scrollHeight;
       };
@@ -184,6 +188,7 @@ export function toggleFloatingTutor({ user, triggerButton }) {
         payload,
         signal: ac.signal,
         onDelta: (_d, full) => {
+          if (widgetStreamCtrl !== ac) return;
           latest = full;
           if (!rafQueued) {
             rafQueued = true;
@@ -193,32 +198,45 @@ export function toggleFloatingTutor({ user, triggerButton }) {
         localFallback: buildOffline
       });
 
-      if (widgetStreamCtrl === ac) widgetStreamCtrl = null;
+      if (widgetStreamCtrl !== ac) {
+        if (widgetStoppedByUser && latest.trim()) {
+          history.push({ role: 'bot', text: latest, markdown: true, meta: 'Đã dừng' });
+          history = history.slice(-24);
+          redraw();
+        }
+        return;
+      }
+
+      widgetStreamCtrl = null;
       setBusy(false);
 
       if (res.aborted) {
         liveEl.remove();
-        if (latest.trim()) {
+        if (widgetStoppedByUser && latest.trim()) {
           history.push({ role: 'bot', text: latest, markdown: true, meta: 'Đã dừng' });
+          history = history.slice(-24);
           redraw();
         }
         return;
       }
 
       const meta = res.source === 'gemini'
-        ? `Gemini AI${res.cached ? ' · ⚡ Edge Cache' : ''}${typeof res.metrics?.ttftMs === 'number' ? ` · ${res.metrics.ttftMs} ms` : ''}`
+        ? (res.blocked
+          ? 'Chính sách học thuật'
+          : `Gemini AI${res.cached ? ' · ⚡ Edge Cache' : ''}${res.truncated ? ' · Bị gián đoạn' : ''}${typeof res.metrics?.ttftMs === 'number' ? ` · ${res.metrics.ttftMs} ms` : ''}`)
         : `Offline (${res.fallbackReason || 'dự phòng'})`;
-      const finalMsg = { role: 'bot', text: res.text, markdown: res.source === 'gemini', meta };
+      const finalMsg = { role: 'bot', text: res.text, markdown: res.source === 'gemini' && !res.blocked, meta };
       history.push(finalMsg);
       history = history.slice(-24);
       liveEl.classList.remove('is-streaming');
-      liveEl.innerHTML = `${res.source === 'gemini' ? formatSafeMentorMarkdown(res.text) : `<p>${escapeHtml(res.text)}</p>`}<div class="tutor-stream-meta">${escapeHtml(meta)}</div>`;
+      liveEl.innerHTML = `${finalMsg.markdown ? formatSafeMentorMarkdown(res.text) : `<p>${escapeHtml(res.text)}</p>`}<div class="tutor-stream-meta">${escapeHtml(meta)}</div>`;
       renderKatexIn(liveEl);
       logEl.scrollTop = logEl.scrollHeight;
     };
 
     drawerEl.querySelector('#ft-close-btn').addEventListener('click', closeDrawer);
     stopBtn.addEventListener('click', () => {
+      widgetStoppedByUser = true;
       cancelWidgetStream();
       setBusy(false);
     });

@@ -90,12 +90,12 @@ export function detectContextFromLocation(loc = globalThis.location) {
     const ch = Number(parts[1]);
     if (Number.isInteger(ch) && ch >= 1 && ch <= 8) chapterId = ch;
     if (parts[2] === 'lens' && parts[3]) lessonId = parts[3];
-    if (parts[2] === 'exam') isExamView = true;
+    if (parts[2] === 'exam' || parts[2] === 'practice') isExamView = true;
   } else if (parts[0] === 'quiz') {
     const ch = Number(parts[1]);
     if (Number.isInteger(ch) && ch >= 1 && ch <= 8) chapterId = ch;
-    // Mục quiz có chế độ thi thử — coi là khu vực nhạy cảm đánh giá nếu có bài thi đang mở
-    if (parts[2] === 'exam') isExamView = true;
+    const activeExamDom = typeof document !== 'undefined' && Boolean(document.getElementById('exam-timer'));
+    if (parts[2] === 'exam' || activeExamDom) isExamView = true;
   } else if (path.includes('hypothesis-test')) {
     chapterId = 7;
   } else if (path.includes('distribution-explorer')) {

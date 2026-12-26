@@ -38,12 +38,12 @@ function formatInline(escapedLine, mathTokens) {
   // In nghiêng *...* (tránh đụng toán tử nhân có khoảng trắng)
   out = out.replace(/(^|[\s(])\*([^*\s][^*\n]*?)\*(?=[\s.,;:!?)]|$)/g, '$1<em>$2</em>');
 
-  // Liên kết [label](url) — lọc nghiêm ngặt giao thức
+  // Liên kết [label](url) — lọc nghiêm ngặt giao thức (url đã escape ở bước 2 nên không escape lần 2)
   out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label, href) => {
     const safeHref = sanitizeLinkUrl(href);
     if (safeHref === '#') return label;
     const targetAttr = /^https?:\/\//i.test(safeHref) ? ' target="_blank" rel="noopener noreferrer"' : '';
-    return `<a href="${escapeHtmlSafe(safeHref)}"${targetAttr}>${label}</a>`;
+    return `<a href="${safeHref}"${targetAttr}>${label}</a>`;
   });
 
   // Khôi phục token toán học đã tách

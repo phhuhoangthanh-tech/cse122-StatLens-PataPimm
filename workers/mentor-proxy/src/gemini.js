@@ -183,6 +183,9 @@ export async function createGeminiSseStream({
 
   if (!res.ok || !res.body) {
     clear();
+    try {
+      await res.body?.cancel();
+    } catch { /* ignore */ }
     throw mapUpstreamFailure(res.status || 502);
   }
 
@@ -195,62 +198,72 @@ export async function createGeminiSseStream({
       let buffer = '';
       let fullText = '';
       let sentDone = false;
-      let receivedFirstByte = false;
+      let hadError = false;
+      let idleTimer = null;
+
+      const resetIdleTimer = () => {
+        clear();
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => controller.abort(new Error('UPSTREAM_TIMEOUT')), timeoutMs);
+      };
+
+      const clearAllTimers = () => {
+        clear();
+        if (idleTimer) {
+          clearTimeout(idleTimer);
+          idleTimer = null;
+        }
+      };
 
       const emit = (obj) => {
         streamController.enqueue(encoder.encode(`data: ${JSON.stringify(obj)}\n\n`));
       };
 
+      const handleEvents = (events) => {
+        for (const ev of events) {
+          if (ev.type === 'delta' && ev.text) {
+            fullText += ev.text;
+            emit({ delta: ev.text });
+          } else if (ev.type === 'done') {
+            sentDone = true;
+            emit({ done: true, cached: false, usage: ev.usage || null });
+          } else if (ev.type === 'error') {
+            hadError = true;
+            emit({ error: { code: 'UPSTREAM_ERROR', message: ev.message } });
+          }
+        }
+      };
+
       try {
+        resetIdleTimer();
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
-          if (!receivedFirstByte) {
-            receivedFirstByte = true;
-            clear(); // Đã nhận byte đầu tiên — hủy timeout chờ kết nối ban đầu
-          }
+          resetIdleTimer();
           buffer += decoder.decode(value, { stream: true });
           const parsed = parseGeminiSseBuffer(buffer);
           buffer = parsed.rest;
-          for (const ev of parsed.events) {
-            if (ev.type === 'delta' && ev.text) {
-              fullText += ev.text;
-              emit({ delta: ev.text });
-            } else if (ev.type === 'done') {
-              sentDone = true;
-              emit({ done: true, cached: false, usage: ev.usage || null });
-            } else if (ev.type === 'error') {
-              emit({ error: { code: 'UPSTREAM_ERROR', message: ev.message } });
-            }
-          }
+          handleEvents(parsed.events);
         }
-        // Xử lý phần đệm còn sót khi đóng luồng
         const tail = decoder.decode();
         if (tail) buffer += tail;
         if (buffer.trim()) {
-          const parsed = parseGeminiSseBuffer(`${buffer}\n\n`);
-          for (const ev of parsed.events) {
-            if (ev.type === 'delta' && ev.text) {
-              fullText += ev.text;
-              emit({ delta: ev.text });
-            } else if (ev.type === 'done') {
-              sentDone = true;
-              emit({ done: true, cached: false, usage: ev.usage || null });
-            }
-          }
+          handleEvents(parseGeminiSseBuffer(`${buffer}\n\n`).events);
         }
-        if (!sentDone) {
+        if (!sentDone && !hadError) {
           emit({ done: true, cached: false });
         }
-        if (onComplete && fullText.trim()) {
+        // Chỉ lưu Edge Cache khi stream kết thúc trọn vẹn bằng interaction.completed và không lỗi
+        if (onComplete && sentDone && !hadError && fullText.trim()) {
           onComplete(fullText);
         }
         streamController.close();
-      } catch (err) {
+      } catch {
+        hadError = true;
         emit({ error: { code: 'STREAM_INTERRUPTED', message: 'Luồng phản hồi AI bị gián đoạn.' } });
         streamController.close();
       } finally {
-        clear();
+        clearAllTimers();
         try {
           reader.releaseLock();
         } catch { /* ignore */ }
@@ -258,6 +271,9 @@ export async function createGeminiSseStream({
     },
     cancel() {
       clear();
+      try {
+        controller.abort();
+      } catch { /* ignore */ }
       try {
         reader.cancel();
       } catch { /* ignore */ }

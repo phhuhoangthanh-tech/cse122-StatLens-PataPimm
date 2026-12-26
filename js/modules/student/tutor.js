@@ -138,7 +138,7 @@ export function findAnswer(question, flashcards = []) {
   return { id: best.c.id, chapter: best.c.chapterId, title: best.c.front, steps: [best.c.hint, best.c.back].filter(Boolean) };
 }
 
-const WELCOME = { role: 'bot', text: 'Chào bạn. Mình là LENS Mentor (chế độ gợi ý theo quy tắc — chưa kết nối LLM). Mình đưa từng gợi ý một để bạn tự lập luận thay vì giải hộ. Bạn đang vướng ở đâu?' };
+const WELCOME = { role: 'bot', welcome: true, text: 'Chào bạn. Mình là LENS Mentor. Mình đưa từng gợi ý một để bạn tự lập luận thay vì giải hộ. Bạn đang vướng ở đâu?' };
 let messages = null;
 
 /** Ý định hỏi → nội dung đã soạn của đúng bài. Thứ tự là thứ tự ưu tiên. */
@@ -452,8 +452,8 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
   const contextChapterId = contextLesson?.chapterId || (topicId === 'context' && Number(arg1) ? Number(arg1) : null);
   const mentorCfg = getMentorConfig(db);
 
-  // Đổi sang trang hoặc thẻ khác không mở khóa gợi ý cho bài S đang làm dở.
-  const solvingNow = () => Boolean(contextLesson) && Object.values(getDrafts(user.id)).some((d) => d.lessonId === contextLesson.id);
+  // Bất kỳ bài S nào đang làm dở đều khóa gợi ý (kể cả khi đổi sang thẻ #aitutor).
+  const solvingNow = () => Object.keys(getDrafts(user.id) || {}).length > 0;
 
   const buildLocalReply = (text, topic) => {
     const own = !/^(lesson|misc)-/.test(topic?.id || '') && topic?.label !== text && answerForLesson(text, contextLesson);
@@ -547,12 +547,16 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
     if (stopBtn) stopBtn.hidden = !busy;
   };
 
+  let stoppedByUser = false;
+
   stopBtn?.addEventListener('click', () => {
+    stoppedByUser = true;
     cancelActiveTutorStream();
     setStreamingUi(false);
   });
 
   const answer = async (text, topic, { preferRemote = false } = {}) => {
+    stoppedByUser = false;
     cancelActiveTutorStream();
     messages.push({ role: 'user', text });
 
@@ -563,7 +567,8 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
       return;
     }
     if (solvingNow()) {
-      messages.push({ role: 'bot', text: `Bạn đang làm dở một bài S của bài ${contextLesson.code} nên gợi ý tạm khóa. Nộp bài xong rồi hỏi lại nhé.` });
+      const label = contextLesson ? `của bài ${contextLesson.code} ` : '';
+      messages.push({ role: 'bot', text: `Bạn đang làm dở một bài S ${label}nên gợi ý tạm khóa. Nộp bài xong rồi hỏi lại nhé.` });
       messages = messages.slice(-60);
       draw();
       return;
@@ -590,9 +595,10 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
     activeStreamController = ac;
     setStreamingUi(true);
 
+    // Lọc bỏ tin nhắn chào WELCOME để lượt hỏi đầu tiên giữ history=[] và tận dụng Edge Cache
     const historyForRemote = messages
       .slice(0, -1)
-      .filter((m) => m.text && !m.topic)
+      .filter((m) => m.text && !m.topic && !m.welcome)
       .slice(-8)
       .map((m) => ({ role: m.role, text: m.text }));
 
@@ -612,7 +618,7 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
     let rafPending = false;
     const flushLiveText = () => {
       rafPending = false;
-      if (!liveEl.isConnected) return;
+      if (activeStreamController !== ac || !liveEl.isConnected) return;
       liveEl.textContent = latestText;
       chat.scrollTop = chat.scrollHeight;
     };
@@ -622,11 +628,12 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
       payload,
       signal: ac.signal,
       onStatus: (st) => {
-        if (st === 'streaming' && !latestText && liveEl.isConnected) {
+        if (activeStreamController === ac && st === 'streaming' && !latestText && liveEl.isConnected) {
           liveEl.innerHTML = '<p class="tutor-live-status">Đang soạn gợi ý...</p>';
         }
       },
       onDelta: (_delta, full) => {
+        if (activeStreamController !== ac) return;
         latestText = full;
         if (!rafPending) {
           rafPending = true;
@@ -636,27 +643,38 @@ export function renderTutor(root, { user, db }, [topicId, arg1, arg2] = []) {
       localFallback: () => buildLocalReply(text, topic)
     });
 
-    if (activeStreamController === ac) activeStreamController = null;
+    // Chống race condition: nếu luồng đã bị thay thế bởi câu mới, xóa hội thoại hoặc rời tab thì dừng hẳn
+    if (activeStreamController !== ac) {
+      if (stoppedByUser && latestText.trim() && chat.isConnected) {
+        messages.push({ role: 'bot', text: latestText, markdown: true, meta: 'Đã dừng giữa chừng' });
+        messages = messages.slice(-60);
+        draw();
+      }
+      return;
+    }
+
+    activeStreamController = null;
     setStreamingUi(false);
 
     if (res.aborted) {
-      if (latestText.trim()) {
-        messages.push({ role: 'bot', text: latestText, markdown: true, meta: 'Đã dừng giữa chừng' });
-      }
       liveEl.remove();
-      messages = messages.slice(-60);
-      draw();
+      if (stoppedByUser && latestText.trim()) {
+        messages.push({ role: 'bot', text: latestText, markdown: true, meta: 'Đã dừng giữa chừng' });
+        messages = messages.slice(-60);
+        draw();
+      }
       return;
     }
 
     if (res.source === 'gemini') {
-      const metaParts = ['Gemini AI'];
-      if (res.cached) metaParts.push('⚡ Edge Cache');
-      if (typeof res.metrics?.ttftMs === 'number') metaParts.push(`TTFT ${res.metrics.ttftMs} ms`);
-      const finalMsg = { role: 'bot', text: res.text, markdown: true, meta: metaParts.join(' · ') };
+      const metaParts = res.blocked ? ['Chính sách học thuật'] : ['Gemini AI'];
+      if (!res.blocked && res.cached) metaParts.push('⚡ Edge Cache');
+      if (!res.blocked && res.truncated) metaParts.push('Phản hồi bị gián đoạn');
+      if (!res.blocked && typeof res.metrics?.ttftMs === 'number') metaParts.push(`TTFT ${res.metrics.ttftMs} ms`);
+      const finalMsg = { role: 'bot', text: res.text, markdown: !res.blocked, meta: metaParts.join(' · ') };
       messages.push(finalMsg);
       liveEl.classList.remove('is-streaming');
-      liveEl.innerHTML = `${formatSafeMentorMarkdown(res.text)}<div class="tutor-stream-meta">${escapeHtml(finalMsg.meta)}</div>`;
+      liveEl.innerHTML = `${finalMsg.markdown ? formatSafeMentorMarkdown(res.text) : `<p>${escapeHtml(res.text)}</p>`}<div class="tutor-stream-meta">${escapeHtml(finalMsg.meta)}</div>`;
       renderKatexIn(liveEl);
       try {
         sessionStorage.setItem(KEY, JSON.stringify(messages.slice(-60)));

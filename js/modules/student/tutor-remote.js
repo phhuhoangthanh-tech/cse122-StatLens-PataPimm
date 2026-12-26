@@ -287,9 +287,10 @@ export async function streamMentorResponse({
     // JSON response fallback (khi server trả JSON thay vì SSE)
     if (contentType.includes('application/json') || !res.body) {
       clearTimeout(timer);
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
       const text = String(data?.text || '');
-      if (text) onDelta?.(text, text);
+      if (!text.trim()) return runOffline('empty-response');
+      onDelta?.(text, text);
       return {
         source: 'gemini',
         text,
@@ -299,50 +300,71 @@ export async function streamMentorResponse({
       };
     }
 
-    // SSE Streaming path
+    // SSE Streaming path với idle timeout theo từng chunk và dọn reader trong finally
     const reader = res.body.getReader();
     const decoder = new TextDecoder('utf-8');
     let buffer = '';
     let fullText = '';
     let ttftMs = null;
     let cached = cacheHeader === 'HIT';
+    let truncated = false;
+    let idleTimer = null;
 
-    onStatus?.('streaming');
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      if (ttftMs === null) {
-        clearTimeout(timer); // Đã có byte đầu tiên
-      }
-      buffer += decoder.decode(value, { stream: true });
-      const parsed = parseSseChunkBuffer(buffer);
-      buffer = parsed.rest;
-      for (const ev of parsed.events) {
-        if (typeof ev.delta === 'string' && ev.delta) {
-          if (ttftMs === null) ttftMs = Date.now() - startedAt;
-          fullText += ev.delta;
-          onDelta?.(ev.delta, fullText);
-        } else if (ev.done) {
-          if (typeof ev.cached === 'boolean') cached = ev.cached;
-        } else if (ev.error) {
-          if (!fullText) return runOffline('stream-error');
+    const resetIdle = () => {
+      clearTimeout(timer);
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        timedOut = true;
+        internalCtrl.abort();
+      }, timeoutMs);
+    };
+
+    try {
+      onStatus?.('streaming');
+      resetIdle();
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        resetIdle();
+        buffer += decoder.decode(value, { stream: true });
+        const parsed = parseSseChunkBuffer(buffer);
+        buffer = parsed.rest;
+        for (const ev of parsed.events) {
+          if (typeof ev.delta === 'string' && ev.delta) {
+            if (ttftMs === null) ttftMs = Date.now() - startedAt;
+            fullText += ev.delta;
+            onDelta?.(ev.delta, fullText);
+          } else if (ev.done) {
+            if (typeof ev.cached === 'boolean') cached = ev.cached;
+          } else if (ev.error) {
+            if (!fullText) {
+              try { await reader.cancel(); } catch { /* ignore */ }
+              return runOffline('stream-error');
+            }
+            truncated = true;
+          }
         }
       }
-    }
 
-    const tail = decoder.decode();
-    if (tail) buffer += tail;
-    if (buffer.trim()) {
-      const parsed = parseSseChunkBuffer(`${buffer}\n\n`);
-      for (const ev of parsed.events) {
-        if (typeof ev.delta === 'string' && ev.delta) {
-          if (ttftMs === null) ttftMs = Date.now() - startedAt;
-          fullText += ev.delta;
-          onDelta?.(ev.delta, fullText);
-        } else if (ev.done && typeof ev.cached === 'boolean') {
-          cached = ev.cached;
+      const tail = decoder.decode();
+      if (tail) buffer += tail;
+      if (buffer.trim()) {
+        const parsed = parseSseChunkBuffer(`${buffer}\n\n`);
+        for (const ev of parsed.events) {
+          if (typeof ev.delta === 'string' && ev.delta) {
+            if (ttftMs === null) ttftMs = Date.now() - startedAt;
+            fullText += ev.delta;
+            onDelta?.(ev.delta, fullText);
+          } else if (ev.done && typeof ev.cached === 'boolean') {
+            cached = ev.cached;
+          } else if (ev.error && fullText) {
+            truncated = true;
+          }
         }
       }
+    } finally {
+      if (idleTimer) clearTimeout(idleTimer);
+      try { reader.releaseLock(); } catch { /* ignore */ }
     }
 
     if (!fullText.trim()) {
@@ -353,6 +375,7 @@ export async function streamMentorResponse({
       source: 'gemini',
       text: fullText,
       cached,
+      truncated,
       aborted: false,
       metrics: { ttftMs: ttftMs ?? (Date.now() - startedAt), totalMs: Date.now() - startedAt }
     };

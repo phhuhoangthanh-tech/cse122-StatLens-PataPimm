@@ -85,6 +85,37 @@ function sseCachedResponse(text, headerOpts) {
   return new Response(payload, { status: 200, headers });
 }
 
+/**
+ * Đọc body theo luồng và ngắt ngay nếu vượt quá maxBytes (chống memory DoS với chunked encoding).
+ */
+async function readBoundedText(request, maxBytes) {
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder('utf-8');
+  let total = 0;
+  let text = '';
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        const err = new Error('PAYLOAD_TOO_LARGE');
+        err.code = 'PAYLOAD_TOO_LARGE';
+        throw err;
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    text += decoder.decode();
+    return text;
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch { /* ignore */ }
+  }
+}
+
 export default {
   async fetch(request, env = {}, ctx = null) {
     const startedAt = Date.now();
@@ -139,60 +170,10 @@ export default {
       });
     }
 
-    // 4. Cap request body size before JSON parsing
-    const contentLength = Number(request.headers.get('Content-Length') || 0);
-    if (contentLength > MAX_BODY_BYTES) {
-      const err = makeErrorResponse(413, 'PAYLOAD_TOO_LARGE', 'Dữ liệu gửi lên vượt quá dung lượng cho phép.');
-      return jsonResponse(err.body, err.status, {
-        origin: corsOrigin,
-        requestId,
-        durationMs: Date.now() - startedAt
-      });
-    }
-
-    let rawBody;
-    try {
-      const rawText = await request.text();
-      if (new TextEncoder().encode(rawText).byteLength > MAX_BODY_BYTES) {
-        const err = makeErrorResponse(413, 'PAYLOAD_TOO_LARGE', 'Dữ liệu gửi lên vượt quá dung lượng cho phép.');
-        return jsonResponse(err.body, err.status, {
-          origin: corsOrigin,
-          requestId,
-          durationMs: Date.now() - startedAt
-        });
-      }
-      rawBody = JSON.parse(rawText);
-    } catch {
-      const err = makeErrorResponse(400, 'INVALID_JSON', 'Dữ liệu yêu cầu không đúng định dạng JSON.');
-      return jsonResponse(err.body, err.status, {
-        origin: corsOrigin,
-        requestId,
-        durationMs: Date.now() - startedAt
-      });
-    }
-
-    // 5. Boundary validation & guardrails (chặn trước cả khi tiêu tốn quota rate-limit/AI)
-    const validated = validateMentorRequest(rawBody);
-    if (!validated.ok) {
-      logStructured('info', 'request_rejected', {
-        requestId,
-        status: validated.status,
-        code: validated.body.error.code,
-        durationMs: Date.now() - startedAt
-      });
-      return jsonResponse(validated.body, validated.status, {
-        origin: corsOrigin,
-        requestId,
-        durationMs: Date.now() - startedAt
-      });
-    }
-    const reqData = validated.data;
-
-    // 6. Shared rate limiting via Cloudflare binding
+    // 4. Shared rate limiting TRƯỚC khi đọc/parse body, khóa theo IP (không tin header client tự xoay)
     if (env.RATE_LIMITER && typeof env.RATE_LIMITER.limit === 'function') {
       const clientIp = request.headers.get('CF-Connecting-IP') || 'local';
-      const anonSession = request.headers.get('X-StatLens-Session') || 'anon';
-      const rlKey = await sha256Hex(`${clientIp}|${anonSession}`);
+      const rlKey = await sha256Hex(clientIp);
       const rl = await env.RATE_LIMITER.limit({ key: rlKey });
       if (!rl?.success) {
         const err = makeErrorResponse(
@@ -211,6 +192,55 @@ export default {
         return res;
       }
     }
+
+    // 5. Stream-bounded body read (chống memory DoS kể cả với chunked Transfer-Encoding)
+    const rawCl = request.headers.get('Content-Length');
+    if (rawCl !== null && (!/^\d+$/.test(rawCl.trim()) || Number(rawCl) > MAX_BODY_BYTES)) {
+      const err = makeErrorResponse(413, 'PAYLOAD_TOO_LARGE', 'Dữ liệu gửi lên vượt quá dung lượng cho phép.');
+      return jsonResponse(err.body, err.status, {
+        origin: corsOrigin,
+        requestId,
+        durationMs: Date.now() - startedAt
+      });
+    }
+
+    let rawBody;
+    try {
+      const rawText = await readBoundedText(request, MAX_BODY_BYTES);
+      rawBody = JSON.parse(rawText);
+    } catch (err) {
+      if (err?.code === 'PAYLOAD_TOO_LARGE') {
+        const e = makeErrorResponse(413, 'PAYLOAD_TOO_LARGE', 'Dữ liệu gửi lên vượt quá dung lượng cho phép.');
+        return jsonResponse(e.body, e.status, {
+          origin: corsOrigin,
+          requestId,
+          durationMs: Date.now() - startedAt
+        });
+      }
+      const e = makeErrorResponse(400, 'INVALID_JSON', 'Dữ liệu yêu cầu không đúng định dạng JSON.');
+      return jsonResponse(e.body, e.status, {
+        origin: corsOrigin,
+        requestId,
+        durationMs: Date.now() - startedAt
+      });
+    }
+
+    // 6. Boundary validation & guardrails
+    const validated = validateMentorRequest(rawBody);
+    if (!validated.ok) {
+      logStructured('info', 'request_rejected', {
+        requestId,
+        status: validated.status,
+        code: validated.body.error.code,
+        durationMs: Date.now() - startedAt
+      });
+      return jsonResponse(validated.body, validated.status, {
+        origin: corsOrigin,
+        requestId,
+        durationMs: Date.now() - startedAt
+      });
+    }
+    const reqData = validated.data;
 
     // 7. Edge Cache lookup cho câu hỏi khái niệm một lượt
     const cache = resolveCache(env);

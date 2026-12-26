@@ -144,6 +144,16 @@ export function validateMentorRequest(raw) {
       };
     }
     contextSnippet = raw.contextSnippet.trim();
+    if (contextSnippet && INJECTION_RE.test(plainText(contextSnippet))) {
+      return {
+        ok: false,
+        ...makeErrorResponse(
+          400,
+          'GUARDRAIL_BLOCKED',
+          'Ngữ cảnh gửi kèm chứa nội dung không hợp lệ.'
+        )
+      };
+    }
   }
 
   const history = [];
@@ -178,7 +188,18 @@ export function validateMentorRequest(raw) {
           ...makeErrorResponse(422, 'VALIDATION_ERROR', 'Phần tử history thiếu role hoặc text hợp lệ.')
         };
       }
-      history.push({ role, text: item.text.trim().slice(0, MAX_HISTORY_ITEM_LEN) });
+      const cleanTurn = item.text.trim().slice(0, MAX_HISTORY_ITEM_LEN);
+      if (INJECTION_RE.test(plainText(cleanTurn))) {
+        return {
+          ok: false,
+          ...makeErrorResponse(
+            400,
+            'GUARDRAIL_BLOCKED',
+            'Lịch sử hội thoại chứa chỉ dẫn ngoài phạm vi học tập.'
+          )
+        };
+      }
+      history.push({ role, text: cleanTurn });
     }
   }
 
@@ -210,6 +231,7 @@ export function buildCacheKeyInput(req, model) {
   if (req.mode === 'diagnose') return null;
   if (Array.isArray(req.history) && req.history.length > 0) return null;
   const normQ = plainText(req.question).replace(/\s+/g, ' ').trim();
-  const normCtx = plainText(req.contextSnippet || '').slice(0, 120).replace(/\s+/g, ' ').trim();
+  // Hash toàn bộ contextSnippet để tránh đụng độ khóa cache (cache poisoning)
+  const normCtx = plainText(req.contextSnippet || '').replace(/\s+/g, ' ').trim();
   return `v1|${model}|${req.mode}|${req.chapterId || 0}|${req.lessonId || ''}|${req.misconceptionId || ''}|${normQ}|${normCtx}`;
 }

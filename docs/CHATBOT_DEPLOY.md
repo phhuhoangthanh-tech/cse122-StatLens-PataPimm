@@ -50,9 +50,9 @@ npx wrangler deploy
 
 - **Không lộ API Key:** `GEMINI_API_KEY` chỉ tồn tại trong Cloudflare Secrets và gửi tới Gemini qua HTTP header `x-goog-api-key` (không đặt trên URL query string).
 - **Bảo vệ dữ liệu học sinh:** Frontend lọc allowlist tuyệt đối trước khi gửi (không gửi tên, MSSV, email, lớp học); Worker đặt `store: false` trên Gemini `v1/interactions` để máy chủ AI không lưu hội thoại.
-- **Khóa đánh giá độc lập 2 lớp:** Cả trình duyệt lẫn Worker đều chặn `assessmentMode: "independent"` (`403 ASSESSMENT_LOCKED`) và chuỗi prompt injection (`400 GUARDRAIL_BLOCKED`).
+- **Khóa đánh giá độc lập 2 lớp:** Cả trình duyệt (khóa khi có bài S đang mở nháp hoặc đang ở màn hình thi `#quiz` / `#curriculum/.../exam`) lẫn Worker (`403 ASSESSMENT_LOCKED`, `400 GUARDRAIL_BLOCKED` kể cả trên lịch sử và ngữ cảnh) đều chặn giải hộ. *(Lưu ý kiến trúc: ở bản web tĩnh không máy chủ xác thực, trạng thái thi được client gửi kèm; khi nâng lên hệ thống có backend đăng nhập thật cần gắn token đánh giá do server ký để chống gọi API trực tiếp.)*
 - **Chống XSS từ đầu ra AI (OWASP LLM05):** Toàn bộ câu trả lời đi qua `formatSafeMentorMarkdown` (thoát HTML trước, lọc giao thức URL, chỉ cho phép thẻ allowlist + `data-katex`).
-- **Rate Limiting & CORS chặt:** Giới hạn 20 lượt/60 giây bằng Cloudflare native `RATE_LIMITER` binding theo hash ẩn danh; từ chối mọi `Origin` ngoài danh sách với HTTP `403`.
+- **Rate Limiting & CORS chặt:** Giới hạn 20 lượt/60 giây bằng Cloudflare native `RATE_LIMITER` binding khóa theo SHA-256 IP (`CF-Connecting-IP`) chạy trước khi đọc/parse JSON; từ chối mọi `Origin` ngoài danh sách với HTTP `403`. *(Lưu ý: `caches.default` chỉ kích hoạt sau khi deploy lên Cloudflare Edge; ở `wrangler dev` cục bộ cache là no-op.)*
 
 ## 6. Sổ theo dõi hiệu năng (`PERF` Ledger)
 
