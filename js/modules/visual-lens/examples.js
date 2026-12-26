@@ -231,7 +231,7 @@ export function mountExample(host, ex, { onStepChange = () => {}, onRegionSelect
             <button type="button" class="btn btn-secondary btn-sm" data-move="-1">Bước trước</button>
             <button type="button" class="btn btn-primary btn-sm" data-move="1">Bước tiếp</button></div>` : ''}
           <div data-slot></div>
-          ${ex.deep ? `<details class="worked-box mt-3"><summary><strong>Đào sâu: điều kiện và giới hạn</strong></summary><p class="mt-2 mb-0">${esc(ex.deep)}</p></details>` : ''}
+          ${ex.deep ? `<details class="worked-box mt-3"><summary><strong>Vì sao công thức đúng? Điều kiện và giới hạn</strong></summary><p class="mt-2 mb-0">${esc(ex.deep)}</p></details>` : ''}
         </div>
         <div class="ex-right">
           <button type="button" class="btn btn-soft btn-sm ex-expand" data-expand aria-expanded="false">Mở rộng hình</button>

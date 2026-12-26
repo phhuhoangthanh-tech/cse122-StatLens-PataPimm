@@ -511,6 +511,10 @@ export async function resetDemoData(actorUser = null) {
   localStorage.removeItem(DB_KEY);
   localStorage.removeItem(PROGRESS_KEY);
   localStorage.removeItem('statlens_drafts_v1');
+  // Hội thoại Hỏi AI cũng là dữ liệu người học đã nhập.
+  Array.from({ length: localStorage.length || 0 }, (_, i) => localStorage.key(i))
+    .filter((key) => key.startsWith('statlens_chat:'))
+    .forEach((key) => localStorage.removeItem(key));
   memorySeedCache = null;
   const seed = await fetchSeedJson();
   const { db } = migrateDB(seed);

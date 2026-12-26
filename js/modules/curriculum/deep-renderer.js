@@ -13,7 +13,6 @@ import { escapeHtml, renderKatexIn, optionOrder } from '../../main.js';
 import { getMisconception } from '../lens-content.js';
 import { mountPrecheck } from './foundation.js';
 import { mountLessonLadders } from './warmups.js';
-import { setLiveContext } from '../student/tutor-context.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
 import { mountNExamples, extraExample, outcomesHtml, pairName } from './n-stage.js';
 import { mountMechanism } from './mechanisms/index.js';
@@ -247,7 +246,6 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
           <div class="flex wrap gap-2 mt-2">
             ${defer && home ? `<a class="btn btn-secondary btn-sm" href="#curriculum/${home.chapterId}/lens/${home.id}/S/${isAuthored(home.id) ? 1 : 'luyen'}">Luyện riêng ở Bài ${escapeHtml(home.code)}</a>`
     : '<button type="button" class="btn btn-secondary btn-sm" data-retry-practice>Luyện lại (không tính độc lập)</button>'}
-            ${misc ? `<a class="btn btn-soft btn-sm" href="#aitutor/context/${chapterId}/${escapeHtml(misc.id)}">Hỏi LENS Mentor</a>` : ''}
           </div>
         </div>`;
       fb.querySelector('[data-retry-practice]')?.addEventListener('click', () => {
@@ -478,7 +476,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
         </div>
         <h3>${escapeHtml(lesson.title)}</h3>
         <p class="sv-hint m-0"><strong>Mục tiêu:</strong> ${escapeHtml(lesson.objectiveText)}</p>
-        <div class="ws-bar"><div class="flex wrap gap-2" data-tools></div><div class="flex wrap gap-2" data-layout-tools></div></div>
+        <div class="ws-bar"><div class="flex wrap gap-2" data-tools></div><details class="ws-more"><summary>Thêm</summary><div class="flex wrap gap-2" data-layout-tools></div></details></div>
       </div>
 
       <nav class="lens-stepper" role="tablist" aria-label="4 bước LENS">
@@ -499,6 +497,11 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
 
   const host = container.querySelector('#deep-stage-host');
   mountLayoutTools(container.querySelector('[data-layout-tools]'));
+  // Màn rộng không có nút “Thêm” nên phải luôn mở; đổi cỡ thì cập nhật theo.
+  const more = container.querySelector('.ws-more');
+  const wideScreen = window.matchMedia?.('(min-width: 901px)');
+  more.open = wideScreen?.matches ?? true;
+  wideScreen?.addEventListener('change', (e) => { more.open = e.matches; });
   let pairTabs = null;
   let examples = [];
   const visible = (selector) => [...host.querySelectorAll(selector)].filter((el) => el.offsetParent !== null);
@@ -517,7 +520,6 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
     reading: step === 'N' ? examples[pairTabs?.index]?.snapshot() || null : null,
     task: step === 'S' ? { label: host.querySelector('[data-s-tab][aria-selected="true"]')?.textContent.trim() || '', prompt: visible('.exercise-q')[0]?.textContent.trim() || '' } : null
   });
-  setLiveContext(mentorContext);
   const promptText = () => (step === 'S' ? visible('.exercise-q')[0]?.textContent.trim() || '' : experiment()?.text || '');
   const tools = mountTools(container.querySelector('[data-tools]'), container.querySelector('[data-drawer]'), () => ({
     lesson, step, user, mentorContext,
@@ -640,7 +642,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       Xem bước ${target.step + 1} và hình bên cạnh, nói lại bằng lời, rồi làm bài mới.
       ${drillHtml(lesson.code)}
       <button type="button" class="btn btn-primary btn-sm mt-2" data-review>Làm bài mới ở bước S →</button>
-      <a class="btn btn-soft btn-sm mt-2" href="#aitutor/context/${lesson.chapterId}/${lesson.id}.${target.dim}">Hỏi Mentor về bước này</a></div>`);
+      </div>`);
     bindDrill(host.querySelector('[data-repair-note]'), lesson.code);
     focusPair(target);
     host.querySelector('[data-repair-note]').scrollIntoView({ block: 'nearest' });

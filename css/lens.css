@@ -920,8 +920,8 @@ body.lens-focus:has(.deep-workspace) :is(.student-topnav-wrap, [data-map]) { dis
 
 /* Không gian học một trang: sidebar chung + nội dung bài. */
 .app-content:has(.ws) { max-width: 1480px; padding-inline: clamp(12px, 1.6vw, 24px); }
-.ws { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 14px; align-items: start; }
-.ws > #cur-chapter { min-width: 0; }
+.ws { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 18px; align-items: start; }
+.ws > #cur-chapter { min-width: 0; container-type: inline-size; }
 .ws-side { position: sticky; top: 8px; max-height: calc(100dvh - 16px); overflow-y: auto; display: grid; gap: 10px; align-content: start; }
 .ws-open, .ws-close { display: none; }
 .ws .deep-rail { padding: 8px; gap: 8px; }
@@ -967,7 +967,7 @@ body.lens-focus:has(.deep-workspace) :is(.student-topnav-wrap, [data-map]) { dis
 .ws-drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
 @media (min-width: 1100px) {
   .s-cols { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); }
-  .ws-drawer { position: fixed; z-index: 60; right: 12px; bottom: 12px; width: min(420px, 36vw); max-height: 70dvh; box-shadow: 0 12px 40px rgba(16, 24, 40, .22); }
+  .ws-drawer:not(.is-ask) { position: fixed; z-index: 60; right: 12px; bottom: 12px; width: min(420px, 36vw); max-height: 70dvh; box-shadow: 0 12px 40px rgba(16, 24, 40, .22); }
 }
 @media (max-width: 900px) {
   .ws { grid-template-columns: minmax(0, 1fr); }
@@ -1155,3 +1155,41 @@ body.lens-focus:has(.ws) .student-topnav-wrap { display: none; }
 
 .vl-lab select.form-control,
 .vl-lab input.form-control { min-height: 44px; }
+
+/* ---------- Hỏi AI: một khung, cạnh bài khi đủ rộng, dưới đề khi hẹp ---------- */
+.ws-more { display: contents; }
+.ws-more > summary { display: none; min-height: 44px; align-items: center; cursor: pointer; font-weight: 600; color: var(--primary); }
+.ws-drawer.is-ask { max-height: none; min-width: 0; order: 1; }
+.ws-drawer.is-ask.is-wide { order: 0; }
+.ws-drawer.is-ask .ws-drawer-head .btn { min-height: 44px; }
+.ws-drawer.is-ask:not(.is-wide) .ask-log { max-height: max(160px, 100dvh - 640px); }
+.ask { display: grid; gap: 8px; font-size: 1rem; }
+.ask-scope { display: flex; align-items: center; gap: 8px; }
+.ask-scope select { flex: 1; min-width: 0; min-height: 44px; }
+.ask-chips, .ask-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ask-actions[hidden] { display: none; }
+.ask .sc-chip, .ask .btn, .ask summary { min-height: 44px; }
+.ask summary { display: flex; align-items: center; cursor: pointer; }
+.ask-log { display: flex; flex-direction: column; gap: 8px; max-height: 46dvh; min-height: 96px; overflow-y: auto; max-width: 75ch; }
+.ask textarea { min-height: 64px; max-height: 160px; resize: vertical; margin-bottom: 6px; }
+.ask-pointed { outline: 4px solid var(--primary); outline-offset: 4px; }
+/* 860px là bề ngang khu học, không phải cửa sổ: khung cạnh bài chỉ khi phần bài còn đủ rộng. */
+@container (min-width: 860px) {
+  .lens-shell:has(> .ws-drawer.is-ask:not([hidden]):not(.is-wide)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); grid-template-rows: auto auto 1fr; align-items: start; column-gap: 16px; }
+  .lens-shell > .ws-drawer.is-ask:not(.is-wide) { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: 104px; max-height: calc(100dvh - 112px); }
+  .lens-shell:has(> .ws-drawer.is-ask:not([hidden]):not(.is-wide)) .s-cols { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 901px) and (max-width: 1599px) {
+  .ws:has(.ws-drawer.is-ask:not([hidden]):not(.is-wide)) { grid-template-columns: minmax(0, 1fr); }
+  .ws:has(.ws-drawer.is-ask:not([hidden]):not(.is-wide)) > .ws-side { display: none; }
+}
+@media (max-width: 900px) {
+  .ws-more { display: block; }
+  .ws-bar, .ws-bar > div { align-items: flex-start; }
+  .ws-more > summary { display: flex; }
+}
+@media (max-width: 600px) {
+  .ws-drawer.is-ask { position: fixed; z-index: 90; inset: auto 0 0 0; height: 62dvh; max-height: 92dvh; overflow: auto; border-radius: 16px 16px 0 0; box-shadow: 0 -12px 40px rgba(16, 24, 40, .25); }
+  .ws-drawer.is-ask.is-tall { height: 90dvh; }
+  .ask-log { max-height: 34dvh; }
+}

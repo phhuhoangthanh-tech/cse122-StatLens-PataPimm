@@ -25,7 +25,7 @@ const CATEGORIES = {
     why: 'Chọn phương pháp trước khi kiểm tra giả thiết của nó.',
     fix: 'Luôn trả lời ba câu: đã biết σ chưa, n bao nhiêu, đề hỏi một phía hay hai phía.',
     href: '#aitutor/z-hay-t',
-    cta: 'Hỏi Tutor: khi nào dùng Z, khi nào dùng t'
+    cta: 'Mở bài và hỏi AI: khi nào dùng Z, t'
   },
   'Sai phép tính': {
     why: 'Phương pháp đúng nhưng sai ở bước thay số.',
@@ -199,7 +199,7 @@ export function renderErrorDNA(root, { user, db }) {
                 <p><strong>Chẩn đoán:</strong> ${escapeHtml(m.diagnosis)}</p>
                 <p><strong>Bước tiếp theo:</strong> ${escapeHtml(m.nextAction)}</p>
                 <div class="flex wrap gap-2 mt-2">
-                  <a class="btn btn-soft btn-sm" href="#aitutor/context/${m.chapterId}/${escapeHtml(m.id)}">Hỏi LENS Mentor</a>
+                  <a class="btn btn-soft btn-sm" href="#aitutor/context/${m.chapterId}/${escapeHtml(m.id)}">Hỏi AI về lỗi này</a>
                   ${canOpen ? `<a class="btn btn-secondary btn-sm" href="${repairHref}">Ôn đúng phần N (${targetLesson ? `Bài ${escapeHtml(targetLesson.code)}` : `CH0${m.chapterId}`})</a>` : ''}
                 </div>
               </article>`;

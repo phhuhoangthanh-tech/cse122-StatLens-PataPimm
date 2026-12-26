@@ -190,7 +190,7 @@ export const MISCONCEPTIONS = {
       'Tần suất lặp: Nếu lặp lại quy trình lấy mẫu 16 gói và dựng khoảng CI 95% rất nhiều lần, khoảng 95% số khoảng thu được sẽ chứa μ.',
       'Kết luận: Dùng cách diễn đạt về độ tin cậy của phương pháp ước lượng, không nói “95% xác suất μ nằm trong khoảng này”.'
     ],
-    nextAction: 'Hỏi LENS Mentor chủ đề “Khoảng tin cậy 95% nghĩa là gì?” và làm câu chuyển giao Chương 6.'
+    nextAction: 'Hỏi AI về chủ đề “Khoảng tin cậy 95% nghĩa là gì?” và làm câu chuyển giao Chương 6.'
   },
   'misread-pvalue': {
     id: 'misread-pvalue',
@@ -310,7 +310,7 @@ export const MISCONCEPTIONS = {
       'Nếu còn: mỗi vị trí vẫn có n lựa chọn, dãy có thứ tự có n^k cách.',
       'Được lặp nhưng không xét thứ tự (chỉ đếm mỗi loại lấy mấy): C(n+k−1,k).'
     ],
-    nextAction: 'Mở bài 1.3, Mẫu 2: so mã được lặp với mã các chữ số khác nhau.'
+    nextAction: 'Mở bài 1.3, “Thử trường hợp khác”: so mã được lặp với mã các chữ số khác nhau.'
   },
   'counting-partition-label': {
     id: 'counting-partition-label',
@@ -325,7 +325,7 @@ export const MISCONCEPTIONS = {
       'Nếu không khác, chia thêm cho số hoán vị của các nhóm cùng cỡ.',
       'Chia 6 người thành 3 nhóm 2: có tên 90 cách, không tên 90/3! = 15 cách.'
     ],
-    nextAction: 'Mở bài 1.3, phần Đào sâu: bảng quyết định và phân hoạch.'
+    nextAction: 'Mở bài 1.3, phần “Vì sao công thức đúng?”: bảng quyết định và phân hoạch.'
   },
   'counting-overlap': {
     id: 'counting-overlap',

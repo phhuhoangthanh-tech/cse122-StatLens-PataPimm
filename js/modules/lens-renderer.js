@@ -464,7 +464,7 @@ function renderQuestionBlock(container, { question, lesson, user, isGuest, allow
       </div>
       ${allowHints && defaultMisc ? `
         <div class="lens-hint-bar">
-          <button type="button" class="btn btn-soft btn-sm" data-hint-btn>LENS Mentor gợi ý (0/${defaultMisc.hints.length})</button>
+          <button type="button" class="btn btn-soft btn-sm" data-hint-btn>Hỏi AI gợi ý (0/${defaultMisc.hints.length})</button>
           <span class="sv-hint">Dùng gợi ý sẽ được ghi nhận riêng với lần làm độc lập.</span>
         </div>
         <ol class="lens-hints-list" data-hints-list hidden></ol>` : ''}
@@ -483,7 +483,7 @@ function renderQuestionBlock(container, { question, lesson, user, isGuest, allow
         hintsList.innerHTML = defaultMisc.hints.slice(0, hintLevel).map((h) => `<li>${escapeHtml(h)}</li>`).join('');
         hintBtn.textContent = hintLevel >= defaultMisc.hints.length
           ? `Đã mở hết ${defaultMisc.hints.length} tầng gợi ý`
-          : `LENS Mentor gợi ý (${hintLevel}/${defaultMisc.hints.length})`;
+          : `Hỏi AI gợi ý (${hintLevel}/${defaultMisc.hints.length})`;
         if (hintLevel >= defaultMisc.hints.length) hintBtn.disabled = true;
       }
     });
@@ -535,7 +535,7 @@ function renderQuestionBlock(container, { question, lesson, user, isGuest, allow
             ${misc ? `
               <p class="mb-1"><strong>Gợi ý tiếp theo:</strong> ${escapeHtml(misc.hints[0])}</p>
               <div class="flex wrap gap-2 mt-2">
-                ${!isGuest ? `<a class="btn btn-soft btn-sm" href="#aitutor/context/${lesson.chapterId}/${escapeHtml(misc.id)}">Hỏi LENS Mentor về lỗi này</a>` : ''}
+                ${!isGuest ? `<a class="btn btn-soft btn-sm" href="#aitutor/context/${lesson.chapterId}/${escapeHtml(misc.id)}">Hỏi Hỏi AI về lỗi này</a>` : ''}
                 ${!isGuest ? `<a class="btn btn-secondary btn-sm" href="#errordna">Xem hồ sơ Error DNA</a>` : ''}
               </div>` : ''}
             ${question.isTransfer && submitted ? `<details class="mt-2"><summary>Xem giải thích chuẩn sau khi đã thử</summary><p>${escapeHtml(question.explanation)}</p></details>` : ''}

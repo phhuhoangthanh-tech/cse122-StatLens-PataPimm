@@ -387,7 +387,7 @@ function renderExamView(mount, { ctx, ch, plan, isLast }) {
     const fb = card.querySelector('.exercise-fb');
     if (!isCorrect) {
       fb.innerHTML = `
-        <p><strong class="bad">Chưa đúng. Kiểu lỗi: ${escapeHtml(ex.errorType)}.</strong> Đã ghi vào Error DNA. Thử lại hoặc <a href="#aitutor">hỏi LENS Mentor</a>.</p>
+        <p><strong class="bad">Chưa đúng. Kiểu lỗi: ${escapeHtml(ex.errorType)}.</strong> Đã ghi vào Error DNA. Thử lại, hoặc mở bài tương ứng và bấm “Hỏi AI”.</p>
         <details><summary>Xem lời giải</summary><p>${escapeHtml(ex.explanation)}</p></details>`;
       return;
     }
@@ -606,9 +606,8 @@ function renderChapter(ctx, { sectionArg, lessonArg, stepArg, task }) {
     <div id="cur-mode-outlet"></div>
 
     <footer class="cur-ref-bar" aria-label="Công cụ hỗ trợ và hỏi đáp">
-      <button type="button" class="btn btn-secondary btn-sm" id="btn-open-qa">Hỏi đáp Chương ${ch.id}</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-open-qa">Hỏi giảng viên · Chương ${ch.id}</button>
       <a class="btn btn-soft btn-sm" href="#errordna">Error DNA của tôi</a>
-      <a class="btn btn-soft btn-sm" href="#aitutor">LENS Mentor</a>
     </footer>`;
 
   const outlet = document.getElementById('cur-mode-outlet');

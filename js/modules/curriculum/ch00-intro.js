@@ -3,6 +3,7 @@
  * "Bắt đầu từ đây — Vì sao tôi cần học Xác suất & Thống kê?"
  * Không phải chương thứ 9, không đổi 8 ID chương và không ảnh hưởng quy tắc mở khóa 2/3.
  */
+import { mountTools } from './workspace.js';
 import { escapeHtml } from '../../main.js';
 import { createSeededRng } from '../lens-math.js';
 import { FOUNDATION, FOUNDATION_BY_ID, mountFoundation } from './foundation.js';
@@ -117,6 +118,8 @@ export function renderIntroView(mount, foundationId, back) {
         </div>
         <a class="btn btn-secondary" href="#curriculum/1/lens/ch01-sample-space/L">Vào thẳng Chương 1 →</a>
       </header>
+      <div class="ws-bar"><div class="flex wrap gap-2" data-tools></div></div>
+      <aside class="ws-drawer" data-drawer aria-label="Hỏi AI" hidden></aside>
 
       <section class="mt-3" aria-labelledby="fd-list-title">
         <h3 id="fd-list-title">10 bài nền, mỗi bài vài phút</h3>
@@ -237,5 +240,6 @@ export function renderIntroView(mount, foundationId, back) {
     }
   });
 
+  mountTools(mount.querySelector('[data-tools]'), mount.querySelector('[data-drawer]'), () => ({ user: getCurrentUser() }), ['ask']);
   drawSim();
 }

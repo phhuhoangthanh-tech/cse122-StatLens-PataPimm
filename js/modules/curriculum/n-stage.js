@@ -22,10 +22,10 @@ export function lessonExamples(lesson) {
     return { id: `${lesson.id}-vd${i + 2}`, title: `Ví dụ ${i + 2}: ${w.title.replace(/^(Bài mẫu|Ví dụ)( \d+)?( \(I do\))?\s*:?\s*/, '').replace(/^\((.*)\)$/, '$1')}`, fig: sampleFig, steps: w.steps.map((text, k) => [text, keys[k] || '']), guide: [look, ...REPAIR[lesson.code].g[i]] };
   });
   const [weFig, weLook] = data.g;
-  return [anchor, ...samples, { id: `${lesson.id}-we`, title: 'Cùng làm: bạn tính, hình chỉ cho dữ kiện', fig: weFig, steps: [], guide: [weLook, ...REPAIR[lesson.code].g[2]] }];
+  return [anchor, ...samples, { id: `${lesson.id}-we`, title: 'Làm cùng hướng dẫn: bạn tính, hình chỉ cho dữ kiện', fig: weFig, steps: [], guide: [weLook, ...REPAIR[lesson.code].g[2]] }];
 }
 
-/** Ví dụ tình huống thứ hai của bài, đọc thêm ở phần Đào sâu. */
+/** Ví dụ tình huống thứ hai của bài, đọc thêm ở phần “Vì sao công thức đúng?”. */
 export function extraExample(lesson) {
   const [question, fig, steps, deep] = N_DATA[lesson.code].c;
   return { id: `${lesson.id}-vdx`, title: 'Ví dụ mở rộng: một tình huống khác', question, fig, steps, deep, guide: GUIDES[lesson.code] };

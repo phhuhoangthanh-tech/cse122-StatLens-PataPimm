@@ -682,3 +682,27 @@ Nhánh `feature/sv1-team-assignment`, bắt đầu từ `275c0cb`; SHA sau đợ
 | Trình đọc màn hình, điện thoại, zoom thật, người học thật, Hỏi AI dịch vụ thật | chưa làm | NOT_RUN |
 
 Chưa kết luận chất lượng 39 bài còn lại. Theo đợt 03, ba bài mẫu đã chạy lại toàn bộ test sau khi đổi lõi.
+
+## V12.1 đợt 05: giãn bố cục và hợp nhất Hỏi AI (VS08, AI-01, AI-02)
+
+Nhánh `feature/sv1-team-assignment`, bắt đầu từ `8df640a`; SHA sau đợt xem `git log`. Lệnh: `node --test tests/`. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ QA.
+
+**Sửa:** bỏ trang AI Tutor, nút nổi, ngăn LENS Mentor và các liên kết cũ; một công cụ “Hỏi AI” (`js/modules/curriculum/ask-ai.js`) trong LENS và CH00; `#aitutor` chuyển về bài gần nhất hoặc CH00 bằng `location.replace`; lịch sử theo bài ở khóa mới `statlens_chat:<mã người dùng>` (khôi phục dữ liệu mẫu cũng xóa); hội thoại cũ trong `sessionStorage` giữ nguyên, chỉ xem, không nạp làm ngữ cảnh.
+
+**Bỏ theo đợt này:** danh sách câu hỏi mẫu và bộ chọn bốn chế độ của trang cũ. Bộ trả lời theo quy tắc vẫn dùng cho câu hỏi tự do.
+
+| Yêu cầu | Bằng chứng | Kết quả |
+|---|---|---|
+| Một điểm vào, không còn nút nổi, menu AI Tutor, nhãn LENS Mentor | test tĩnh; đếm trên trình duyệt ở bài 1.2 và CH00 | PASS (chưa đếm lại theo vai giảng viên, quản trị) |
+| URL cũ, không lặp chuyển hướng | test; `#aitutor` về bài 1.2 | PASS |
+| Lịch sử theo bài, tải lại còn, xóa có xác nhận | test và trình duyệt | PASS |
+| Enter gửi, Shift+Enter, không gửi khi đang gõ tiếng Việt, Escape trả focus | sự kiện giả lập trên trình duyệt | PASS (chưa gõ bằng bộ gõ thật) |
+| Cạnh bài khi đủ rộng, dưới bài khi hẹp, khung dưới trên điện thoại, mở rộng | 360×800, 683×384, 768×1024, 1366×768, 1440×900, 1920×1080; không tràn ngang | PASS (ảnh chụp chỉ ở 360 và 1440) |
+| Nút chạm ≥ 44 px trong khung | đo trên trình duyệt | PASS |
+| VS08: nhãn tiếng Việt | đổi nốt chuỗi còn lại, ID và đường dẫn giữ nguyên | PASS |
+| Khóa gợi ý ở bước S và khi chưa chốt | test và trình duyệt | PASS |
+| “Chỉ trên hình” | viền và cuộn tới hình đầu tiên đang hiện, chưa chỉ đúng từng chi tiết | PARTIAL |
+| Gửi, dừng, thử lại với dịch vụ AI thật | chưa cấu hình dịch vụ | NOT_RUN |
+| Trình đọc màn hình, điện thoại và bàn phím ảo thật, zoom thật, độ tương phản | chưa đo | NOT_RUN |
+
+Không đổi quyền thi.
