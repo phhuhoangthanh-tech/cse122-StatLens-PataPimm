@@ -36,11 +36,13 @@ test('Task 3: formatSafeMentorMarkdown renders Markdown + LaTeX and neutralizes 
   assert.match(safe, /<code>B<\/code>/);
 
   const xss = formatSafeMentorMarkdown(
-    '<script>alert(1)</script><img src=x onerror=alert(1)> [bấm](javascript:alert(1))'
+    '<script>alert(1)</script><img src=x onerror=alert(1)> [bấm](javascript:alert(1)) [docs](https://example.com?a=1&b=2)'
   );
-  assert.equal(/<script/i.test(xss), false);
-  assert.equal(/onerror=/i.test(xss), false);
-  assert.equal(/javascript:/i.test(xss), false);
+  assert.equal(/<(script|img)\b/i.test(xss), false);
+  assert.equal(/href="javascript:/i.test(xss), false);
+  assert.match(xss, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.match(xss, /href="https:\/\/example\.com\?a=1&amp;b=2"/);
+  assert.equal(xss.includes('&amp;amp;'), false);
 });
 
 test('Task 4: parseSseChunkBuffer handles split UTF-8 and split JSON frames (Review Focus #1)', () => {

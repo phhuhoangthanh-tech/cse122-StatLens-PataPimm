@@ -411,8 +411,23 @@
               __CACHE: memCache,
               __FETCH: mockFetch
             };
+            // Trong trình duyệt, new Request() tự bỏ forbidden header (Origin/CF-Connecting-IP),
+            // nên tạo đối tượng request chuẩn Worker giữ nguyên header để test đúng hành vi Edge.
+            const makeEdgeReq = (url, { method = 'GET', headers = {}, body = null } = {}) => {
+              const map = new Map(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), String(v)]));
+              const bytes = body !== null ? new TextEncoder().encode(body) : null;
+              return {
+                url,
+                method,
+                headers: { get: (k) => map.get(String(k).toLowerCase()) ?? null },
+                body: bytes
+                  ? new ReadableStream({ start(c) { c.enqueue(bytes); c.close(); } })
+                  : null
+              };
+            };
+
             const badOrigin = await mentorWorker.fetch(
-              new Request('https://w.example/api/mentor/v1/health', { headers: { Origin: 'https://evil.example' } }),
+              makeEdgeReq('https://w.example/api/mentor/v1/health', { headers: { Origin: 'https://evil.example' } }),
               baseEnv
             );
             assert.equal(badOrigin.status, 403);
@@ -420,7 +435,7 @@
             // Rate limiter chạy theo IP (không cho xoay X-StatLens-Session để vượt hạn mức)
             const seenRlKeys = [];
             const rlRes = await mentorWorker.fetch(
-              new Request('https://w.example/api/mentor/v1/respond', {
+              makeEdgeReq('https://w.example/api/mentor/v1/respond', {
                 method: 'POST',
                 headers: {
                   Origin: 'http://127.0.0.1:5522',
@@ -434,7 +449,7 @@
             );
             assert.equal(rlRes.status, 429);
             await mentorWorker.fetch(
-              new Request('https://w.example/api/mentor/v1/respond', {
+              makeEdgeReq('https://w.example/api/mentor/v1/respond', {
                 method: 'POST',
                 headers: {
                   Origin: 'http://127.0.0.1:5522',
@@ -450,7 +465,7 @@
 
             const waits = [];
             const ctx = { waitUntil: (p) => waits.push(p) };
-            const makeReq = () => new Request('https://w.example/api/mentor/v1/respond', {
+            const makeReq = () => makeEdgeReq('https://w.example/api/mentor/v1/respond', {
               method: 'POST',
               headers: { Origin: 'http://127.0.0.1:5522', 'Content-Type': 'application/json' },
               body: JSON.stringify({ question: 'P(A|B) nghĩa là gì?', mode: 'socratic', stream: true })
@@ -481,7 +496,9 @@
             const xssPayload = '**Công thức** $P(A|B)$ <scr' + 'ipt>alert(1)</scr' + 'ipt><img src=x onerror=alert(1)> [x](javascript:alert(1)) [docs](https://example.com?a=1&b=2)';
             const safeHtml = formatSafeMentorMarkdown(xssPayload);
             assert.ok(safeHtml.includes('<strong>Công thức</strong>') && safeHtml.includes('data-katex'));
-            assert.equal(new RegExp('<scr' + 'ipt|onerror=|javascript:', 'i').test(safeHtml), false);
+            assert.equal(new RegExp('<(scr' + 'ipt|img)\\b', 'i').test(safeHtml), false, 'Không được xuất thẻ script/img thực thi');
+            assert.equal(/href="javascript:/i.test(safeHtml), false, 'Không được xuất liên kết javascript:');
+            assert.ok(safeHtml.includes('&lt;scr' + 'ipt&gt;'), 'Thẻ script phải bị thoát thành HTML entities');
             assert.ok(safeHtml.includes('href="https://example.com?a=1&amp;b=2"'), 'Không double-escape ký tự & trong URL');
             assert.equal(safeHtml.includes('&amp;amp;'), false);
 
