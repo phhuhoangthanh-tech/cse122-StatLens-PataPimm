@@ -1150,3 +1150,5 @@ body.lens-focus:has(.ws) .student-topnav-wrap { display: none; }
 .fd-pre-q { display: grid; gap: 6px; margin: 10px 0; }
 .fd-pre-q input { max-width: 160px; }
 .fd button, .fd select, .fd a.btn, .fd-pre button, .fd-pre input, .ov-paths .btn, .start-choices .btn { min-height: 44px; }
+.fd-ladder input { max-width: 200px; }
+.fd-grid i { text-align: center; line-height: 1.15; }

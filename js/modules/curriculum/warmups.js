@@ -8,7 +8,7 @@ import { starterLadder } from './starters.js';
 const dots = (items, label) => `<div class="fd-grid" style="--fd-cols:5" role="img" aria-label="${label}">${items.map(([text, cls]) => `<i class="${cls}">${text}</i>`).join('')}</div>`;
 const bag = (hot) => dots(Array.from({ length: 5 }, (_, i) => [`${i < 3 ? 'Đ' : 'X'}${i + 1}`, hot(i) ? 'a' : 'b']), 'Túi có bi 1, 2, 3 màu đỏ và bi 4, 5 màu xanh');
 // 10 bạn: 0–3 đeo kính (0–2 là nữ).
-const glasses = (show) => dots(Array.from({ length: 10 }, (_, i) => [`${[0, 1, 2, 5, 6].includes(i) ? '♀' : '♂'}${i < 4 ? '👓' : ''}`, show(i)]), '10 bạn, 4 bạn đeo kính, trong đó 3 nữ');
+const glasses = (show) => dots(Array.from({ length: 10 }, (_, i) => [`${[0, 1, 2, 5, 6].includes(i) ? 'Nữ' : 'Nam'}${i < 4 ? '<br>kính' : ''}`, show(i)]), '10 bạn, 4 bạn đeo kính, trong đó 3 nữ');
 // 10 thư: 4 thư bị gắn cờ (3 spam, 1 thư thường), 6 thư ngoài nhóm.
 const mails = (show) => dots(Array.from({ length: 10 }, (_, i) => [`${i < 4 ? '⚑' : ''}${i < 3 ? '✕' : ''}`, show(i)]), '10 thư, 4 thư bị gắn cờ, trong đó 3 thư spam');
 

@@ -152,8 +152,8 @@ export const FOUNDATION = [
         given: ['xác suất A khi biết B', 'chỉ nhìn 4 lá có đính kèm, trong đó 3 lá là rác: 3/4', (i) => spam(i) && file(i)],
         sum: ['tổng', 'cộng lần lượt: Σ 1 + 2 + 3 = 6', () => false]
       }[sym];
-      return `<div class="fd-grid" style="--fd-cols:5" role="img" aria-label="10 lá thư">${range(10).map((i) => `<i class="${info[2](i) ? 'a' : ''} ${sym === 'given' && !file(i) ? 'off' : ''}">${spam(i) ? '✕' : ''}${file(i) ? '📎' : ''}</i>`).join('')}</div>`
-        + say(`Đọc là: <strong>“${info[0]}”</strong>.`, `Nghĩa: ${info[1]}. (✕ = thư rác, 📎 = có đính kèm.)`);
+      return `<div class="fd-grid" style="--fd-cols:5" role="img" aria-label="10 lá thư">${range(10).map((i) => `<i class="${info[2](i) ? 'a' : ''} ${sym === 'given' && !file(i) ? 'off' : ''}">${spam(i) ? '✕' : ''}${file(i) ? '<br>kèm' : ''}</i>`).join('')}</div>`
+        + say(`Đọc là: <strong>“${info[0]}”</strong>.`, `Nghĩa: ${info[1]}. (✕ = thư rác, “kèm” = có đính kèm.)`);
     },
     check: q('“P(đỗ ∣ đi học đủ)” đọc và hiểu thế nào?',
       ['Trong những bạn đi học đủ, tỷ lệ đỗ', true, 'Đúng: sau dấu ∣ là nhóm đang xét.'],
