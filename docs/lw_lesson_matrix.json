@@ -370,6 +370,31 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "event",
+     "s",
+     "trials",
+     "seed"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -741,6 +766,29 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "joint",
+     "expr"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -1108,6 +1156,31 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "n",
+     "k",
+     "order",
+     "repeat"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -1478,6 +1551,33 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "w1",
+     "w2",
+     "w3",
+     "w4",
+     "trials",
+     "seed"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt sau sửa: N cặp 1 tràn 13 px ở 360 px; đã sửa, đo lại 0",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -1847,6 +1947,30 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "a",
+     "b",
+     "joint"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -2217,6 +2341,31 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "scene",
+     "given",
+     "countB",
+     "joint"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -2585,6 +2734,31 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "good",
+     "bad",
+     "replace",
+     "event"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -2954,6 +3128,32 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "mA",
+     "mB",
+     "rA",
+     "rB",
+     "rC"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -3325,6 +3525,30 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "prev",
+     "tpr",
+     "fpr"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -3692,6 +3916,30 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "p1",
+     "p2",
+     "t"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -4060,6 +4308,30 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "shape",
+     "from",
+     "to"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -4428,6 +4700,33 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "mode",
+     "cell",
+     "p00",
+     "p01",
+     "p10",
+     "x"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -4798,6 +5097,31 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "p00",
+     "p01",
+     "p10",
+     "y"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -4996,6 +5320,31 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "low",
+     "high",
+     "p",
+     "months"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -5193,6 +5542,33 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "preset",
+     "x1",
+     "x2",
+     "x3",
+     "p1",
+     "p2"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt sau sửa: N cặp 0 tràn 22 px ở 360 px; đã sửa, đo lại 0",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -5391,6 +5767,31 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "a",
+     "b",
+     "sy",
+     "rho"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -5587,6 +5988,30 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "set",
+     "unit",
+     "shift"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -5784,6 +6209,31 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "n",
+     "p",
+     "k",
+     "event"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -5980,6 +6430,32 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "N",
+     "K",
+     "n",
+     "k",
+     "event"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -6181,6 +6657,31 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "tail",
+     "mu",
+     "sigma",
+     "x"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -6380,6 +6881,28 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "case"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -6750,6 +7273,33 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "scheme",
+     "w1",
+     "w2",
+     "r1",
+     "r2",
+     "r3"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -7120,6 +7670,28 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "x"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -7489,6 +8061,30 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "sigma",
+     "n",
+     "reps"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -7859,6 +8455,32 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "design",
+     "order",
+     "s1",
+     "s2",
+     "n"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -8230,6 +8852,30 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "n",
+     "s",
+     "sigma0"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -8601,6 +9247,30 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "bias",
+     "sigma",
+     "n"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -8973,6 +9643,32 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "mean",
+     "s",
+     "n",
+     "known",
+     "level"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -9345,6 +10041,30 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "n",
+     "x",
+     "level"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -9719,6 +10439,33 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "order",
+     "diff",
+     "s1",
+     "s2",
+     "n1",
+     "n2"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -10089,6 +10836,33 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "kind",
+     "sigma",
+     "E",
+     "p",
+     "Ep",
+     "level"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -10458,6 +11232,31 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "n",
+     "k",
+     "alpha",
+     "p1"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -10832,6 +11631,32 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "mean",
+     "s",
+     "n",
+     "tail",
+     "alpha"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -11205,6 +12030,32 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "design",
+     "tail",
+     "s1",
+     "s2",
+     "n"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -11577,6 +12428,31 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "n",
+     "x",
+     "p0",
+     "tail"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -11950,6 +12826,32 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "order",
+     "n1",
+     "x1",
+     "n2",
+     "x2"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -12318,6 +13220,30 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "x0",
+     "dy8",
+     "view"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -12687,6 +13613,30 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "set",
+     "a",
+     "b"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -13057,6 +14007,28 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "set"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -13427,6 +14399,30 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "scale",
+     "x0",
+     "zero"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -13799,6 +14795,32 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "b",
+     "s",
+     "sxx",
+     "n",
+     "level"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   },
   {
@@ -14172,6 +15194,30 @@
      }
     ],
     "browser": "PASS: E trước/sau dự đoán, kéo thanh chính, thí nghiệm mở rộng, Tự kiểm tra, N đổi bước, câu tự kiểm, S khóa (localhost, tài khoản demo)"
+   },
+   "v11_07": {
+    "version": "đợt 07, cây làm việc, quét trên d312d1d trước khi gộp PR #4",
+    "controls": [
+     "x0",
+     "level",
+     "target"
+    ],
+    "viewports": [
+     "360x800",
+     "1366x768"
+    ],
+    "actions": "trình duyệt localhost: mỗi điều khiển thử đầu/giữa/cuối hoặc mọi lựa chọn, đặt lại, đổi góc nhìn, Tự kiểm tra bỏ trống; 4 cặp N và đào sâu, đi hết bước; 3 thẻ S; mở máy, tính 2+3×4",
+    "expected": "hình đổi theo dữ kiện; không NaN/undefined; không lỗi console; chưa chốt thì không chấm; không tràn ngang; máy ra 14 và trả focus",
+    "actual": "đạt",
+    "math": "số trong hình không đối chiếu lại ở lượt quét này; dựa vào test oracle của đợt trước và tests/v11-07-qa.test.mjs",
+    "wrong5": "PASS ở lõi (tests/v11-07-qa.test.mjs), chưa bấm trên giao diện",
+    "status": "PARTIAL",
+    "open": [
+     "trình đọc màn hình",
+     "zoom 200% thật",
+     "người rà chuyên môn",
+     "nộp đủ S1/S2/S3 trên giao diện"
+    ]
    }
   }
  ],
@@ -14221,5 +15267,11 @@
    "giảng viên rà câu chữ",
    "bộ 4 câu kế thừa mỗi bài mới có ở mức 168 + 126 câu cũ và ca theo ngữ cảnh"
   ]
+ },
+ "batch07": {
+  "date": "2026-12-26",
+  "tests": "node --test tests/: 254/254 trên 1f0112d",
+  "browser": "42/42 bài: 2 lỗi tràn ở 360 px đã sửa; 0 lỗi console",
+  "status": "PARTIAL"
  }
 }

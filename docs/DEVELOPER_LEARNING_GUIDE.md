@@ -156,6 +156,10 @@ Tự làm: (1) đổi `compare` để chấp nhận lệch 10%, đoán test nào
 
 **Vì sao test đạt hết vẫn lọt lỗi.** Mỗi test cũ gọi một câu hỏi độc lập, không có “trước đó người học đã đổi gì”. Lỗi nằm giữa hai lượt: đổi dữ kiện rồi mà câu cũ còn đó. Muốn bắt được, test phải dựng hai trạng thái và so hai câu trả lời.
 
+### Đợt 07: truy một lỗi tràn màn hình
+
+Triệu chứng: ở 360 px, bước N bài 3.2 kéo ngang được. (1) Đo `scrollWidth - clientWidth`. (2) Tìm phần tử ngoài cùng vượt mép: `.table-wrap` rộng hơn `.ex-right`. (3) Nguyên nhân: `.ex-right` là lưới, cột ngầm giãn theo nội dung. (4) Sửa bằng `grid-template-columns: minmax(0, 1fr)`; bảng cuộn trong khung của nó. Test Node không thấy được lỗi này vì không dựng bố cục.
+
 ## 3. Khái niệm: hỏi – đáp – tự làm
 
 | Chủ đề | Xem ở | Thầy có thể hỏi | Gợi ý ý chính (tự diễn đạt lại) | Tự làm | Đúng khi | Phản biện |

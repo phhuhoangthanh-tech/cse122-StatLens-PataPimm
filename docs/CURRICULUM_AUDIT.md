@@ -1,3 +1,32 @@
+# V11 đợt 07: nghiệm thu tích hợp (26/12/2026)
+
+Nhánh `dev`, chưa commit. Bắt đầu trên `d312d1d`; giữa đợt, `dev` được kéo lên `1f0112d` (gộp PR #4: phân quyền giảng viên và quản trị). Quét tương tác 42 bài và quét 360 px chạy trước lần kéo; trên `1f0112d` đã chạy lại toàn bộ test và kiểm lại 4 bài ở 360 px, còn phần mới của PR #4 chưa nghiệm thu. Kết luận: **PARTIAL**. Không tuyên bố hoàn thành V11. Ma trận: `docs/lw_lesson_matrix.json` (khóa `v11_07`, `batch07`).
+
+| Phép kiểm | Đạt/tổng | Ghi chú |
+|---|---|---|
+| `node --test tests/` | 254/254 | trên `1f0112d`; gồm 168 + 126 + 84 ca Mentor |
+| ID trùng khớp registry, hình, ngân hàng S, ma trận | 42/42 | |
+| Ít nhất 3 mẫu cho mỗi S1/S2/S3 | 126/126 | |
+| 5 lần sai liên tiếp, còn lời giải và có đề khác | 630/630 lượt | ở lõi, chưa bấm trên giao diện |
+| Bài 1.2: 7 biểu thức × t = 0…25 | 182/182 | 3 góc nhìn và 2 chế độ: test đợt 02 và quét giao diện, không đủ 126 tổ hợp bấm tay |
+| Trình duyệt: E, N, S, mở máy | 42/42 bài | mọi điều khiển đổi hình; 210 thẻ N, 126 thẻ S; 0 lỗi console |
+| Không tràn ngang ở 360×800 và 1366×768 | 42/42 sau sửa | trước sửa 40/42 ở 360 px |
+| Máy tính: 24 phép chuẩn trong bài; 2+3×4 ở cả 42 bài | đạt | trang riêng: phép tính, STAT, nhị thức, Φ(0) |
+| 8 checkpoint mở được, không tràn ở 360 px | 8/8 | chưa làm và nộp |
+| 13 trang khác ở 360 px | 13/13 sau sửa | trang chủ từng tràn 7 px khi đã đăng nhập |
+
+Đã sửa: một test escape của trang cấu hình phân phối còn đòi cách viết cũ sau PR #4 (mã vẫn escape); bảng trong cặp ví dụ N đẩy tràn trang (`css/lens.css`, `.ex-right`); nút đầu trang chủ tràn khi đã đăng nhập (`css/guest.css`).
+
+Còn mở và NOT_RUN:
+
+- Trình đọc màn hình, zoom 200% thật, điện thoại và cảm ứng thật, 1440/1920.
+- Nộp đủ S1/S2/S3, 8 checkpoint và 8 dự án qua giao diện; vai giảng viên và quản trị (chỉ thấy bị chuyển về 403 với tài khoản sinh viên); PDF; hồ sơ trắng và hồ sơ nâng cấp.
+- URL bài hoặc chương không tồn tại hiện trang chương, không báo “không tìm thấy”.
+- Thời gian đổi bài trong tab ẩn dao động 90–360 ms qua 270 lần, không tăng đều; khung bài được thay mới mỗi lần nên listener cũ bị bỏ theo. Chưa đo bộ nhớ dài hạn.
+- Rà soát của giảng viên, thử nghiệm người học (RESEARCH_NOT_RUN), bản public (PUBLIC_UNVERIFIED).
+
+---
+
 # V11 đợt 06: Mentor theo từng bài (26/12/2026)
 
 Nhánh `dev`, làm trên cây đang có thay đổi đợt 03–05 chưa commit (HEAD `dbe7cbc`). Kết luận: **PARTIAL**. Máy kiểm và trình duyệt cục bộ đạt cho 42/42 bài; còn mục chưa thử ở cuối, và chưa có giảng viên rà câu chữ. Mentor vẫn là **theo quy tắc, chạy offline**, không gọi mô hình hay dịch vụ. Ma trận: `docs/lw_lesson_matrix.json` (khóa `v11_06` từng bài, `batch06`).
