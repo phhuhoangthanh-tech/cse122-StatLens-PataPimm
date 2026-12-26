@@ -55,9 +55,9 @@ Chi tiết từng màn hình (16 màn nền tảng + 8 dùng chung + 5 mở rộ
 
 | Thành viên | Vai trò chính | Trách nhiệm chéo | Số màn ưu tiên (OBS) |
 |---|---|---|---|
-| **SV1** | Khách + Sinh viên | Distribution Explorer & Stats Calculator (JS/DOM, SVG/Canvas), responsive Khách/SV | `SV1-01` → `SV1-08` (8 màn) |
-| **SV2** | Giảng viên | `db.json` & mock API (`js/api.js`), tạo bộ dữ liệu, bài tập, chấm điểm; review PR chéo | `SV2-01` → `SV2-05` (5 màn) |
-| **SV3** | Quản trị viên + Tích hợp | Bố cục, điều hướng (`js/main.js`), RBAC (`js/permissions.js`), đồ thị SVG dùng chung (`js/modules/plots.js`), phát hành | `SV3-01` → `SV3-03` (3 màn + hệ thống) |
+| **SV1 — Hoàng Thanh Phú (`2551261067`)** | Khách + Sinh viên | Distribution Explorer & Stats Calculator (JS/DOM, SVG/Canvas), responsive Khách/SV | `SV1-01` → `SV1-08` (8 màn) |
+| **SV2 — Nguyễn Quang Huy (`2551261037`)** | Giảng viên | `db.json` & mock API (`js/api.js`), tạo bộ dữ liệu, bài tập, chấm điểm; review PR chéo | `SV2-01` → `SV2-05` (5 màn) |
+| **SV3 — Nguyễn Việt Hoàn (`2551261030`)** | Quản trị viên + Tích hợp | Bố cục, điều hướng (`js/main.js`), RBAC (`js/permissions.js`), đồ thị SVG dùng chung (`js/modules/plots.js`), phát hành | `SV3-01` → `SV3-03` (3 màn + hệ thống) |
 
 - **Quy trình Git:** `Task (Board 5 cột) → Branch feature/... → Code + Responsive → Commit → Push → PR vào dev (review chéo) → Test → PR dev vào main`.
 - **Thiết kế & Theo dõi công việc:** `design/figma-link.txt` (Figma/Canva, Trello/Jira/Notion) và `docs/ai-usage-report.md`.
