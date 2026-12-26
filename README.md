@@ -24,6 +24,10 @@ Vì dự án sử dụng **HTML5 + CSS3 + JavaScript ES Modules** thuần (kèm 
 
 ## Tài liệu đi kèm
 
+- Bảng kiểm kê 29 màn hình (16 màn nền tảng BTL-25): `docs/screen-list.md`
+- Phân công nhóm 3 thành viên (`SV1`, `SV2`, `SV3`): `docs/archive/team-assignment.md`
+- Khai báo sử dụng AI (AI Usage Disclosure): `docs/ai-usage-report.md`
+- Liên kết Figma/Canva & Board công việc: `design/figma-link.txt`
 - Hướng dẫn cho người và trợ lý AI sửa mã: `AGENTS.md`
 - Trạng thái nghiệm thu giáo trình: `docs/CURRICULUM_AUDIT.md`
 - Đặc tả hiện hành: `docs/MASTER_PROMPT.md` (kèm đợt Learning Workspace về bố cục một trang và case mở đầu)
@@ -44,5 +48,18 @@ Vì dự án sử dụng **HTML5 + CSS3 + JavaScript ES Modules** thuần (kèm 
 | **Giảng viên 2** | Mã GV: `GV002`, SĐT: `0987654321` | Không gian Giảng dạy (màu xanh ngọc): chỉ thấy lớp phụ trách `23CT3` |
 | **Quản trị viên** | GitHub Demo: `statlens-admin-demo` | Trung tâm Quản trị (màu tím chàm): tài khoản, vai trò, lớp học, phân công GV, cấu hình phân phối, sao lưu JSON, nhật ký hệ thống (không soạn bài, không chấm/sửa điểm) |
 | **Khách** | Truy cập trực tiếp `index.html` | Xem biểu đồ mẫu, học thử LENS 16 gói cà phê, gửi góp ý |
+
+## Phân công nhóm 3 thành viên & Quy trình Git (BTL-25)
+
+Chi tiết từng màn hình (16 màn nền tảng + 8 dùng chung + 5 mở rộng) xem tại `docs/screen-list.md` và `docs/archive/team-assignment.md`.
+
+| Thành viên | Vai trò chính | Trách nhiệm chéo | Số màn ưu tiên (OBS) |
+|---|---|---|---|
+| **SV1** | Khách + Sinh viên | Distribution Explorer & Stats Calculator (JS/DOM, SVG/Canvas), responsive Khách/SV | `SV1-01` → `SV1-08` (8 màn) |
+| **SV2** | Giảng viên | `db.json` & mock API (`js/api.js`), tạo bộ dữ liệu, bài tập, chấm điểm; review PR chéo | `SV2-01` → `SV2-05` (5 màn) |
+| **SV3** | Quản trị viên + Tích hợp | Bố cục, điều hướng (`js/main.js`), RBAC (`js/permissions.js`), đồ thị SVG dùng chung (`js/modules/plots.js`), phát hành | `SV3-01` → `SV3-03` (3 màn + hệ thống) |
+
+- **Quy trình Git:** `Task (Board 5 cột) → Branch feature/... → Code + Responsive → Commit → Push → PR vào dev (review chéo) → Test → PR dev vào main`.
+- **Thiết kế & Theo dõi công việc:** `design/figma-link.txt` (Figma/Canva, Trello/Jira/Notion) và `docs/ai-usage-report.md`.
 
 > **Cảnh báo bảo mật quan trọng:** Ứng dụng chạy hoàn toàn dạng web tĩnh (GitHub Pages / trình duyệt cục bộ), không có máy chủ xác thực. Mọi cơ chế đăng nhập, lưu trữ (`LocalStorage`) và kiểm tra phân quyền (`js/permissions.js`) **chỉ dùng để minh họa kiến trúc RBAC, KHÔNG có tính bảo mật thật** — bất kỳ ai cũng có thể mở DevTools sửa `LocalStorage`. Không sử dụng thông tin thật hoặc dữ liệu nhạy cảm. LENS Mentor chạy chế độ **gợi ý theo quy tắc (offline demo)**, không lưu khóa API ở frontend.
