@@ -412,6 +412,26 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
       showToast(err.message || 'Không có quyền khôi phục dữ liệu.', 'danger');
     }
   });
+
+  // Nút Trợ giảng AI nổi (tải lười tutor-widget.js chỉ khi sinh viên bấm mở → 0KB lúc tải trang)
+  if (effectiveRole === 'student' && !user?._readOnly && !document.getElementById('floating-tutor-btn')) {
+    const floatBtn = document.createElement('button');
+    floatBtn.id = 'floating-tutor-btn';
+    floatBtn.type = 'button';
+    floatBtn.className = 'floating-tutor-btn';
+    floatBtn.setAttribute('aria-label', 'Mở Trợ giảng AI StatLens');
+    floatBtn.setAttribute('aria-expanded', 'false');
+    floatBtn.innerHTML = `${icon('chat', 18)}<span>Hỏi AI</span>`;
+    floatBtn.addEventListener('click', async () => {
+      try {
+        const mod = await import('./modules/student/tutor-widget.js');
+        mod.toggleFloatingTutor({ user, triggerButton: floatBtn });
+      } catch {
+        showToast('Không mở được khung Trợ giảng AI.', 'danger');
+      }
+    });
+    document.body.appendChild(floatBtn);
+  }
 }
 
 const PUBLIC_LINKS = [
