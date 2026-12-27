@@ -1,5 +1,8 @@
 import { T, B, R, D, F, G, C, vi, q, sum, need, slide } from './kit.js';
 
+/** Số đơn kỳ vọng trong 1.000 đơn ứng với một xác suất. */
+const don = (share) => `${vi(1000 * share, 1)} đơn`;
+
 export default {
   '1.1': {
     s: 'Cửa hàng giả lập: 70% đơn thanh toán trước, trong đó 10% bị hủy; 30% đơn thanh toán khi nhận hàng, trong đó 25% bị hủy.',
@@ -11,7 +14,7 @@ export default {
       const [p, x, y] = [w / 100, a / 100, b / 100];
       const [oh, ch] = [p * x, (1 - p) * y];
       return {
-        fig: R([['Trả trước', vi(p), [['hủy', vi(x), q(oh)], ['giữ', vi(1 - x), q(p - oh)]]], ['Trả khi nhận', vi(1 - p), [['hủy', vi(y), q(ch)], ['giữ', vi(1 - y), q(1 - p - ch)]]]]),
+        fig: R([['Trả trước', `${vi(p)} · ${don(p)}`, [['hủy', vi(x), `${q(oh)} · ${don(oh)}`], ['giữ', vi(1 - x), `${q(p - oh)} · ${don(p - oh)}`]]], ['Trả khi nhận', `${vi(1 - p)} · ${don(1 - p)}`, [['hủy', vi(y), `${q(ch)} · ${don(ch)}`], ['giữ', vi(1 - y), `${q(1 - p - ch)} · ${don(1 - p - ch)}`]]]]),
         out: [['P(trả trước và hủy)', oh], ['P(khi nhận và hủy)', ch], ['P(hủy)', oh + ch]]
       };
     },
