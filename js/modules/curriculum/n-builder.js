@@ -4,6 +4,7 @@
  */
 import { esc } from '../visual-lens/svg.js';
 import { N_SPECS } from './n-specs.js';
+import { figure } from './n-figures.js';
 
 export const VERSION = 1;
 const fmt = (x) => x.toLocaleString('vi-VN', { maximumFractionDigits: 4 });
@@ -113,7 +114,7 @@ export function mountBuilder(host, lesson, { user, storage = globalThis.localSto
 
   const buildHtml = (step, m, data) => {
     const chip = (t, label) => `<button type="button" class="vl-chip" data-token="${esc(t)}">${label}</button>`;
-    return `${bars(step, data, lit)}
+    return `${figure(lesson.code, data, lit) || bars(step, data, lit)}
       <p><strong>Biểu thức của bạn:</strong> <output data-expr aria-live="polite">${m.tokens.length ? esc(readable(m.tokens)) : '(chưa ghép)'}</output></p>
       <div class="vl-chips" role="group" aria-label="Đại lượng">${Object.entries(data).map(([k, [label]]) => chip(k, `<code>${esc(k)}</code> ${esc(label)}`)).join('')}${(step.k || []).map((c) => chip(String(c), c)).join('')}</div>
       <div class="vl-chips mt-2" role="group" aria-label="Phép tính">${OPERATORS.map((o) => chip(o, o === '^2' ? 'bình phương' : SHOW[o] || o)).join('')}</div>
@@ -168,6 +169,7 @@ export function mountBuilder(host, lesson, { user, storage = globalThis.localSto
     '[data-sample]': () => { const m = memo(); m.help = true; m.sample = true; return '[data-sample]'; },
     '[data-reset]': () => { state = { version: VERSION, at: 0, steps: {} }; lit = null; return '[data-step="0"]'; }
   };
+  actions['[data-var]'] = (el) => { const k = el.dataset.var; const m = memo(); m.tokens.push(k); m.checked = false; lit = k; return `[data-token="${k}"]`; };
   host.onclick = (e) => {
     const hit = Object.entries(actions).find(([selector]) => e.target.closest(selector));
     if (!hit) return;

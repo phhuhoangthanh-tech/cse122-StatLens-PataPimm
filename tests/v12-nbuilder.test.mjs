@@ -1,3 +1,4 @@
+import { figure } from '../js/modules/curriculum/n-figures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { evaluate, tokenize, judge, order, OPERATORS } from '../js/modules/curriculum/n-builder.js';
@@ -74,4 +75,19 @@ test('bộ tính an toàn và cách viết tương đương', () => {
   assert.equal(judge(union, tokenize('b+a-j')).kind, 'ok');
   assert.equal(judge(union, []).kind, 'empty');
   assert.equal(judge(union, ['a', '+']).kind, 'invalid');
+});
+
+test('CH01 có hình riêng: mỗi đại lượng là một vùng bấm được, không vượt khung', () => {
+  Object.entries(N_SPECS).filter(([code]) => code.startsWith('1.')).forEach(([code, spec]) => {
+    spec.steps.filter((s) => s.f).forEach((s) => {
+      const html = figure(code, s.v);
+      Object.keys(s.v).forEach((k) => assert.ok(html.includes(`data-var="${k}"`), `${code} thiếu vùng ${k}`));
+      assert.doesNotMatch(html, /NaN|undefined|Infinity/);
+      const width = Number(html.match(/viewBox="0 0 (\d+)/)[1]);
+      [...html.matchAll(/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)].forEach(([, x, w]) => assert.ok(Number(x) + Number(w) <= width + 0.5, `${code} vùng tràn khung`));
+      const first = Object.keys(s.v)[0];
+      assert.match(figure(code, s.v, first), /is-hot/);
+    });
+  });
+  assert.equal(figure('2.1', { a: ['x', 1] }), '');
 });

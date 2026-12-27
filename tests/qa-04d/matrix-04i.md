@@ -77,6 +77,6 @@ P†: trong lượt chạy đủ, 1.3 ở 360px có một lần I10 báo `Cannot
 - Hồi quy: lesson11 0 ca hỏng; lessons-04h 84 lượt 0 lỗi; hooks 42×2 0 lỗi; ladders 42 thang 0 lỗi; chains 126 chuỗi 630 lượt sai 0 vấn đề.
 
 ## Còn thiếu so với I1–I4
-- Hình trong phần dựng là thanh độ lớn dùng chung (có nhãn và số), chưa phải hình riêng từng bài nối vùng ↔ hạng tử; hình riêng vẫn là cơ chế có sẵn ở bước N.
+- CH01 (1.1–1.8) đã có hình riêng nối vùng ↔ đại lượng, bấm vùng để ghép (n-figures.js); `nfigures.mjs`: 17 hình × 2 cỡ, 0 lỗi; CH01 chạy lại 80/80 ca. 34 bài CH02–CH08 vẫn dùng thanh độ lớn chung. Hình chỉ có ở bước ghép công thức, câu đổi điều kiện chưa có hình.
 - Ghép bằng nút, không gõ số tự do. Phần dựng không ghi Error DNA và không tính mức thành thạo.
 - Ảnh và phép đo không thay được đánh giá hiệu quả học tập.
