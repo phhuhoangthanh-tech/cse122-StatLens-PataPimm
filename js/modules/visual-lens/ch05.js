@@ -42,10 +42,11 @@ const sampling = {
     return { W, sw, rates, weighted, raw, sampleMean, bias: sampleMean - weighted };
   },
   view: (r, p, shown) => `${bars(['Sáng', 'Chiều', 'Đêm'].map((l, i) => ({
-    label: `${l}: tổng thể ${pct(r.W[i], 0)} · mẫu ${pct(r.sw[i], 0)}`,
+    label: l,
     value: r.rates[i],
     text: `${pct(r.rates[i], 0)} lỗi`
   })), { label: 'Tỷ lệ lỗi từng ca (kèm tỷ trọng tổng thể vs mẫu được chọn)', max: 0.2 })}
+    ${note(`Tỷ trọng tổng thể → trong mẫu: ${['Sáng', 'Chiều', 'Đêm'].map((l, i) => `${l} ${pct(r.W[i], 0)} → ${pct(r.sw[i], 0)}`).join('; ')}.`)}
     ${table(['Ca', 'Tổng thể W_h', 'Trong mẫu', 'Lỗi p_h', 'Đóng góp W_h·p_h'], ['Sáng', 'Chiều', 'Đêm'].map((l, i) => [
       l, num(r.W[i], 2), num(r.sw[i], 2), num(r.rates[i], 2), shown ? n4(r.W[i] * r.rates[i]) : '?'
     ]))}`,
