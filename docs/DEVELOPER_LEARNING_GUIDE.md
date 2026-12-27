@@ -286,3 +286,73 @@ Phần lớn mã trong đợt này do trợ lý AI viết. Ai hiểu phần nào
 3. Trong bài chính, `deep-renderer.js` gọi `mountPrecheck()` và `mountLessonLadders()` (`curriculum/warmups.js`, dữ liệu 39 bài ở `starters.js`).
 
 Tự viết lại: `gradePrecheck()` (chuỗi → đúng/sai/chưa hợp lệ) và `gradeStep()`.
+
+
+## V12.1 đợt 12: 42 câu vấn đáp, 8 demo
+
+Trả lời bằng lời của mình, rồi mở đúng tệp và đổi điều khiển trong “Thí nghiệm mở rộng” của bài để chứng minh. Cột “Ý cần có” chỉ dùng để tự chấm sau khi đã trả lời. Số dòng đúng tại ngày viết.
+
+| Bài | Câu hỏi | Ý cần có | Mã |
+| --- | --- | --- | --- |
+| 1.1 | Đổi trọng số một nhánh thì vì sao các lá vẫn cộng bằng 1? | mỗi tầng chia hết phần của tầng trước | `visual-lens/ch01.js:28` |
+| 1.2 | Vì sao đổi giao sang hợp là 12 → 43 mà không ai đổi CLB? | chỉ câu hỏi đổi; 30+25−12 | `visual-lens/ch01.js:115` |
+| 1.3 | Khi nào phải chia cho k!? | khi các cách xếp cùng một nhóm không được tính riêng | `visual-lens/ch01.js:218` |
+| 1.4 | Tăng số lần mô phỏng thì đại lượng nào không đổi? | xác suất mô hình; tần suất mới dao động | `visual-lens/ch01.js:281` |
+| 1.5 | Giữ hai tổng biên, tăng phần giao thì hợp đổi thế nào? | giảm đúng bằng phần tăng | `visual-lens/ch01.js:325` |
+| 1.6 | Đảo điều kiện thì cái gì đổi? | mẫu số; nhóm rỗng thì không xác định | `visual-lens/ch01.js:376` |
+| 1.7 | Không hoàn lại thì nhánh thứ hai khác gì? | phụ thuộc kết quả lần đầu | `visual-lens/ch01.js:439` |
+| 1.8 | Vì sao không lấy trung bình cộng hai tỷ lệ nhóm? | phải nhân tỷ trọng rồi cộng | `visual-lens/ch01.js:493` |
+| 2.1 | Tỷ lệ nền giảm thì precision ra sao, vì sao? | báo nhầm chiếm nhiều hơn trong mẫu số | `visual-lens/ch02.js:12` |
+| 2.2 | CDF nhảy ở đâu và nhảy bao nhiêu? | tại giá trị có khối lượng, bằng PMF | `visual-lens/ch02.js:66` |
+| 2.3 | Mật độ dương mà xác suất tại một điểm bằng 0, vì sao? | xác suất là diện tích, bề rộng bằng 0 | `visual-lens/ch02.js:112` |
+| 2.4 | Tổng biên lấy từ bảng chung thế nào? | cộng theo hàng hoặc theo cột | `visual-lens/ch02.js:174` |
+| 2.5 | Vì sao phân phối điều kiện cộng bằng 1? | chia cho xác suất của nhóm, nhóm phải dương | `visual-lens/ch02.js:218` |
+| 3.1 | E(X) khác trung bình cộng các giá trị ở đâu? | có trọng số theo xác suất | `visual-lens/ch03.js:17` |
+| 3.2 | Cùng tâm, sao phương sai khác? | bình phương khoảng cách tới tâm | `visual-lens/ch03.js:85` |
+| 3.3 | Đổi dấu a thì phương sai có âm không? | không; nhân a², trục đảo chiều | `visual-lens/ch03.js:141` |
+| 3.4 | Một điểm ngoại lệ làm r đổi thế nào? Khi nào r không xác định? | r nhạy ngoại lệ; phương sai 0 | `visual-lens/ch03.js:198` |
+| 4.1 | p = 0 hoặc 1 thì phân phối trông ra sao? | dồn hết về một đầu | `visual-lens/ch04.js:24` |
+| 4.2 | Vì sao miền giá trị co lại khi rút không hoàn lại? | không thể lấy quá số đang có | `visual-lens/ch04.js:70` |
+| 4.3 | Đổi x sang z thì diện tích có đổi không? | không, chỉ đổi thang trục | `visual-lens/ch04.js:129` |
+| 4.4 | Hỏi gì trước khi chọn nhị thức hay siêu bội? | có hoàn lại, độc lập, n cố định | `visual-lens/ch04.js:193` |
+| 5.1 | Mẫu to có sửa được lệch chọn mẫu không? | không; cần trọng số hoặc lấy lại | `visual-lens/ch05.js:22` |
+| 5.2 | Thêm ngoại lệ thì trung bình hay trung vị đổi nhiều hơn? | trung bình | `visual-lens/ch05.js:89` |
+| 5.3 | n gấp 4 thì SE ra sao, cần giả định gì? | giảm nửa; độc lập, cùng σ | `visual-lens/ch05.js:139` |
+| 5.4 | Ghép cặp khác hai nhóm độc lập ở đâu? | lấy hiệu trên cùng đối tượng | `visual-lens/ch05.js:194` |
+| 5.5 | Vì sao bậc tự do là n − 1? | đã dùng trung bình mẫu; cần tổng thể chuẩn | `visual-lens/ch05.js:261` |
+| 6.1 | Phân biệt độ chệch và độ phân tán trên hình. | lệch tâm khỏi tham số; tản quanh tâm | `visual-lens/ch06.js:25` |
+| 6.2 | Vì sao mức tin cậy cao hơn thì khoảng rộng hơn? | hệ số tới hạn lớn hơn | `visual-lens/ch06.js:71` |
+| 6.3 | Khi nào Wald cho khoảng vô lý? | p̂ gần 0 hoặc 1, n nhỏ; dùng Wilson | `visual-lens/ch06.js:138` |
+| 6.4 | Đảo hiệu thì khoảng [L, U] thành gì? | [−U, −L] | `visual-lens/ch06.js:194` |
+| 6.5 | Vì sao làm tròn cỡ mẫu lên? | làm tròn xuống thì sai số vượt mục tiêu | `visual-lens/ch06.js:242` |
+| 7.1 | Đổi α có đổi p không? | không; chỉ đổi ngưỡng và kết luận | `visual-lens/ch07.js:31` |
+| 7.2 | Tô đuôi nào và quyết định lúc nào? | theo H₁, đặt trước khi xem dữ liệu | `visual-lens/ch07.js:102` |
+| 7.3 | Dữ liệu ghép cặp tính SE thế nào? | từ độ lệch chuẩn của các hiệu | `visual-lens/ch07.js:164` |
+| 7.4 | Vì sao SE trong kiểm định dùng p₀? | tính dưới giả định H₀ | `visual-lens/ch07.js:241` |
+| 7.5 | Đảo A/B thì gì đổi, gì giữ? | dấu hiệu đổi; p hai phía giữ | `visual-lens/ch07.js:305` |
+| 8.1 | Tương quan mạnh có suy ra nhân quả không? | không; và chỉ trong miền đã đo | `visual-lens/ch08.js:39` |
+| 8.2 | OLS tối thiểu cái gì? | tổng bình phương phần dư dọc | `visual-lens/ch08.js:79` |
+| 8.3 | Phần dư cong và hình phễu báo gì khác nhau? | sai dạng; phương sai đổi | `visual-lens/ch08.js:113` |
+| 8.4 | Khi nào không lấy được log? | giá trị ≤ 0; nhớ đổi ngược thang | `visual-lens/ch08.js:147` |
+| 8.5 | Đổi mức tin cậy thì b₁ có đổi không? | không; chỉ khoảng đổi | `visual-lens/ch08.js:182` |
+| 8.6 | Vì sao khoảng dự đoán rộng hơn khoảng cho trung bình? | thêm dao động của một quan sát; xa tâm rộng hơn | `visual-lens/ch08.js:213` |
+
+### Tám demo (mỗi chương một, khoảng 3 phút)
+
+| Chương | Mở | Làm | Phải thấy |
+| --- | --- | --- | --- |
+| 1 | `#curriculum/1/lens/ch01-event-algebra/E` | Đổi biểu thức giao → hợp, rồi t 12 → 13 | 12 → 43 → 42 |
+| 2 | `#curriculum/2/lens/ch02-bayes/E` | Giảm tỷ lệ nền | precision giảm, mẫu số là TP + FP |
+| 3 | `#curriculum/3/lens/ch03-linear-transform/E` | Đổi dấu a | trục đảo, phương sai nhân a² |
+| 4 | `#curriculum/4/lens/ch04-binomial/E` | Kéo p tới 0 rồi 1 | khối lượng dồn một đầu |
+| 5 | `#curriculum/5/lens/ch05-clt/E` | n gấp 4 | SE giảm nửa |
+| 6 | `#curriculum/6/lens/ch06-mean-ci/E` | Tăng mức tin cậy | khoảng rộng ra |
+| 7 | `#curriculum/7/lens/ch07-hypothesis-logic/E` | Đổi α | vùng bác bỏ đổi, p giữ |
+| 8 | `#curriculum/8/lens/ch08-ols/E` | Đổi hệ số góc | phần dư và SSE tính lại |
+
+### Bốn việc phải tự trình diễn trên mã
+
+1. **Callback khi kéo thanh trượt:** `js/modules/visual-lens/lab-widget.js`, chỗ `root.addEventListener('input', onInput)`. Lần theo `onInput` → `spec.model` (hàm thuần) → `spec.view`.
+2. **HOF chọn bài:** `getMicroLesson` và `getChapterMicroLessons` trong `js/modules/curriculum/registry.js`.
+3. **Bỏ phản hồi AI cũ:** `js/modules/curriculum/ask-ai.js`, so `contextKey(context())` trước và sau khi chờ; khác hoặc đã hủy thì trả `null`.
+4. **Vì sao khóa không nằm trong JS:** trình duyệt chỉ gọi proxy `workers/mentor-proxy/`; khóa đặt bằng secret của máy chủ (xem `docs/CHATBOT_DEPLOY.md`). Mã gửi xuống trình duyệt thì ai cũng đọc được.

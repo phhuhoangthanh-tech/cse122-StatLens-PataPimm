@@ -843,3 +843,70 @@ Ngày 2026-12-26. Nhánh `feature/sv1-team-assignment`, SHA đầu đợt `b2b32
 | VS03 "Thử lại", "Lưu và nghỉ" ở bước L; ba tầng đời sống, học đường, chuyên ngành | PARTIAL | Chưa rà từng bài. |
 | Ngữ cảnh S1/S2/S3 theo Phụ lục B | NOT_RUN | Chưa đối chiếu nội dung từng đề. |
 | Bàn phím, trình đọc màn hình, zoom 200% | NOT_RUN | Để đợt 12. |
+
+## V12.1 đợt 12: nghiệm thu cuối
+
+Ngày 2026-12-27. Nhánh `feature/sv1-team-assignment` (tên `sv1` không có trên GitHub), SHA đầu đợt `664cdf1`; SHA sau đợt xem `git log`. Kết luận chung: **PARTIAL**. Không mục nào FAIL sau khi sửa.
+
+**Lỗi tìm thấy và đã sửa:** đáp án đúng dài hẳn hơn phương án sai ở 22 câu dự đoán và 12 câu làm quen (VS06); bước L thiếu “Thử lại”, “Lưu và nghỉ” (VS03); “Lưu và nghỉ” ở phần luyện quay lại đúng trang cũ; câu hỏi ngoài phạm vi ở CH00 và “hỏi chung” bị trả lời bằng bảng email của bài 1.6; chương 6 thiếu tình huống quán ăn 10 và 1.000 đánh giá; chương 7 thiếu dự đoán bốn lựa chọn z 1,5 → 2; Hỏi AI không nhận √, lũy thừa, tổ hợp, ln khi xin bấm máy.
+
+**Tệp sửa:** `cases/ch1-2.js`, `ch3-5.js`, `ch6-8.js` (câu dự đoán), `starters.js`, `warmups.js`, `deep-renderer.js`, `adaptive/panel.js`, `ask-ai.js`, `student/tutor-teach.js`, `tests/v12-qa.test.mjs`, hướng dẫn học mã, đề cương nghiên cứu, `docs/qa/V12_1_MA_TRAN_42.csv`.
+
+**Lệnh:** `node --test tests/` (437/437); `CONV_OUT=docs/qa/V12_1_HOI_THOAI_378.md node --test tests/v12-conversation.test.mjs` (132/132). Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ mẫu `sv-01`, kích thước giả lập.
+
+### Phép kiểm
+
+| Phép kiểm, kỳ vọng độc lập | Thực tế | Kết quả |
+| --- | --- | --- |
+| 1.2: 7 biểu thức × t 0, 12, 25 × 3 cách nhìn × 2 chế độ; số theo bảng đặc tả | 126/126 ở 360×800 và 126/126 ở 1366×768; chưa chốt thì không tô | PASS |
+| 1.2: 182 cặp biểu thức–t, tổng 60 | test | PASS |
+| 1.2: nhận 0, 60; từ chối trống, −1, 61, 1/4, 25%, 0,25, 12abc, không cộng lần sai; nhập 12 và 55 cho hợp được giải thích đúng | trình duyệt | PASS |
+| 42 bài ở 360×800: L, E, N, S, “chưa biết”, đổi điều khiển, đổi cách nhìn, đặt lại, tự kiểm đề mới, Hỏi AI | 42/42; 211/211 điều khiển; xem `V12_1_MA_TRAN_42.csv` | PASS |
+| Máy tính, bảng MC, cả panel và trang riêng | 18 phép đúng, các ca lỗi báo lỗi; STAT [2,4,6] và DIST B(4; 0,5), Φ(0) trên panel | PASS (thư viện DIST/STAT chưa lặp lại trên trang riêng) |
+| Bố cục và Hỏi AI: 360, 768, 1440, 1920, 683×384 (tương đương zoom 200% của 1366) | không tràn ngang, Escape trả focus; mở rộng rồi thu về giữ chữ đang gõ (đo ở 1440) | PASS; zoom thật của trình duyệt NOT_RUN |
+| Nút chạm khoảng 44 px toàn vùng bài | có nút 35 px ở bề rộng 683 | PARTIAL |
+| Ảnh đại diện lưu theo chương; chụp trước/sau 12 → 20 → 0 | chỉ đo DOM, không lưu ảnh | NOT_RUN |
+| CH00: 10 bài nền ở 360×800; Hỏi AI ở trang danh sách | 10/10 có nội dung, không tràn ngang; trả lời đúng sau sửa. Trang từng bài nền không có nút Hỏi AI | PARTIAL |
+| Ba chế độ học, PDF, vai giảng viên và quản trị trên trình duyệt | chỉ test tự động | NOT_RUN |
+| Hỏi AI trong lượt quét 42 bài | chỉ xác nhận mở khung, gửi được, có nhãn ngoại tuyến; nội dung trả lời do bộ 378 ca kiểm | PASS |
+
+### Số đạt theo chương (L, E, N, S và Hỏi AI trên UI)
+
+CH01 8/8 · CH02 5/5 · CH03 4/4 · CH04 4/4 · CH05 5/5 · CH06 5/5 · CH07 5/5 · CH08 6/6. CH00 (10 bài, tính riêng): 10/10 mở được.
+
+### VS và AI
+
+| Mã | Kết quả | Còn thiếu |
+| --- | --- | --- |
+| VS01, VS02 | PARTIAL | Chưa rà từng bài rằng mô tả trợ năng và lời giải đổi theo trạng thái. |
+| VS03 | PASS | “Lưu và nghỉ” nhớ câu đang làm theo bài trên máy này, không theo từng tài khoản. |
+| VS04 | PARTIAL | Ngộ nhận và câu xác nhận mới đối chiếu kỹ ở bài mẫu. |
+| VS05, VS07 | PASS (tự động) | Chưa thử người học. |
+| VS06 | PARTIAL | Đã cân dự đoán và câu làm quen; phương án của đề luyện thích ứng chưa đo. |
+| VS08, VS09, VS10 | PASS | CH00 tính riêng. |
+| AI-01, AI-02 | PARTIAL | Vai giảng viên, quản trị; bộ gõ tiếng Việt thật. |
+| AI-03, AI-04, AI-05 | PARTIAL | Đủ tám nhu cầu theo bước; viền đúng chi tiết hình ở 39 bài. |
+| AI-06, AI-07 | PARTIAL | Kiểm đơn vị riêng; xác thực ở server; LIVE NOT_RUN. |
+| AI-08 | PARTIAL | 378 ca tự động đạt ở LOCAL, MOCK; chấm tay một phần; ca bổ sung CH00 NOT_RUN; chưa có chuyên gia. |
+
+### LQ
+
+| Cổng | Kết quả | Ghi chú |
+| --- | --- | --- |
+| LQ-01 | PARTIAL | 42/42 ID, 168 bước N, 378 mẫu S, 8 checkpoint, 8 dự án; “42 N3” chưa đối chiếu riêng. |
+| LQ-02 | PASS (tự động) | Đáp số đối chiếu oracle; duyệt chuyên gia ở LQ-14. |
+| LQ-03 | PARTIAL | Điều khiển 42/42; chưa rà trạng thái ARIA từng bài. |
+| LQ-04, LQ-05 | PARTIAL | Đúng số bằng test; hình và việc lộ qua hình chưa xem bằng mắt từng bài. |
+| LQ-06 | PARTIAL | Luồng K/C/T, 630 lượt chuyển, mốc ôn bằng test; hình/bước của 4.2, 6.1, 7.3, 8.1 chưa xem lại. |
+| LQ-07 | PARTIAL | Xem AI-08. |
+| LQ-08 | PARTIAL | Trình đọc màn hình, bàn phím thật, điện thoại thật NOT_RUN. |
+| LQ-09 | PASS | Test HOF/callback; quét không thấy khóa API trong mã và tài liệu. |
+| LQ-10, LQ-11 | PARTIAL | Vai khác, PDF, báo cáo dự án thống nhất. |
+| LQ-12 | PARTIAL | Đã có 42 câu vấn đáp và 8 demo; năng lực sinh viên NOT_RUN. |
+| LQ-13 | NOT_RUN | PUBLIC_UNVERIFIED, không deploy. |
+| LQ-14 | NOT_RUN | MATH_HUMAN_REVIEW chưa có. |
+| LQ-15 | NOT_RUN | RESEARCH_NOT_RUN. |
+
+PRODUCT_LOCAL_FULL: chưa đạt. PRODUCT_PUBLIC_VERIFIED: không. STUDENT_ORAL_STATUS: NOT_RUN.
+
+**Điều kiện chuyển đợt:** đây là đợt cuối. Nộp thi hay công bố “hoàn tất” còn cần người duyệt toán, thử với người học và các mục PARTIAL ở trên.

@@ -125,7 +125,7 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
   const actionsHtml = (view) => {
     const { cur, last, state, step } = view;
     const button = (ad, label, primary, data = '') => `<button type="button" class="btn ${primary ? 'btn-primary' : 'btn-secondary'}" data-ad="${ad}" ${data}>${escapeHtml(label)}</button>`;
-    const rest = `<a class="btn btn-soft" href="#curriculum/${lesson.chapterId}/lens" data-ad-rest>Lưu và nghỉ</a>`;
+    const rest = `<a class="btn btn-soft" href="#dashboard" data-ad-rest>Lưu và nghỉ</a>`;
     if (cur.status === 'review') return button('advance', 'Câu tiếp theo', true) + rest;
     if (cur.status === 'done') {
       const forward = { S1: 'S2', S2: 'S3' }[slot];

@@ -216,9 +216,13 @@ export function mountAskAi(body, {
     if (general() || !lesson) {
       const d = diagnoseLearnerRationale({ rationaleText: question });
       const r = evaluateMentorRequest({ question, flashcards: getDBSync()?.flashcards || [], assessmentMode: locked(current) ? 'independent' : 'practice' });
-      return r.mode === 'rule-based-fallback'
-        ? { text: `${d.publicRationale} ${d.clarifyingQuestion}` }
-        : { text: `${r.nextQuestion}\n\n${r.feedback}` };
+      if (r.mode !== 'rule-based-fallback') return { text: `${r.nextQuestion}\n\n${r.feedback}` };
+      // Chẩn đoán lập luận chỉ dành cho bảng email của bài 1.6; câu khác thì nói thật là chưa có nội dung.
+      if (d.kind !== 'clarify') return { text: `${d.publicRationale} ${d.clarifyingQuestion}` };
+      const plainText = plain(question);
+      return { text: /xac suat.*thong ke|thong ke.*xac suat/.test(plainText)
+        ? 'Xác suất đi từ quy luật đã biết ra khả năng của dữ liệu. Thống kê đi ngược lại: từ dữ liệu quan sát để ước lượng quy luật chưa biết.'
+        : 'Hướng dẫn ngoại tuyến chưa có nội dung cho câu này. Bạn mở một bài trong giáo trình rồi hỏi về hình, ký hiệu hoặc bước đang làm.' };
     }
     const r = evaluateMentorRequest({
       question, lessonId: lesson.id, step, misconceptionId: wrong?.misconceptionId || '', context: current,

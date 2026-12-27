@@ -113,7 +113,8 @@ export const gradeStep = (step, input) => (step.answer !== undefined ? gradePrec
 /** HOF: dựng một thang; `queue` thay đổi khi cần chèn các bước nhỏ rồi mới đi tiếp. */
 export function mountLadder(host, ladder) {
   let queue = ladder.steps;
-  let at = 0;
+  const saveKey = `statlens-ladder:${ladder.title}:${globalThis.location?.hash.split('/')[3] || ''}`;
+  let at = Math.min(Number(globalThis.localStorage?.getItem(saveKey)) || 0, queue.length - 1);
   host.innerHTML = `<section class="fd-pre fd-ladder"><h3>${ladder.title}</h3><div data-body></div></section>`;
   const body = host.querySelector('[data-body]');
 
@@ -121,7 +122,7 @@ export function mountLadder(host, ladder) {
     const step = queue[at];
     if (!step) {
       body.innerHTML = `<p class="ok" tabindex="-1">✓ Xong phần làm quen.</p><p>${ladder.end}</p><button type="button" class="btn btn-soft" data-again>Làm lại từ đầu</button>`;
-      body.querySelector('[data-again]').addEventListener('click', () => { queue = ladder.steps; at = 0; paint(true); });
+      body.querySelector('[data-again]').addEventListener('click', () => { globalThis.localStorage?.removeItem(saveKey); queue = ladder.steps; at = 0; paint(true); });
       if (focus) body.querySelector('p').focus({ preventScroll: true });
       return;
     }
@@ -134,7 +135,9 @@ export function mountLadder(host, ladder) {
       ${step.answer !== undefined
     ? '<form class="flex wrap gap-2"><input class="form-control" aria-label="Câu trả lời" autocomplete="off"><button class="btn btn-primary">Kiểm tra</button></form>'
     : `<div class="choices">${step.options.map(([label], i) => `<button type="button" class="choice" data-opt="${i}">${label}</button>`).join('')}</div>`}
-      <button type="button" class="btn btn-soft mt-2" data-help>Tôi chưa hiểu, giải thích đơn giản hơn</button>
+      <button type="button" class="btn btn-soft mt-2" data-help>Giải thích đơn giản hơn</button>
+      <button type="button" class="btn btn-soft mt-2" data-retry>Thử lại</button>
+      <button type="button" class="btn btn-soft mt-2" data-rest>Lưu và nghỉ</button>
       <div class="exercise-fb" data-fb aria-live="polite"></div>`;
     const fb = body.querySelector('[data-fb]');
     const go = () => { at += 1; paint(true); };
@@ -142,6 +145,11 @@ export function mountLadder(host, ladder) {
       fb.innerHTML = `<p><strong class="ok">Đúng.</strong> ${why}</p><button type="button" class="btn btn-primary" data-go>Tiếp</button>`;
       fb.querySelector('[data-go]').addEventListener('click', go);
     };
+    body.querySelector('[data-retry]').addEventListener('click', () => paint(true));
+    body.querySelector('[data-rest]').addEventListener('click', () => {
+      globalThis.localStorage?.setItem(saveKey, String(Math.min(at, ladder.steps.length - 1)));
+      globalThis.location.hash = 'dashboard';
+    });
     body.querySelector('[data-help]').addEventListener('click', () => { fb.innerHTML = `<p>${step.simpler}</p>`; });
     body.querySelector('form')?.addEventListener('submit', (e) => {
       e.preventDefault();

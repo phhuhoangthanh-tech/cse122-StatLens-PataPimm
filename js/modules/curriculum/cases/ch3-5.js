@@ -33,7 +33,7 @@ export default {
   '3.2': {
     s: 'Hai dịch vụ giả lập đo 3 lần (ms): A = 98, 100, 102; B = 80, 100, 120. Cả hai trung bình 100 ms.',
     ask: 'Cần độ trễ ổn định thì chọn dịch vụ nào, và chênh mức biến động ra sao?',
-    pred: ['Chọn A: cùng trung bình nhưng dao động nhỏ hơn nhiều', 'Như nhau vì cùng trung bình', 'Chọn B vì có lần chỉ 80 ms'],
+    pred: ['Chọn A vì ít dao động hơn', 'Như nhau vì cùng trung bình', 'Chọn B vì có lần chỉ 80 ms'],
     reveal: 'Coi 3 điểm là mẫu: s² = 4 (A) và 400 (B) ms².',
     in: [slide('a', 'Độ lệch của A quanh 100 (ms)', 0, 40, 1, 2), slide('b', 'Độ lệch của B quanh 100 (ms)', 0, 40, 1, 20)],
     run: ({ a, b }) => {
@@ -70,7 +70,7 @@ export default {
   '3.4': {
     s: 'Bốn lần đo giả lập (tải; độ trễ): (1; 2), (2; 3), (3; 5), (4; 6).',
     ask: 'Tải và độ trễ liên hệ tuyến tính mạnh đến đâu?',
-    pred: ['Tương quan dương rất mạnh, gần 1, nhưng chưa nói được nhân quả', 'r = 1 vì độ trễ luôn tăng', 'Tải chắc chắn gây ra độ trễ'],
+    pred: ['r gần 1, chưa rõ nhân quả', 'r = 1 vì độ trễ luôn tăng', 'Tải chắc chắn gây ra độ trễ'],
     reveal: 'Sxy = 7, Sxx = 5, Syy = 10 nên r = 7/√50 ≈ 0,9899.',
     in: [slide('y', 'Độ trễ tại tải 4', 0, 12, 1, 6)],
     run: ({ y }) => {
@@ -107,7 +107,7 @@ export default {
   '4.2': {
     s: 'Lô giả lập 20 linh kiện có 5 linh kiện lỗi; rút ngẫu nhiên 4 cái, không hoàn lại.',
     ask: 'Khả năng mẫu 4 cái không phát hiện lỗi nào là bao nhiêu?',
-    pred: ['Khoảng 0,28, thấp hơn khi rút có hoàn lại', 'Đúng 0,75⁴ ≈ 0,32', '0,75'],
+    pred: ['Khoảng 0,28', 'Khoảng 0,32', '0,75'],
     reveal: 'C(15,4)/C(20,4) = 1365/4845 ≈ 0,2817.',
     in: [slide('K', 'Số lỗi K trong lô 20', 0, 20, 1, 5), slide('n', 'Số rút n', 1, 10, 1, 4)],
     run: ({ K, n }) => {
@@ -145,7 +145,7 @@ export default {
   '4.4': {
     s: 'Request đến theo tiến trình Poisson đồng nhất, λ = 3 request mỗi phút (giả định).',
     ask: 'Khả năng cả một phút không có request nào là bao nhiêu? Câu hỏi về thời gian chờ liên hệ thế nào?',
-    pred: ['e⁻³ ≈ 0,05 cho cả hai cách hỏi', '1/3', '0'],
+    pred: ['e⁻³ ≈ 0,05', '1/3', '0'],
     reveal: 'P(N(1) = 0) = e⁻³ ≈ 0,0498 = P(T > 1 phút).',
     in: [slide('l', 'Tốc độ λ (request/phút)', 0.5, 8, 0.5, 3), slide('t', 'Khoảng thời gian t (phút)', 0.5, 3, 0.5, 1)],
     run: ({ l, t }) => ({
@@ -163,7 +163,7 @@ export default {
   '5.1': {
     s: 'Người dùng thật: 70% mobile (tỷ lệ lỗi 4%), 30% desktop (lỗi 1%). Bộ test lấy 50/50 (giả lập).',
     ask: 'Tỷ lệ lỗi của toàn bộ người dùng là bao nhiêu nếu đo bằng bộ test lệch này?',
-    pred: ['Phải gán trọng số theo tổng thể: 3,1%', 'Lấy thẳng trung bình bộ test: 2,5%', 'Lấy lỗi mobile: 4%'],
+    pred: ['Khoảng 3,1%', 'Khoảng 2,5%', 'Khoảng 4%'],
     reveal: 'Ngây thơ 2,5%; có trọng số 0,7·4% + 0,3·1% = 3,1%.',
     in: [slide('p', 'Tỷ trọng mobile ở tổng thể (%)', 0, 100, 5, 70), slide('s', 'Tỷ trọng mobile trong mẫu (%)', 0, 100, 5, 50)],
     run: ({ p, s }) => {
@@ -183,7 +183,7 @@ export default {
   '5.2': {
     s: 'Năm lần đo độ trễ (giả lập, đơn vị 10 ms): 1, 2, 3, 4, 10.',
     ask: 'Nên báo cáo độ trễ điển hình và độ phân tán thế nào khi có giá trị 10?',
-    pred: ['Báo cả trung bình 4 và trung vị 3 kèm độ phân tán', 'Chỉ báo trung bình 4', 'Xóa giá trị 10'],
+    pred: ['Báo cả trung vị nữa', 'Chỉ báo trung bình 4', 'Xóa giá trị 10'],
     reveal: 'Trung bình 4, trung vị 3, s² = 12,5.',
     in: [slide('x', 'Giá trị lớn nhất', 4, 40, 1, 10)],
     run: ({ x }) => {
@@ -242,7 +242,7 @@ export default {
   '5.5': {
     s: 'Mẫu n = 10 có s² = 4; tổng thể giả định chuẩn, phương sai mốc σ₀² = 3.',
     ask: 'Độ phân tán quan sát có lớn bất thường so với mốc không, và đo bằng thống kê nào?',
-    pred: ['So (n−1)s²/σ₀² với phân phối χ² bậc 9', 'Chỉ cần thấy 4 > 3', 'Dùng Z với 4 − 3'],
+    pred: ['Dùng χ² với 9 bậc tự do', 'Chỉ cần thấy 4 > 3', 'Dùng Z với 4 − 3'],
     reveal: 'χ² = 9 · 4 / 3 = 12 với df = 9.',
     in: [slide('n', 'Cỡ mẫu n', 3, 40, 1, 10), slide('v', 's²', 1, 12, 0.5, 4), slide('v0', 'σ₀²', 1, 12, 0.5, 3)],
     run: ({ n, v, v0 }) => {

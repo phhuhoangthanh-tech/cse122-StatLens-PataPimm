@@ -11,13 +11,13 @@ export const STARTERS = {
     ['Không, chữ nào nhiều ô hơn thì dễ trúng hơn', 'Đúng: khả năng đi theo số ô.'], ['Bằng nhau vì có ba chữ', 'Ba kết quả nhưng số ô khác nhau nên không chia đều.'], ['Không biết được trước khi quay', 'Quay từng lần thì không đoán được, nhưng khả năng của mỗi chữ biết trước từ số ô.']],
   ['Khả năng trúng A ở vòng quay đó? (dạng a/b hoặc %)', '5/10', '5 ô A trên 10 ô.', 'Số ô A chia tổng số ô.'], 'Bộ điều phối chia request theo trọng số 5 : 3 : 2 cũng chính là vòng quay này.'],
   'ch01-addition': [['Lớp có bạn mang ô, có bạn mang áo mưa, vài bạn mang cả hai. Đếm “có ít nhất một thứ” thì làm sao để không đếm ai hai lần?', 'Bạn mang cả hai xuất hiện trong cả hai danh sách.',
-    ['Cộng hai danh sách rồi trừ số bạn mang cả hai', 'Đúng: người mang cả hai đã bị đếm hai lần.'], ['Cộng hai danh sách', 'Người mang cả hai bị đếm hai lần.'], ['Lấy danh sách dài hơn', 'Bỏ sót người chỉ mang thứ còn lại.']],
+    ['Cộng cả hai rồi trừ phần chung', 'Đúng: người mang cả hai đã bị đếm hai lần.'], ['Cộng hai danh sách rồi giữ nguyên', 'Người mang cả hai bị đếm hai lần.'], ['Chỉ lấy đúng danh sách dài hơn', 'Bỏ sót người chỉ mang thứ còn lại.']],
   ['5 bạn mang ô, 4 bạn mang áo mưa, 2 bạn mang cả hai. Bao nhiêu bạn có ít nhất một thứ?', '7', '5 + 4 − 2 = 7.', 'Cộng rồi bỏ phần đếm trùng.'], 'Đếm ticket dính ít nhất một trong hai lỗi cũng làm đúng như vậy.'],
   'ch01-independence': [['Tung đồng xu lần một ra ngửa. Lần hai có bị ảnh hưởng không?', 'Đồng xu có nhớ lần trước không?',
     ['Không, lần hai vẫn 50/50', 'Đúng: hai lần tung độc lập.'], ['Có, lần hai dễ ra sấp hơn', 'Đồng xu không nhớ kết quả trước.'], ['Có, lần hai dễ ra ngửa hơn', 'Chuỗi trước không đổi khả năng của lần sau.']],
   ['Tung hai lần, khả năng cả hai đều ngửa? (dạng a/b)', '1/4', 'Một nửa của một nửa: 1/2 × 1/2.', 'Liệt kê SS, SN, NS, NN rồi đếm.'], 'Rút thẻ không trả lại thì khác: lần một làm đổi số thẻ còn lại, nên không độc lập.'],
   'ch01-total-prob-bridge': [['Bạn đi xe tuyến A nhiều ngày hơn tuyến B. Muốn biết tỷ lệ trễ chung, có lấy trung bình cộng hai tỷ lệ trễ được không?', 'Tuyến đi nhiều hơn nên nặng ký hơn.',
-    ['Không, phải tính theo tỷ trọng số ngày đi mỗi tuyến', 'Đúng: tuyến đi nhiều kéo kết quả chung.'], ['Được, vì có hai tuyến', 'Chỉ đúng khi đi hai tuyến số ngày bằng nhau.'], ['Được, vì tỷ lệ đã là phần trăm', 'Phần trăm của hai nhóm khác cỡ không cộng chia đôi được.']],
+    ['Không, vì hai tuyến đi không đều', 'Đúng: tuyến đi nhiều kéo kết quả chung.'], ['Được, vì có hai tuyến', 'Chỉ đúng khi đi hai tuyến số ngày bằng nhau.'], ['Được, vì tỷ lệ đã là phần trăm', 'Phần trăm của hai nhóm khác cỡ không cộng chia đôi được.']],
   ['10 ngày: 6 ngày đi tuyến A, trong đó trễ 1 ngày; 4 ngày đi tuyến B, trong đó trễ 2 ngày. Tỷ lệ trễ chung là bao nhiêu phần trăm?', '30', '(1 + 2)/10 = 30%, không phải trung bình của 1/6 và 2/4.', 'Đếm mọi ngày trễ rồi chia cho 10 ngày.'], 'Tỷ lệ lỗi chung của hệ nhiều mô hình tính đúng như vậy.'],
   'ch02-bayes': [['Cổng trường: 100 người vào, 5 người ngoài. Máy bật đèn đỏ cho 4 người ngoài và báo nhầm 6 sinh viên. Đèn đỏ thì chắc là người ngoài chứ?', 'Đếm tất cả người làm đèn đỏ bật.',
     ['Chưa chắc: trong 10 lần đèn đỏ chỉ 4 là người ngoài', 'Đúng: sinh viên đông nên số báo nhầm lấn số bắt đúng.'], ['Chắc, vì máy bắt được 4/5 người ngoài', '4/5 là “người ngoài thì bị báo”, không phải “bị báo thì là người ngoài”.'], ['Chắc 90%, vì báo nhầm 6 người', '6 là số người, không phải tỷ lệ đúng của đèn.']],
@@ -26,7 +26,7 @@ export const STARTERS = {
     ['0, 1 hoặc 2', 'Đúng: đó là mọi số mặt ngửa có thể.'], ['Chỉ 1, vì trung bình là 1', 'Trung bình không phải giá trị duy nhất xảy ra.'], ['SS, SN, NS, NN', 'Đó là kết quả tung; X là con số đếm từ kết quả.']],
   ['Khả năng X = 1? (dạng a/b)', '2/4', 'SN và NS: 2 trong 4 kết quả.', 'Đếm các kết quả có đúng một mặt ngửa.'], 'Số request lỗi trong một lô cũng là biến đếm kiểu này.'],
   'ch02-continuous': [['Xe buýt đến vào lúc bất kỳ trong 10 phút tới. Khả năng đến đúng phút thứ 3,000000… là bao nhiêu?', 'Một thời điểm có “độ dài” bằng 0.',
-    ['Bằng 0; phải hỏi theo một khoảng thời gian', 'Đúng: với đại lượng liên tục, xác suất gắn với khoảng.'], ['1/10', '1/10 là xác suất của một khoảng dài 1 phút.'], ['3/10', '3/10 là xác suất đến trong 3 phút đầu.']],
+    ['Bằng 0', 'Đúng: với đại lượng liên tục, xác suất gắn với khoảng.'], ['1/10', '1/10 là xác suất của một khoảng dài 1 phút.'], ['3/10', '3/10 là xác suất đến trong 3 phút đầu.']],
   ['Khả năng phải chờ không quá 3 phút? (%)', '30', 'Khoảng 3 phút trên 10 phút.', 'Lấy độ dài khoảng cần xét chia 10.'], 'Độ trễ của máy chủ cũng là đại lượng liên tục: hỏi “dưới 200 ms”, không hỏi “đúng 200 ms”.'],
   'ch02-joint': [['Bảng lớp học ghi mỗi bạn theo hai thứ: nam/nữ và đi bộ/đi xe. Một ô của bảng cho biết gì?', 'Ô nằm ở giao một hàng và một cột.',
     ['Số bạn thỏa cả hai điều cùng lúc', 'Đúng: ô là “và”.'], ['Số bạn thỏa một trong hai điều', 'Đó là hợp, gồm nhiều ô.'], ['Tổng số bạn cùng giới', 'Đó là tổng hàng.']],
@@ -44,10 +44,10 @@ export const STARTERS = {
     ['Không, mọi chuyến cùng tăng như nhau', 'Đúng: cộng hằng số dời tâm, không đổi độ phân tán.'], ['Có, chênh lệch tăng theo', 'Hai chuyến cùng cộng một số nên hiệu giữ nguyên.'], ['Có, chênh lệch giảm', 'Hiệu giữa hai chuyến không đổi.']],
   ['Giá = 10 + 12 × km (nghìn), quãng đường trung bình 3 km. Giá trung bình?', '46', '10 + 12 × 3 = 46.', 'Thay trung bình km vào công thức.'], 'Đổi đơn vị hay cộng phí cố định cho chi phí mô hình là biến đổi tuyến tính.'],
   'ch03-correlation': [['Bạn học nhiều giờ hơn thường có điểm cao hơn. Vậy có chắc học thêm 1 giờ thì ai cũng tăng điểm?', 'Xu hướng của cả nhóm khác lời hứa cho từng người.',
-    ['Không: đó là xu hướng đi cùng nhau, không phải bảo đảm', 'Đúng: tương quan không chứng minh nhân quả.'], ['Chắc, vì hai thứ cùng tăng', 'Cùng tăng có thể do thứ thứ ba, ví dụ sự chăm chỉ.'], ['Không liên quan gì', 'Vẫn có xu hướng cùng tăng.']],
+    ['Chưa chắc, chỉ là xu hướng', 'Đúng: tương quan không chứng minh nhân quả.'], ['Chắc, vì hai thứ cùng tăng', 'Cùng tăng có thể do thứ thứ ba, ví dụ sự chăm chỉ.'], ['Không liên quan gì', 'Vẫn có xu hướng cùng tăng.']],
   ['Hệ số tương quan lớn nhất có thể là bao nhiêu?', '1', 'r nằm từ −1 đến 1.', 'r = 1 khi các điểm nằm đúng trên một đường đi lên.'], 'Số người dùng và độ trễ có thể tương quan mà vẫn cần thí nghiệm để kết luận nguyên nhân.'],
   'ch04-binomial': [['Đoán mò 5 câu trắc nghiệm, mỗi câu 4 đáp án. Muốn biết khả năng đúng ÍT NHẤT một câu, cách nào gọn nhất?', 'Trường hợp còn lại duy nhất là gì?',
-    ['Lấy 1 trừ khả năng sai cả 5 câu', 'Đúng: biến cố đối “sai cả 5” dễ tính hơn nhiều.'], ['Cộng 1/4 năm lần', 'Ra hơn 100%, vì đếm trùng các trường hợp đúng nhiều câu.'], ['Lấy 1/4 nhân năm lần', 'Đó là khả năng đúng cả 5 câu.']],
+    ['1 trừ khả năng sai cả 5', 'Đúng: biến cố đối “sai cả 5” dễ tính hơn nhiều.'], ['Cộng 1/4 đủ năm lần', 'Ra hơn 100%, vì đếm trùng các trường hợp đúng nhiều câu.'], ['Nhân 1/4 đủ năm lần', 'Đó là khả năng đúng cả 5 câu.']],
   ['Đoán 2 câu, mỗi câu 3 đáp án. Khả năng sai cả hai? (dạng a/b)', '4/9', '2/3 × 2/3 = 4/9.', 'Chạm các cặp mà cả hai câu đều sai rồi chia cho 9.'], 'Với 10 request, mỗi cái thành công 0,9 độc lập: ít nhất một lỗi là 1 − 0,9^10.'],
   'ch04-hypergeometric': [['Hộp 5 kẹo có 2 chua. Ăn 1 viên rồi mới lấy viên thứ hai. Khả năng viên hai chua có đổi theo viên đầu không?', 'Viên đã ăn không trở lại hộp.',
     ['Có, vì số kẹo còn lại đã đổi', 'Đúng: không trả lại thì các lần không độc lập.'], ['Không, vẫn là 2/5 mọi trường hợp', 'Biết viên đầu chua thì chỉ còn 1 chua trong 4 viên.'], ['Không biết được', 'Đếm số kẹo còn lại là tính được.']],
@@ -59,7 +59,7 @@ export const STARTERS = {
     ['Giống: cùng khả năng và độc lập', 'Đúng: dùng được mô hình nhị thức.'], ['Khác, vì thẻ ít dần', 'Thẻ đã được trả lại.'], ['Khác, vì lần sau phải bù lần trước', 'Hộp không nhớ lần trước.']],
   ['10 thẻ có 3 thẻ trúng, rút 2 lần có trả lại. Khả năng trúng cả hai? (%)', '9', '0,3 × 0,3 = 0,09.', 'Mỗi lần là 3/10.'], 'Chọn mô hình bắt đầu từ câu hỏi: có trả lại không, số lần cố định không.'],
   'ch05-sampling': [['Muốn biết sinh viên cả trường ngủ mấy giờ, bạn chỉ hỏi người đang ở thư viện lúc 23 giờ. Ổn không?', 'Những ai có mặt ở đó lúc ấy?',
-    ['Không, người thức khuya bị chọn nhiều hơn', 'Đúng: mẫu lệch so với cả trường.'], ['Ổn nếu hỏi thật nhiều người', 'Đông hơn vẫn lệch cùng một phía.'], ['Ổn vì họ cũng là sinh viên', 'Phải giống cả trường, không chỉ là sinh viên.']],
+    ['Không, nhóm này thức khuya hơn', 'Đúng: mẫu lệch so với cả trường.'], ['Ổn nếu hỏi thật nhiều người', 'Đông hơn vẫn lệch cùng một phía.'], ['Ổn vì họ cũng là sinh viên', 'Phải giống cả trường, không chỉ là sinh viên.']],
   ['70% người dùng là điện thoại (lỗi 4%), 30% máy tính (lỗi 1%). Tỷ lệ lỗi của toàn bộ người dùng (%)?', '3.1', '0,7 × 4 + 0,3 × 1 = 3,1. Bộ test chia 50/50 sẽ ra 2,5%, trả lời cho câu hỏi khác.', 'Nhân tỷ trọng với tỷ lệ lỗi rồi cộng.'], 'Luôn nói rõ đang hỏi về mẫu đã thử hay về toàn bộ người dùng.'],
   'ch05-descriptive': [['Bốn bạn tiêu 4, 5, 6 nghìn và một bạn tiêu 25 nghìn. Con số nào tả “bạn điển hình” tốt hơn?', 'Bạn tiêu 25 kéo con số nào đi xa?',
     ['Trung vị, vì ít bị một số rất lớn kéo đi', 'Đúng: trung vị là giá trị ở giữa.'], ['Trung bình, vì dùng hết số liệu', 'Trung bình bị số 25 kéo lên 10, cao hơn ba bạn kia.'], ['Số lớn nhất', 'Đó là trường hợp cá biệt.']],
@@ -73,11 +73,11 @@ export const STARTERS = {
   'ch05-chi-square': [['Lấy mẫu ba gói bánh nhiều lần, mỗi lần tính độ phân tán. Con số phân tán đó có đổi giữa các lần không?', 'Mỗi lần bốc ba gói khác nhau.',
     ['Có, nó cũng là đại lượng ngẫu nhiên', 'Đúng: vì vậy nó có phân phối riêng.'], ['Không, phân tán của nhà máy cố định', 'Cái cố định là của tổng thể; con số tính từ mẫu thì đổi.'], ['Chỉ trung bình mới đổi', 'Mọi con số tính từ mẫu đều đổi.']],
   ['Mẫu 4, 4, 6, 8, 8. Tính s² (chia n − 1).', '4', '(4 + 4 + 0 + 4 + 4)/4 = 4.', 'Trung bình là 6; bình phương độ lệch, cộng lại rồi chia 4.'], 'Kiểm soát độ ổn định khối lượng gói dựa trên phân phối này (χ² với n − 1 bậc tự do, khi dữ liệu chuẩn).'],
-  'ch06-point-estimate': [['Hỏi 10 bạn, 7 bạn thích học buổi tối. Có chắc đúng 70% cả trường thích không?', 'Hỏi 10 bạn khác thì sao?',
-    ['Không, 70% là ước lượng và sẽ đổi theo mẫu', 'Đúng: ước lượng luôn kèm bất định.'], ['Chắc, vì đã đếm đúng', 'Đếm đúng trong mẫu, chưa phải cả trường.'], ['Không dùng được vì chỉ 20 người', 'Vẫn dùng được, chỉ là sai số lớn.']],
-  ['Tỷ lệ mẫu 7/10 là bao nhiêu? (%)', '70', '7/10 = 70%.', 'Số thích chia số được hỏi.'], 'Độ chính xác đo trên tập test cũng là một ước lượng điểm.'],
+  'ch06-point-estimate': [['Quán A có 10 đánh giá, quán B có 1.000, cùng 70% khen. Hai con số 70% đáng tin như nhau không?', 'Thêm một lời chê thì tỷ lệ quán nào đổi nhiều?',
+    ['Không, quán B ít dao động hơn', 'Đúng: nhiều đánh giá thì tỷ lệ ổn định hơn, nhưng chưa chắc đại diện cho mọi khách.'], ['Như nhau, vì cùng 70% khen', 'Cùng tỷ lệ nhưng số đánh giá rất khác.'], ['Quán A, vì dễ đọc hết', 'Dễ đọc không làm ước lượng ổn định.']],
+  ['Quán 10 đánh giá, 7 lời khen. Tỷ lệ khen là bao nhiêu? (%)', '70', '7/10 = 70%.', 'Số lời khen chia số đánh giá.'], 'Độ chính xác đo trên tập test cũng là một ước lượng điểm; test lớn mà chọn lệch vẫn lệch.'],
   'ch06-mean-ci': [['Cân 5 gói cà phê được trung bình 249 g. Nói “trung bình cả lô đúng 249 g” có ổn không?', 'Cân 5 gói khác sẽ ra số khác.',
-    ['Nên nói một khoảng quanh 249 g', 'Đúng: khoảng tin cậy diễn tả bất định.'], ['Ổn, vì đã cân thật', '249 g là của 5 gói này.'], ['Không nói được gì', 'Dữ liệu vẫn cho một khoảng hợp lý.']],
+    ['Nên nêu một khoảng', 'Đúng: khoảng tin cậy diễn tả bất định.'], ['Ổn, vì đã cân thật', '249 g là của 5 gói này.'], ['Không nói được gì', 'Dữ liệu vẫn cho một khoảng hợp lý.']],
   ['Năm gói 248, 249, 251, 247, 250 g. Trung bình?', '249', 'Tổng 1.245 chia 5.', 'Cộng cả năm rồi chia 5.'], 'Khoảng 95% nghĩa là cách làm này bao đúng khoảng 95% số lần lặp, không phải 95% gói nằm trong đó.'],
   'ch06-proportion-ci': [['Quán A: 8/10 đánh giá tốt. Quán B: 800/1.000. Cùng 80%, bạn tin con số nào hơn?', 'Thêm một đánh giá xấu làm quán nào đổi nhiều?',
     ['Quán B, vì khoảng bất định hẹp hơn', 'Đúng, khi các đánh giá được thu như nhau. Đông không tự làm mẫu đại diện.'], ['Như nhau vì cùng 80%', 'Cùng tỷ lệ nhưng độ chắc khác nhau.'], ['Quán A, vì ít người dễ kiểm', 'Mẫu nhỏ dao động mạnh.']],
@@ -95,25 +95,25 @@ export const STARTERS = {
     ['Trung bình mẫu thấp xa 250 g', 'Đúng: chỉ phía thấp ủng hộ nghi ngờ (đuôi trái).'], ['Trung bình mẫu cao xa 250 g', 'Cao hơn không ủng hộ nghi ngờ nhẹ.'], ['Lệch phía nào cũng như nhau', 'Vậy là câu hỏi hai phía, khác câu hỏi ở đây.']],
   ['Trung bình 249, mốc 250, độ lệch chuẩn đã biết 2 g, 4 gói. z bằng bao nhiêu?', '-1', '(249 − 250)/(2/√4) = −1.', 'Sai số chuẩn là 2/2 = 1.'], 'Chưa biết σ thì dùng t, cần lấy mẫu độc lập và khối lượng gần chuẩn.'],
   'ch07-two-means': [['Lớp A trung bình 7, lớp B 6,5. Lớp A chắc chắn giỏi hơn?', 'Thi lại đề khác thì sao?',
-    ['Chưa chắc, cần xem điểm dao động cỡ nào', 'Đúng: so chênh lệch với sai số chuẩn.'], ['Chắc, vì 7 lớn hơn 6,5', 'Chênh nhỏ có thể do may rủi.'], ['Không so được hai lớp', 'So được nếu biết độ phân tán và cỡ lớp.']],
+    ['Chưa chắc, còn xem độ dao động', 'Đúng: so chênh lệch với sai số chuẩn.'], ['Chắc, vì 7 lớn hơn 6,5', 'Chênh nhỏ có thể do may rủi.'], ['Không so được hai lớp', 'So được nếu biết độ phân tán và cỡ lớp.']],
   ['Chênh lệch trung bình A trừ B?', '0.5', '7 − 6,5 = 0,5.', 'Lấy 7 trừ 6,5.'], 'Đo trên cùng người hai lần thì phải dùng kiểm định ghép cặp.'],
   'ch07-one-proportion': [['Đồng xu ra ngửa 60 trên 100 lần. Đã chắc xu bị lệch chưa?', 'Xu cân cũng hiếm khi ra đúng 50.',
-    ['Chưa chắc, phải xem 60 có hiếm với xu cân không', 'Đúng: tính sai số chuẩn theo giả thuyết 50%.'], ['Chắc, vì không phải 50', 'Xu cân vẫn dao động quanh 50.'], ['Chắc là không lệch', 'Không đủ căn cứ để khẳng định xu cân.']],
+    ['Chưa chắc, có thể do may rủi', 'Đúng: tính sai số chuẩn theo giả thuyết 50%.'], ['Chắc, vì không phải 50', 'Xu cân vẫn dao động quanh 50.'], ['Chắc là không lệch', 'Không đủ căn cứ để khẳng định xu cân.']],
   ['Sai số chuẩn khi xu cân và tung 100 lần là 0,05. Tỷ lệ 0,6 cách 0,5 mấy sai số chuẩn?', '2', '(0,6 − 0,5)/0,05 = 2.', 'Lấy khoảng cách chia 0,05.'], 'Dưới H₀ dùng p₀ để tính sai số chuẩn, không dùng tỷ lệ mẫu.'],
   'ch07-ab': [['Nút xanh: 5% bấm, nút đỏ: 8% bấm, mỗi bản mới 200 người. Đổi hẳn sang đỏ được chưa?', 'Chênh này tương ứng 6 người bấm.',
-    ['Chưa chắc, chênh 6 người có thể do may rủi', 'Đúng: cần kiểm định hoặc thêm dữ liệu theo cỡ mẫu đặt trước.'], ['Được, vì đỏ cao hơn', 'Chênh trong mẫu nhỏ chưa đủ.'], ['Không bao giờ nên đổi', 'Đổi được khi bằng chứng đủ mạnh.']],
+    ['Chưa chắc, có thể do may rủi', 'Đúng: cần kiểm định hoặc thêm dữ liệu theo cỡ mẫu đặt trước.'], ['Được, vì đỏ cao hơn', 'Chênh trong mẫu nhỏ chưa đủ.'], ['Không bao giờ nên đổi', 'Đổi được khi bằng chứng đủ mạnh.']],
   ['Mỗi bản cho 10 người xem: nút xanh 3 người bấm, nút đỏ 6 người bấm. Đỏ hơn xanh mấy điểm phần trăm?', '30', '60% − 30% = 30 đpt.', 'Đổi mỗi bên ra phần trăm rồi trừ.'], 'Dừng thử nghiệm ngay khi thấy đẹp làm tăng báo nhầm.'],
   'ch08-scatter': [['Vẽ mỗi bạn một chấm: ngang là giờ học, dọc là điểm. Các chấm đi lên cho biết gì?', 'Nhìn từ trái sang phải.',
     ['Giờ học nhiều thường đi cùng điểm cao', 'Đúng: xu hướng, không phải bảo đảm.'], ['Mỗi giờ học thêm chắc chắn thêm điểm', 'Biểu đồ không chứng minh nhân quả.'], ['Ai học nhiều nhất cũng điểm cao nhất', 'Từng chấm vẫn lệch khỏi xu hướng.']],
   ['Đường xu hướng: điểm = 4 + 0,5 × giờ. Học 8 giờ, điểm dự đoán?', '8', '4 + 0,5 × 8 = 8.', 'Thay 8 vào chỗ “giờ”.'], 'Độ trễ máy chủ theo số người dùng cũng vẽ như vậy.'],
   'ch08-ols': [['Nhiều đường thẳng đều đi qua giữa đám chấm. Đường “khớp nhất” theo cách nào?', 'Đo khoảng hụt theo chiều dọc.',
-    ['Tổng bình phương khoảng lệch dọc nhỏ nhất', 'Đúng: đó là bình phương tối thiểu.'], ['Đi qua nhiều chấm nhất', 'Có thể qua hai chấm mà lệch xa mọi chấm còn lại.'], ['Nối chấm đầu với chấm cuối', 'Hai chấm biên không đại diện.']],
+    ['Tổng bình phương lệch dọc nhỏ nhất', 'Đúng: đó là bình phương tối thiểu.'], ['Đi qua nhiều chấm nhất', 'Có thể qua hai chấm mà lệch xa mọi chấm còn lại.'], ['Nối chấm đầu với chấm cuối', 'Hai chấm biên không đại diện.']],
   ['Đường dự đoán 8 điểm, điểm thật 7. Phần dư (thật − dự đoán)?', '-1', '7 − 8 = −1.', 'Lấy thật trừ dự đoán.'], 'OLS chọn hệ số sao cho tổng bình phương các phần dư này nhỏ nhất.'],
   'ch08-diagnostics': [['Sau khi vẽ đường thẳng, phần lệch của các chấm xếp thành hình cong. Điều đó nói gì?', 'Nếu đường đã đúng dạng, phần lệch chỉ là nhiễu lộn xộn.',
     ['Đường thẳng chưa đúng dạng dữ liệu', 'Đúng: còn quy luật bị bỏ sót.'], ['Mô hình rất tốt vì có quy luật', 'Quy luật trong phần dư là thứ mô hình chưa giải thích.'], ['Chỉ cần thêm nhiều chấm', 'Thêm dữ liệu vẫn cong.']],
   ['Điểm thật 9, dự đoán 7. Phần dư?', '2', '9 − 7 = 2.', 'Thật trừ dự đoán.'], 'R² cao chưa đủ: phải nhìn hình phần dư.'],
   'ch08-transform': [['Số người xem tăng 1, 2, 4, 8, 16. Vẽ thẳng được không?', 'Mỗi bước nhân đôi, không cộng thêm như nhau.',
-    ['Đổi sang thang log thì các điểm thẳng hàng', 'Đúng: nhân đều thành cộng đều.'], ['Vẽ đường thẳng luôn là đủ', 'Đường thẳng hụt xa ở hai đầu.'], ['Không mô hình nào được', 'Có quy luật rõ: gấp đôi mỗi bước.']],
+    ['Đổi sang thang log cho thẳng', 'Đúng: nhân đều thành cộng đều.'], ['Vẽ đường thẳng luôn là đủ', 'Đường thẳng hụt xa ở hai đầu.'], ['Không mô hình nào được', 'Có quy luật rõ: gấp đôi mỗi bước.']],
   ['2 mũ mấy bằng 16?', '4', '2 × 2 × 2 × 2 = 16.', 'Đếm số lần nhân đôi từ 1.'], 'Dữ liệu tăng theo cấp số nhân thường được lấy log trước khi hồi quy (chỉ với số dương).'],
   'ch08-coefficient-inference': [['Dữ liệu cho “mỗi giờ học thêm ≈ 0,5 điểm”. Lấy nhóm bạn khác có ra đúng 0,5 không?', 'Hệ số cũng tính từ mẫu.',
     ['Không chắc, hệ số dao động theo mẫu', 'Đúng: nên báo kèm khoảng.'], ['Đúng 0,5, vì công thức chính xác', 'Công thức chính xác cho mẫu này, mẫu khác cho số khác.'], ['Mẫu khác sẽ ra ngược dấu', 'Có thể nhưng không tất yếu.']],
@@ -151,7 +151,7 @@ export const STARTER_ITEMS = {
   'ch05-clt': many(4, (i) => `Quả cam ${i + 1}`),
   'ch05-difference': [2, 3, 1, 2].map((v, i) => `Bạn ${i + 1}: nhanh hơn ${v} giây`),
   'ch05-chi-square': [4, 4, 6, 8, 8].map((v, i) => `Gói ${i + 1}: ${v}`),
-  'ch06-point-estimate': many(10, (i) => `Bạn ${i + 1}: ${i < 7 ? 'thích' : 'không thích'}`),
+  'ch06-point-estimate': many(10, (i) => `Đánh giá ${i + 1}: ${i < 7 ? 'khen' : 'chê'}`),
   'ch06-mean-ci': [248, 249, 251, 247, 250].map((v, i) => `Gói ${i + 1}: ${v} g`),
   'ch06-proportion-ci': many(10, (i) => `Đánh giá ${i + 1}: ${i < 8 ? 'tốt' : 'xấu'}`),
   'ch06-difference-ci': many(10, (i) => `Quán ${i < 5 ? 'A' : 'B'}, đánh giá ${(i % 5) + 1}: ${[4, 8, 9].includes(i) ? 'xấu' : 'tốt'}`),
@@ -170,6 +170,15 @@ export const STARTER_ITEMS = {
 };
 
 /** Đổi dữ liệu gọn thành một thang của warmups.js; vị trí đáp án đúng xoay theo mã bài. */
+const STARTER_EXTRA = {
+  'ch07-hypothesis-logic': {
+    ask: 'Thử web mới có H₁ phía PHẢI nên xét đuôi phải (gói cà phê “nhẹ hơn” là đuôi trái). Giữ α = 0,05, z quan sát tăng từ 1,5 lên 2. p và ngưỡng bác bỏ đổi thế nào?',
+    simpler: 'Ngưỡng do α và đuôi quyết định; p là phần đuôi bên phải z.',
+    options: [['p tăng, ngưỡng giữ', false, 'z ra xa hơn thì phần đuôi bên phải không thể to ra.'], ['p giảm, ngưỡng giữ', true, 'p đi từ ≈ 0,0668 xuống ≈ 0,0228; ngưỡng vẫn ≈ 1,645.'],
+      ['p giữ, ngưỡng giảm', false, 'Ngưỡng theo α đã định, không theo z.'], ['p giảm, ngưỡng tăng', false, 'α không đổi nên ngưỡng không đổi.']]
+  }
+};
+
 export function starterLadder(lessonId) {
   const row = STARTERS[lessonId];
   if (!row) return null;
@@ -180,7 +189,8 @@ export function starterLadder(lessonId) {
     title: 'Làm quen bằng chuyện hằng ngày',
     steps: [
       { ask, simpler, options: [...options.slice(turn), ...options.slice(0, turn)] },
-      { ask: calc, answer, why, simpler: hint, items: STARTER_ITEMS[lessonId] }
+      { ask: calc, answer, why, simpler: hint, items: STARTER_ITEMS[lessonId] },
+      ...(STARTER_EXTRA[lessonId] ? [STARTER_EXTRA[lessonId]] : [])
     ],
     end: bridge
   };

@@ -42,7 +42,7 @@ export default {
   '6.2': {
     s: 'Cân 16 gói cà phê (giả lập): x̄ = 250,5 g, s = 4 g, σ chưa biết; mẫu độc lập, gần chuẩn.',
     ask: 'Trung bình khối lượng của quy trình nằm trong khoảng nào, với độ tin cậy 95%?',
-    pred: ['Một khoảng quanh 250,5 g dùng Student t bậc 15', 'Đúng bằng 250,5 g', 'Khoảng 250,5 ± 4 g'],
+    pred: ['Một khoảng quanh 250,5 g', 'Đúng bằng 250,5 g', 'Khoảng 250,5 ± 4 g'],
     reveal: 'SE = 1 g; t* = 2,1314; khoảng [248,37; 252,63] g.',
     in: [slide('n', 'Cỡ mẫu n', 4, 64, 1, 16), slide('s', 's (g)', 1, 10, 0.5, 4)],
     run: ({ n, s }) => {
@@ -59,7 +59,7 @@ export default {
   '6.3': {
     s: 'Mô hình dự đoán đúng 8/10 ảnh ở một miền hiếm (giả lập).',
     ask: 'Độ chính xác thật có thể nằm trong khoảng nào?',
-    pred: ['Rất rộng, khoảng 0,49 đến 0,94', 'Đúng 0,8', '0,75 đến 0,85'],
+    pred: ['Khoảng 0,49 đến 0,94', 'Đúng 0,8', '0,75 đến 0,85'],
     reveal: 'Wilson 95% ≈ [0,490; 0,943]; Wald thô ≈ [0,552; 1,048].',
     in: [slide('n', 'Số lần thử n', 5, 100, 5, 10), slide('p', 'Tỷ lệ đúng quan sát (%)', 0, 100, 10, 80)],
     run: ({ n, p }) => {
@@ -112,7 +112,7 @@ export default {
   '7.1': {
     s: 'Thử phiên bản web mới: thống kê Z chuẩn tắc dưới H₀, đối thiết một phía phải; đo được z = 1,5; α = 0,05 định trước.',
     ask: 'Có bác bỏ H₀ không, và không bác bỏ có nghĩa gì?',
-    pred: ['Không bác bỏ, và điều đó chưa chứng minh H₀ đúng', 'Bác bỏ vì z > 0', 'Chấp nhận chắc chắn H₀ đúng'],
+    pred: ['Chưa đủ để bác bỏ H₀', 'Bác bỏ vì z > 0', 'Chấp nhận chắc chắn H₀ đúng'],
     reveal: 'p = P(Z > 1,5) ≈ 0,0668 > 0,05.',
     in: [slide('z', 'z quan sát', -3, 3, 0.1, 1.5)],
     run: ({ z }) => ({ fig: D('normal', [0, 1], 'Phân phối của Z khi H₀ đúng'), cut: `${z}:`, out: [['p-value (phía phải)', 1 - Phi(z)], ['z tới hạn với α = 0,05', 1.644854]] }),
@@ -177,7 +177,7 @@ export default {
   '7.5': {
     s: 'Thử nghiệm ngẫu nhiên (giả lập): bản A 100/1000 chuyển đổi, bản B 130/1000; kiểm định hai phía định trước.',
     ask: 'Có nên phát hành B?',
-    pred: ['Có bằng chứng khác biệt 3 điểm %, còn phải xét chi phí và chỉ số bảo vệ', 'Phát hành ngay vì 130 > 100', 'Không, vì 3 điểm % không đo được'],
+    pred: ['Có khác biệt, còn xét chi phí', 'Phát hành ngay vì 130 > 100', 'Không, vì 3 điểm % không đo được'],
     reveal: 'Gộp p = 0,115; SE ≈ 0,01427; z ≈ 2,103; p ≈ 0,0355.',
     in: [slide('a', 'Chuyển đổi A trên 1000', 50, 200, 5, 100), slide('b', 'Chuyển đổi B trên 1000', 50, 200, 5, 130)],
     run: ({ a, b }) => {
@@ -229,7 +229,7 @@ export default {
   '8.3': {
     s: 'Tiếp đường OLS của x = 1, 2, 3 và y = 2, 4, 5: ŷ = 2/3 + 1,5x.',
     ask: 'R² cao thế này đã đủ kết luận mô hình tốt chưa?',
-    pred: ['Chưa: mới có 3 điểm, phải xem phần dư', 'Rồi, vì R² trên 0,9', 'R² = 1'],
+    pred: ['Chưa, phải xem phần dư', 'Rồi, vì R² trên 0,9', 'R² = 1'],
     reveal: 'R² = 27/28 ≈ 0,9643; df = 1; s² = 1/6.',
     in: [slide('y', 'y tại x = 3', 2, 9, 1, 5)],
     run: ({ y }) => {
@@ -249,7 +249,7 @@ export default {
   '8.4': {
     s: 'Lượt truy cập theo ngày (giả lập): ngày 0, 1, 2, 3 có 100; 120; 144; 172,8. Cần dự đoán ngày 4.',
     ask: 'Quan hệ này nên khớp bằng đường thẳng trên y hay trên ln y?',
-    pred: ['Trên ln y, vì mỗi ngày nhân 1,2', 'Trên y, vì luôn tăng', 'Trên x²'],
+    pred: ['Trên ln y', 'Trên y, vì luôn tăng', 'Trên x²'],
     reveal: 'ln y = ln 100 + x·ln 1,2, độ dốc ≈ 0,1823.',
     in: [slide('g', 'Hệ số tăng mỗi ngày', 1.05, 1.5, 0.05, 1.2), slide('x', 'Ngày muốn xem', 0, 3, 1, 2)],
     run: ({ g, x }) => {
@@ -269,7 +269,7 @@ export default {
   '8.5': {
     s: 'x = 1, 2, 3, 4, 5; y = 2, 4, 5, 4, 5 (giả lập). Cần suy luận về độ dốc β₁.',
     ask: 'Độ dốc mẫu dương 0,6 đã đủ bằng chứng β₁ khác 0 chưa?',
-    pred: ['Chưa: p ≈ 0,12 và khoảng tin cậy chứa 0', 'Rồi vì b₁ dương', 'Chứng minh được β₁ = 0'],
+    pred: ['Chưa đủ bằng chứng', 'Rồi vì b₁ dương', 'Chứng minh được β₁ = 0'],
     reveal: 'b₁ = 0,6; SE ≈ 0,2828; t ≈ 2,121; df = 3; p ≈ 0,124; KTC [−0,30; 1,50].',
     in: [slide('y', 'y tại x = 5', 1, 10, 1, 5)],
     run: ({ y }) => {
@@ -287,7 +287,7 @@ export default {
   '8.6': {
     s: 'Cùng dữ liệu 8.5 (ŷ = 2,2 + 0,6x, s² = 0,8, n = 5, Sxx = 10); xét x₀ = 3.',
     ask: 'Dự đoán trung bình tại x₀ và dự đoán một quan sát mới khác nhau thế nào?',
-    pred: ['Khoảng cho một quan sát rộng hơn khoảng cho trung bình', 'Hai khoảng như nhau', 'Khoảng cho trung bình rộng hơn'],
+    pred: ['Khoảng cho một đơn rộng hơn', 'Hai khoảng như nhau', 'Khoảng cho trung bình rộng hơn'],
     reveal: 'ŷ = 4; KTC trung bình ≈ [2,727; 5,273]; khoảng dự đoán ≈ [0,882; 7,118].',
     watch: 1,
     watch: 1,

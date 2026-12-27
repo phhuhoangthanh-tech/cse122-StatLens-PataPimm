@@ -2335,3 +2335,5 @@ Sinh bằng `CONV_OUT=… node --test tests/v12-conversation.test.mjs`. Dữ ki�
 Phạm vi đã đọc: ca 2 ("sai ở đâu") của cả 29 bài chương 3–8. Ca 1.3-2, 1.7-2, 4.1-2, 4.4-2, 5.1-2 đã sửa câu rồi chạy lại. 27 ca ba bài mẫu chấm ở `V12_1_HOI_THOAI_27.md`. Mọi ca còn lại chỉ có kiểm tự động.
 
 Kết luận: ca 2 đạt (nói đúng quan niệm đang nhầm). Hạn chế: phản hồi ngoại tuyến ghép từ lời giải viết sẵn của bài; câu xin bấm máy chỉ được nhận khi gõ biểu thức số (chưa nhận `sqrt`, `C(n,k)`, `ln`, `^`). LIVE: NOT_RUN.
+
+Đợt 12 (2026-12-27): chạy lại toàn bộ trên bản cuối, kết quả tự động như trên; không đọc chấm tay thêm.

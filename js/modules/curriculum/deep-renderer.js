@@ -694,7 +694,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
         const val = b.dataset.poi;
         host.querySelectorAll('[data-poi]').forEach((x) => x.classList.remove('is-right', 'is-wrong'));
         if (val === 'unknown') {
-          host.querySelector('#deep-pred-fb').innerHTML = `<p><strong>Đã ghi nhận trạng thái chưa biết.</strong> Hãy chuyển sang bước E để tự khám phá dữ liệu trước khi chuẩn hóa công thức.</p>`;
+          host.querySelector('#deep-pred-fb').innerHTML = `<p><strong>Chưa biết cũng không sao.</strong> Làm phần chạm và đếm ở đầu trang (có “Giải thích đơn giản hơn”, “Thử lại”, “Lưu và nghỉ”), hoặc sang bước E để tự khám phá dữ liệu.</p>`;
           markStepEvidence('L', { predicted: 'unknown' });
           return;
         }

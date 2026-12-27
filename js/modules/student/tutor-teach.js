@@ -75,7 +75,8 @@ export function numberReply(text, experiment) {
 
 /** Phân loại nhu cầu để trả lời ngắn và đúng chỗ. */
 export function needOf(text) {
-  if (/^[\d\s+\-−–×x*÷:/().,%]+$/.test(text) && /\d/.test(text) && /[+\-−–×x*÷:/%]/.test(text)) return 'keys';
+  const math = text.replace(/sqrt|log|ln|abs|sin|cos|tan/g, '√');
+  if (/^[\d\s+\-−–×x*÷:/().,;%√^!cpeπ²]+$/i.test(math) && /\d/.test(math) && /[+\-−–×x*÷:/%√^!²]|\d[cp]\d|c\(/i.test(math)) return 'keys';
   if (/^(sao the|the nao|la sao|sao vay|khong hieu|chua hieu|hu+|\?+)[\s?!.]*$/.test(text)) return 'vague';
   if (/giai ho|cho (toi |em |minh )?dap an|loi giai|giai day du|giai chi tiet/.test(text)) return 'solution';
   if (/sai (o|cho) (dau|nao)|sai gi|sao (em |minh |toi )?(lai )?sai/.test(text)) return 'error';
@@ -89,8 +90,12 @@ export function needOf(text) {
 
 /** Từng phím cho một phép tính người học đã tự chọn; không tính kết quả hộ. */
 export function keySteps(expression) {
-  const id = { '+': 'plus', '-': 'minus', '−': 'minus', '–': 'minus', '×': 'times', x: 'times', '*': 'times', '÷': 'divide', ':': 'divide', '/': 'divide', '(': 'open', ')': 'close', ',': 'comma', '.': 'comma', '%': 'percent' };
-  const keys = [...expression.replace(/\s/g, '')].map((ch) => (/\d/.test(ch) ? `d${ch}` : id[ch])).filter((k) => KEYS[k]);
+  const id = { '+': ['plus'], '-': ['minus'], '−': ['minus'], '–': ['minus'], '×': ['times'], x: ['times'], '*': ['times'], '÷': ['divide'], ':': ['divide'], '/': ['divide'], '(': ['open'], ')': ['close'], ',': ['comma'], '.': ['comma'], '%': ['percent'],
+    ';': ['semicolon'], '^': ['power'], '!': ['factorial'], '²': ['square'], π: ['pi'], e: ['shift', 'pi'], 'e^': ['shift', 'ln'], c: ['ncr'], p: ['shift', 'ncr'], '√': ['sqrt'], ln: ['ln'], log: ['log'], sin: ['sin'], cos: ['cos'], tan: ['tan'] };
+  const text = expression.replace(/\s/g, '').replace(/sqrt/gi, '√').replace(/\b([cp])\((\d+)[,;](\d+)\)/gi, '$2$1$3').replace(/√(\d+(?:[.,]\d+)?)/g, '√($1)');
+  // phím hàm và √ tự mở ngoặc, nên “(” đi liền được nuốt vào cùng ký hiệu
+  const tokens = text.match(/(?:sin|cos|tan|ln|log|√)\(?|e\^|./gi) || [];
+  const keys = tokens.flatMap((t) => (/^\d$/.test(t) ? [`d${t}`] : id[t.toLowerCase().replace(/(.)\($/, '$1')] || [])).filter((k) => KEYS[k]);
   return [...keys, 'equals'].map((k) => ({ id: k, label: KEYS[k].label, name: KEYS[k].name }));
 }
 
