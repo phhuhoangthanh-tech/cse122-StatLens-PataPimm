@@ -77,17 +77,25 @@ test('bộ tính an toàn và cách viết tương đương', () => {
   assert.equal(judge(union, ['a', '+']).kind, 'invalid');
 });
 
-test('CH01 có hình riêng: mỗi đại lượng là một vùng bấm được, không vượt khung', () => {
-  Object.entries(N_SPECS).filter(([code]) => code.startsWith('1.')).forEach(([code, spec]) => {
-    spec.steps.filter((s) => s.f).forEach((s) => {
+test('42 bài có hình riêng: mỗi đại lượng là một vùng bấm được, không vượt khung', () => {
+  const inside = (html, code) => {
+    assert.doesNotMatch(html, /NaN|undefined|Infinity/, code);
+    const width = Number(html.match(/viewBox="0 0 (\d+)/)[1]);
+    [...html.matchAll(/<rect x="(-?[\d.]+)" y="-?[\d.]+" width="(-?[\d.]+)"/g)].forEach(([, x, w]) => assert.ok(Number(x) >= -0.5 && Number(w) >= 0 && Number(x) + Number(w) <= width + 0.5, `${code} vùng tràn khung: ${x} ${w}`));
+  };
+  Object.entries(N_SPECS).forEach(([code, spec]) => {
+    const builds = spec.steps.filter((s) => s.f);
+    builds.forEach((s) => {
       const html = figure(code, s.v);
       Object.keys(s.v).forEach((k) => assert.ok(html.includes(`data-var="${k}"`), `${code} thiếu vùng ${k}`));
-      assert.doesNotMatch(html, /NaN|undefined|Infinity/);
-      const width = Number(html.match(/viewBox="0 0 (\d+)/)[1]);
-      [...html.matchAll(/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)].forEach(([, x, w]) => assert.ok(Number(x) + Number(w) <= width + 0.5, `${code} vùng tràn khung`));
-      const first = Object.keys(s.v)[0];
-      assert.match(figure(code, s.v, first), /is-hot/);
+      inside(html, code);
+      assert.match(figure(code, s.v, Object.keys(s.v)[0]), /is-hot/, code);
+    });
+    const given = builds[0]?.v || {};
+    ['show', 'after'].forEach((mode) => {
+      const html = figure(code, given, null, mode);
+      assert.ok(html, `${code} thiếu hình ${mode}`);
+      inside(html, `${code} ${mode}`);
     });
   });
-  assert.equal(figure('2.1', { a: ['x', 1] }), '');
 });

@@ -93,6 +93,13 @@ export function mountBuilder(host, lesson, { user, storage = globalThis.localSto
   const current = () => spec.steps[Math.min(state.at, spec.steps.length - 1)];
   const memo = () => (state.steps[state.at] ||= { pick: null, tokens: [], fails: 0, help: false, done: false, why: '' });
 
+  /* Câu chọn: hình dữ kiện ban đầu; câu đổi điều kiện đã trả lời đúng thì thêm hình sau khi đổi. */
+  const pickFigure = (step, m) => {
+    const given = spec.steps.find((s) => s.f)?.v || {};
+    const changed = (step.t === 'Đổi điều kiện' || step.t === 'Phản ví dụ') && m.done;
+    return `${figure(lesson.code, given, null, 'show')}${changed ? figure(lesson.code, given, null, 'after') : ''}`;
+  };
+
   const pickHtml = (step, m) => {
     const chosen = m.pick;
     const options = order(`${lesson.code}-${state.at}`, step.options.length).map((i) => `<button type="button" class="choice${chosen === i ? (i === 0 ? ' is-right' : ' is-wrong') : ''}" data-pick="${i}" aria-pressed="${chosen === i}">${esc(step.options[i][0])}</button>`).join('');
@@ -135,7 +142,7 @@ export function mountBuilder(host, lesson, { user, storage = globalThis.localSto
       <div class="vl-chips" role="group" aria-label="Các bước dựng">${spec.steps.map((s, i) => `<button type="button" class="sc-chip${i === state.at ? ' is-active' : ''}" data-step="${i}" aria-pressed="${i === state.at}">${i + 1}. ${esc(s.t)}${state.steps[i]?.done ? ' ✓' : ''}</button>`).join('')}</div>
       <p class="mt-2">${esc(step.story || spec.story)}</p>
       <p><strong>${esc(step.ask)}</strong></p>
-      ${step.options ? pickHtml(step, m) : buildHtml(step, m, data)}
+      ${step.options ? `${pickFigure(step, m)}${pickHtml(step, m)}` : buildHtml(step, m, data)}
       ${m.done ? `<label for="nb-why-${lesson.id}">Giải thích một bước bằng lời của bạn (tự đối chiếu, không chấm)</label><textarea id="nb-why-${lesson.id}" class="form-control" rows="2" data-why></textarea>` : ''}
       <div class="flex wrap gap-2 mt-2">${state.at > 0 ? '<button type="button" class="btn btn-secondary btn-sm" data-go="-1">← Bước trước</button>' : ''}
         ${state.at < spec.steps.length - 1 ? '<button type="button" class="btn btn-secondary btn-sm" data-go="1">Bước tiếp →</button>' : ''}
@@ -169,7 +176,7 @@ export function mountBuilder(host, lesson, { user, storage = globalThis.localSto
     '[data-sample]': () => { const m = memo(); m.help = true; m.sample = true; return '[data-sample]'; },
     '[data-reset]': () => { state = { version: VERSION, at: 0, steps: {} }; lit = null; return '[data-step="0"]'; }
   };
-  actions['[data-var]'] = (el) => { const k = el.dataset.var; const m = memo(); m.tokens.push(k); m.checked = false; lit = k; return `[data-token="${k}"]`; };
+  actions['[data-var]'] = (el) => { const k = el.dataset.var; if (!current().f) return null; const m = memo(); m.tokens.push(k); m.checked = false; lit = k; return `[data-token="${k}"]`; };
   host.onclick = (e) => {
     const hit = Object.entries(actions).find(([selector]) => e.target.closest(selector));
     if (!hit) return;

@@ -1,4 +1,4 @@
-/** 04I · Hình CH01: bấm từng vùng, đo chữ tràn/đè, chụp ảnh. node tests/qa-04d/nfigures.mjs <thư-mục> */
+/** 04I · Hình 42 bài: bấm từng vùng, đo chữ tràn/đè, chụp ảnh. node tests/qa-04d/nfigures.mjs <thư-mục> */
 import { mkdirSync } from 'node:fs';
 import { open } from './cdp.mjs';
 import { N_SPECS } from '../../js/modules/curriculum/n-specs.js';
@@ -12,9 +12,10 @@ const bad = [];
 for (const [w, h] of [[1366, 900], [360, 800]]) {
   await page.viewport(w, h);
   await page.go('login.html?start=demo', 2000);
-  for (const [id, lesson] of Object.entries(MICRO_LESSONS_BY_ID).filter(([, l]) => l.code.startsWith('1.'))) {
+  for (const [id, lesson] of Object.entries(MICRO_LESSONS_BY_ID).filter(([, l]) => !process.argv[3] || process.argv[3].split(',').includes(l.code))) {
     for (const [i, step] of N_SPECS[lesson.code].steps.entries()) {
-      if (!step.f) continue;
+      const change = step.t === 'Đổi điều kiện' || step.t === 'Phản ví dụ';
+      if (!step.f && !change) continue;
       await page.run(() => Object.keys(localStorage).filter((k) => k.startsWith('statlens_nb')).forEach((k) => localStorage.removeItem(k)));
       await page.go('about:blank', 30);
       await page.go(`student-dashboard.html#curriculum/${lesson.chapterId}/lens/${id}/N`, 100);
@@ -28,6 +29,11 @@ for (const [w, h] of [[1366, 900], [360, 800]]) {
         await wait();
         const problems = [];
         const svg = () => root().querySelector('.nb-fig svg');
+        if (!keys.length) {
+          root().querySelector('[data-pick="0"]').click();
+          await wait();
+          if (!root().querySelector('.nb-fig[data-mode="after"]')) return ['không có hình sau khi đổi'];
+        }
         if (!svg()) return ['không có hình riêng'];
         for (const k of keys) {
           const region = svg().querySelector(`[data-var="${k}"]`);
@@ -41,18 +47,20 @@ for (const [w, h] of [[1366, 900], [360, 800]]) {
           if (root().querySelector('[data-expr]').textContent === before) problems.push(`vùng ${k} không vào biểu thức`);
           if (!svg().querySelector('.is-hot')) problems.push(`vùng ${k} không sáng`);
         }
-        const frame = svg().getBoundingClientRect();
-        const texts = [...svg().querySelectorAll('text')].map((t) => t.getBoundingClientRect());
-        if (texts.some((t) => t.left < frame.left - 1 || t.right > frame.right + 1)) problems.push('chữ tràn khung');
-        if (texts.some((a, x) => texts.some((b, y) => y > x && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 2 && b.top < a.bottom - 2))) problems.push('chữ đè chữ');
+        for (const one of root().querySelectorAll('.nb-fig svg')) {
+          const frame = one.getBoundingClientRect();
+          const texts = [...one.querySelectorAll('text')].map((t) => t.getBoundingClientRect());
+          if (texts.some((t) => t.left < frame.left - 1 || t.right > frame.right + 1)) problems.push('chữ tràn khung');
+          if (texts.some((a, x) => texts.some((b, y) => y > x && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 2 && b.top < a.bottom - 2))) problems.push('chữ đè chữ');
+        }
         if (document.documentElement.scrollWidth - innerWidth > 1) problems.push('tràn ngang');
-        root().querySelector('[data-clear]').click();
+        root().querySelector('[data-clear]')?.click();
         await wait();
         return problems;
-      }, [i, Object.keys(step.v)]);
+      }, [i, step.f ? Object.keys(step.v) : []]);
       checked += 1;
       if (result.length) bad.push(`${lesson.code} bước ${i + 1} ${w}: ${result.join(', ')}`);
-      await page.shot('[data-builder] .nb-fig', `${out}/${lesson.code}-${i + 1}-${w}.png`);
+      await page.shot(step.f ? '[data-builder] .nb-fig' : '[data-builder] .nb-fig[data-mode="after"]', `${out}/${lesson.code}-${i + 1}-${w}.png`);
     }
   }
 }
