@@ -110,7 +110,7 @@ export default {
     limit: 'Công thức xấp xỉ chuẩn để lập kế hoạch, không tính người không phản hồi hay thiết kế phức tạp.'
   },
   '7.1': {
-    s: 'Thử phiên bản web mới: thống kê Z chuẩn tắc dưới H₀, đối thiết một phía phải; đo được z = 1,5; α = 0,05 định trước.',
+    s: 'Thử phiên bản web mới: thống kê Z chuẩn tắc dưới H₀, H₀: bản mới không cải thiện; H₁: bản mới cải thiện (một phía phải); đo được z = 1,5; α = 0,05 định trước.',
     ask: 'Có bác bỏ H₀ không, và không bác bỏ có nghĩa gì?',
     pred: ['Chưa đủ để bác bỏ H₀', 'Bác bỏ vì z > 0', 'Chấp nhận chắc chắn H₀ đúng'],
     reveal: 'p = P(Z > 1,5) ≈ 0,0668 > 0,05.',
@@ -141,7 +141,7 @@ export default {
     limit: 'Kiểm giả định mẫu; xét cả ý nghĩa thực tiễn.'
   },
   '7.3': {
-    s: 'Hai mẫu độc lập (giả lập) mỗi n = 10: thời gian trung bình 12 s và 10 s, s = 2 s mỗi nhóm.',
+    s: 'Hai mẫu độc lập (giả lập) mỗi n = 10: thời gian trung bình của phiên bản A là 12 s, của phiên bản B là 10 s, s = 2 s mỗi nhóm.',
     ask: 'Chênh 2 s có phải bằng chứng hai phiên bản khác nhau (hai phía)?',
     pred: ['Có bằng chứng ở mức 0,05, p ≈ 0,038', 'Không thể vì n = 10', 'Chắc chắn luôn khác nhau'],
     reveal: 'SE = √0,8 ≈ 0,8944; t ≈ 2,236; df = 18; p ≈ 0,0382.',
@@ -228,7 +228,7 @@ export default {
   },
   '8.3': {
     s: 'Tiếp đường OLS của x = 1, 2, 3 và y = 2, 4, 5: ŷ = 2/3 + 1,5x.',
-    ask: 'R² cao thế này đã đủ kết luận mô hình tốt chưa?',
+    ask: 'Đường này có R² ≈ 0,96. Như vậy đã đủ kết luận mô hình tốt chưa?',
     pred: ['Chưa, phải xem phần dư', 'Rồi, vì R² trên 0,9', 'R² = 1'],
     reveal: 'R² = 27/28 ≈ 0,9643; df = 1; s² = 1/6.',
     in: [slide('y', 'y tại x = 3', 2, 9, 1, 5)],

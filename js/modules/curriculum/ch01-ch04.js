@@ -380,10 +380,10 @@ export const CH01_TO_CH04 = {
           intro: 'Chạy mô phỏng 60, 600 và 6.000 lượt tung xúc xắc lệch (có seed) để thấy tần suất thực nghiệm dao động quanh giá trị lý thuyết 4/9 nhưng không bao giờ đảm bảo bằng khít ở mọi mẫu hữu hạn.',
           check: {
             id: 'e14-check',
-            prompt: 'Sau khi quan sát mô phỏng 60 lần vs 6.000 lần, phát biểu nào đúng về tần suất thực nghiệm?',
+            prompt: 'Xúc xắc lệch có trọng số 1, 2, 1, 2, 1, 2 cho các mặt 1–6, nên P(mặt nhỏ hơn 4) = 4/9. Sau khi mô phỏng 60 lần và 6.000 lần, phát biểu nào đúng về tần suất thực nghiệm?',
             options: [
               { id: 'e14-1', label: 'Tần suất thực nghiệm là ước lượng ngẫu nhiên từ mẫu; khi số lượt tăng lớn, sai lệch so với 4/9 thường giảm nhưng vẫn có biến thiên mẫu', isCorrect: true },
-              { id: 'e14-2', label: 'Tung đúng 90 lần chắc chắn ra đúng 40 lần nhỏ hơn 4', isCorrect: false, misconceptionId: 'sample-vs-model', why: '40 chỉ là số lần trung bình. Mỗi đợt 90 lần tung ra một số khác nhau quanh đó.' },
+              { id: 'e14-2', label: 'Tung 90 lần thì chắc chắn có đúng 40 lần ra mặt nhỏ hơn 4', isCorrect: false, misconceptionId: 'sample-vs-model', why: '40 chỉ là số lần trung bình. Mỗi đợt 90 lần tung ra một số khác nhau quanh đó.' },
               { id: 'e14-3', label: 'Tần suất thực nghiệm luôn chính xác hơn mô hình lý thuyết', isCorrect: false, misconceptionId: 'sample-vs-model', why: 'Tần suất đổi theo từng mẫu và dao động quanh xác suất của mô hình. Nó là ước lượng, không phải số đúng hơn.' }
             ],
             explanation: 'Xác suất lý thuyết là tính chất của mô hình; tần suất quan sát là kết quả mẫu hữu hạn có dao động ngẫu nhiên.'
@@ -1311,7 +1311,7 @@ export const CH01_TO_CH04 = {
           intro: 'Quan sát bảng 2×2 phân phối đồng thời, tổng hàng (phân phối biên p_X) và tổng cột (phân phối biên p_Y).',
           check: {
             id: 'e24-check',
-            prompt: 'Từ bảng đồng thời trên, xác suất P(X + Y ≥ 1) bằng bao nhiêu?',
+            prompt: 'X và Y nhận 0 hoặc 1, với p₀₀ = 0,4; p₀₁ = 0,1; p₁₀ = 0,2; p₁₁ = 0,3. Xác suất P(X + Y ≥ 1) bằng bao nhiêu?',
             options: [
               { id: 'e24-1', label: '0,1 + 0,2 + 0,3 = 0,60 (= 1 − p₀₀)', isCorrect: true },
               { id: 'e24-2', label: '0,30', isCorrect: false, why: '0,30 chỉ là ô (1,1). Biến cố X + Y ≥ 1 gồm ba ô.' },
@@ -1410,7 +1410,7 @@ export const CH01_TO_CH04 = {
           intro: 'So sánh trực tiếp từng ô p_{XY} với tích p_X·p_Y trên bảng 2×2; chỉ cần 1 ô lệch nhau là hai BNN không độc lập.',
           check: {
             id: 'e25-check',
-            prompt: 'Với cùng hai biên P(X=1) = 0,5 và P(Y=1) = 0,4, giá trị ô p₁₁ phải bằng bao nhiêu để X và Y độc lập?',
+            prompt: 'X và Y là hai biến chỉ nhận 0 hoặc 1. Cho P(X=1) = 0,5 và P(Y=1) = 0,4; ô p₁₁ = P(X=1, Y=1) phải bằng bao nhiêu để X và Y độc lập?',
             options: [
               { id: 'e25-1', label: '0,5 × 0,4 = 0,20 (và mọi ô khác đều bằng tích biên)', isCorrect: true },
               { id: 'e25-2', label: '0,30', isCorrect: false, why: '0,30 là ô đang có trong bảng, lớn hơn tích hai biên 0,20, nên hai biến phụ thuộc.' },
@@ -1600,7 +1600,7 @@ export const CH01_TO_CH04 = {
           intro: 'Quan sát hai phân bố có cùng điểm cân bằng E = 5 nhưng khoảng dao động rất khác nhau.',
           check: {
             id: 'e31-check',
-            prompt: 'Nếu đổi xác suất của X thành P(X=2) = 0,8 và P(X=8) = 0,2 thì E(X) dịch chuyển về:',
+            prompt: 'Thời gian xử lý X chỉ nhận 2 giây hoặc 8 giây. Nếu P(X=2) = 0,8 và P(X=8) = 0,2 thì E(X) bằng:',
             options: [
               { id: 'e31-1', label: '2×0,8 + 8×0,2 = 3,2 giây', isCorrect: true },
               { id: 'e31-2', label: '(2 + 8)/2 = 5,0 giây', isCorrect: false, misconceptionId: 'equiprobability-bias', why: 'Trung bình cộng (2 + 8)/2 chỉ đúng khi hai giá trị cùng xác suất 0,5; ở đây 2 giây chiếm tới 80%.' },
@@ -2180,7 +2180,7 @@ export const CH01_TO_CH04 = {
           intro: 'Thay đổi N, K, n trên công cụ Siêu bội bên dưới để đối chiếu trực tiếp P(X=k) giữa Siêu bội (không hoàn lại) và Nhị thức (có hoàn lại).',
           check: {
             id: 'e42-check',
-            prompt: 'Với N = 12, K = 3, n = 4, giá trị lớn nhất mà X (số gói rách rút được) có thể nhận là:',
+            prompt: 'Thùng có N = 12 gói hàng, trong đó K = 3 gói rách; lấy n = 4 gói, không hoàn lại. Giá trị lớn nhất mà X (số gói rách lấy được) có thể nhận là:',
             options: [
               { id: 'e42-1', label: 'min(n, K) = 3 (không thể rút được 4 gói rách khi thùng chỉ có 3 gói rách)', isCorrect: true },
               { id: 'e42-2', label: '4 (bằng cỡ mẫu n)', isCorrect: false, misconceptionId: 'counting-order', why: 'Trong cả lô chỉ có K = 3 gói rách nên dù rút 4 gói cũng không thể lấy ra quá 3 gói rách.' },
