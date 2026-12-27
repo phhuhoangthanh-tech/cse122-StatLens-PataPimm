@@ -37,18 +37,18 @@ export const FOUNDATION = [
       ['Ai cũng nên bỏ ô ở nhà', false, 'Không có một lựa chọn đúng cho mọi người: người mang tài liệu giấy có thể vẫn muốn đem ô.'])
   },
   {
-    id: '0.2', title: 'Phân số: chia đều rồi mới đếm', goal: '¼ nghĩa là 1 phần trong 4 phần bằng nhau.',
+    id: '0.2', title: 'Phân số: tỷ phần của một tổng', goal: '¼ nghĩa là 1 phần trong 4 phần bằng nhau của cùng một tổng.',
     controls: [{ key: 'k', label: 'Số phần lấy', min: 0, max: 4, step: 1 }, { key: 'even', label: 'Cách cắt', options: [['1', 'Bốn phần bằng nhau'], ['0', 'Bốn phần to nhỏ khác nhau']] }],
     start: { k: 1, even: '1' },
     draw: ({ k, even }) => {
       const parts = even === '1' ? [1, 1, 1, 1] : [4, 2, 1, 1];
-      return `<div class="fd-bar" role="img" aria-label="Bánh cắt thành 4 phần ${even === '1' ? 'bằng nhau' : 'không bằng nhau'}, lấy ${k} phần">${parts.map((w, i) => `<span class="${i < k ? 'a' : ''}" style="flex:${w}">${i + 1}</span>`).join('')}</div>`
-        + say(even === '1' ? `Lấy <strong>${k}</strong> phần trong 4 phần bằng nhau: đó là <strong>${k}/4</strong> cái bánh.` : `Có 4 miếng nhưng không bằng nhau, nên “${k} miếng” <strong>không</strong> phải là ${k}/4 cái bánh.`);
+      return `<div class="fd-bar" role="img" aria-label="Một lô đơn hàng chia thành 4 nhóm ${even === '1' ? 'bằng nhau' : 'không bằng nhau'}, lấy ${k} phần">${parts.map((w, i) => `<span class="${i < k ? 'a' : ''}" style="flex:${w}">${i + 1}</span>`).join('')}</div>`
+        + say(even === '1' ? `Lấy <strong>${k}</strong> phần trong 4 phần bằng nhau: đó là <strong>${k}/4</strong> số đơn của lô.` : `Có 4 nhóm nhưng số đơn không bằng nhau, nên “${k} nhóm” <strong>không</strong> phải là ${k}/4 số đơn.`);
     },
-    check: q('Một thanh sô-cô-la có 8 ô bằng nhau. Cách lấy nào đúng bằng ¼ thanh?',
-      ['2 ô trong 8 ô bằng nhau', true, 'Đúng: 8 ô chia thành 4 phần bằng nhau, mỗi phần 2 ô.'],
-      ['4 ô trong 8 ô bằng nhau', false, '4 ô là nửa thanh. Số 4 trong ¼ là số phần bằng nhau, không phải số ô lấy.'],
-      ['1 miếng trong 4 miếng to nhỏ khác nhau', false, 'Bốn miếng không bằng nhau thì một miếng chưa chắc là ¼.'])
+    check: q('Một lô 800 đơn chia theo 4 khu vực: 400, 200, 100 và 100 đơn. Báo cáo ghi “khu vực đầu chiếm 1/4 số đơn vì là 1 trong 4 khu vực”. Nhận xét nào đúng?',
+      ['Sai: khu vực đầu chiếm 1/2 số đơn', true, 'Đúng: 400/800 = 1/2. Bốn khu vực không nhận số đơn bằng nhau.'],
+      ['Đúng, vì có 4 khu vực', false, 'Số khu vực chỉ cho 1/4 khi các khu vực có số đơn bằng nhau.'],
+      ['Sai: khu vực đầu chiếm 1/400 số đơn', false, '400 là số đơn của khu vực, không phải mẫu số. Mẫu số là tổng 800 đơn.'])
   },
   {
     id: '0.3', title: 'Phân số, số thập phân, phần trăm', goal: '¼ = 0,25 = 25% là cùng một lượng.',
@@ -79,10 +79,10 @@ export const FOUNDATION = [
       const text = { cell: 'Một ô: 60 suất cơm bán buổi trưa.', row: 'Tổng hàng: 20 + 60 = 80 suất cơm cả ngày.', col: 'Tổng cột: 60 + 10 = 70 suất bán buổi trưa.', all: 'Cả bảng: 20 + 60 + 30 + 10 = 120 suất.' };
       return `<div class="table-wrap"><table class="fd-table"><thead><tr><th>Món</th><th>Sáng</th><th>Trưa</th></tr></thead><tbody>${rows.map(([name, ...v], r) => `<tr><th>${name}</th>${v.map((n, c) => `<td class="${hot(r, c)}">${n}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${say(text[view])}`;
     },
-    check: q('Cùng bảng trên (cơm: 20 sáng, 60 trưa; phở: 30 sáng, 10 trưa). Buổi sáng bán tất cả bao nhiêu suất?',
-      ['20', false, '20 chỉ là một ô (cơm buổi sáng).'],
-      ['50', true, 'Đúng: tổng cột Sáng = 20 + 30.'],
-      ['80', false, '80 là tổng hàng Cơm (cả ngày), không phải cột Sáng.'])
+    check: q('Bảng số suất bán: cơm 20 sáng, 60 trưa; phở 30 sáng, 10 trưa. Quản lý kết luận “cơm được chuộng hơn phở vào mọi buổi”. Số liệu nói gì?',
+      ['Sai ở buổi sáng: phở 30, cơm 20', true, 'Đúng: tổng cả ngày cơm hơn (80 so với 40), nhưng buổi sáng phở bán nhiều hơn.'],
+      ['Đúng, vì cơm 80, phở 40 cả ngày', false, 'Tổng hàng cả ngày không cho biết từng buổi.'],
+      ['Đúng, vì buổi trưa cơm hơn 50 suất', false, 'Một buổi không đại diện cho “mọi buổi”.'])
   },
   {
     id: '0.6', title: 'Giao, hợp, phần bù', goal: '“Cả hai”, “ít nhất một” và “không” là ba nhóm khác nhau.',
@@ -108,10 +108,10 @@ export const FOUNDATION = [
       return `<div class="fd-chart" role="img" aria-label="Biểu đồ số sinh viên theo điểm: ${data.map(([d, n]) => `điểm ${d} có ${n} bạn`).join(', ')}. Đang tô cột điểm ${data[s][0]}: ${data[s][1]} bạn">${data.map(([d, n], i) => `<div><b>${n}</b><span class="${i === Number(s) ? 'a' : ''}" style="height:${n * 8}px"></span><small>${d} điểm</small></div>`).join('')}</div>`
         + say('Trục ngang: điểm thi. Chiều cao: <strong>số sinh viên</strong> (người).', `Có <strong>${data[s][1]} bạn</strong> được ${data[s][0]} điểm.`);
     },
-    check: q('Cùng biểu đồ (điểm 5: 4 bạn, 6: 8 bạn, 7: 12 bạn, 8: 6 bạn). Bao nhiêu bạn được từ 7 điểm trở lên?',
-      ['12', false, '12 chỉ là cột 7 điểm; “từ 7 trở lên” gồm cả cột 8.'],
-      ['18', true, 'Đúng: 12 + 6 = 18 bạn.'],
-      ['30', false, '30 là cả lớp.'])
+    check: q('Biểu đồ số sinh viên theo điểm: điểm 5 có 4 bạn, 6 có 8 bạn, 7 có 12 bạn, 8 có 6 bạn. Một bạn nói “đa số lớp được đúng 7 điểm vì cột 7 cao nhất”. Nhận xét nào đúng?',
+      ['Sai: 12 trên 30 bạn chưa quá nửa', true, 'Đúng: cột cao nhất là nhóm đông nhất, nhưng 12/30 = 40%, chưa phải đa số.'],
+      ['Đúng, vì không cột nào cao hơn', false, '“Đông nhất” khác “đa số”: đa số phải hơn một nửa lớp.'],
+      ['Sai: cột 7 là điểm, không phải số bạn', false, 'Trục ngang là điểm; chiều cao cột là số bạn.'])
   },
   {
     id: '0.8', title: 'Trung bình có trọng số', goal: 'Nhóm đông kéo trung bình về phía mình.',
@@ -174,10 +174,10 @@ const AGAIN = {
     ['Chắc chắn hôm nay mưa', false, '90% cao nhưng không phải 100%: trong 10 ngày như vậy vẫn có khoảng 1 ngày khô.'],
     ['Ai cũng bắt buộc mang áo mưa', false, 'Con số cho biết khả năng, còn chọn gì vẫn tùy thiệt hại của từng người.'],
     ['Trong nhiều ngày giống vậy, khoảng 9 trên 10 ngày có mưa', true, 'Đúng. Con số nói về nhiều ngày giống nhau.']),
-  '0.2': q('Tờ giấy gấp thành 6 ô bằng nhau, tô 1 ô. Phần đã tô là bao nhiêu?',
-    ['1/6', true, 'Đúng: 1 ô trên tổng 6 ô bằng nhau.'],
-    ['1/5', false, '5 là số ô còn trắng. Mẫu số là tổng số ô: 6.'],
-    ['6/1', false, 'Bạn đảo hai số. Số ô đã tô nằm trên.']),
+  '0.2': q('Trong 600 vé hỗ trợ, 100 vé thuộc nhóm “thanh toán”. Một bạn viết tỷ phần nhóm này là 1/5 vì 100/500. Sửa thế nào cho đúng?',
+    ['1/6, vì mẫu số là cả 600 vé', true, 'Đúng: 100/600 = 1/6. 500 là số vé ngoài nhóm.'],
+    ['Giữ 1/5, vì 500 vé còn lại', false, '500 là số vé còn lại. Tỷ phần lấy trên tổng số vé.'],
+    ['6/1, vì 600 chia cho 100', false, 'Bạn đảo tử và mẫu: phần của nhóm nằm trên.']),
   '0.3': q('Một phần tư số bạn trong nhóm đi xe đạp. Viết thành phần trăm?',
     ['4%', false, '4 là số phần, chưa phải số trên một trăm.'],
     ['25%', true, 'Đúng: 1/4 = 25/100 = 25%.'],
@@ -186,18 +186,18 @@ const AGAIN = {
     ['20/50 = 40%', false, 'Đó là tỷ lệ đã bán. Áo chưa bán là 50 − 20 = 30.'],
     ['30/20 = 150%', false, 'Mẫu số phải là cả kho (50).'],
     ['30/50 = 60%', true, 'Đúng: 30 áo chưa bán trên tổng 50 áo.']),
-  '0.5': q('Cùng bảng trên (cơm: 20 sáng, 60 trưa; phở: 30 sáng, 10 trưa). Phở bán cả ngày bao nhiêu suất?',
-    ['40', true, 'Đúng: tổng hàng Phở = 30 + 10.'],
-    ['30', false, '30 chỉ là một ô (phở buổi sáng).'],
-    ['50', false, '50 là tổng cột Sáng, gồm cả cơm.']),
+  '0.5': q('Bảng số suất bán: cơm 20 sáng, 60 trưa; phở 30 sáng, 10 trưa. Cần biết buổi nào phải chuẩn bị nhiều suất hơn (cả hai món). Đọc số nào?',
+    ['Tổng cột: sáng 50, trưa 70', true, 'Đúng: tổng cột gộp mọi món trong một buổi, nên buổi trưa cần nhiều hơn.'],
+    ['Tổng hàng: cơm 80, phở 40', false, 'Tổng hàng cho biết từng món cả ngày, không tách buổi.'],
+    ['Ô lớn nhất: cơm trưa 60', false, 'Một ô chỉ là một món trong một buổi.']),
   '0.6': q('25 bạn: 14 thích bóng đá, 10 thích cầu lông, 6 thích cả hai. Bao nhiêu bạn không thích môn nào?',
     ['1', false, '14 + 10 đếm 6 bạn thích cả hai tới hai lần.'],
     ['7', true, 'Đúng: ít nhất một môn là 14 + 10 − 6 = 18, còn 25 − 18 = 7.'],
     ['18', false, '18 là số thích ít nhất một môn; câu hỏi là phần bù.']),
-  '0.7': q('Cùng biểu đồ (điểm 5: 4 bạn, 6: 8 bạn, 7: 12 bạn, 8: 6 bạn). Bao nhiêu bạn được dưới 7 điểm?',
-    ['12', true, 'Đúng: 4 + 8 = 12 bạn.'],
-    ['8', false, '8 chỉ là cột 6 điểm.'],
-    ['24', false, '24 gồm cả cột 7; “dưới 7” không gồm 7.']),
+  '0.7': q('Biểu đồ số sinh viên theo điểm: điểm 5 có 4 bạn, 6 có 8 bạn, 7 có 12 bạn, 8 có 6 bạn. Ngưỡng khen thưởng là “từ 7 điểm”. Bao nhiêu phần lớp đạt?',
+    ['18/30, gộp hai cột 7 và 8', true, 'Đúng: (12 + 6)/30 = 60% lớp.'],
+    ['12/30, chỉ lấy cột 7', false, '“Từ 7” gồm cả điểm 8.'],
+    ['18/12, chia cho cột cao nhất', false, 'Mẫu số là cả lớp 30 bạn.']),
   '0.8': q('60% được 9 điểm, 40% được 4 điểm. Điểm trung bình?',
     ['6,5', false, '(9 + 4)/2 coi hai nhóm đông bằng nhau.'],
     ['6', false, 'Bạn gán ngược tỷ lệ: 60% thuộc nhóm 9 điểm.'],
@@ -307,7 +307,7 @@ const value = (s) => {
 };
 /** Câu nền dùng chung: [đề lần đầu, đề tương đương]. */
 const ASK = {
-  '0.2': [['Một bánh cắt 5 phần bằng nhau, lấy 3 phần. Viết phân số.', '3/5'], ['Một thanh chia 8 ô bằng nhau, tô 3 ô. Viết phân số.', '3/8']],
+  '0.2': [['Trong 500 yêu cầu có 300 yêu cầu từ điện thoại. Nhóm này chiếm phần nào của tất cả yêu cầu? (viết a/b)', '3/5'], ['Trong 400 yêu cầu có 150 yêu cầu bị chậm. Nhóm này chiếm phần nào của tất cả yêu cầu? (viết a/b)', '3/8']],
   '0.6': [['10 bạn thích A, 8 bạn thích B, 3 bạn thích cả hai. Bao nhiêu bạn thích ít nhất một?', '15'], ['14 bạn thích A, 9 bạn thích B, 5 bạn thích cả hai. Bao nhiêu bạn thích ít nhất một?', '18']],
   '0.10': [['A = {1, 2, 3}, B = {3, 4}. A ∩ B có mấy phần tử?', '1'], ['A = {2, 4, 6}, B = {4, 6, 8}. A ∩ B có mấy phần tử?', '2']],
   '0.3': [['3 trên 5 là bao nhiêu phần trăm? (chỉ nhập số)', '60'], ['7 trên 20 là bao nhiêu phần trăm? (chỉ nhập số)', '35']],

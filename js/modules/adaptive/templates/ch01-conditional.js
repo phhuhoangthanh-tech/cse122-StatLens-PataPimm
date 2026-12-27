@@ -377,16 +377,16 @@ const templates = [
     draw: drawFrom({ a: span(2, 18), b: [8, 10, 16, 20, 25, 40] }),
     valid: ({ a, b }) => a < b && okRatio(a, b) && apart([a / b, 1 - a / b], 0.02),
     build: ({ a, b }) => ({
-      prompt: `${DATA}Một gói có ${b} viên bi, ${a} viên màu xanh.`,
-      fig: C([['Xanh', a, 'a'], ['Màu khác', b - a, 'd']], 'viên'),
+      prompt: `${DATA}Một lô có ${b} tệp nhật ký, trong đó ${a} tệp chứa lỗi.`,
+      fig: C([['Có lỗi', a, 'a'], ['Không lỗi', b - a, 'd']], 'tệp'),
       steps: [
-        number('percent', 'K', 'Bi xanh chiếm bao nhiêu phần trăm gói?', a / b, {
-          pct: true, hl: '0 1', hint: 'Phần chia cho toàn bộ, rồi nhân 100.', wrongs: [['wrong-group', 1 - a / b, 'Tính phần màu khác', 'Đề hỏi bi xanh.'], ['total-denominator', a / (a + b), 'Cộng thêm bi xanh vào mẫu số', `${b} viên đã gồm bi xanh.`]],
-          explain: { given: `${a} viên xanh trong ${b} viên.`, region: 'Ô màu thứ nhất so với mọi ô.', rule: 'Phần trăm = phần / toàn bộ × 100.', calc: `${a} / ${b} = ${pc(a / b)}`, answer: `${pc(a / b)}.`, check: `Một nửa gói là ${b / 2} viên. ${a > b / 2 ? 'Có nhiều hơn thế nên phải trên 50%.' : a === b / 2 ? 'Đúng một nửa nên là 50%.' : 'Có ít hơn thế nên phải dưới 50%.'}` }
+        number('percent', 'K', 'Tệp chứa lỗi chiếm bao nhiêu phần trăm lô?', a / b, {
+          pct: true, hl: '0 1', hint: 'Phần chia cho toàn bộ, rồi nhân 100.', wrongs: [['wrong-group', 1 - a / b, 'Tính phần không lỗi', 'Đề hỏi tệp chứa lỗi.'], ['total-denominator', a / (a + b), 'Cộng thêm tệp lỗi vào mẫu số', `${b} tệp đã gồm các tệp lỗi.`]],
+          explain: { given: `${a} tệp lỗi trong ${b} tệp.`, region: 'Ô màu thứ nhất so với mọi ô.', rule: 'Phần trăm = phần / toàn bộ × 100.', calc: `${a} / ${b} = ${pc(a / b)}`, answer: `${pc(a / b)}.`, check: `Một nửa lô là ${b / 2} tệp. ${a > b / 2 ? 'Có nhiều hơn thế nên phải trên 50%.' : a === b / 2 ? 'Đúng một nửa nên là 50%.' : 'Có ít hơn thế nên phải dưới 50%.'}` }
         }),
-        number('after', 'C', 'Lấy đi một viên xanh, không trả lại. Còn bao nhiêu viên trong gói?', b - 1, {
-          unit: 'viên', hl: '0 1', hint: 'Toàn bộ cũng thay đổi.', wrongs: [['replacement', b, 'Giữ nguyên số viên', 'Đã lấy ra một viên.'], ['wrong-numerator', a - 1, 'Chỉ đếm bi xanh', 'Câu hỏi hỏi cả gói.']],
-          explain: { given: 'Lấy ra một viên, không trả.', region: 'Tưởng tượng xóa một ô xanh.', rule: 'Mẫu số là số viên đang có trong gói.', calc: `${b} − 1 = ${b - 1}`, answer: `${b - 1} viên.`, meaning: 'Mỗi lần biết thêm điều gì, hãy đếm lại toàn bộ.', check: 'Đếm số ô còn lại.' }
+        number('after', 'C', 'Gỡ một tệp chứa lỗi khỏi lô, không đưa lại. Lô còn bao nhiêu tệp?', b - 1, {
+          unit: 'tệp', hl: '0 1', hint: 'Toàn bộ cũng thay đổi.', wrongs: [['replacement', b, 'Giữ nguyên số tệp', 'Đã gỡ một tệp.'], ['wrong-numerator', a - 1, 'Chỉ tính tệp lỗi', 'Câu hỏi hỏi cả lô.']],
+          explain: { given: 'Gỡ một tệp, không đưa lại.', region: 'Tưởng tượng xóa một ô có lỗi.', rule: 'Mẫu số là số tệp đang có trong lô.', calc: `${b} − 1 = ${b - 1}`, answer: `${b - 1} tệp.`, meaning: 'Mỗi lần biết thêm điều gì, hãy đếm lại toàn bộ.', check: 'Đếm số ô còn lại.' }
         })
       ]
     })

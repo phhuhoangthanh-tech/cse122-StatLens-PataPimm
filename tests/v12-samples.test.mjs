@@ -31,3 +31,11 @@ test('1.2: miền phần chung theo bối cảnh, 80 máy 45 và 28 nhận t = 2
   let n = 0; const rng = () => ((n = (n * 997 + 101) % 10007) / 10007);
   Array.from({ length: 200 }, () => drawTask(spec, rng)).forEach((p) => { const [lo, hi] = bounds(p); assert.ok(p.joint >= lo && p.joint <= hi); });
 });
+
+test('thang trợ giúp mà bảng tự học gọi tới đều tồn tại', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../js/modules/adaptive/panel.js', import.meta.url), 'utf8');
+  const line = src.match(/const help = [\s\S]*?;\r?\n/)[0];
+  const keys = [...line.matchAll(/\? '(\w+)'|: '(\w+)'/g)].map((m) => m[1] || m[2]);
+  assert.ok(keys.length >= 3);
+  keys.forEach((key) => assert.ok(LADDERS[key], key));
+});

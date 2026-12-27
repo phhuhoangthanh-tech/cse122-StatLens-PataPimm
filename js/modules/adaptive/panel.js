@@ -168,11 +168,11 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
       </div><figure class="s-fig" data-ad-fig>${asking ? figureOf(task, cur.step) : stages[local.stage].figure()}
         <figcaption class="sv-hint">${asking ? 'Dữ kiện của đề. Phần “?” là phần bạn tự tìm.' : `Hình của bước “${stages[local.stage].title}”.`}</figcaption></figure></div>
     </article>`;
-    // 1.2 sai ở S1: hỏi từng người trên bảng nhỏ, không chỉ đổi số rồi lặp đáp án.
-    // 1.1 và 1.6 sai lặp: đếm lại trên nhóm nhỏ trước khi làm số lớn.
+    // 1.2 sai ở S1: phân biệt lại “ít nhất một” và “đúng một”, không chỉ đổi số rồi lặp đáp án.
+    // 1.1 và 1.6 sai lặp: đọc lại cây hoặc nhóm điều kiện trước khi làm tiếp.
     const repeat = (view.state.streaks[view.state.focus] || 0) >= 2;
     const help = !asking && last?.ok === false && (task.template.id.startsWith('1.2-S1') ? 'friends'
-      : repeat && { 'ch01-sample-space': 'orders', 'ch01-conditional': 'glasses' }[lesson.id]);
+      : repeat && { 'ch01-sample-space': 'orders', 'ch01-conditional': 'inbox' }[lesson.id]);
     if (help) mountLadder(host.querySelector('.ad-main').appendChild(host.ownerDocument.createElement('div')), LADDERS[help]);
     if (focus) host.querySelector(focus)?.focus({ preventScroll: focus === '[data-ad-stage]' });
     onRender(view);
