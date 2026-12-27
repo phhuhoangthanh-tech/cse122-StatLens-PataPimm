@@ -287,8 +287,8 @@ export function mountFoundation(host, lesson, { onAnswer = () => {}, footer = ''
  */
 export const PRECHECK = {
   'ch01-sample-space': [
-    ['0.2', ['Một bánh cắt 5 phần bằng nhau, lấy 3 phần. Viết phân số.', '3/5'], ['Một thanh chia 8 ô bằng nhau, tô 3 ô. Viết phân số.', '3/8']],
-    ['0.3', ['3 trên 5 là bao nhiêu phần trăm? (chỉ nhập số)', '60'], ['7 trên 20 là bao nhiêu phần trăm? (chỉ nhập số)', '35']]
+    ['0.2', ['Một cửa hàng có 500 đơn, trong đó 300 đơn thanh toán trước. Đơn thanh toán trước chiếm phần nào của tất cả đơn? (viết a/b)', '3/5'], ['Một cửa hàng có 400 đơn, trong đó 150 đơn thanh toán khi nhận hàng. Nhóm này chiếm phần nào của tất cả đơn? (viết a/b)', '3/8']],
+    ['0.3', ['Trong 200 đơn thanh toán trước có 20 đơn bị hủy. Tỷ lệ hủy của nhóm này là bao nhiêu phần trăm? (chỉ nhập số)', '10'], ['Trong 300 đơn thanh toán khi nhận hàng có 75 đơn bị hủy. Tỷ lệ hủy của nhóm này là bao nhiêu phần trăm? (chỉ nhập số)', '25']]
   ],
   'ch01-event-algebra': [
     ['0.5', ['Cơm bán 20 suất sáng, 60 suất trưa. Tổng số suất cơm?', '80'], ['Phở bán 30 suất sáng, 10 suất trưa. Tổng số suất phở?', '40']],

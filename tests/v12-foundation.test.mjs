@@ -42,10 +42,12 @@ test('V12: thang dẫn ba bài mẫu có đúng một đáp án mỗi màn và n
     if (s.answer !== undefined) assert.equal(gradeStep(s, s.answer), true, s.ask);
     else assert.equal(s.options.filter((o) => o[1]).length, 1, s.ask);
   }
-  const denom = LADDERS.inbox.steps[0];
-  assert.equal(denom.fallbackOn, '300');
-  assert.deepEqual(denom.fallback.map((s) => s.answer), ['4', '3', '3/4']);
-  assert.equal(gradeStep(LADDERS.orders.steps[2], '14,5'), true);
+  // 04E: bỏ nhánh đếm 10 thư; mỗi thẻ 1.6 mang đủ số mẫu và nhóm điều kiện.
+  LADDERS.inbox.steps.forEach((s) => assert.match(s.ask, /300 thư.*60 thư.*50 thư.*45 thư.*15 thư/s));
+  assert.match(LADDERS.inbox.steps[0].options[0][2], /45\/50 = 90%/);
+  // 04E: thay ba câu tính rời bằng câu phán đoán có đủ dữ kiện trên thẻ.
+  [...LADDERS.outcomes.steps, ...LADDERS.orders.steps].forEach((s) => assert.match(s.ask, /1\.000 đơn.*700.*300/s));
+  assert.match(LADDERS.orders.steps[1].options[1][2], /75 so với 70.*25 so với 90/);
 });
 
 test('V12: cả 42 ID có điểm vào và kiểm tra nền; đáp số câu tính khớp phép tính viết lại', async () => {
@@ -61,19 +63,28 @@ test('V12: cả 42 ID có điểm vào và kiểm tra nền; đáp số câu tí
     precheckFor(id).forEach(([, a, b]) => { assert.equal(gradePrecheck(a[1], a[1]), true); assert.equal(gradePrecheck(b[1], b[1]), true); });
   }
   assert.ok(Object.keys(STARTERS).every((id) => ids.includes(id)));
-  const oracle = [3 * 2, 5 / 10, 5 + 4 - 2, 0.5 * 0.5, 100 * (1 + 2) / 10, 4 / (4 + 6), 2 / 4, 30, 100 * 2 / 10, 100 * 2 / 5,
-    0.7 * 30 + 0.3 * 50, (5 ** 2 + 5 ** 2) / 2, 10 + 12 * 3, 1, (2 / 3) ** 2, (2 / 5) * (1 / 4), (175 - 165) / 5, 100 * 0.3 ** 2, 0.7 * 4 + 0.3 * 1, (5 + 6) / 2,
-    10 / Math.sqrt(4), (2 + 3 + 1 + 2) / 4, (4 * (6 - 4) ** 2) / 4, 100 * 7 / 10, (248 + 249 + 251 + 247 + 250) / 5, 100 * 8 / 10, 80 - 60, 2 * 2 ** 2, 249 - 250, (249 - 250) / (2 / Math.sqrt(4)),
-    7 - 6.5, (0.6 - 0.5) / Math.sqrt(0.25 / 100), 60 - 30, 4 + 0.5 * 8, 7 - 8, 9 - 7, Math.log2(16), 0.5 - 0.6, 4 + 0.5 * 6];
+  // 04E: câu thứ hai là phán đoán có đủ dữ kiện; các con số trong đáp án đúng được tính lại độc lập.
   const order = ids.filter((id) => STARTERS[id]);
-  assert.equal(order.length, oracle.length);
-  order.forEach((id, i) => {
-    const [first, calc] = starterLadder(id).steps;
-    assert.equal(first.options.filter((o) => o[1]).length, 1, id);
-    const [a, b] = String(calc.answer).split('/').map(Number);
-    assert.ok(Math.abs((b ? a / b : a) - oracle[i]) < 1e-9, `${id}: ${calc.answer} ≠ ${oracle[i]}`);
-    assert.equal(gradeStep(calc, calc.answer), true, id);
+  assert.equal(order.length, 39);
+  order.forEach((id) => {
+    const [first, apply] = starterLadder(id).steps;
+    for (const step of [first, apply]) {
+      assert.equal(step.options.filter((o) => o[1]).length, 1, id);
+      assert.equal(new Set(step.options.map((o) => o[0])).size, 3, id);
+      assert.ok(step.options.every(([label, , why]) => label && why), id);
+    }
+    const right = apply.options.find((o) => o[1]);
+    const longest = Math.max(...apply.options.filter((o) => !o[1]).map((o) => o[0].length));
+    assert.ok(right[0].length <= Math.max(1.5 * longest, longest + 10), `${id}: đáp án đúng nổi bật vì dài`);
+    assert.ok(apply.ask.length >= 80 && apply.ask.includes('?'), `${id}: thiếu bối cảnh hoặc câu hỏi`);
   });
+  const rightText = (id) => starterLadder(id).steps[1].options.find((o) => o[1]).slice(0).join(' ');
+  [['ch01-counting', 5 * 4], ['ch01-addition', 24 + 16 - 6], ['ch01-total-prob-bridge', 0.8 * 2 + 0.2 * 12], ['ch03-expectation', 0.7 * 0.5 + 0.3 * 2],
+    ['ch04-normal', (260 - 200) / 20], ['ch06-sample-size', 250 * 4]].forEach(([id, value]) => {
+    const shown = value >= 1000 ? value.toLocaleString('vi-VN') : String(Math.round(value * 100) / 100).replace('.', ',');
+    assert.ok(rightText(id).includes(shown), `${id}: thiếu ${shown}`);
+  });
+  assert.match(rightText('ch02-bayes'), new RegExp(`90/${90 + 495}`));
 });
 
 test('V12.1 đợt 02: quay lại đúng câu, đổi hồ sơ không lộ nháp, kho đầy không làm văng lỗi', async () => {

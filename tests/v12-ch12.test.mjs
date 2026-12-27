@@ -110,15 +110,11 @@ test('Checkpoint chương 1 và 2 có ít nhất một câu cho mọi mục tiê
   near(item('cp1-q8'), 0.13 + 0.03 + 0.02, 'cp1-q8');
 });
 
-test('39 bài mới: câu tính có 4–10 đối tượng để chạm, đếm ra đúng đáp số', async () => {
-  const { STARTER_ITEMS, starterLadder } = await import('../js/modules/curriculum/starters.js');
-  assert.equal(Object.keys(STARTER_ITEMS).length, 39);
-  Object.entries(STARTER_ITEMS).forEach(([id, items]) => {
-    assert.ok(items.length >= 4 && items.length <= 10, `${id}: ${items.length}`);
-    assert.equal(new Set(items).size, items.length, id);
-    assert.equal(starterLadder(id).steps[1].items, items);
-  });
-  const hit = (id, re) => STARTER_ITEMS[id].filter((t) => re.test(t)).length;
-  assert.deepEqual([hit('ch01-counting', /Áo/), hit('ch01-probability-model', /: A/), hit('ch01-addition', /./), hit('ch01-total-prob-bridge', /trễ/), hit('ch02-bayes', /người ngoài/), hit('ch02-joint', /nữ, đi xe/), hit('ch02-conditional-rv', /nữ, xe buýt/), hit('ch02-conditional-rv', /xe buýt/)],
-    [6, 5, 7, 3, 4, 2, 2, 5]);
+test('39 bài mới: phần làm quen không còn câu chạm–đếm hay nhập số rời', async () => {
+  const { STARTERS, starterLadder } = await import('../js/modules/curriculum/starters.js');
+  Object.keys(STARTERS).forEach((id) => starterLadder(id).steps.forEach((step) => {
+    assert.equal(step.items, undefined, id);
+    assert.equal(step.answer, undefined, id);
+    assert.doesNotMatch(step.ask + step.simpler, /Chạm chọn|Chạm các/, id);
+  }));
 });
