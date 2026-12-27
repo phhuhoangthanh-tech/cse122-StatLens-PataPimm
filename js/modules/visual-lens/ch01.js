@@ -233,8 +233,8 @@ const counting = {
     const formula = { 'seq-no': 'n!/(n−k)!', 'set-no': 'n!/(k!(n−k)!)', 'seq-yes': 'nᵏ', 'set-yes': 'C(n+k−1, k)' }[`${order}-${repeat}`];
     return { count: COUNTERS[`${order}-${repeat}`](n, k), list: listSelections(n, k, order, repeat === 'yes'), ordered: permutations(n, Math.min(k, n)), formula };
   },
-  view: (r, { k, order, repeat }, shown) => {
-    if (!shown) return `<div class="vl-chips" aria-label="Vài cách chọn đầu tiên">${r.list.slice(0, 3).map((s) => `<span class="vl-token">${s}</span>`).join('')}<span class="vl-token">…</span></div>${note('Chỉ hiện ba cách đầu để bạn hiểu kiểu liệt kê; hãy tự đếm.')}`;
+  view: (r, { n, k, order, repeat }, shown) => {
+    if (!shown) return `${note(order === 'circle' ? `Đề: xếp ${n} người quanh bàn tròn; hai cách chỉ khác nhau do quay bàn được tính là một.` : `Đề: chọn ${k} chỗ từ một nhóm người khác nhau, ${ORDER_TEXT[order]}, ${repeat === 'yes' ? 'được chọn lại' : 'không chọn lại'}.`)}<div class="vl-chips" aria-label="Vài cách chọn đầu tiên">${r.list.slice(0, 3).map((s) => `<span class="vl-token">${s}</span>`).join('')}<span class="vl-token">…</span></div>${note('Chỉ hiện ba cách đầu để bạn hiểu kiểu liệt kê; hãy tự đếm.')}`;
     // Phân vai: gom các dãy cùng thành viên để thấy một nhóm sinh ra bao nhiêu dãy.
     const groups = order === 'seq' && k > 1 ? [...groupsOf(r.list)] : null;
     const shownGroups = groups?.slice(0, 12);

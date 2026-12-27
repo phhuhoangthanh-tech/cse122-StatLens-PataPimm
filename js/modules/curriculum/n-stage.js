@@ -28,7 +28,7 @@ export function lessonExamples(lesson) {
 /** Ví dụ tình huống thứ hai của bài, đọc thêm ở phần “Vì sao công thức đúng?”. */
 export function extraExample(lesson) {
   const [question, fig, steps, deep] = N_DATA[lesson.code].c;
-  return { id: `${lesson.id}-vdx`, title: 'Ví dụ mở rộng: một tình huống khác', question, fig, steps, deep, guide: GUIDES[lesson.code] };
+  return { id: `${lesson.id}-vdx`, title: 'Tình huống đọc thêm', question, fig, steps, deep, guide: GUIDES[lesson.code] };
 }
 
 export function outcomesHtml(lesson) {

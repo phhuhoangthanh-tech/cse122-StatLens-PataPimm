@@ -40,7 +40,7 @@ export const NS81_ENRICHMENT = {
   'ch01-counting': {
     whyItMatters: 'Chọn sai mô hình đếm (bỏ qua thứ tự hoặc điều kiện lặp) làm sai số phương án, và có thể làm sai xác suất.',
     memoryAnchor: 'Hỏi đủ hai câu: đổi thứ tự có thành phương án mới? Có được lặp không?',
-    teachBackPrompt: 'Nêu 2 câu hỏi (thứ tự, lặp) rồi cho một ví dụ cho mỗi trường hợp A(n,k), C(n,k), n^k và C(n+k−1,k).',
+    teachBackPrompt: 'Trả lời ba câu ngắn: (1) Khi nào đổi vai tạo ra phương án mới? (2) Vì sao cùng ba người có 3 × 2 × 1 = 6 cách phân vai? (3) Nêu một tình huống dùng tổ hợp: đối tượng, số chọn, không lặp, vì sao không xét thứ tự.',
     secondWorkedExample: {
       title: 'Ví dụ 2: Được lặp hay không (mã 4 chữ số và phiếu chọn loại)',
       steps: [

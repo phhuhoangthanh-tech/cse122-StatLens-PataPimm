@@ -30,6 +30,7 @@ import { engineFor, mountAdaptive } from '../adaptive/panel.js';
 import { isAuthored } from '../adaptive/catalog.js';
 import { mountLayoutTools } from './focus-mode.js';
 import DEEP from './n-deep.js';
+import { mountDepth } from './depth.js';
 import { DRILLS } from './drills.js';
 import { lessonOfObjective } from './registry.js';
 import { pickReview, reviewPool, reviewIdFor, reviewAttemptId } from './review.js';
@@ -806,12 +807,15 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             </div>
           </div>
 
+          <div data-depth></div>
+
           <div class="lens-nav-foot">
             <button type="button" class="btn btn-secondary" data-next="E">← Quay lại E</button>
             <button type="button" class="btn btn-primary" data-next="S">Sang bước S: Giải &amp; Chuyển giao →</button>
           </div>
         </div>`;
       renderKatexIn(host);
+      mountDepth(host.querySelector('[data-depth]'), lesson, user);
       mountFormula(host.querySelector('#deep-n-formula'), lesson.id, {
         onSubmit: ({ correct }) => markStepEvidence('N', { formulaStepCorrect: correct })
       });
