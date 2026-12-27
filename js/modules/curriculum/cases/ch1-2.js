@@ -14,11 +14,11 @@ export default {
       const [p, x, y] = [w / 100, a / 100, b / 100];
       const [oh, ch] = [p * x, (1 - p) * y];
       return {
-        fig: R([['Trả trước', `${vi(p)} · ${don(p)}`, [['hủy', vi(x), `${q(oh)} · ${don(oh)}`], ['giữ', vi(1 - x), `${q(p - oh)} · ${don(p - oh)}`]]], ['Trả khi nhận', `${vi(1 - p)} · ${don(1 - p)}`, [['hủy', vi(y), `${q(ch)} · ${don(ch)}`], ['giữ', vi(1 - y), `${q(1 - p - ch)} · ${don(1 - p - ch)}`]]]]),
+        fig: R([['Trả trước', `${vi(p)} · ${don(p)}`, [['hủy', vi(x), `${q(oh)} · ${don(oh)}`], ['không hủy', vi(1 - x), `${q(p - oh)} · ${don(p - oh)}`]]], ['Trả khi nhận', `${vi(1 - p)} · ${don(1 - p)}`, [['hủy', vi(y), `${q(ch)} · ${don(ch)}`], ['không hủy', vi(1 - y), `${q(1 - p - ch)} · ${don(1 - p - ch)}`]]]]),
         out: [['P(trả trước và hủy)', oh], ['P(khi nhận và hủy)', ch], ['P(hủy)', oh + ch]]
       };
     },
-    steps: [['Liệt kê bốn kết quả cuối: trả trước–hủy, trả trước–giữ, khi nhận–hủy, khi nhận–giữ.', '0 1'], ['Nhân dọc nhánh: trả trước–hủy 0,7 × 0,1 = 0,07.', '0.0 0.1'], ['khi nhận–hủy 0,3 × 0,25 = 0,075.', '1.0 1.1'], ['Cộng hai lá “hủy”: 0,07 + 0,075 = 0,145. Nhóm trả trước chỉ hủy 10% nhưng chiếm 70% đơn nên đóng góp gần bằng COD.', '0.0 1.0']],
+    steps: [['Liệt kê bốn kết quả cuối: trả trước–hủy, trả trước–không hủy, khi nhận–hủy, khi nhận–không hủy.', '0 1'], ['Nhân dọc nhánh: trả trước–hủy 0,7 × 0,1 = 0,07.', '0.0 0.1'], ['khi nhận–hủy 0,3 × 0,25 = 0,075.', '1.0 1.1'], ['Cộng hai lá “hủy”: 0,07 + 0,075 = 0,145. Nhóm trả trước chỉ hủy 10% nhưng chiếm 70% đơn nên đóng góp gần bằng COD.', '0.0 1.0']],
     guide: ['Trọng số ghi trên từng nhánh và xác suất ở lá', 'Lá không đồng khả năng nên không đếm lá', 'Cộng đúng các lá thuộc biến cố “đơn bị hủy”'],
     k: [0, 2],
     c: ['Vì sao không được lấy 2 lá “hủy” chia 4 lá?', 'Bốn lá có xác suất khác nhau', 'Vì thiếu lá thứ năm', 'Vì tỷ lệ hủy đã tính bằng %'],

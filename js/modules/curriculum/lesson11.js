@@ -134,6 +134,12 @@ export function mountPaths(host) {
     <p class="mt-3"><strong>Cùng 70 đơn, hai mẫu số:</strong></p>
     <div class="vl-chips" role="group" aria-label="Chọn mẫu số"><button type="button" class="vl-chip" data-base="1" aria-pressed="true">Trong đơn trả trước</button><button type="button" class="vl-chip" data-base="0" aria-pressed="false">Trong toàn cửa hàng</button></div>
     <p data-ratio aria-live="polite"></p>
+    <details class="worked-box mb-2" data-compare><summary><strong>Đối chiếu: khi nào đếm lá cho kết quả sai?</strong></summary>
+      <p class="mt-2">Tung hai lần một đồng xu cân đối, độc lập (N là ngửa, S là sấp). Bốn chuỗi NN, NS, SN, SS đồng khả năng, nhưng số mặt ngửa 0, 1, 2 có xác suất 1/4, 1/2, 1/4.</p>
+      <p>Đồng xu rồi xúc xắc, đều cân đối và độc lập: ra sấp thì tung xu lần nữa (SS, SN), ra ngửa thì gieo xúc xắc (N1…N6, mỗi lá 1/12). “Ngửa rồi ra số chẵn” là N2, N4, N6: 1/4. “N5 hoặc N6” là 1/6.</p>
+      <p>Dịch vụ AI (dữ liệu bài học): yêu cầu trúng bộ nhớ đệm thì trả lời và dừng; trượt thì gọi mô hình, mô hình thành công hoặc lỗi. Cây có ba đường kết thúc, không phải bốn. Nếu bộ nhớ đệm cũng có thể lỗi thì phải vẽ lại cây theo quy trình mới.</p>
+      <label for="when-wrong">Tự giải thích: khi nào đếm lá cho kết quả sai? (tự đối chiếu, không chấm)</label>
+      <textarea id="when-wrong" class="form-control" rows="2"></textarea></details>
     <p class="sv-hint mb-0">Nâng cao: 10% là xác suất có điều kiện; cộng hai lá hủy là xác suất toàn phần (bài 1.6 và 1.8). Đổi tỷ trọng trong mô phỏng mà giữ nguyên hai tỷ lệ hủy không chứng minh rằng đổi cách thanh toán sẽ làm khách hủy ít đi.</p>
   </section>`;
   const paint = () => {

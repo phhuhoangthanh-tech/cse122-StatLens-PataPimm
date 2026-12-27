@@ -13,6 +13,7 @@ import { escapeHtml, renderKatexIn, optionOrder } from '../../main.js';
 import { getMisconception } from '../lens-content.js';
 import { mountPrecheck, precheckFor, returnTarget } from './foundation.js';
 import { HOOKS, mountHook } from './hooks.js';
+import { mountBuilder } from './n-builder.js';
 import { mountOrderCards, mountPaths, mountBuildGroups } from './lesson11.js';
 import { mountLessonLadders } from './warmups.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
@@ -743,7 +744,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <div data-n-panel="0"><div data-ex></div><div data-mech></div></div>
             <div data-n-panel="1"><div data-ex></div></div>
             <div data-n-panel="2"><div data-ex></div></div>
-            <div data-n-panel="3"><div data-ex></div></div>
+            <div data-n-panel="3"><div data-builder></div><div data-ex></div></div>
             <div data-n-panel="4">
             <p class="lens-callout-box"><strong>Trực giác:</strong> ${escapeHtml(n.intuition)}</p>
             ${n.whyItMatters ? `<p><strong>Dùng để:</strong> ${escapeHtml(OUTCOMES[lesson.code][2].replace(/\.$/, ''))}. ${escapeHtml(n.whyItMatters)}</p>` : ''}
@@ -824,6 +825,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
         pairTabs.showAll(on);
       });
       mountMechanism(host.querySelector('[data-mech]'), lesson);
+      mountBuilder(host.querySelector('[data-builder]'), lesson, { user });
       const controllers = mountNExamples([...host.querySelectorAll('[data-ex]')], lesson, {
         onShow: (i) => pairTabs.select(i),
         renderGuided: (slot, onResult) => {

@@ -17,7 +17,7 @@ export const QUIZ = {
     why: 'Thêm 20 đơn hủy bên trả trước (70 thành 90) nhưng bớt 50 bên trả khi nhận (75 thành 25), nên tổng giảm 30, từ 145 còn 115. Mỗi lá bằng trọng số nhánh nhân tỷ lệ hủy. Đơn chuyển từ nhánh trả khi nhận (hủy 25%) sang nhánh trả trước (hủy 10%), nên phần mất lớn hơn phần thêm.',
     counter: { set: { w: 50, a: 50, b: 50 }, hl: '0.0 1.0', say: 'Ở bộ số này bốn lá cùng nặng 0,25, nên đếm 2 lá trên 4 lá cho đúng 0,5. Đếm lá chỉ đúng khi các lá đồng khả năng.' },
     pick: { ask: 'Trong 1.000 đơn có bao nhiêu đơn bị hủy? Chọn các lá thuộc biến cố “đơn bị hủy”.', total: 1000, unit: 'đơn', right: [0, 2],
-      parts: ({ w, a, b }) => [['trả trước–hủy', w * a / 10, '0.0'], ['trả trước–giữ', w * (100 - a) / 10, '0.1'], ['khi nhận–hủy', (100 - w) * b / 10, '1.0'], ['khi nhận–giữ', (100 - w) * (100 - b) / 10, '1.1']] }
+      parts: ({ w, a, b }) => [['trả trước–hủy', w * a / 10, '0.0'], ['trả trước–không hủy', w * (100 - a) / 10, '0.1'], ['khi nhận–hủy', (100 - w) * b / 10, '1.0'], ['khi nhận–không hủy', (100 - w) * (100 - b) / 10, '1.1']] }
   },
   '1.2': {
     say: ({ a, b, j }) => (j > Math.min(a, b) || a + b - j > 60 ? '' : j === 0 ? `Hai CLB không có bạn chung nên cộng ${a} và ${b} được ${a + b}.`
