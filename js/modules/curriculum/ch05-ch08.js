@@ -347,8 +347,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Khi chạy mô hình A và B trên CÙNG 50 bài kiểm tra để so sánh độ trễ từng bài, ta nên dùng thiết kế nào?',
             options: [
               { id: 'e54-1', label: 'Ghép cặp: lập hiệu Dᵢ = Aᵢ − Bᵢ cho từng bài rồi dùng x̄_D và s_D/√n', isCorrect: true },
-              { id: 'e54-2', label: 'Hai mẫu độc lập, bỏ qua việc chạy trên cùng bài', isCorrect: false, misconceptionId: 'paired-vs-independent' },
-              { id: 'e54-3', label: 'Trừ hai độ lệch chuẩn |s_A − s_B|', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'e54-2', label: 'Hai mẫu độc lập, bỏ qua việc chạy trên cùng bài', isCorrect: false, misconceptionId: 'paired-vs-independent', why: 'Hai mô hình chạy trên cùng 50 bài nên kết quả từng bài liên quan nhau. Coi là độc lập sẽ để độ khó từng bài lẫn vào sai số.' },
+              { id: 'e54-3', label: 'Trừ hai độ lệch chuẩn |s_A − s_B|', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Hiệu hai độ lệch chuẩn không đo chênh lệch độ trễ. Cần lấy hiệu từng bài rồi phân tích dãy hiệu đó.' }
             ],
             explanation: 'Cùng câu hỏi tạo tương quan dương giữa Aᵢ và Bᵢ nên ghép cặp loại trừ độ khó từng câu và giảm nhiễu rõ rệt.'
           }
@@ -445,8 +445,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Giả định quan trọng nào cần thiết để (n−1)S²/σ² tuân theo phân phối χ²(n−1)?',
             options: [
               { id: 'e55-1', label: 'Mẫu i.i.d. rút từ tổng thể có phân phối CHUẨN', isCorrect: true },
-              { id: 'e55-2', label: 'Đúng với mọi tổng thể bất kỳ dù lệch cực mạnh', isCorrect: false, misconceptionId: 'sample-vs-model' },
-              { id: 'e55-3', label: 'Chỉ cần biết x̄', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'e55-2', label: 'Đúng với mọi tổng thể bất kỳ dù lệch cực mạnh', isCorrect: false, misconceptionId: 'sample-vs-model', why: 'Phân phối χ² của (n−1)S²/σ² cần tổng thể Chuẩn. Tổng thể lệch mạnh làm kết quả sai đáng kể, kể cả khi n khá lớn.' },
+              { id: 'e55-3', label: 'Chỉ cần biết x̄', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Biết x̄ không cho biết hình dạng tổng thể. Giả định cần có là tổng thể Chuẩn và các quan sát độc lập.' }
             ],
             explanation: 'Khác với CLT cho X̄, phân phối χ² của S² nhạy với giả định tổng thể chuẩn.'
           }
@@ -553,8 +553,8 @@ export const CH05_TO_CH08 = {
           prompt: 'Phản biện thiết kế: Một khảo sát chỉ hỏi 500 bạn thân cùng khoa AI về thói quen học tập của sinh viên toàn trường. Cỡ mẫu n = 500 lớn có khắc phục được sai lệch chọn mẫu không?',
           options: [
             { id: 'cp5-5a', label: 'Không: cỡ mẫu lớn giảm sai số ngẫu nhiên SE nhưng không sửa được thiên lệch chọn mẫu (selection bias)', isCorrect: true },
-            { id: 'cp5-5b', label: 'Có, vì n = 500 > 30 nên theo CLT mẫu tự đại diện toàn trường', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' },
-            { id: 'cp5-5c', label: 'Có, chỉ cần tăng thêm lên 1.000 bạn cùng khoa', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' }
+            { id: 'cp5-5b', label: 'Có, vì n = 500 > 30 nên theo CLT mẫu tự đại diện toàn trường', isCorrect: false, misconceptionId: 'sampling-vs-data-spread', why: 'CLT nói trung bình mẫu dao động quanh trung bình của nhóm được lấy mẫu. Mẫu chỉ gồm bạn thân cùng khoa thì vẫn không đại diện toàn trường.' },
+            { id: 'cp5-5c', label: 'Có, chỉ cần tăng thêm lên 1.000 bạn cùng khoa', isCorrect: false, misconceptionId: 'sampling-vs-data-spread', why: 'Thêm người cùng khoa chỉ làm ước lượng ổn định hơn quanh giá trị đã lệch. Phải đổi cách chọn mẫu.' }
           ],
           explanation: 'Tăng n thu hẹp phương sai quanh trung bình của nhóm bị lệch chứ không đưa ước lượng về đúng tổng thể.'
         },
@@ -563,8 +563,8 @@ export const CH05_TO_CH08 = {
           prompt: 'Chọn thiết kế: Để so sánh tốc độ 2 thuật toán A và B, nhóm chạy CẢ HAI thuật toán trên cùng 20 bộ dữ liệu giống hệt nhau. Đây là thiết kế nào?',
           options: [
             { id: 'cp5-6a', label: 'Mẫu ghép cặp (paired): phân tích chênh lệch từng cặp Dᵢ = Aᵢ − Bᵢ', isCorrect: true },
-            { id: 'cp5-6b', label: 'Hai mẫu độc lập với n₁ = 20, n₂ = 20', isCorrect: false, misconceptionId: 'paired-vs-independent' },
-            { id: 'cp5-6c', label: 'Phân phối χ² với df = 39', isCorrect: false, misconceptionId: 'wrong-df-n' }
+            { id: 'cp5-6b', label: 'Hai mẫu độc lập với n₁ = 20, n₂ = 20', isCorrect: false, misconceptionId: 'paired-vs-independent', why: 'Cả hai thuật toán chạy trên đúng 20 bộ dữ liệu, nên mỗi bộ cho một cặp kết quả liên quan nhau.' },
+            { id: 'cp5-6c', label: 'Phân phối χ² với df = 39', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'χ² dùng cho suy luận về phương sai. Đề hỏi thiết kế so sánh tốc độ trên cùng bộ dữ liệu.' }
           ],
           explanation: 'Cùng đối tượng/bộ dữ liệu tạo ghép cặp tự nhiên, cần dùng sai phân từng cặp Dᵢ.'
         }
@@ -828,8 +828,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Nếu thử n = 10 mẫu và thấy x = 0 lỗi (p̂ = 0), vì sao công thức Wald p̂ ± z*√(p̂(1−p̂)/n) không phù hợp?',
             options: [
               { id: 'e63-1', label: 'Vì cho SE = 0 và khoảng [0; 0], giả vờ chắc chắn tỷ lệ lỗi bằng 0% (vi phạm điều kiện x ≥ 5)', isCorrect: true },
-              { id: 'e63-2', label: 'Vì phải dùng Student t', isCorrect: false, misconceptionId: 'use-z-unknown-sigma' },
-              { id: 'e63-3', label: 'Vì p̂ = 0 luôn là kết quả chính xác tuyệt đối', isCorrect: false, misconceptionId: 'misread-ci' }
+              { id: 'e63-2', label: 'Vì phải dùng Student t', isCorrect: false, misconceptionId: 'use-z-unknown-sigma', why: 'Vấn đề không phải Z hay t. Khi p̂ = 0 thì p̂(1 − p̂) = 0 nên khoảng Wald co thành một điểm.' },
+              { id: 'e63-3', label: 'Vì p̂ = 0 luôn là kết quả chính xác tuyệt đối', isCorrect: false, misconceptionId: 'misread-ci', why: '0 lỗi trong 10 lần thử chưa chứng minh tỷ lệ lỗi thật bằng 0. Mẫu nhỏ vẫn có thể không gặp lỗi.' }
             ],
             explanation: 'Ở biên x = 0 hoặc x = n, Wald sụp đổ thành độ rộng 0; cần tăng cỡ mẫu hoặc dùng khoảng Wilson/chính xác.'
           }
@@ -926,8 +926,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Khi dựng KTC cho hiệu hai tỷ lệ (p₂ − p₁), ta dùng sai số chuẩn gộp (pooled) hay không gộp (unpooled)?',
             options: [
               { id: 'e64-1', label: 'Không gộp (unpooled): √(p̂₁(1−p̂₁)/n₁ + p̂₂(1−p̂₂)/n₂), vì KTC không giả định p₁ = p₂', isCorrect: true },
-              { id: 'e64-2', label: 'Luôn dùng pooled', isCorrect: false, misconceptionId: 'use-z-unknown-sigma' },
-              { id: 'e64-3', label: 'Lấy hiệu hai SE riêng', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'e64-2', label: 'Luôn dùng pooled', isCorrect: false, misconceptionId: 'use-z-unknown-sigma', why: 'Pooled SE dựa trên giả thiết p₁ = p₂ của H₀. Khi ước lượng khoảng cho p₂ − p₁ ta không giả sử hai tỷ lệ bằng nhau.' },
+              { id: 'e64-3', label: 'Lấy hiệu hai SE riêng', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Độ bất định của một hiệu không trừ nhau. Với hai mẫu độc lập phải cộng hai phương sai rồi lấy căn.' }
             ],
             explanation: 'Kiểm định H₀: p₁ = p₂ dùng pooled SE, còn dựng KTC cho (p₂ − p₁) dùng unpooled SE.'
           }
@@ -1018,8 +1018,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Với σ = 12 ms, muốn sai số biên e ≤ 2 ms ở độ tin cậy 95% (z* ≈ 1,96), cỡ mẫu tối thiểu là:',
             options: [
               { id: 'e65-1', label: 'ceil((1,96 × 12 / 2)²) = ceil(138,3) = 139', isCorrect: true },
-              { id: 'e65-2', label: '138', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'e65-3', label: '12', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' }
+              { id: 'e65-2', label: '138', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'n = 138 chưa đạt e ≤ 2 ms vì giá trị cần là 138,2976. Cỡ mẫu tối thiểu phải làm tròn lên.' },
+              { id: 'e65-3', label: '12', isCorrect: false, misconceptionId: 'sampling-vs-data-spread', why: '12 là độ lệch chuẩn σ, không phải cỡ mẫu. Thay vào n ≥ (z* σ / e)².' }
             ],
             explanation: '(1,96 × 6)² = 138,2976 ⇒ làm tròn lên thành 139.'
           }
@@ -1042,8 +1042,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['Xét giá trị lớn nhất của hàm f(p) = p(1−p) trên [0, 1].'],
             options: [
               { id: 'n65-1', label: 'Vì p(1−p) đạt cực đại = 0,25 tại p = 0,5, cho cỡ mẫu an toàn (bảo thủ) nhất', isCorrect: true },
-              { id: 'n65-2', label: 'Vì mọi tỷ lệ ngoài đời đều bằng 50%', isCorrect: false, misconceptionId: 'equiprobability-bias' },
-              { id: 'n65-3', label: 'Để làm cỡ mẫu nhỏ nhất có thể', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' }
+              { id: 'n65-2', label: 'Vì mọi tỷ lệ ngoài đời đều bằng 50%', isCorrect: false, misconceptionId: 'equiprobability-bias', why: 'Chọn p = 0,5 không khẳng định tỷ lệ thật là 50%. Đó là giá trị làm p(1 − p) lớn nhất nên cỡ mẫu đủ cho mọi p.' },
+              { id: 'n65-3', label: 'Để làm cỡ mẫu nhỏ nhất có thể', isCorrect: false, misconceptionId: 'sampling-vs-data-spread', why: 'Ngược lại: p = 0,5 cho cỡ mẫu lớn nhất, vì p(1 − p) đạt cực đại 0,25.' }
             ],
             explanation: 'p(1−p) ≤ 0,25 với mọi p ∈ [0, 1] nên chọn p = 0,5 đảm bảo đủ mẫu trong trường hợp bất định lớn nhất.'
           }
@@ -1118,8 +1118,8 @@ export const CH05_TO_CH08 = {
           prompt: 'Chọn phương pháp: Mẫu n = 18 quan sát từ tổng thể gần chuẩn, CHƯA biết σ, chỉ có s từ mẫu. Nên dùng phân phối nào để lập KTC 95% cho μ?',
           options: [
             { id: 'cp6-4a', label: 'Student t với bậc tự do df = 17', isCorrect: true },
-            { id: 'cp6-4b', label: 'Chuẩn tắc Z (z* = 1,96)', isCorrect: false, misconceptionId: 'use-z-unknown-sigma' },
-            { id: 'cp6-4c', label: 'Student t với bậc tự do df = 18', isCorrect: false, misconceptionId: 'wrong-df-n' }
+            { id: 'cp6-4b', label: 'Chuẩn tắc Z (z* = 1,96)', isCorrect: false, misconceptionId: 'use-z-unknown-sigma', why: 'Z dùng khi σ đã biết. Ở đây chỉ có s ước lượng từ 18 quan sát nên phải tính thêm độ bất định đó bằng Student t.' },
+            { id: 'cp6-4c', label: 'Student t với bậc tự do df = 18', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Một bậc tự do đã dùng để ước lượng x̄, nên df = n − 1 = 17.' }
           ],
           explanation: 'Chưa biết σ ⇒ dùng Student t với df = n − 1 = 17.'
         },
@@ -1128,8 +1128,8 @@ export const CH05_TO_CH08 = {
           prompt: 'Kiểm tra điều kiện biên: Thử nghiệm n = 12 mẫu thấy x = 0 lỗi (p̂ = 0). Vì sao không dùng KTC Wald p̂ ± z*√(p̂(1−p̂)/n)?',
           options: [
             { id: 'cp6-5a', label: 'Vì SE = 0 cho khoảng [0; 0] vô lý, vi phạm điều kiện x ≥ 5 và n − x ≥ 5 của xấp xỉ chuẩn Wald', isCorrect: true },
-            { id: 'cp6-5b', label: 'Vì khi x = 0 thì tỷ lệ lỗi thực tế chắc chắn bằng 0%', isCorrect: false, misconceptionId: 'misread-ci' },
-            { id: 'cp6-5c', label: 'Vì phải đổi sang dùng Z = 2,58', isCorrect: false, misconceptionId: 'use-z-unknown-sigma' }
+            { id: 'cp6-5b', label: 'Vì khi x = 0 thì tỷ lệ lỗi thực tế chắc chắn bằng 0%', isCorrect: false, misconceptionId: 'misread-ci', why: 'Không thấy lỗi trong 12 lần thử chưa cho phép kết luận tỷ lệ lỗi thật bằng 0%.' },
+            { id: 'cp6-5c', label: 'Vì phải đổi sang dùng Z = 2,58', isCorrect: false, misconceptionId: 'use-z-unknown-sigma', why: 'Đổi Z = 1,96 thành 2,58 vẫn cho độ rộng 0, vì p̂(1 − p̂) = 0.' }
           ],
           explanation: 'Tại biên x = 0 hoặc x = n, công thức Wald sụp đổ thành độ rộng 0.'
         },
@@ -1442,8 +1442,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['df = n₁ + n₂ − 2.'],
             options: [
               { id: 'n73-1', label: '15 + 15 − 2 = 28', isCorrect: true },
-              { id: 'n73-2', label: '14', isCorrect: false, misconceptionId: 'paired-vs-independent' },
-              { id: 'n73-3', label: '30', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'n73-2', label: '14', isCorrect: false, misconceptionId: 'paired-vs-independent', why: '14 = 15 − 1 là df của bài ghép cặp hoặc một mẫu. Hai lớp độc lập dùng n₁ + n₂ − 2.' },
+              { id: 'n73-3', label: '30', isCorrect: false, misconceptionId: 'wrong-df-n', why: '30 là tổng số sinh viên. Đã ước lượng hai trung bình nên df = 30 − 2 = 28.' }
             ],
             explanation: 'Hai lớp độc lập dùng df = n₁ + n₂ − 2 = 28.'
           }
@@ -1680,8 +1680,8 @@ export const CH05_TO_CH08 = {
           prompt: 'Kiểm tra khối lượng 16 gói cà phê: H₀: μ ≥ 250 g, H₁: μ < 250 g (μ là khối lượng trung bình mọi gói của dây chuyền), α = 0,05. Mẫu cho t ≈ −6,615 và p < 0,0001. Kết luận ĐÚNG là:',
           options: [
             { id: 'cp7-1a', label: 'Bác bỏ H₀: có bằng chứng mạnh rằng trung bình μ < 250 g (dưới giả định mẫu độc lập, gần chuẩn)', isCorrect: true },
-            { id: 'cp7-1b', label: 'Xác suất H₀ đúng nhỏ hơn 0,01%', isCorrect: false, misconceptionId: 'misread-pvalue' },
-            { id: 'cp7-1c', label: 'Mọi gói cà phê đều nhẹ hơn 250 g', isCorrect: false, misconceptionId: 'misread-pvalue' }
+            { id: 'cp7-1b', label: 'Xác suất H₀ đúng nhỏ hơn 0,01%', isCorrect: false, misconceptionId: 'misread-pvalue', why: 'p-value được tính khi giả sử H₀ đúng. Nó không phải xác suất H₀ đúng.' },
+            { id: 'cp7-1c', label: 'Mọi gói cà phê đều nhẹ hơn 250 g', isCorrect: false, misconceptionId: 'misread-pvalue', why: 'Kiểm định kết luận về khối lượng trung bình μ, không về từng gói. Nhiều gói vẫn có thể nặng hơn 250 g.' }
           ],
           explanation: 'p-value không phải xác suất H₀ đúng và kiểm định kết luận về trung bình μ.'
         },
@@ -1706,8 +1706,8 @@ export const CH05_TO_CH08 = {
           prompt: 'Diễn giải kết quả: Kiểm định thu được p-value = 0,18 với mức ý nghĩa α = 0,05. Kết luận nào ĐÚNG?',
           options: [
             { id: 'cp7-4a', label: 'Chưa đủ bằng chứng bác bỏ H₀ ở mức α = 0,05 (KHÔNG kết luận H₀ chắc chắn đúng)', isCorrect: true },
-            { id: 'cp7-4b', label: 'Chấp nhận H₀ và chứng minh hiệu ứng bằng đúng 0', isCorrect: false, misconceptionId: 'accept-h0-fallacy' },
-            { id: 'cp7-4c', label: 'Xác suất H₀ đúng là 18%', isCorrect: false, misconceptionId: 'misread-pvalue' }
+            { id: 'cp7-4b', label: 'Chấp nhận H₀ và chứng minh hiệu ứng bằng đúng 0', isCorrect: false, misconceptionId: 'accept-h0-fallacy', why: 'p = 0,18 chỉ cho thấy chưa đủ bằng chứng để bác bỏ H₀. Nó không chứng minh hiệu ứng bằng 0.' },
+            { id: 'cp7-4c', label: 'Xác suất H₀ đúng là 18%', isCorrect: false, misconceptionId: 'misread-pvalue', why: 'p-value = 0,18 là xác suất gặp dữ liệu cực đoan như vậy hoặc hơn khi H₀ đúng, không phải xác suất của H₀.' }
           ],
           explanation: 'Không bác bỏ H₀ chỉ nghĩa là dữ liệu hiện tại chưa đủ mạnh để phản bác H₀.'
         },
@@ -1716,8 +1716,8 @@ export const CH05_TO_CH08 = {
           prompt: 'Kiểm tra đạo đức thống kê: Sau khi kiểm định 2 phía cho p = 0,08 (> 0,05), nhóm tự đổi sang kiểm định 1 phía để p giảm còn 0,04 rồi công bố “có ý nghĩa thống kê”. Lỗi này là gì?',
           options: [
             { id: 'cp7-5a', label: 'Chọn hướng kiểm định sau khi nhìn dữ liệu (p-hacking / làm sai lệch mức sai lầm loại I α)', isCorrect: true },
-            { id: 'cp7-5b', label: 'Hoàn toàn hợp lệ vì 0,04 < 0,05', isCorrect: false, misconceptionId: 'misread-pvalue' },
-            { id: 'cp7-5c', label: 'Chỉ sai nếu cỡ mẫu nhỏ hơn 30', isCorrect: false, misconceptionId: 'use-z-unknown-sigma' }
+            { id: 'cp7-5b', label: 'Hoàn toàn hợp lệ vì 0,04 < 0,05', isCorrect: false, misconceptionId: 'misread-pvalue', why: 'Đổi hướng kiểm định sau khi đã thấy dữ liệu làm xác suất sai lầm loại I lớn hơn mức α đã công bố.' },
+            { id: 'cp7-5c', label: 'Chỉ sai nếu cỡ mẫu nhỏ hơn 30', isCorrect: false, misconceptionId: 'use-z-unknown-sigma', why: 'Chọn hướng sau khi xem dữ liệu là sai ở mọi cỡ mẫu.' }
           ],
           explanation: 'Hướng của H₁ (1 phía hay 2 phía) phải được xác định TRƯỚC khi thu thập/xem dữ liệu.'
         },
@@ -1885,8 +1885,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Điều kiện bắt buộc để tồn tại công thức b = S_{xy}/S_{xx} là:',
             options: [
               { id: 'e82-1', label: 'S_{xx} > 0 (các giá trị x không được giống hệt nhau toàn bộ)', isCorrect: true },
-              { id: 'e82-2', label: 'n phải ≥ 30', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'e82-3', label: 'Tất cả y phải dương', isCorrect: false, misconceptionId: 'extrapolation-causation' }
+              { id: 'e82-2', label: 'n phải ≥ 30', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'OLS tính được với ít hơn 30 điểm. Điều kiện cần cho công thức b là S_xx > 0, tức x không bằng nhau hết.' },
+              { id: 'e82-3', label: 'Tất cả y phải dương', isCorrect: false, misconceptionId: 'extrapolation-causation', why: 'y âm vẫn hồi quy bình thường. Công thức b chỉ cần mẫu số S_xx khác 0.' }
             ],
             explanation: 'Nếu mọi xᵢ bằng nhau thì S_{xx} = 0, không xác định được hệ số góc.'
           }
@@ -2008,8 +2008,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Nếu biểu đồ phần dư eᵢ theo x hiện rõ hình chữ U (cong rõ rệt) dù R² = 0,88, kết luận nào đúng?',
             options: [
               { id: 'e83-1', label: 'Giả định tuyến tính bị vi phạm — nên xem xét biến đổi/mô hình phi tuyến thay vì tin mù quáng vào R²', isCorrect: true },
-              { id: 'e83-2', label: 'Mô hình tuyến tính hoàn hảo vì R² > 0,85', isCorrect: false, misconceptionId: 'extrapolation-causation' },
-              { id: 'e83-3', label: 'Chỉ cần đổi df thành n − 1', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'e83-2', label: 'Mô hình tuyến tính hoàn hảo vì R² > 0,85', isCorrect: false, misconceptionId: 'extrapolation-causation', why: 'R² cao không loại trừ dạng cong. Phần dư hình chữ U cho thấy đường thẳng bỏ sót một quy luật.' },
+              { id: 'e83-3', label: 'Chỉ cần đổi df thành n − 1', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Đổi df không làm đường thẳng bớt sai dạng. Cần xem lại mô hình, ví dụ thêm số hạng bậc hai hoặc biến đổi biến.' }
             ],
             explanation: 'Biểu đồ phần dư giúp phát hiện tính phi tuyến và phương sai không đồng nhất mà R² có thể che lấp.'
           }
@@ -2032,8 +2032,8 @@ export const CH05_TO_CH08 = {
             neutralHints: ['R² = 1 − 20/100; s² = 20 / (12 − 2).'],
             options: [
               { id: 'n83-1', label: 'R² = 0,80 và s² = 2,0', isCorrect: true },
-              { id: 'n83-2', label: 'R² = 0,20 và s² = 2,0', isCorrect: false, misconceptionId: 'extrapolation-causation' },
-              { id: 'n83-3', label: 'R² = 0,80 và s² = 20/11', isCorrect: false, misconceptionId: 'wrong-df-n' }
+              { id: 'n83-2', label: 'R² = 0,20 và s² = 2,0', isCorrect: false, misconceptionId: 'extrapolation-causation', why: 'SSE/SST = 0,20 là phần chưa giải thích được. R² = 1 − 0,20 = 0,80.' },
+              { id: 'n83-3', label: 'R² = 0,80 và s² = 20/11', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Hồi quy đơn đã ước lượng hai hệ số nên s² = SSE/(n − 2) = 20/10, không chia cho n − 1.' }
             ],
             explanation: 'R² = 0,80; df = 10 ⇒ s² = 20/10 = 2,0.'
           }
@@ -2192,8 +2192,8 @@ export const CH05_TO_CH08 = {
             prompt: 'Khi muốn kiểm định xem x có liên hệ tuyến tính với y không, ta kiểm định giả thuyết nào?',
             options: [
               { id: 'e85-1', label: 'H₀: β₁ = 0 đối với H₁: β₁ ≠ 0 (dùng Student t với df = n − 2)', isCorrect: true },
-              { id: 'e85-2', label: 'H₀: b = 0 với df = n − 1', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'e85-3', label: 'H₀: a = 0 với phân phối χ²', isCorrect: false, misconceptionId: 'use-z-unknown-sigma' }
+              { id: 'e85-2', label: 'H₀: b = 0 với df = n − 1', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'b tính được từ mẫu nên không cần kiểm định nó. Giả thuyết đặt cho β₁ của tổng thể, với df = n − 2.' },
+              { id: 'e85-3', label: 'H₀: a = 0 với phân phối χ²', isCorrect: false, misconceptionId: 'use-z-unknown-sigma', why: 'a là hệ số chặn, không nói x có liên hệ với y hay không. Câu hỏi này nằm ở độ dốc β₁.' }
             ],
             explanation: 'Giả thuyết luôn đặt về tham số tổng thể β₁ với df = n − 2.'
           }
@@ -2371,8 +2371,8 @@ export const CH05_TO_CH08 = {
           prompt: 'Khi dự đoán thời gian chạy của MỘT tác vụ mới tại x₀ nằm ngoài miền dữ liệu huấn luyện, phát biểu đúng là:',
           options: [
             { id: 'cp8-2a', label: 'Cần dùng PI (không phải CI) và phải cảnh báo rủi ro ngoại suy ngoài miền quan sát', isCorrect: true },
-            { id: 'cp8-2b', label: 'Dùng CI và khẳng định chắc chắn đúng nếu R² > 0,95', isCorrect: false, misconceptionId: 'mean-vs-prediction-interval' },
-            { id: 'cp8-2c', label: 'Ngoại suy luôn an toàn với OLS', isCorrect: false, misconceptionId: 'extrapolation-causation' }
+            { id: 'cp8-2b', label: 'Dùng CI và khẳng định chắc chắn đúng nếu R² > 0,95', isCorrect: false, misconceptionId: 'mean-vs-prediction-interval', why: 'CI nói về trung bình tại x₀, không phải một tác vụ mới. R² cao trong miền cũ cũng không bảo đảm ngoài miền.' },
+            { id: 'cp8-2c', label: 'Ngoại suy luôn an toàn với OLS', isCorrect: false, misconceptionId: 'extrapolation-causation', why: 'Ngoài miền dữ liệu không có quan sát để kiểm tra quan hệ còn giữ dạng đường thẳng hay không.' }
           ],
           explanation: 'Quan sát cá thể dùng PI và luôn cảnh báo ngoại suy khi x₀ ngoài [x_min; x_max].'
         },
@@ -2393,8 +2393,8 @@ export const CH05_TO_CH08 = {
           prompt: 'Chọn phương pháp: Đồ thị phần dư cho thấy đường cong hình chữ U rõ rệt với x > 0, y > 0 tuân theo dạng y ≈ A·xᵇ. Nên xử lý thế nào?',
           options: [
             { id: 'cp8-5a', label: 'Tuyến tính hóa bằng ln(y) theo ln(x) (log-log), sau đó kiểm tra lại đồ thị phần dư', isCorrect: true },
-            { id: 'cp8-5b', label: 'Giữ nguyên đường thẳng cũ vì R² đã trên 0,85', isCorrect: false, misconceptionId: 'extrapolation-causation' },
-            { id: 'cp8-5c', label: 'Xóa bớt các điểm ở giữa để đường thẳng khớp hơn', isCorrect: false, misconceptionId: 'extrapolation-causation' }
+            { id: 'cp8-5b', label: 'Giữ nguyên đường thẳng cũ vì R² đã trên 0,85', isCorrect: false, misconceptionId: 'extrapolation-causation', why: 'R² trên 0,85 không sửa được việc sai dạng. Phần dư còn hình chữ U thì dự đoán lệch có hệ thống.' },
+            { id: 'cp8-5c', label: 'Xóa bớt các điểm ở giữa để đường thẳng khớp hơn', isCorrect: false, misconceptionId: 'extrapolation-causation', why: 'Xóa dữ liệu để đường khớp hơn là làm sai lệch bằng chứng. Cần đổi mô hình, ví dụ biến đổi log-log.' }
           ],
           explanation: 'Khi quan hệ là lũy thừa y = A·xᵇ (x, y > 0), biến đổi log-log đưa về ln(y) = ln(A) + b·ln(x).'
         },

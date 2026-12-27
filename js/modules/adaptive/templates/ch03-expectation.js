@@ -171,7 +171,7 @@ const templates = [
             { unit: 'triệu', wrongs: [['tail-ignored', base, `Chỉ lấy ${base} triệu`, 'Bỏ qua sự cố hiếm làm đánh giá thấp ngân sách.'], ['unweighted-mean', (base + crash) / 2, 'Trung bình cộng hai mức', 'Sự cố không xảy ra 50% số tháng.'], ['missing-weight', crash * p / 100, 'Quên chi phí chạy êm', 'Phải cộng cả hai trạng thái.']] }),
           pickQ('budget', 'T', `Lập ngân sách năm bằng 12 × ${base} = ${12 * base} triệu có đủ an toàn không?`, [
             [`Không: ngay cả mức kỳ vọng năm đã là ${n2(12 * e)} triệu, chưa tính quỹ dự phòng`, null, 'Đúng: sự cố hiếm vẫn đóng góp lớn vào kỳ vọng.'],
-            ['Đủ: vì 98% số tháng không xảy ra sự cố', 'tail-ignored', 'Một lần sập duy nhất đã vượt xa ngân sách năm.'],
+            [`Đủ: vì ${q}% số tháng không xảy ra sự cố`, 'tail-ignored', 'Một lần sập duy nhất đã vượt xa ngân sách năm.'],
             ['Đủ: vì trung bình cộng không phản ánh tháng bình thường', 'unweighted-mean', 'Kỳ vọng có trọng số mới là mức tối thiểu cần dự trù.']
           ], 'r0 r1', 'So đóng góp của hai hàng.',
           [`Đóng góp sập = ${n2(crash * p / 100)} triệu/tháng.`, 'Cả hai hàng.', 'Ngân sách dài hạn ít nhất phải bằng kỳ vọng.', 'Sự cố hiếm nhưng chi phí lớn chi phối ngân sách.', 'Cần thêm quỹ dự phòng ngoài kỳ vọng.', 'Nhân 12 tháng để thấy rõ quy mô.', 'Không bao giờ bỏ qua sự cố xác suất nhỏ nếu hậu quả rất lớn.'])

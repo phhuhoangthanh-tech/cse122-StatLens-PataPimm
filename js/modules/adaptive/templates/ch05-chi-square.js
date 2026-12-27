@@ -98,7 +98,7 @@ const templates = [
             [`So với ngưỡng 18,31 của df = 10`, 'wrong-chi-df', 'Cỡ mẫu n = 10 có bậc tự do df = 9, không được tra dòng df = 10!'],
             [`Chứng minh chắc chắn 100% σ² thật bằng đúng ${s2}`, 'chi-moments-shape', 'Thống kê mẫu chỉ cung cấp bằng chứng vượt ngưỡng chứ không đồng nhất s² với σ².']
           ], '1 2', 'Phải so Q với ngưỡng của df = 9 hay df = 10?',
-          [`Q = ${n2(q)} > 16,92 (df = 9).`, 'Hai thanh cuối.', 'Bậc tự do quyết định cả tử số Q lẫn dòng tra bảng χ².', 'Nếu tra nhầm df = 10 (18,31) với s² = 4 (Q = 18) sẽ bỏ lọt cảnh báo!', 'Cần kiểm tra thêm dữ liệu không bị lệch bởi 1 gói ngoại lai trước khi dừng máy.', 'Kiểm cả hai nơi xuất hiện n − 1.', 'Nhầm df = n thay vì n − 1 làm sai đồng thời cả giá trị thống kê lẫn ngưỡng tra bảng.'])
+          [`Q = ${n2(q)} > 16,92 (df = 9).`, 'Hai thanh cuối.', 'Bậc tự do quyết định cả tử số Q lẫn dòng tra bảng χ².', `Tra nhầm dòng df = 10 sẽ đổi ngưỡng từ 16,92 thành 18,31; Q nằm giữa hai số đó thì bị bỏ lọt cảnh báo.`, 'Cần kiểm tra thêm dữ liệu không bị lệch bởi 1 gói ngoại lai trước khi dừng máy.', 'Kiểm cả hai nơi xuất hiện n − 1.', 'Nhầm df = n thay vì n − 1 làm sai đồng thời cả giá trị thống kê lẫn ngưỡng tra bảng.'])
         ]
       };
     }

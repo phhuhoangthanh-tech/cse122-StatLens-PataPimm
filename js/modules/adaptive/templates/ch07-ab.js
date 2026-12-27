@@ -134,7 +134,7 @@ const templates = [
             ['Triển khai ngay vì tăng 50–100% và p < 0,01 là chắc thắng', 'peeking-no-random', 'Bỏ qua giá trị kinh tế tuyệt đối và chi phí bảo trì là bẫy lớn của A/B.'],
             ['p nhỏ chứng tỏ mức tăng tuyệt đối cũng rất lớn', 'relative-vs-absolute', 'Sai hoàn toàn; n = 100.000 khiến hiệu ứng tí hon cũng cho p < 0,01.']
           ], '0 1', 'So sánh hai khung thông tin: +50% tương đối vs +0,1 điểm % tuyệt đối.',
-          ['nền 0,2% nâng lên 0,3%.', 'Cả hai ô.', 'Nền nhỏ làm tỷ lệ tương đối phóng đại.', 'Lợi nhuận thêm mỗi 1000 user có bù nổi chi phí tính toán tăng gấp đôi không?', 'Luôn gắn số đơn hàng/doanh thu thật.', 'Kiểm lại hai dòng.', 'Quản trị sản phẩm giỏi luôn đọc hiệu tuyệt đối và chi phí triển khai song song p-value.'])
+          [`nền ${num(p1Pct, 1)}% nâng lên ${num(p1Pct * mult, 1)}%.`, 'Cả hai ô.', 'Nền nhỏ làm tỷ lệ tương đối phóng đại.', 'Lợi nhuận thêm mỗi 1000 user có bù nổi chi phí tính toán tăng gấp đôi không?', 'Luôn gắn số đơn hàng/doanh thu thật.', 'Kiểm lại hai dòng.', 'Quản trị sản phẩm giỏi luôn đọc hiệu tuyệt đối và chi phí triển khai song song p-value.'])
         ]
       };
     }

@@ -60,7 +60,7 @@ const templates = [
         steps: [
           numQ('se', 'K', 'Tính SE = s/√n khi n = ' + n + '.', se, '-2:0', 'n lớn kéo √n lên cao làm SE rất nhỏ.',
             [`s = ${num(s, 1)}, n = ${n}.`, 'Trục chuẩn hóa t.', `SE = ${num(s, 1)}/√${n}.`, `=${num(se, 4)} g.`, 'SE càng nhỏ thì chênh lệch nhỏ càng cho |t| lớn.'],
-            { unit: 'g', tol: 1e-4, wrongs: [['wrong-se-sqrt-n', s, 'Không chia √n', 'Trung bình 400 gói dao động nhỏ hơn rất nhiều so với s từng gói.'], ['wrong-se-sqrt-n', s / n, 'Chia cho n', 'Chia √n mới đúng độ lệch chuẩn trung bình.']] }),
+            { unit: 'g', tol: 1e-4, wrongs: [['wrong-se-sqrt-n', s, 'Không chia √n', `Trung bình ${n} gói dao động nhỏ hơn rất nhiều so với s từng gói.`], ['wrong-se-sqrt-n', s / n, 'Chia cho n', 'Chia √n mới đúng độ lệch chuẩn trung bình.']] }),
           numQ('t', 'K', 'Thống kê t bằng bao nhiêu?', t, ':-2', 'Chia hiệu x̄ − 250 cho SE vừa tính.',
             [`x̄ − μ₀ = −${num(diff, 2)}, SE = ${num(se, 4)}.`, 'Vị trí trên đuôi trái.', `t = −${num(diff, 2)}/${num(se, 4)}.`, `=${num(t, 2)}.`, '|t| > 2 khiến p-value rất nhỏ.'],
             { tol: 1e-2, wrongs: [['wrong-se-sqrt-n', (xbar - mu0) / s, 'Chia cho s', 'Quên chia SE nên đánh giá thấp |t|.']] }),

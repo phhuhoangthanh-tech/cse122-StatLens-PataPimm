@@ -78,7 +78,7 @@ const templates = [
           { tol: 0.002, wrongs: [['cov-vs-r', r / 100, 'Giữ nguyên r', 'Cần bình phương r.']] }),
         pickQ('sign', 'C', `Dấu dương của r = +0,${r} nói lên điều gì?`, [
           ['Tháng nào doanh số kem cao hơn trung bình thì số ca đi bơi cũng có xu hướng cao hơn trung bình', null, 'Đúng: đó là toàn bộ ý nghĩa của tương quan tuyến tính dương.'],
-          ['Cứ bán thêm 1 que kem thì thêm 0,85 người đi bơi', 'cov-vs-r', 'r không phải hệ số góc hồi quy.'],
+          [`Cứ bán thêm 1 que kem thì thêm 0,${r} người đi bơi`, 'cov-vs-r', 'r không phải hệ số góc hồi quy.'],
           ['Không có mối liên hệ nào', 'r-zero-independent', 'Có đồng biến tuyến tính mạnh, chỉ chưa kết luận nhân quả.']
         ], '0 2', 'Phân biệt đồng biến với nhân quả.',
         ['r > 0 chỉ mô tả xu hướng cùng tăng.', 'Ô đầu và ô cuối.', 'Không gán hệ số góc hay nhân quả cho r.', 'r là số không đơn vị trong [−1; 1].', 'Để biết độ dốc cần hệ số hồi quy b₁.', 'Diễn giải đúng giúp tránh tin giả.', 'Tương quan cao là điểm khởi đầu để đặt giả thuyết, không phải bằng chứng nhân quả.'])

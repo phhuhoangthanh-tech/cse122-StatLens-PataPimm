@@ -195,7 +195,7 @@ const templates = [
           numQ('resid', 'K', 'Phần dư e = y − ŷ của sinh viên này bằng bao nhiêu?', e, 'r2', 'y − ŷ.',
             [`ŷ(${x0}) = ${num(yhat, 2)}.`, 'Hàng cuối.', 'e = y − ŷ.', `e = ${yObs} − ${num(yhat, 2)} = ${num(e, 2)}.`, 'Cao hơn dự đoán trung bình của nhóm cùng giờ học.', 'Phần dư có dấu cho biết điểm thực tế nằm cao hay thấp hơn mô hình tuyến tính.'],
             { tol: 1e-2, wrongs: [['swap-x-y', -e, 'Lấy ngược ŷ − y', 'Phần dư là y − ŷ.']] }),
-          pickQ('causal', 'C', 'Trưởng bộ môn muốn kết luận: "Chỉ cần ép sinh viên ngồi đủ 8 giờ, không đổi phương pháp, chắc chắn tăng đúng 0,6 điểm mỗi giờ." Nhận xét nào đúng?', [
+          pickQ('causal', 'C', `Trưởng bộ môn muốn kết luận: "Chỉ cần ép sinh viên ngồi đủ 8 giờ, không đổi phương pháp, chắc chắn tăng đúng ${num(b, 1)} điểm mỗi giờ." Nhận xét nào đúng?`, [
             ['Không chắc nhân quả thuần túy: dữ liệu quan sát có biến nhiễu (nền tảng kiến thức, động lực), và mỗi người vẫn có phần dư lớn', null, 'Đúng: hồi quy trên dữ liệu quan sát mô tả xu hướng liên kết, chưa chứng minh tác động can thiệp nhân quả 100%.'],
             ['Đúng tuyệt đối vì r = 0,72 là tương quan dương mạnh', 'r-equals-causation', 'r chỉ đo độ thẳng và hướng tăng chung trên quan sát; nó không chứng minh ép tăng x sẽ đẩy y đi đúng b!'],
             ['Sai chỉ vì x = 8 nằm ngoài miền [1; 8]', 'extrapolation-blind', 'x = 8 vẫn nằm ở biên [1; 8]; cái sai nằm ở suy diễn nhân quả từ dữ liệu quan sát.']

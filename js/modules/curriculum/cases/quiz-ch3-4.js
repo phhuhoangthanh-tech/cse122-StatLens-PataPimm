@@ -19,7 +19,7 @@ export const QUIZ_CH3_4 = {
       say: 'Chỉ khi hai mức có cùng trọng số 50%–50% thì E(chi phí) mới bằng trung bình cộng (0,5 + 2)/2 = 1,25.'
     },
     pick: {
-      ask: 'Chọn hai phần đóng góp cộng lại thành E(chi phí) mỗi request Số ghi trên mỗi phần tính bằng phần trăm đơn vị chi phí: 35 nghĩa là 0,35 đơn vị.',
+      ask: 'Chọn hai phần đóng góp cộng lại thành E(chi phí) mỗi request. Số ghi trên mỗi phần tính bằng phần trăm đơn vị chi phí: 35 nghĩa là 0,35 đơn vị.',
       total: 100,
       unit: 'phần trăm đơn vị (× 0,01)',
       right: [0, 1],

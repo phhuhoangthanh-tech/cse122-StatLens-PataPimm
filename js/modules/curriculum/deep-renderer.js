@@ -202,7 +202,7 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
     });
   }
 
-  /** `why`: lời giải thích riêng của phương án đã chọn. Số tự gõ thì chưa biết vì sao sai, nên chỉ nói “chỗ hay nhầm”. */
+  /** `why`: lời giải thích riêng của phương án đã chọn. Số tự gõ thì chưa biết vì sao sai, nên không đoán: chỉ chỉ hướng kiểm lại. */
   const handleResult = ({ ok, choiceId, detailLabel, misconceptionId, why = '', picked = false, resetInputs, rubric = null, reasoning = null }) => {
     const failed = failedDimensions(rubric);
     const [dim] = failed;
@@ -241,7 +241,7 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
       fb.innerHTML = `
         <div class="lens-dna-feedback">
           <p><strong class="bad">Chưa đúng${misc ? ` · Error DNA (${escapeHtml(misc.errorType)})` : ''}:</strong>
-            ${escapeHtml(why || (misc ? `${picked ? '' : 'Chỗ hay nhầm ở câu này: '}${misc.diagnosis}` : '') || DIMENSIONS[dim]?.advice || 'Hãy kiểm tra lại bước lập công thức và đơn vị (phân số, số thập phân hoặc %).')}</p>
+            ${escapeHtml(why || (picked && misc ? misc.diagnosis : '') || DIMENSIONS[dim]?.advice || 'Hãy kiểm tra lại bước lập công thức và đơn vị (phân số, số thập phân hoặc %).')}</p>
           <p class="mb-1"><strong>Giải thích:</strong> ${escapeHtml(item.explanation)}</p>
           <div class="flex wrap gap-2 mt-2">
             ${defer && home ? `<a class="btn btn-secondary btn-sm" href="#curriculum/${home.chapterId}/lens/${home.id}/S/${isAuthored(home.id) ? 1 : 'luyen'}">Luyện riêng ở Bài ${escapeHtml(home.code)}</a>`

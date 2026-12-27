@@ -30,7 +30,7 @@ const templates = [
             { tol: 0.001, wrongs: [['mse-formula', pr * (1 - pr) / n2, 'Quên lấy căn bậc hai', 'Đó là phương sai Var(p̂), chưa lấy căn để ra SE.'], ['same-phat-same-trust', se1, `Lấy bằng SE bộ 1 (${n4(se1)})`, 'Cỡ mẫu lớn hơn làm SE nhỏ hơn.']] }),
           pickQ('trust', 'T', `Vì cả hai bộ đều ra đúng p̂ = ${num(pr, 2)}, có thể báo cáo hai con số này đáng tin ngang nhau không?`, [
             [`Không: Bộ 2 có SE nhỏ hơn ${num(Math.sqrt(n2 / n1))} lần nên bất định hẹp hơn rõ rệt; luôn phải báo cáo p̂ kèm n và SE/KTC`, null, 'Đúng: ước lượng điểm đứng một mình che giấu hoàn toàn quy mô mẫu!'],
-            ['Có: vì hai tỷ lệ đều bằng nhau nên độ chính xác như nhau', 'same-phat-same-trust', '8/10 và 800/1000 đều là 0,8 nhưng mức độ chắc chắn khác nhau một trời một vực.'],
+            ['Có: vì hai tỷ lệ đều bằng nhau nên độ chính xác như nhau', 'same-phat-same-trust', `Cùng p̂ nhưng cỡ mẫu khác nhau thì sai số chuẩn khác nhau: n càng lớn, p̂ càng ít dao động.`],
             ['Bộ 2 chắc chắn không còn sai số nào nữa (p̂ = p tuyệt đối)', 'unbiased-means-exact', 'Dù n lớn, SE vẫn > 0 nên p̂ vẫn dao động nhỏ quanh p.']
           ], '0 1', 'So chiều dài hai thanh SE.',
           [`SE₁ = ${n4(se1)} vs SE₂ = ${n4(se2)}.`, 'Cả hai thanh.', 'Báo cáo ước lượng điểm bắt buộc kèm thước đo độ bất định (SE hoặc KTC).', 'Tuy nhiên nếu Bộ 2 lấy mẫu bị chệch khung thì n lớn không cứu được bias.', 'Kiểm điều kiện các phép thử độc lập.', 'Tỷ số SE bằng √(n₁/n₂).', 'Không bao giờ đánh giá chất lượng một ước lượng điểm mà tách rời khỏi sai số chuẩn của nó.'])
@@ -210,7 +210,7 @@ const templates = [
           pickQ('why', 'T', 'Tại sao hệ thống xếp hạng thương mại điện tử lại chấp nhận dùng p̃ (hơi chệch nhẹ về 0,5) thay vì p̂ không chệch khi n rất nhỏ?', [
             ['Vì trên mẫu cực nhỏ, p̂ dao động cực đoan (0% hoặc 100%); làm trơn kéo nhẹ về trung tâm giúp giảm mạnh phương sai và ổn định xếp hạng', null, 'Đúng: ứng dụng thực tiễn điển hình của đánh đổi Bias–Variance trên dữ liệu thưa!'],
             ['Vì p̃ là ước lượng không chệch với mọi giá trị p thật', 'unbiased-means-exact', 'p̃ có chệch nhẹ về 0,5 khi p ≠ 0,5 (và độ chệch này tự tắt dần về 0 khi n lớn!).'],
-            [`Vì với ${x}/${n} lượt mua thì chắc chắn mặt hàng có xác suất mua thật đúng bằng ${n3(phat)}`, 'same-phat-same-trust', '8 lượt xem là quá ít để khẳng định tỷ lệ thật bằng 0!']
+            [`Vì với ${x}/${n} lượt mua thì chắc chắn mặt hàng có xác suất mua thật đúng bằng ${n3(phat)}`, 'same-phat-same-trust', `${n} lượt xem là quá ít để khẳng định tỷ lệ thật đúng bằng ${x}/${n}!`]
           ], '0 1', 'Nếu 1 sản phẩm mới 1/1 lượt mua (p̂ = 100%) xếp trên sản phẩm 950/1.000 lượt mua (95%) thì có hợp lý không?',
           [`p̂ = ${n3(phat)} vs p̃ = ${n3(smooth)}; khi n = 1000 hai số gần như trùng nhau.`, 'Cả hai ô.', 'Khi n nhỏ, giảm phương sai quan trọng hơn không chệch tuyệt đối.', 'Khi n → ∞, (x+1)/(n+2) → x/n nên độ chệch tự biến mất (tiệm cận không chệch).', 'Đây cũng là trực giác dẫn sang khoảng Wilson ở bài 6.3.', 'Kiểm với n = 1.000 để thấy p̃ ≈ p̂.', 'Làm trơn Laplace cho thấy cách kỹ sư AI kiểm soát bất định lấy mẫu ngay trong thuật toán sản phẩm.'])
         ]

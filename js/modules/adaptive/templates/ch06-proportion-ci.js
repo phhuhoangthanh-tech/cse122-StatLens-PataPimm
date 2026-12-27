@@ -111,7 +111,7 @@ const templates = [
             [`Đủ rồi: vì p̂ = ${x}% lớn hơn ${goal}% và cận trên lên tới ${pc(hi, 1)}`, 'ci-claims-threshold', 'Nhìn p̂ hoặc cận trên bỏ qua rủi ro thực tế p có thể nằm ở nửa trái của khoảng tin cậy.'],
             [`Chứng minh chắc chắn sản phẩm thất bại (p < ${goal}%)`, 'wald-at-boundary', 'Khoảng chứa cả vùng trên và dưới ngưỡng nghĩa là dữ liệu hiện tại chưa đủ phân định, cần thêm mẫu!']
           ], '0 v0', 'Vạch ngưỡng nằm bên ngoài hay cắt ngang vào trong đoạn KTC?',
-          [`Ngưỡng ${goal}% nằm trọn bên trong [${pc(lo, 1)}; ${pc(hi, 1)}].`, 'Đoạn KTC cắt vạch ngưỡng.', 'Chỉ khi cận dưới L > ngưỡng mới đủ căn cứ tuyên bố vượt chuẩn.', 'Nếu giữ tỷ lệ 74% nhưng khảo sát n = 1.000 người, ME giảm ~3,16 lần giúp L vượt lên trên 71%!', 'Đừng ra quyết định lớn chỉ bằng việc so p̂ thô với KPI.', 'Kiểm điều kiện lấy mẫu độc lập.', 'Đặt vạch KPI lên cùng trục với KTC ngăn chặn hầu hết các quyết định phát hành vội vã từ mẫu nhỏ.'])
+          [`Ngưỡng ${goal}% nằm trọn bên trong [${pc(lo, 1)}; ${pc(hi, 1)}].`, 'Đoạn KTC cắt vạch ngưỡng.', 'Chỉ khi cận dưới L > ngưỡng mới đủ căn cứ tuyên bố vượt chuẩn.', 'Cùng tỷ lệ mẫu nhưng khảo sát đông hơn thì sai số biên nhỏ lại, cận dưới L có thể vượt lên trên ngưỡng.', 'Đừng ra quyết định lớn chỉ bằng việc so p̂ thô với KPI.', 'Kiểm điều kiện lấy mẫu độc lập.', 'Đặt vạch KPI lên cùng trục với KTC ngăn chặn hầu hết các quyết định phát hành vội vã từ mẫu nhỏ.'])
         ]
       };
     }
@@ -131,10 +131,10 @@ const templates = [
             [`x = ${x}, n − x = ${n - x}.`, 'Hàng cuối.', 'min(x, n − x).', `${x}`, 'Nhỏ hơn ngưỡng tối thiểu 5!'],
             { wrongs: [['wald-at-boundary', n, `Nhìn cỡ mẫu n = ${n}`, 'Điều kiện của tỷ lệ không chỉ nhìn n mà phải nhìn số đếm x và n − x!']] }),
           pickQ('method', 'C', `Dù tổng cỡ mẫu n = ${n} > 30 rất nhiều, có nên dùng KTC đối xứng Wald cho tỷ lệ gian lận hiếm này không?`, [
-            [`Không: vì x = ${x} < 5 (sự kiện quá hiếm làm phân phối lệch mạnh, cận dưới Wald thậm chí có thể âm); phải dùng Wilson [${pc(wLo, 2)}; ${pc(wHi, 2)}] hoặc khoảng chính xác`, null, 'Đúng: với tỷ lệ hiếm, n = 200 hay 500 vẫn là “mẫu nhỏ” xét theo số sự kiện x!'],
+            [`Không: vì x = ${x} < 5 (sự kiện quá hiếm làm phân phối lệch mạnh, cận dưới Wald thậm chí có thể âm); phải dùng Wilson [${pc(wLo, 2)}; ${pc(wHi, 2)}] hoặc khoảng chính xác`, null, `Đúng: với tỷ lệ hiếm, n = ${n} vẫn là “mẫu nhỏ” xét theo số sự kiện x!`],
             [`Nên dùng Wald vì n = ${n} đã vượt xa 30`, 'wald-at-boundary', 'Mốc n ≥ 30 hoàn toàn vô hiệu cho tỷ lệ hiếm khi x chỉ có 2–4 sự kiện!'],
             ['Bỏ qua khoảng tin cậy vì tỷ lệ dưới 5% coi như bằng 0', 'zero-means-impossible', 'Trong phát hiện gian lận hay lỗi y tế, 1–2% là con số cực kỳ trọng yếu.']
-          ], 'r0 r2', 'Vì sao n = 200 mà x = 3 vẫn vi phạm điều kiện xấp xỉ Chuẩn?',
+          ], 'r0 r2', `Vì sao n = ${n} mà x = ${x} vẫn vi phạm điều kiện xấp xỉ Chuẩn?`,
           [`x = ${x} < 5 làm phân phối Nhị thức lệch phải nặng.`, 'Hàng 1 và hàng 3.', 'Quy tắc đúng cho KTC tỷ lệ Wald là CẢ x ≥ 5 VÀ n − x ≥ 5 (nhiều tài liệu còn yêu cầu ≥ 10).', 'Với sự kiện hiếm p = 0,001, ngay cả n = 1.000 cũng chỉ kỳ vọng 1 sự kiện!', 'Wilson score hoặc Clopper–Pearson là tiêu chuẩn bắt buộc cho dữ liệu sự kiện hiếm.', 'Kiểm cận dưới Wald: thường bị tụt xuống số âm khi x = 1, 2.', 'Trong bài toán tỷ lệ, thông tin nằm ở số sự kiện hiếm min(x, n − x) chứ không phải tổng cỡ mẫu n thô.'])
         ]
       };

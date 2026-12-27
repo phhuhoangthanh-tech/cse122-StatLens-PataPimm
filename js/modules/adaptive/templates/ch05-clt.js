@@ -143,7 +143,7 @@ const templates = [
             ['Có: định lý toán học chứng minh cứ n ≥ 30 là mọi phân phối đều thành Chuẩn chính xác', 'clt-changes-pop', 'Không có định lý toán học nào đặt mốc cố định 30 cho mọi phân phối!'],
             ['Chỉ cần n ≥ 30 thì kể cả các đơn lặp lại phụ thuộc dương của cùng 1 khách vẫn dùng thẳng SE = σ/√n', 'dependent-se', 'CLT và công thức SE = σ/√n đều đòi hỏi độc lập; n > 30 không xóa được tự tương quan!']
           ], '0 1', 'Tách riêng hai điều: công thức SE (khi độc lập) và hình dạng Chuẩn ở n = 30.',
-          ['SE đúng với mọi n (khi i.i.d.); hình chuông ở n = 36 còn tùy độ lệch.', 'Cả hai ô.', 'Mốc 30 không phải phép màu vạn năng.', 'Một đơn 50 triệu rơi vào mẫu 36 đơn vẫn kéo X̄ nhảy vọt tạo đuôi phải.', 'Với dữ liệu đuôi nặng nên kiểm tra bootstrap hoặc tăng n lớn hơn nhiều.', 'Vẽ mô phỏng lấy mẫu để kiểm độ lệch thực của X̄.', 'Hiểu điều kiện hội tụ của CLT giúp không áp dụng máy móc con số 30 cho dữ liệu tài chính/thương mại đuôi dài.'])
+          [`SE đúng với mọi n (khi i.i.d.); hình chuông ở n = ${n} còn tùy độ lệch.`, 'Cả hai ô.', 'Mốc 30 không phải phép màu vạn năng.', `Một đơn 50 triệu rơi vào mẫu ${n} đơn vẫn kéo X̄ nhảy vọt tạo đuôi phải.`, 'Với dữ liệu đuôi nặng nên kiểm tra bootstrap hoặc tăng n lớn hơn nhiều.', 'Vẽ mô phỏng lấy mẫu để kiểm độ lệch thực của X̄.', 'Hiểu điều kiện hội tụ của CLT giúp không áp dụng máy móc con số 30 cho dữ liệu tài chính/thương mại đuôi dài.'])
         ]
       };
     }
@@ -162,11 +162,11 @@ const templates = [
           numQ('naive', 'K', 'Nếu tính ngây thơ theo công thức độc lập σ/√n thì ra bao nhiêu ms?', naiveSe, '0', 'Tính σ / √n để thấy con số bị đánh giá thấp.',
             [`σ = ${sigma}, n = ${n}.`, 'Ô đầu.', 'σ / √n.', `${sigma} / ${Math.sqrt(n)} = ${f2(naiveSe)} ms`, 'Con số này nhỏ giả tạo khi dữ liệu dính chùm.'],
             { unit: 'ms', wrongs: [['sd-vs-se', sigma / n, 'Chia cho n', 'Công thức độc lập chia cho √n.']] }),
-          pickQ('real', 'T', 'Vì 36 phép đo nằm sát nhau trong cùng một đợt nghẽn 1 giây, sai số chuẩn thực tế của X̄ so với σ/√n sẽ thế nào?', [
-            [`Lớn hơn nhiều so với ${f2(naiveSe)} ms vì phụ thuộc dương cộng thêm hiệp phương sai; cần lấy mẫu thưa cách quãng qua nhiều thời điểm`, null, 'Đúng: 36 lần đo sát nhau trong 1 cơn nghẽn gần giống lặp lại 1 thông tin cũ!'],
+          pickQ('real', 'T', `Vì ${n} phép đo nằm sát nhau trong cùng một đợt nghẽn 1 giây, sai số chuẩn thực tế của X̄ so với σ/√n sẽ thế nào?`, [
+            [`Lớn hơn nhiều so với ${f2(naiveSe)} ms vì phụ thuộc dương cộng thêm hiệp phương sai; cần lấy mẫu thưa cách quãng qua nhiều thời điểm`, null, `Đúng: ${n} lần đo sát nhau trong 1 cơn nghẽn gần giống lặp lại 1 thông tin cũ!`],
             [`Đúng bằng ${f2(naiveSe)} ms vì n = ${n} > 30 nên CLT tự khử phụ thuộc`, 'clt-changes-pop', 'CLT chuẩn đòi hỏi tính độc lập; n > 30 không xóa được tự tương quan.'],
             [`Nhỏ hơn ${f2(naiveSe)} ms vì các số đo gần nhau nên ít biến động`, 'dependent-se', 'Các số trong 1 mẫu giống nhau làm s mẫu nhỏ giả tạo, nhưng giữa các đợt đo khác nhau X̄ lại nhảy rất rộng!']
-          ], '0 1', '36 phép đo trong cùng 1 giây cung cấp bao nhiêu thông tin độc lập?',
+          ], '0 1', `${n} phép đo trong cùng 1 giây cung cấp bao nhiêu thông tin độc lập?`,
           ['Cov(Xᵢ, Xⱼ) > 0 làm Var(X̄) tăng mạnh.', 'Cả hai ô.', 'Cỡ mẫu hiệu dụng (effective sample size) nhỏ hơn nhiều so với n.', 'Đó là bẫy kinh điển trong giám sát chuỗi thời gian (time-series).', 'Giải pháp: lấy mẫu cách quãng đủ xa hoặc gom theo block/phiên độc lập.', 'Kiểm tự tương quan trước khi dùng σ/√n.', 'Kiểm tra tính độc lập của dữ liệu quan trọng không kém việc đếm số dòng n.'])
         ]
       };

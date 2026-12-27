@@ -188,7 +188,7 @@ const templates = [
         numQ('w', 'K', 'Độ rộng toàn phần (U − L) của khoảng tin cậy pilot này bằng bao nhiêu ms?', hi - lo, '0', 'Tính U − L = hi − (lo) (chú ý trừ số âm thành cộng!).',
           [`U = ${hi}, L = ${lo}.`, 'Toàn đoạn KTC.', 'Độ rộng = U − L.', `${hi} − (${lo}) = ${hi - lo} ms`, 'Quá rộng nên trùm qua cả mốc 0 lẫn mốc ngưỡng!'],
           { unit: 'ms', wrongs: [['reverse-ci-bounds', hi + lo, `Cộng ${hi} + (${lo}) = ${hi + lo}`, 'Độ rộng là hiệu U − L, trừ số âm phải thành cộng!']] }),
-        pickQ('next', 'T', 'Vì khoảng trùm qua cả số 0 lẫn ngưỡng +15 ms (lên tới +28 ms), hành động tiếp theo hợp lý nhất là gì?', [
+        pickQ('next', 'T', `Vì khoảng trùm qua cả số 0 lẫn ngưỡng +${minNeed} ms (lên tới +${hi} ms), hành động tiếp theo hợp lý nhất là gì?`, [
           ['Chưa vội hủy bỏ ý tưởng và cũng chưa triển khai toàn diện: thí nghiệm pilot thiếu cỡ mẫu (underpowered), nên mở rộng cỡ mẫu để thu hẹp khoảng rồi mới quyết định', null, 'Đúng: dữ liệu hiện tại vừa chưa loại trừ 0, vừa rất tương thích với mức cải thiện lớn > 15 ms!'],
           ['Hủy bỏ vĩnh viễn ý tưởng vì khoảng chứa 0 đã chứng minh thuật toán mới vô tác dụng', 'zero-means-equal', `Tâm khoảng ở +${(lo + hi) / 2} ms rất hứa hẹn; chứa 0 ở đây chỉ vì mẫu n = 12 quá nhỏ!`],
           ['Triển khai toàn hệ thống ngay vì cận trên vượt ngưỡng 15 ms', 'stat-vs-practical', 'Cận dưới âm nghĩa là rủi ro không cải thiện hoặc tệ đi vẫn còn đó.']
