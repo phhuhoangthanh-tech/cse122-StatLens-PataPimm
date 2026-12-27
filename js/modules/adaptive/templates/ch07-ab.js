@@ -41,7 +41,7 @@ const templates = [
           numQ('ppool', 'K', 'Dưới H₀: p_A = p_B, tỷ lệ gộp p_pool bằng bao nhiêu?', pp, 'r2', 'Gộp tử với tử, mẫu với mẫu: (k₁ + k₂)/(n₁ + n₂).',
             [`(${kk1} + ${kk2})/(${n} + ${n}).`, 'Hàng Gộp.', `${num(pp, 4)}.`, 'Dùng để tính SE_pool kiểm định H₀.', 'Không dùng p_pool trong KTC!'],
             { pct: false, tol: 1e-4, wrongs: [['pool-wrong-in-test', diff, 'Lấy hiệu p_B − p_A', 'p_pool là tỷ lệ chung gộp cả hai nhóm dưới giả thiết p_A = p_B.']] }),
-          numQ('sepool', 'K', 'Tính SE_pool = √[p_pool(1 − p_pool)(1/n₁ + 1/n₂)] và cho biết thống kê z = ' + num(z, 2) + '.', sePool, 'r2', 'Thay p_pool vừa tính vào công thức SE dưới H₀.',
+          numQ('sepool', 'K', 'Tính SE_pool = √[p_pool(1 − p_pool)(1/n₁ + 1/n₂)].', sePool, 'r2', 'Thay p_pool vừa tính vào công thức SE dưới H₀.',
             [`p_pool = ${num(pp, 4)}, n₁ = n₂ = ${n}.`, 'Hàng Gộp.', `SE_pool = ${num(sePool, 5)}.`, `⇒ z = ${num(diff, 2)}/${num(sePool, 5)} ≈ ${num(z, 2)}.`, 'Lưu ý KTC 95% lại dùng SE không gộp = ' + num(seCi, 5) + '.'],
             { pct: false, tol: 1e-4, wrongs: [['pool-in-ci', seCi, 'Dùng SE không gộp vào chỗ kiểm định', 'KTC mới dùng SE không gộp; kiểm định H₀: p_A = p_B phải gộp p_pool để tính SE_pool.']] }),
           pickQ('cise', 'C', 'Khi dựng KTC 95% cho hiệu (p_B − p_A), ta phải dùng SE nào ở công thức [hiệu ± 1,96·SE]?', [

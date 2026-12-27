@@ -108,7 +108,7 @@ const templates = [
     build: ({ sse, sst, n }) => {
       const r2 = 1 - sse / sst; const s2 = sse / (n - 2);
       return {
-        prompt: `${DATA}Từ bài toán chuẩn n = ${n} điểm: SST = ${num(sst, 1)}, SSE = ${num(sse, 1)}. Tính R² và phương sai sai số s².`,
+        prompt: `${DATA}Một đường hồi quy được khớp trên n = ${n} điểm, có SST = ${num(sst, 1)}, SSE = ${num(sse, 1)}. Tính R² và phương sai sai số s².`,
         fig: T(['Chỉ số', 'Giá trị'], [['SST', num(sst, 1)], ['SSE', num(sse, 1)], ['R²', `=${num(r2, 4)}`], ['s²', `=${num(s2, 3)}`]]),
         steps: [
           numQ('r2', 'K', 'R² bằng bao nhiêu?', r2, 'r2', '1 − SSE/SST.',

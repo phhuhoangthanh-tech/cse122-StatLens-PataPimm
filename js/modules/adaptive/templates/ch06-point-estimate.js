@@ -46,7 +46,7 @@ const templates = [
     build: ({ bias, sigma, n }) => {
       const v = sigma * sigma / n; const mse = v + bias * bias;
       return {
-        prompt: `${DATA}Cần ước lượng tham số cố định μ (tổng thể có σ = ${sigma}, mẫu độc lập n = ${n}). Thiết bị đo bị chệch hằng số c = ${bias} nên ước lượng thu được là T = X̄ + (${bias}).`,
+        prompt: `${DATA}Cần ước lượng tham số cố định μ (tổng thể có σ = ${sigma}, mẫu độc lập n = ${n}). Thiết bị đo bị chệch hằng số c = ${bias} nên ước lượng thu được là T = X̄ + c.`,
         fig: F([['Var(T) = σ² / n', `=${n3(v)}`], ['Bias(T) = E(T) − μ', `${bias}`], ['MSE(T) = Var(T) + Bias²', `=${n3(mse)}`]]),
         steps: [
           numQ('var', 'K', 'Phương sai của ước lượng Var(T) = Var(X̄ + c) bằng bao nhiêu?', v, '0', 'Cộng hằng số c không làm đổi phương sai: Var(T) = σ²/n.',

@@ -99,7 +99,7 @@ const templates = [
     build: ({ yBase, jump }) => {
       const yNew = yBase + jump;
       return {
-        prompt: `${DATA}Trên đồ thị phân tán [10; 80], nếu kéo riêng một điểm cuối ở biên x = 80 từ y = ${yBase} vọt lên y = ${yNew}, các điểm còn lại nằm phẳng quanh đường cũ thì điều gì xảy ra?`,
+        prompt: `${DATA}Một đồ thị phân tán có x từ 10 đến 80, trung bình x̄ = 45; các điểm nằm sát đường hồi quy ban đầu. Chỉ điểm cuối tại x = 80 bị kéo từ y = ${yBase} lên y = ${yNew}, các điểm khác giữ nguyên. Đường hồi quy OLS sẽ thay đổi ra sao?`,
         fig: T(['Điểm biên x = 80', 'y = 25 (bình thường)', `y = ${yNew} (đột biến)`], [['Vị trí x', 'xa tâm x̄ = 45', 'xa tâm x̄ = 45 (đòn bẩy cao)'], ['Ảnh hưởng lên đường OLS', 'bám sát đám điểm', `kéo mạnh đường dốc lên, phần dư khác đi`]]),
         steps: [
           numQ('delta', 'K', 'Điểm biên x = 80 vừa bị kéo lệch lên thêm bao nhiêu đơn vị so với y = ' + yBase + '?', jump, 'r1', 'Lấy giá trị mới trừ 25.',

@@ -44,7 +44,7 @@ const templates = [
       const d = [-2, -1, -2, d4]; const m = d.reduce((a, b) => a + b, 0) / 4;
       const s2 = d.reduce((s, v) => s + (v - m) ** 2, 0) / 3; const se = Math.sqrt(s2 / 4);
       return {
-        prompt: `${DATA}Cùng 4 thiết bị đo thời gian (s) Trước [${before.join(', ')}] và Sau tối ưu [${after.join(', ')}]. Đặt Dᵢ = Sau − Trước.`,
+        prompt: `${DATA}Đo thời gian chạy (giây) của cùng 4 thiết bị trước và sau khi tối ưu, ghi theo cùng thứ tự thiết bị. Trước: [${before.join(', ')}]. Sau: [${after.join(', ')}]. Đặt Dᵢ = Sau − Trước cho từng thiết bị.`,
         fig: T(['Thiết bị', 'Trước', 'Sau', 'D = Sau − Trước'], before.map((b, i) => [i + 1, b, after[i], `=${d[i]}`])),
         steps: [
           numQ('meanD', 'K', 'Trung bình hiệu D̄ = trung bình của (Sau − Trước) bằng bao nhiêu giây?', m, 'c3', 'Chú ý dấu âm khi thời gian Sau nhỏ hơn Trước!',
@@ -63,7 +63,7 @@ const templates = [
     draw: drawFrom({ mAB: [1.5, 2.4, 3.2], se: [0.4, 0.5, 0.8] }),
     valid: () => true,
     build: ({ mAB, se }) => ({
-      prompt: `${DATA}Trên cùng các cặp câu hỏi giữ nguyên thứ tự ghép, hiệu thời gian (Mô hình A − Mô hình B) có trung bình D̄_AB = +${num(mAB)} s và sai số chuẩn SE = ${num(se)} s.`,
+      prompt: `${DATA}Mô hình A và B cùng trả lời một bộ câu hỏi. Lấy hiệu thời gian từng câu (A − B), được trung bình D̄_AB = +${num(mAB)} s và sai số chuẩn SE = ${num(se)} s.`,
       fig: T(['Cách viết hiệu', 'Trung bình hiệu', 'Sai số chuẩn SE'], [['A − B', `+${num(mAB)} s`, `${num(se)} s`], ['B − A (đảo chiều)', `=${num(-mAB)} s`, `=${num(se)} s`]]),
       steps: [
         numQ('mBA', 'K', 'Nếu viết ngược lại theo chiều (Mô hình B − Mô hình A), trung bình hiệu D̄_BA bằng bao nhiêu giây?', -mAB, '1.1', 'Mỗi hiệu Dᵢ đổi dấu: Bᵢ − Aᵢ = −(Aᵢ − Bᵢ).',

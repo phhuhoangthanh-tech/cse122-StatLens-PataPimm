@@ -158,7 +158,7 @@ const templates = [
     build: ({ s, n }) => {
       const se = s / Math.sqrt(n); const mu0 = 250; const xbar = mu0 - 2 * se; const df = n - 1;
       return {
-        prompt: `${DATA}Cân ${n} sản phẩm chuẩn 250 g thu được x̄ = ${num(xbar, 2)} g, s = ${s} g (t = −2,0). So sánh sai số chuẩn và đánh giá hành động vận hành.`,
+        prompt: `${DATA}Cân ${n} sản phẩm chuẩn 250 g thu được x̄ = ${num(xbar, 2)} g, s = ${s} g (t = −2,0). Nhóm vận hành cần quyết định có chỉnh máy đóng gói hay không.`,
         fig: T(['Mốc', 'Giá trị'], [['μ₀', '250 g'], ['x̄', `${num(xbar, 2)} g`], ['SE = s/√n', `=${num(se, 3)} g`], ['Độ lệch x̄ − μ₀', `=${num(xbar - mu0, 2)} g`]]),
         steps: [
           numQ('se', 'K', 'Tính SE = s/√n (g).', se, 'r2', 'Chia s cho √n.',
