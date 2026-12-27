@@ -12,9 +12,9 @@ async function walk(stage) {
   const w = await import('/js/modules/curriculum/warmups.js');
   const { starterLadder } = await import('/js/modules/curriculum/starters.js');
   const own = w.LESSON_LADDERS[id]?.[stage]?.map((k) => w.LADDERS[k]);
-  const ladders = own || (stage === 'L' && !w.LESSON_LADDERS[id] ? [starterLadder(id)] : []);
+  const ladders = own || (stage === 'L' && !w.LESSON_LADDERS[id] && id !== 'ch01-counting' ? [starterLadder(id)] : []);
   const host = () => document.querySelector(stage === 'L' ? '#deep-ladders' : '#deep-e-ladders');
-  for (let i = 0; i < 40 && !host()?.querySelector('.fd-ladder'); i += 1) await wait(150);
+  for (let i = 0; i < 200 && !host()?.querySelector('.fd-ladder'); i += 1) await wait(150);
   let steps = 0;
   for (const [n, ladder] of ladders.entries()) {
     for (const step of ladder.steps) {

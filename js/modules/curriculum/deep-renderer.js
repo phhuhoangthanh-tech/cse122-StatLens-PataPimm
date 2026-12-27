@@ -11,7 +11,8 @@ import {
 } from '../../api.js';
 import { escapeHtml, renderKatexIn, optionOrder } from '../../main.js';
 import { getMisconception } from '../lens-content.js';
-import { mountPrecheck } from './foundation.js';
+import { mountPrecheck, precheckFor, returnTarget } from './foundation.js';
+import { HOOKS, mountHook } from './hooks.js';
 import { mountLessonLadders } from './warmups.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
 import { mountNExamples, extraExample, outcomesHtml, pairName } from './n-stage.js';
@@ -666,46 +667,26 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
 
   function drawStep() {
     if (step === 'L') {
-      const order = optionOrder(`${lesson.id}-pred`, lesson.locate.predictionOptions.length);
+      const hook = HOOKS[lesson.code];
+      const needsBase = Boolean(returnTarget(lesson.id, precheckFor(lesson.id)));
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[0].full}</p>
-          <div id="deep-precheck"></div>
-          <div id="deep-ladders"></div>
-          <div id="deep-l-rest">
-          <p>${escapeHtml(lesson.locate.scenario)}</p>
-          <div class="lens-decision-q"><strong>Câu hỏi quyết định:</strong> ${escapeHtml(lesson.locate.decisionQuestion)}</div>
-          ${conceptHtml(lesson.id)}
-          <div class="lens-predict-box">
-            <p><strong>${escapeHtml(lesson.locate.predictionPrompt)}</strong></p>
-            <p class="sv-hint">Dự đoán trước khi xem kết quả (không tính điểm phạt). Có thể chọn “Tôi chưa biết” để đi tiếp.</p>
-            <div class="choices">
-              ${order.map((oi) => `<button type="button" class="choice" data-poi="${oi}">${escapeHtml(lesson.locate.predictionOptions[oi].label)}</button>`).join('')}
-              <button type="button" class="choice" data-poi="unknown">Tôi chưa biết — xem gợi ý để khám phá ở bước E</button>
-            </div>
-            <div id="deep-pred-fb" class="exercise-fb" aria-live="polite"></div>
-          </div>
-          </div>
+          <div id="deep-hook"></div>
+          <details class="worked-box mt-3" data-base${needsBase ? ' open' : ''}><summary><strong>Kiến thức nền (mở khi cần)</strong></summary>
+            <div id="deep-precheck"></div>
+            <div id="deep-ladders"></div>
+            ${conceptHtml(lesson.id)}
+          </details>
           <div class="lens-nav-foot">
             <span></span>
-            <button type="button" class="btn btn-primary" data-next="E">Sang bước E: Khám phá bằng chứng →</button>
+            <button type="button" class="btn btn-primary" data-next="E">${escapeHtml(hook?.go || 'Khám phá bằng chứng')} →</button>
           </div>
         </div>`;
+      mountHook(host.querySelector('#deep-hook'), lesson, { user, onPredict: (record) => markStepEvidence('L', record) });
       mountPrecheck(host.querySelector('#deep-precheck'), lesson.id, user ? getStudentProgress(user.id).foundation : {});
-      mountLessonLadders(host.querySelector('#deep-ladders'), lesson.id, 'L', host.querySelector('#deep-l-rest'));
-      host.querySelectorAll('[data-poi]').forEach((b) => b.addEventListener('click', () => {
-        const val = b.dataset.poi;
-        host.querySelectorAll('[data-poi]').forEach((x) => x.classList.remove('is-right', 'is-wrong'));
-        if (val === 'unknown') {
-          host.querySelector('#deep-pred-fb').innerHTML = `<p><strong>Chưa biết cũng không sao.</strong> Làm phần chạm và đếm ở đầu trang (có “Giải thích đơn giản hơn”, “Thử lại”, “Lưu và nghỉ”), hoặc sang bước E để tự khám phá dữ liệu.</p>`;
-          markStepEvidence('L', { predicted: 'unknown' });
-          return;
-        }
-        const opt = lesson.locate.predictionOptions[Number(val)];
-        b.classList.add(opt.isCorrect ? 'is-right' : 'is-wrong');
-        host.querySelector('#deep-pred-fb').innerHTML = `<p><strong class="${opt.isCorrect ? 'ok' : 'bad'}">${opt.isCorrect ? 'Dự đoán hợp lý!' : 'Trực giác đang khác với mô hình toán học!'}</strong> ${escapeHtml(lesson.locate.predictionReveal)}</p>`;
-        markStepEvidence('L', { predicted: opt.id, correct: Boolean(opt.isCorrect) });
-      }));
+      // Bài 1.3 dùng nhánh đổi vai trong hooks.js thay cho câu trực nhật cũ.
+      if (lesson.code !== '1.3') mountLessonLadders(host.querySelector('#deep-ladders'), lesson.id, 'L');
     } else if (step === 'E') {
       host.innerHTML = `
         <div class="lens-panel">
