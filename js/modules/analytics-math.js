@@ -859,3 +859,104 @@ export function generateSyntheticClass({
 
   return { batchId, cls, students, progressEntries, scores, distribution, seed: numSeed };
 }
+
+/* ==========================================================================
+ * THỐNG KÊ ĐIỂM THEO LỚP (Biểu đồ Tổng quan Giảng viên)
+ * Công thức: Điểm quá trình = 0.2 × CC + 0.4 × BT + 0.4 × Quiz
+ * ========================================================================== */
+
+function numericSeriesStats(values) {
+  const nums = (values || []).filter((v) => typeof v === 'number' && Number.isFinite(v));
+  const n = nums.length;
+  if (!n) return null;
+  const sorted = [...nums].sort((a, b) => a - b);
+  const sum = sorted.reduce((acc, x) => acc + x, 0);
+  const mean = sum / n;
+  const mid = Math.floor(n / 2);
+  const median = n % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  const sd = n > 1
+    ? Math.sqrt(sorted.reduce((acc, x) => acc + (x - mean) ** 2, 0) / (n - 1))
+    : null;
+  return {
+    count: n,
+    mean,
+    median,
+    sd,
+    min: sorted[0],
+    max: sorted[n - 1]
+  };
+}
+
+export function computeCompositeScore(student) {
+  if (!student) return null;
+  const { attendanceScore: cc, assignmentScore: bt, quizScore: qz } = student;
+  if ([cc, bt, qz].every((v) => typeof v === 'number' && Number.isFinite(v))) {
+    return 0.2 * cc + 0.4 * bt + 0.4 * qz;
+  }
+  const avail = [cc, bt, qz].filter((v) => typeof v === 'number' && Number.isFinite(v));
+  if (!avail.length) return null;
+  return avail.reduce((s, x) => s + x, 0) / avail.length;
+}
+
+const SCORE_BINS = [
+  { id: 'weak', label: '< 4.0 (Yếu)', shortLabel: '< 4.0', symbol: '▽', min: -Infinity, max: 4.0 },
+  { id: 'below', label: '4.0 – 5.4 (TB yếu)', shortLabel: '4.0–5.4', symbol: '◇', min: 4.0, max: 5.5 },
+  { id: 'fair', label: '5.5 – 6.9 (Khá)', shortLabel: '5.5–6.9', symbol: '○', min: 5.5, max: 7.0 },
+  { id: 'good', label: '7.0 – 8.4 (Giỏi)', shortLabel: '7.0–8.4', symbol: '■', min: 7.0, max: 8.5 },
+  { id: 'excellent', label: '8.5 – 10 (Xuất sắc)', shortLabel: '8.5–10', symbol: '★', min: 8.5, max: Infinity }
+];
+
+/**
+ * Tổng hợp thống kê điểm (CC, BT, Quiz, Quá trình) theo từng lớp và toàn bộ tập sinh viên.
+ */
+export function summarizeClassScores(classes = [], students = []) {
+  const safeClasses = Array.isArray(classes) ? classes : [];
+  const safeStudents = Array.isArray(students) ? students : [];
+
+  const summarizeGroup = (list) => {
+    const cc = numericSeriesStats(list.map((s) => s.attendanceScore));
+    const bt = numericSeriesStats(list.map((s) => s.assignmentScore));
+    const qz = numericSeriesStats(list.map((s) => s.quizScore));
+    const compVals = list.map(computeCompositeScore).filter((v) => typeof v === 'number');
+    const composite = numericSeriesStats(compVals);
+    const passCount = compVals.filter((v) => v >= 5.0).length;
+    return {
+      studentCount: list.length,
+      gradedCount: compVals.length,
+      attendance: cc,
+      assignment: bt,
+      quiz: qz,
+      composite,
+      passCount,
+      passRate: compVals.length ? passCount / compVals.length : 0,
+      compositeValues: compVals
+    };
+  };
+
+  const byClass = safeClasses.map((c) => {
+    const list = safeStudents.filter((s) => s.className === c.id);
+    const summary = summarizeGroup(list);
+    return {
+      classId: c.id,
+      className: c.name || c.id,
+      isSynthetic: Boolean(c.isSynthetic),
+      ...summary
+    };
+  });
+
+  const overall = summarizeGroup(safeStudents);
+  const totalGraded = overall.gradedCount;
+  const bins = SCORE_BINS.map((b) => {
+    const count = overall.compositeValues.filter((v) => v >= b.min && v < b.max).length;
+    return {
+      id: b.id,
+      label: b.label,
+      shortLabel: b.shortLabel,
+      symbol: b.symbol,
+      count,
+      pct: totalGraded ? (count / totalGraded) * 100 : 0
+    };
+  });
+
+  return { byClass, overall, bins };
+}

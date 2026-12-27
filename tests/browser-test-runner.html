@@ -59,7 +59,8 @@
       hashStringToSeed, buildMisconceptionHeatmap, heatmapCellLevel,
       generateVariantExam, gradeVariantExam,
       theoreticalMontyHall, simulateMontyHall, theoreticalBirthdayMatch, simulateBirthdayParadox,
-      simulateExpectedExamDistribution, analyzeStudentEarlyWarnings, generateSyntheticClass
+      simulateExpectedExamDistribution, analyzeStudentEarlyWarnings, generateSyntheticClass,
+      computeCompositeScore, summarizeClassScores
     } from '../js/modules/analytics-math.js';
     import {
       diagnoseDataHealth, applyDoctorFixes, buildDemoCorruptions
@@ -553,6 +554,27 @@
             assert.equal(latestLog?.undoable, true);
             adminUndoAuditLog(latestLog.id, admin);
             assert.equal(getDBSync()?.systemConfig?.mentor?.endpoint || '', beforeCfg.endpoint || '');
+          }
+        },
+        {
+          suite: 'Giảng viên · Biểu đồ',
+          name: 'Thống kê điểm theo lớp tính đúng điểm quá trình 20/40/40, TB từng lớp, tỷ lệ đạt & phổ 5 khoảng',
+          fn() {
+            const classes = [{ id: '23CT1', name: '23CT1' }, { id: '23CT2', name: '23CT2' }];
+            const students = [
+              { id: 's1', className: '23CT1', attendanceScore: 10, assignmentScore: 8, quizScore: 8 },
+              { id: 's2', className: '23CT1', attendanceScore: 6, assignmentScore: 4, quizScore: 4 },
+              { id: 's3', className: '23CT2', attendanceScore: 9, assignmentScore: 9, quizScore: 9 }
+            ];
+            assert.near(computeCompositeScore(students[0]), 8.4, 1e-9);
+            const res = summarizeClassScores(classes, students);
+            assert.near(res.byClass[0].attendance.mean, 8.0, 1e-9);
+            assert.near(res.byClass[0].composite.mean, 6.4, 1e-9);
+            assert.equal(res.byClass[0].passCount, 1);
+            assert.equal(res.byClass[1].composite.sd, null);
+            assert.equal(res.overall.passCount, 2);
+            assert.equal(res.bins.reduce((s, b) => s + b.count, 0), 3);
+            assert.equal(res.bins.find((b) => b.id === 'excellent').count, 1);
           }
         }
       ];

@@ -8,7 +8,9 @@ import {
   simulateBirthdayParadox,
   simulateExpectedExamDistribution,
   analyzeStudentEarlyWarnings,
-  generateSyntheticClass
+  generateSyntheticClass,
+  computeCompositeScore,
+  summarizeClassScores
 } from '../js/modules/analytics-math.js';
 
 const near = (got, want, tol = 1e-3) => assert.ok(Math.abs(got - want) <= tol, `${got} ≠ ${want} (tol=${tol})`);
@@ -103,4 +105,26 @@ test('A6: Máy tạo dữ liệu giả xác định theo seed và gắn nhãn is
   assert.ok(g1.students.every((s) => s.isSynthetic === true && s.className === '23SIM1'));
   assert.deepEqual(g1.scores, g2.scores);
   assert.ok(g1.scores.every((v) => v >= 0 && v <= 10));
+});
+
+test('Thống kê điểm theo lớp: tính đúng TB, quá trình 20/40/40, độ lệch chuẩn, tỷ lệ đạt & phổ 5 khoảng', () => {
+  const classes = [{ id: '23CT1', name: '23CT1' }, { id: '23CT2', name: '23CT2' }];
+  const students = [
+    { id: 's1', className: '23CT1', attendanceScore: 10, assignmentScore: 8, quizScore: 8 }, // 0.2*10+0.4*8+0.4*8 = 8.4
+    { id: 's2', className: '23CT1', attendanceScore: 6, assignmentScore: 4, quizScore: 4 },  // 0.2*6+0.4*4+0.4*4 = 4.4
+    { id: 's3', className: '23CT2', attendanceScore: 9, assignmentScore: 9, quizScore: 9 }   // 9.0
+  ];
+  near(computeCompositeScore(students[0]), 8.4, 1e-9);
+  near(computeCompositeScore(students[1]), 4.4, 1e-9);
+  const res = summarizeClassScores(classes, students);
+  assert.equal(res.byClass.length, 2);
+  near(res.byClass[0].attendance.mean, 8.0, 1e-9);
+  near(res.byClass[0].assignment.mean, 6.0, 1e-9);
+  near(res.byClass[0].composite.mean, 6.4, 1e-9);
+  assert.equal(res.byClass[0].passCount, 1);
+  near(res.byClass[0].passRate, 0.5, 1e-9);
+  assert.equal(res.byClass[1].composite.sd, null);
+  assert.equal(res.overall.passCount, 2);
+  assert.equal(res.bins.reduce((s, b) => s + b.count, 0), 3);
+  assert.equal(res.bins.find((b) => b.id === 'excellent').count, 1);
 });
