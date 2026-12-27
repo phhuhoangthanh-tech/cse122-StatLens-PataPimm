@@ -22,6 +22,8 @@ const CHIPS = [
   ['retry', 'Cho tôi thử lại']
 ];
 const LIMIT = 40;
+/** Trả lời cho một bài nền: nhắc mục tiêu và đọc đúng hình đang vẽ. */
+export const foundationReply = ({ goal, read }, question) => `${/dap an|chon gi|cau nao/.test(plain(question)) ? 'Mình không chọn hộ câu tự làm. ' : ''}${goal}\n\nTrên hình lúc này: ${read()}`;
 export const OFFLINE_LABEL = 'Hướng dẫn có sẵn • AI đang ngoại tuyến';
 const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
 /** Câu đang gõ dở, giữ qua lần đóng mở trong cùng phiên trang. */
@@ -86,10 +88,11 @@ export async function askRemote({ adapter, context, signal, ...request }) {
  */
 export function mountAskAi(body, {
   lesson = null, step = '', user, mentorContext = () => ({ lessonId: lesson?.id, step }),
-  point, openReview, openPractice, assist, adapter = streamMentorResponse, config: fixedConfig = null
+  point, openReview, openPractice, assist, adapter = streamMentorResponse, config: fixedConfig = null,
+  foundation = null
 }) {
-  const threadId = lesson?.id || 'ch00';
-  const scopeName = lesson ? `Bài ${lesson.code} · bước ${step}` : 'CH00 · Khởi động';
+  const threadId = lesson?.id || (foundation ? `ch00-${foundation.id}` : 'ch00');
+  const scopeName = lesson ? `Bài ${lesson.code} · bước ${step}` : foundation ? `Bài nền ${foundation.id}: ${foundation.title}` : 'CH00 · Khởi động';
   const latest = lesson && user && (getStudentProgress(user.id).lens?.attempts || []).find((a) => a.lessonId === lesson.id);
   const wrong = latest && !latest.isCorrect ? latest : null;
   const error = wrong ? { type: wrong.errorType || 'Chưa đúng', dims: failedDimensions(wrong.rubric) } : null;
@@ -149,6 +152,7 @@ export function mountAskAi(body, {
     if (step === 'S') return `${task?.label ? `Nhiệm vụ đang mở: ${task.label}. ` : ''}Gợi ý khóa tới khi nộp; vẫn hỏi được cách bấm máy.`;
     if (experiment) return `Đang đọc: ${experiment.title}${experiment.open ? '' : ' (chưa chốt, chỉ hướng dẫn cách đọc)'}. ${experiment.given}`;
     if (reading) return `Đang đọc: ${reading.title}`;
+    if (foundation) return `Bài nền ${foundation.id}: ${foundation.title}. ${foundation.read()}`;
     return lesson ? `${lesson.title}. Mục tiêu: ${lesson.objectiveText}` : 'Phần khởi động: phép thử tung đồng xu và bản đồ 8 chương.';
   };
 
@@ -168,6 +172,8 @@ export function mountAskAi(body, {
 
   /** Câu trả lời soạn sẵn theo nhu cầu; null thì dùng bộ quy tắc chung. */
   const taught = (question, current) => {
+    // Bài nền: luôn trả lời tại chỗ từ hình đang vẽ, không chọn hộ câu tự làm.
+    if (foundation && !general()) return { text: foundationReply(foundation, question) };
     if (!lesson || general()) return null;
     const text = plain(question);
     const need = needOf(text);
@@ -412,6 +418,7 @@ export function mountAskAi(body, {
     const current = context();
     askedKey = contextKey(current);
     if (id === 'figure' && lesson) return ACTIONS.point();
+    if (foundation) return say({ role: 'bot', ...offline(CHIPS.find(([key]) => key === id)[1], current) });
     const probing = lesson && PROBES[lesson.code] && !locked(current);
     const actions = [
       ...(probing && id === 'wrong' ? [['probe', 'Kiểm tra bằng câu nhỏ']] : []),

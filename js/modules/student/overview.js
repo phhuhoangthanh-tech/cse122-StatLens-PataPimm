@@ -4,7 +4,7 @@
 import { getStudentProgress, getNotificationsForUser, getLensEvidenceSummary, getDrafts, getDBSync, submitStudentLivePrediction } from '../../api.js';
 import { escapeHtml, icon, showToast } from '../../main.js';
 import { chapterStatus, checkedInToday, errorSummary, errorHeadline, nextMoves } from './progress.js';
-import { getMicroLesson } from '../curriculum/registry.js';
+import { getMicroLesson, getChapterMicroLessons } from '../curriculum/registry.js';
 import { reviewHref, dueReviews } from '../curriculum/review.js';
 
 function buildTasks(progress, db, next) {
@@ -37,7 +37,7 @@ export function renderOverview(root, { user, db }) {
   const p = getStudentProgress(user.id);
   const chapters = db.chapters || [];
   const due = dueReviews(p);
-  const moves = nextMoves(p, { find: getMicroLesson, due, drafts: getDrafts(user.id), chapters, reviewHref });
+  const moves = nextMoves(p, { find: getMicroLesson, due, drafts: getDrafts(user.id), chapters, reviewHref, firstOf: (id) => getChapterMicroLessons(id)[0] });
   const { primary, secondary, next } = moves;
   const reachable = chapters.filter((c) => chapterStatus(p, c).state !== 'locked');
   const passed = chapters.filter((c) => p.completedChapters.includes(c.id));

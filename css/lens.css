@@ -1197,3 +1197,6 @@ body.lens-focus:has(.ws) .student-topnav-wrap { display: none; }
   .ws-drawer.is-ask.is-tall { height: 90dvh; }
   .ask-log { max-height: 34dvh; }
 }
+
+/* 04C: mục tiêu chạm tối thiểu 44px trong trang học */
+.lens-shell :is(button, a.btn), .ch00-shell :is(button, a.btn), .cur-ref-bar .btn, .lens-nav-foot .btn, .cur-road .btn { min-height: 44px; }

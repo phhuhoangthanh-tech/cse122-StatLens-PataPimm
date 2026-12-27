@@ -111,19 +111,23 @@ export const LESSON_LADDERS = {
 export const gradeStep = (step, input) => (step.answer !== undefined ? gradePrecheck(input, step.answer) : step.options[input][1]);
 
 /** HOF: dựng một thang; `queue` thay đổi khi cần chèn các bước nhỏ rồi mới đi tiếp. */
-export function mountLadder(host, ladder) {
+export function mountLadder(host, ladder, onDone = () => {}) {
   let queue = ladder.steps;
   const saveKey = `statlens-ladder:${ladder.title}:${globalThis.location?.hash.split('/')[3] || ''}`;
-  let at = Math.min(Number(globalThis.localStorage?.getItem(saveKey)) || 0, queue.length - 1);
+  const doneKey = `${saveKey}:done`;
+  let at = globalThis.localStorage?.getItem(doneKey) ? queue.length
+    : Math.min(Number(globalThis.localStorage?.getItem(saveKey)) || 0, queue.length - 1);
   host.innerHTML = `<section class="fd-pre fd-ladder"><h3>${ladder.title}</h3><div data-body></div></section>`;
   const body = host.querySelector('[data-body]');
 
   const paint = (focus) => {
     const step = queue[at];
     if (!step) {
+      globalThis.localStorage?.setItem(doneKey, '1');
       body.innerHTML = `<p class="ok" tabindex="-1">✓ Xong phần làm quen.</p><p>${ladder.end}</p><button type="button" class="btn btn-soft" data-again>Làm lại từ đầu</button>`;
-      body.querySelector('[data-again]').addEventListener('click', () => { globalThis.localStorage?.removeItem(saveKey); queue = ladder.steps; at = 0; paint(true); });
+      body.querySelector('[data-again]').addEventListener('click', () => { globalThis.localStorage?.removeItem(saveKey); globalThis.localStorage?.removeItem(doneKey); queue = ladder.steps; at = 0; paint(true); });
       if (focus) body.querySelector('p').focus({ preventScroll: true });
+      onDone();
       return;
     }
     body.innerHTML = `
@@ -187,8 +191,31 @@ export function mountLadder(host, ladder) {
   paint(false);
 }
 
-export function mountLessonLadders(host, lessonId, stage) {
+export function mountLessonLadders(host, lessonId, stage, rest = null) {
   const own = LESSON_LADDERS[lessonId]?.[stage]?.map((key) => LADDERS[key]);
   const ladders = own || (stage === 'L' && !LESSON_LADDERS[lessonId] ? [starterLadder(lessonId)].filter(Boolean) : []);
-  ladders.forEach((ladder) => mountLadder(host.appendChild(host.ownerDocument.createElement('div')), ladder));
+  const slot = () => host.appendChild(host.ownerDocument.createElement('div'));
+  // Ba bài mẫu: mỗi lúc một nhiệm vụ. Phần còn lại (`rest`) chờ làm xong hoặc chủ động bỏ qua.
+  if (!own || !rest) return ladders.forEach((ladder) => mountLadder(slot(), ladder));
+  const skip = host.ownerDocument.createElement('button');
+  skip.type = 'button';
+  skip.className = 'btn btn-soft';
+  skip.textContent = 'Bỏ qua phần làm quen (không ghi thành tích)';
+  let next = 0;
+  let open = false;
+  rest.hidden = true;
+  const advance = () => {
+    if (next < ladders.length) return mountLadder(slot(), ladders[next++], advance);
+    open = true;
+    rest.hidden = false;
+    skip.remove();
+    return undefined;
+  };
+  skip.addEventListener('click', () => {
+    while (next < ladders.length) mountLadder(slot(), ladders[next++]);
+    if (!open) advance();
+  });
+  advance();
+  if (!open) host.after(skip);
+  return undefined;
 }

@@ -58,3 +58,47 @@ test('CH00 / hỏi chung: câu ngoài bảng email của bài 1.6 không bị tr
   const source = (await import('node:fs')).readFileSync(new URL('../js/modules/curriculum/ask-ai.js', import.meta.url), 'utf8');
   assert.match(source, /d\.kind !== 'clarify'/);
 });
+
+test('04C: Hỏi AI ở bài nền đọc đúng hình đang vẽ và không chọn hộ câu tự làm', async () => {
+  const { foundationReply } = await import('../js/modules/curriculum/ask-ai.js');
+  const { FOUNDATION } = await import('../js/modules/curriculum/foundation.js');
+  assert.equal(FOUNDATION.length, 10);
+  FOUNDATION.forEach((f) => {
+    const reply = foundationReply({ goal: f.goal, read: () => 'HÌNH' }, 'đáp án là câu nào');
+    assert.match(reply, /không chọn hộ/);
+    assert.ok(reply.includes(f.goal) && reply.includes('HÌNH'));
+    f.check.options.filter((o) => o.ok).forEach((o) => assert.ok(!reply.includes(o.text), f.id));
+  });
+});
+
+test('04C: 42 ID khớp danh sách nghiệm thu, đúng số bài mỗi chương', async () => {
+  const { MICRO_LESSONS_BY_ID } = await import('../js/modules/curriculum/registry.js');
+  const want = 'sample-space event-algebra counting probability-model addition conditional independence total-prob-bridge|bayes discrete continuous joint conditional-rv|expectation variance linear-transform correlation|binomial hypergeometric normal select-model|sampling descriptive clt difference chi-square|point-estimate mean-ci proportion-ci difference-ci sample-size|hypothesis-logic one-mean two-means one-proportion ab|scatter ols diagnostics transform coefficient-inference intervals'
+    .split('|').flatMap((c, i) => c.split(' ').map((s) => `ch0${i + 1}-${s}`));
+  assert.equal(want.length, 42);
+  assert.deepEqual(Object.keys(MICRO_LESSONS_BY_ID).sort(), [...want].sort());
+});
+
+test('04C B04-03: "Vào Chương 1" mở 1.1 L dù đang dở 1.6 S', async () => {
+  const { nextMoves } = await import('../js/modules/student/progress.js');
+  const { getMicroLesson, getChapterMicroLessons } = await import('../js/modules/curriculum/registry.js');
+  const at = '2026-12-27T00:00:00Z';
+  const progress = { unlockedChapter: 1, completedChapters: [], completedExercises: [], lens: { lastLocation: { 1: { lessonId: 'ch01-conditional', step: 'S', updatedAt: at } } } };
+  const moves = nextMoves(progress, { find: getMicroLesson, chapters: [{ id: 1, title: 'x' }], reviewHref: () => '', firstOf: (id) => getChapterMicroLessons(id)[0] });
+  const all = JSON.stringify(moves);
+  assert.match(all, /#curriculum\/1\/lens\/ch01-sample-space\/L/);
+  assert.match(all, /ch01-conditional\/S/);
+});
+
+test('04C: ma trận đủ 42 ID, không trùng khóa, hàng nào cũng có thực tế và bằng chứng', async () => {
+  const text = (await import('node:fs')).readFileSync(new URL('../docs/qa/V12_1_MA_TRAN_04C.csv', import.meta.url), 'utf8');
+  const cells = (line) => [...line.matchAll(/("(?:[^"]|"")*"|[^,]*)(,|$)/g)].map((m) => m[1]).slice(0, 10);
+  const rows = text.trim().split(/\r?\n/).slice(1).map(cells);
+  const keys = rows.map((r) => `${r[0]}|${r[1]}`);
+  assert.equal(new Set(keys).size, keys.length);
+  assert.equal(rows.filter((r) => r[1] === '04C-SWEEP').length, 42);
+  rows.forEach((r) => {
+    assert.match(r[7], /^(PASS|PARTIAL|FAIL|NOT_RUN|BLOCKED)$/, r[0]);
+    assert.ok(r[6] && r[8], r[0]);
+  });
+});

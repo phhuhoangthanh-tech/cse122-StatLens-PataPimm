@@ -671,6 +671,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           <p class="lens-kicker">${STEPS[0].full}</p>
           <div id="deep-precheck"></div>
           <div id="deep-ladders"></div>
+          <div id="deep-l-rest">
           <p>${escapeHtml(lesson.locate.scenario)}</p>
           <div class="lens-decision-q"><strong>Câu hỏi quyết định:</strong> ${escapeHtml(lesson.locate.decisionQuestion)}</div>
           ${conceptHtml(lesson.id)}
@@ -683,13 +684,14 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             </div>
             <div id="deep-pred-fb" class="exercise-fb" aria-live="polite"></div>
           </div>
+          </div>
           <div class="lens-nav-foot">
             <span></span>
             <button type="button" class="btn btn-primary" data-next="E">Sang bước E: Khám phá bằng chứng →</button>
           </div>
         </div>`;
       mountPrecheck(host.querySelector('#deep-precheck'), lesson.id, user ? getStudentProgress(user.id).foundation : {});
-      mountLessonLadders(host.querySelector('#deep-ladders'), lesson.id, 'L');
+      mountLessonLadders(host.querySelector('#deep-ladders'), lesson.id, 'L', host.querySelector('#deep-l-rest'));
       host.querySelectorAll('[data-poi]').forEach((b) => b.addEventListener('click', () => {
         const val = b.dataset.poi;
         host.querySelectorAll('[data-poi]').forEach((x) => x.classList.remove('is-right', 'is-wrong'));

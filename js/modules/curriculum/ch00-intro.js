@@ -88,8 +88,16 @@ function renderFoundation(mount, lesson, back) {
   const next = FOUNDATION[FOUNDATION.indexOf(lesson) + 1];
   const from = back && getMicroLesson(back);
   const userId = getCurrentUser()?.id;
-  mount.innerHTML = '<article class="sv-sheet"></article>';
-  mountFoundation(mount.firstElementChild, lesson, {
+  mount.innerHTML = `
+    <article class="sv-sheet ch00-shell">
+      <div class="ws-bar"><div class="flex wrap gap-2" data-tools></div></div>
+      <aside class="ws-drawer" data-drawer aria-label="Hỏi AI" hidden></aside>
+      <div id="ch00-svg-host"></div>
+    </article>`;
+  const host = mount.querySelector('#ch00-svg-host'); // "Chỉ trên hình" viền đúng vùng này
+  const topic = { id: lesson.id, title: lesson.title, goal: lesson.goal, read: () => host.querySelector('[data-fd-draw]').innerText.replace(/\s+/g, ' ').trim() };
+  mountTools(mount.querySelector('[data-tools]'), mount.querySelector('[data-drawer]'), () => ({ user: getCurrentUser(), foundation: topic }), ['ask']);
+  mountFoundation(host, lesson, {
     onAnswer: (ok, helped) => recordFoundation(lesson.id, { ok, helped }, userId),
     footer: `<div class="lens-nav-foot">
       <a class="btn btn-secondary" href="#curriculum/intro">Danh sách bài nền</a>

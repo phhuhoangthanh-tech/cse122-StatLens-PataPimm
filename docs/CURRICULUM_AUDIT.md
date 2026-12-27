@@ -910,3 +910,28 @@ CH01 8/8 · CH02 5/5 · CH03 4/4 · CH04 4/4 · CH05 5/5 · CH06 5/5 · CH07 5/5
 PRODUCT_LOCAL_FULL: chưa đạt. PRODUCT_PUBLIC_VERIFIED: không. STUDENT_ORAL_STATUS: NOT_RUN.
 
 **Điều kiện chuyển đợt:** đây là đợt cuối. Nộp thi hay công bố “hoàn tất” còn cần người duyệt toán, thử với người học và các mục PARTIAL ở trên.
+
+## V12.1 · 04C: sửa lỗi và nghiệm thu (2026-12-27)
+
+Nhánh `feature/sv1-team-assignment`, mốc đầu `cdc453f`. Ma trận máy đọc được: `docs/qa/V12_1_MA_TRAN_04C.csv`.
+
+**Kết luận kỹ thuật local: PARTIAL. Nghiệm thu toàn diện 04C: CHƯA ĐẠT.**
+
+Lỗi tái hiện và đã sửa:
+
+| Mã | Trước | Sau | Tệp |
+|---|---|---|---|
+| B04-02 | Trang từng bài nền không có Hỏi AI | Có, đọc đúng hình, không chọn hộ câu tự làm, hội thoại riêng từng bài | `ch00-intro.js`, `ask-ai.js` |
+| B04-03 | “Vào Chương 1” mở lại lượt dở 1.6 S | Mở 1.1 L; lượt dở vẫn ở “Tiếp tục” | `progress.js`, `overview.js` |
+| B04-04, B04-07 | Ba bài mẫu bày nhiều nhiệm vụ cùng lúc | Hiện lần lượt, có nút bỏ qua không ghi thành tích | `warmups.js`, `deep-renderer.js` |
+| Giao diện | Nút cao 28–38px trong trang học | Tối thiểu 44px ở các nút đã đo | `lens.css` |
+
+Đã chạy: `node --test tests/` 440/440; 42/42 bài (L, E, N, S, Hỏi AI) ở 360×800 và 1366×768; 10/10 bài nền ở 360×800.
+Sau lần quét chỉ thêm `.cur-road .btn` vào quy tắc 44px, đã đo lại nút đó.
+
+| Chương | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Quét giao diện đạt/tổng | 8/8 | 5/5 | 4/4 | 4/4 | 5/5 | 5/5 | 5/5 | 6/6 |
+
+NOT_RUN trong đợt này: 630 lượt chuyển sau sai; 252 ca UI bài 1.2; phép thử riêng từng bài ở mục 2 của 04C trên UI; Error DNA và lịch ôn trên UI; máy tính MC trên UI; checkpoint và dự án trên UI; 768, 1440, 1920, zoom 200%; ảnh trước/sau; trình đọc màn hình; điện thoại thật; Hỏi AI LIVE và MOCK trên UI; bản công khai.
+Cần người thật: duyệt toán (MATH_HUMAN_REVIEW), thử với sinh viên (RESEARCH_NOT_RUN), vấn đáp (STUDENT_ORAL_STATUS).
