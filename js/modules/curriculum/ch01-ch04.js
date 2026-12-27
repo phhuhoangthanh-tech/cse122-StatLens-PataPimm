@@ -916,7 +916,7 @@ export const CH01_TO_CH04 = {
         },
         {
           id: 'cp1-q6', variantId: 'v1', objectiveId: 'ch1.probability-model', isTransfer: true, kind: 'numeric',
-          prompt: 'Tự tính số: Một vòng quay có 4 vùng với trọng số 1 : 2 : 3 : 4. Tính xác suất mũi tên dừng ở vùng thứ 2 hoặc vùng thứ 3:',
+          prompt: 'Tự tính số: Một vòng quay có 4 vùng đánh số 1 đến 4, trọng số lần lượt 1, 2, 3, 4; xác suất dừng ở mỗi vùng tỷ lệ với trọng số của vùng đó. Tính xác suất mũi tên dừng ở vùng thứ 2 hoặc vùng thứ 3:',
           answer: 0.5, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'equiprobability-bias',
           explanation: 'Tổng trọng số = 1 + 2 + 3 + 4 = 10 ⇒ P(vùng 2 hoặc 3) = (2 + 3)/10 = 0,5 (50%).'
         },
@@ -1501,7 +1501,7 @@ export const CH01_TO_CH04 = {
         },
         {
           id: 'cp2-q2', variantId: 'v1', objectiveId: 'ch2.continuous-pdf', isTransfer: true,
-          prompt: 'Cho f(x) = 2x trên [0, 1]. Khẳng định nào đúng?',
+          prompt: 'Biến ngẫu nhiên liên tục X có hàm mật độ f(x) = 2x trên [0, 1] (bằng 0 ngoài đoạn này). Khẳng định nào đúng?',
           options: [
             { id: 'cp2-2a', label: 'P(X = 0,5) = 0 và P(X ≤ 0,5) = 0,25', isCorrect: true },
             { id: 'cp2-2b', label: 'P(X = 0,5) = 1,0 vì f(0,5) = 1', isCorrect: false, misconceptionId: 'pmf-vs-pdf' },
@@ -1511,7 +1511,7 @@ export const CH01_TO_CH04 = {
         },
         {
           id: 'cp2-q3', variantId: 'v1', objectiveId: 'ch2.joint-marginal', isTransfer: true, kind: 'numeric',
-          prompt: 'Tự tính số: Bảng đồng thời (X,Y) ∈ {0,1}² có p₀₀=0,25; p₀₁=0,15; p₁₀=0,35; p₁₁=k. Tính P(Y = 1):',
+          prompt: 'Tự tính số: X và Y nhận 0 hoặc 1, pᵢⱼ = P(X = i, Y = j). Bảng đồng thời có p₀₀=0,25; p₀₁=0,15; p₁₀=0,35; p₁₁=k. Tính P(Y = 1):',
           answer: 0.4, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %',
           explanation: 'k = 1 − (0,25+0,15+0,35) = 0,25 ⇒ P(Y=1) = p₀₁ + p₁₁ = 0,15 + 0,25 = 0,40.'
         },

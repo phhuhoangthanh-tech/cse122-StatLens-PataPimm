@@ -1677,7 +1677,7 @@ export const CH05_TO_CH08 = {
       items: [
         {
           id: 'cp7-q1', variantId: 'v1', objectiveId: 'ch7.one-mean', isTransfer: true,
-          prompt: 'Với ds-quality (n = 16, μ₀ = 250, H₁: μ < 250, α = 0,05), t ≈ −6,615 và p < 0,0001. Kết luận ĐÚNG là:',
+          prompt: 'Kiểm tra khối lượng 16 gói cà phê: H₀: μ ≥ 250 g, H₁: μ < 250 g (μ là khối lượng trung bình mọi gói của dây chuyền), α = 0,05. Mẫu cho t ≈ −6,615 và p < 0,0001. Kết luận ĐÚNG là:',
           options: [
             { id: 'cp7-1a', label: 'Bác bỏ H₀: có bằng chứng mạnh rằng trung bình μ < 250 g (dưới giả định mẫu độc lập, gần chuẩn)', isCorrect: true },
             { id: 'cp7-1b', label: 'Xác suất H₀ đúng nhỏ hơn 0,01%', isCorrect: false, misconceptionId: 'misread-pvalue' },

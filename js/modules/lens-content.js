@@ -854,7 +854,7 @@ export const LENS_LESSONS = {
       caseQuestion: {
         id: 'lens-ch7-case',
         objectiveId: 'ch7-interpret-pvalue',
-        prompt: 'Với ds-quality (n = 16, μ₀ = 250, H₁: μ < 250, α = 0,05), ta tính được t ≈ −6,61 và p-value < 0,0001. Kết luận nào ĐÚNG?',
+        prompt: 'Kiểm tra khối lượng 16 gói cà phê: H₀: μ ≥ 250 g, H₁: μ < 250 g (μ là khối lượng trung bình mọi gói của dây chuyền), α = 0,05. Mẫu cho t ≈ −6,61 và p-value < 0,0001. Kết luận nào ĐÚNG?',
         options: [
           { id: 'c7-1', label: 'Bác bỏ H₀ ở mức α = 0,05: có bằng chứng thống kê mạnh rằng trung bình khối lượng thấp hơn 250 g; cần kiểm tra máy và lấy mẫu xác nhận.', isCorrect: true },
           { id: 'c7-2', label: 'Xác suất để máy đóng đúng 250 g là nhỏ hơn 0,01%, và mọi gói cà phê đều bị thiếu.', isCorrect: false, misconceptionId: 'misread-pvalue' },
