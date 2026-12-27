@@ -13,6 +13,7 @@ import { escapeHtml, renderKatexIn, optionOrder } from '../../main.js';
 import { getMisconception } from '../lens-content.js';
 import { mountPrecheck, precheckFor, returnTarget } from './foundation.js';
 import { HOOKS, mountHook } from './hooks.js';
+import { mountOrderCards, mountPaths, mountBuildGroups } from './lesson11.js';
 import { mountLessonLadders } from './warmups.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
 import { mountNExamples, extraExample, outcomesHtml, pairName } from './n-stage.js';
@@ -673,7 +674,8 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[0].full}</p>
           <div id="deep-hook"></div>
-          <details class="worked-box mt-3" data-base${needsBase ? ' open' : ''}><summary><strong>Kiến thức nền (mở khi cần)</strong></summary>
+          <details class="worked-box mt-3" data-base${needsBase ? ' open' : ''}><summary><strong>${lesson.code === '1.1' ? 'Ôn nhanh cách đọc tỷ lệ' : 'Kiến thức nền (mở khi cần)'}</strong></summary>
+            ${lesson.code === '1.1' ? '<p class="mt-2">“10% của một nhóm” nghĩa là cứ 100 đơn trong chính nhóm đó có 10 đơn. Trước khi đọc một tỷ lệ, hỏi: tính trong nhóm nào?</p>' : ''}
             <div id="deep-precheck"></div>
             <div id="deep-ladders"></div>
             ${conceptHtml(lesson.id)}
@@ -686,21 +688,30 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       mountHook(host.querySelector('#deep-hook'), lesson, { user, onPredict: (record) => markStepEvidence('L', record) });
       mountPrecheck(host.querySelector('#deep-precheck'), lesson.id, user ? getStudentProgress(user.id).foundation : {});
       // Bài 1.3 dùng nhánh đổi vai trong hooks.js thay cho câu trực nhật cũ.
-      if (lesson.code !== '1.3') mountLessonLadders(host.querySelector('#deep-ladders'), lesson.id, 'L');
+      // 1.1 cũng bỏ thang một câu trùng với tình huống (04H).
+      if (!['1.1', '1.3'].includes(lesson.code)) mountLessonLadders(host.querySelector('#deep-ladders'), lesson.id, 'L');
     } else if (step === 'E') {
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[1].full}</p>
+          <div id="deep-e-cards"></div>
+          <div id="deep-e-body">
           <div id="deep-e-ladders"></div>
           <div id="deep-e-anchor"></div>
           <details class="worked-box mt-3"><summary><strong>Thí nghiệm mở rộng của bài (dữ liệu khác)</strong></summary><div id="deep-e-widget"></div>${lesson.explore.checkIntro
     ? `<p class="mt-3">${escapeHtml(lesson.explore.checkIntro)}</p><div id="deep-e-check" class="mt-3"></div></details>` : '</details>\n          <div id="deep-e-check" class="mt-3"></div>'}
+          </div>
           <div class="lens-nav-foot">
             <button type="button" class="btn btn-secondary" data-next="L">← Quay lại L</button>
             <button type="button" class="btn btn-primary" data-next="N">Sang bước N: Bài giảng toán học →</button>
           </div>
         </div>`;
-      mountLessonLadders(host.querySelector('#deep-e-ladders'), lesson.id, 'E');
+      if (lesson.code === '1.1') {
+        /* Thí nghiệm có bảng tổng 0,145 nên chỉ mở sau ba thẻ dự đoán (hoặc khi người học bỏ qua). */
+        const body = host.querySelector('#deep-e-body');
+        body.hidden = true;
+        mountOrderCards(host.querySelector('#deep-e-cards'), { user, onReady: () => { body.hidden = false; }, onAnswer: (record) => markStepEvidence('E', record) });
+      } else mountLessonLadders(host.querySelector('#deep-e-ladders'), lesson.id, 'E');
       const quiz = ALL_QUIZ[lesson.code];
       const anchorOptions = { onObservation: (record) => markStepEvidence('E', record) };
       lastLab = 'main';
@@ -788,6 +799,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             </div>
           </div>
 
+          ${lesson.code === '1.1' ? '<div data-paths></div>' : ''}
           <div data-depth></div>
 
           <div class="lens-nav-foot">
@@ -797,6 +809,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
         </div>`;
       renderKatexIn(host);
       mountDepth(host.querySelector('[data-depth]'), lesson, user);
+      if (lesson.code === '1.1') mountPaths(host.querySelector('[data-paths]'));
       mountFormula(host.querySelector('#deep-n-formula'), lesson.id, {
         onSubmit: ({ correct }) => markStepEvidence('N', { formulaStepCorrect: correct })
       });
@@ -857,6 +870,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[3].full}</p>
+          ${lesson.code === '1.1' ? '<div data-build></div>' : ''}
           <div class="n-tabs" role="tablist" aria-label="Các nhiệm vụ vận dụng">
             ${tasks.map(({ label }) => `<button type="button" role="tab" class="sc-chip" data-s-tab>${label}</button>`).join('')}
           </div>
@@ -891,6 +905,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <a class="btn btn-primary" href="#curriculum/${lesson.chapterId}/exam">Sang chế độ Ôn thi &amp; Kiểm tra chương →</a>
           </div>
         </div>`;
+      if (lesson.code === '1.1') mountBuildGroups(host.querySelector('[data-build]'), { user });
 
       if (!oneByOne[0]) renderV4Question(host.querySelector('#deep-s-case'), {
         item: { ...lesson.solve.caseQuestion, objectiveId: lesson.objectiveId },

@@ -5,21 +5,23 @@
 
 /* right: [lời, vì sao]; wrong: [lời, gợi ý lần đầu, giải thích đơn giản hơn]; a: hàng hiện trước dự đoán
    (hàng đầu là tiêu đề cột); b: {label, rows} đổi qua lại, hoặc b: {label, min, max, step, value, rows(v)}. */
+import { mountOrderTree } from './lesson11.js';
+
 const h = (title, s, ask, right, wrong, start, look, a, b, go) => ({ title, s, ask, right, wrong, start, look, a, b, go });
 const n = (x, d = 2) => x.toLocaleString('vi-VN', { maximumFractionDigits: d });
 
 export const HOOKS = {
-  '1.1': h('Muốn biết đơn nào bị hủy, cần ghi mấy loại đơn?',
-    'Cửa hàng giả lập có 1.000 đơn: 700 đơn trả trước, trong đó 10% bị hủy; 300 đơn trả khi nhận hàng, trong đó 25% bị hủy. Mỗi đơn hoặc bị hủy, hoặc không.',
-    'Nếu mỗi đơn được ghi đủ cả cách trả tiền và trạng thái hủy, có bao nhiêu loại đơn khác nhau?',
-    ['Bốn loại', 'Hai cách trả tiền, mỗi cách lại chia thành hủy và không hủy.'],
-    [['Hai loại: hủy và không hủy', 'Cách ghi này làm mất thông tin đơn đó trả tiền kiểu nào.', 'Lấy một đơn bị hủy. Chỉ nhìn chữ “hủy”, bạn có biết nó trả trước hay trả khi nhận không?'],
-      ['Hai loại: trả trước và trả khi nhận', 'Cách ghi này làm mất thông tin đơn có bị hủy hay không.', 'Hai đơn cùng trả trước, một bị hủy, một không. Theo cách ghi này chúng có khác nhau không?']],
-    'Mỗi đơn có hai thuộc tính. “Loại đơn” ở đây là một cặp: cách trả tiền và trạng thái hủy.',
-    'Mỗi nhánh tách tiếp làm đôi. Bốn nhóm có số đơn rất khác nhau, không nhóm nào tự nhiên chiếm một phần tư.',
-    [['Cách trả tiền', 'Số đơn', 'Tỷ lệ bị hủy'], ['Trả trước', '700', '10%'], ['Trả khi nhận', '300', '25%']],
-    { label: 'Mở hai nhánh của mỗi cách trả', rows: [['Loại đơn', 'Số đơn'], ['Trả trước · hủy', '70'], ['Trả trước · không hủy', '630'], ['Khi nhận · hủy', '75'], ['Khi nhận · không hủy', '225']] },
-    'Đi trên cây đơn hàng ở bước E'),
+  '1.1': h('Bạn lập báo cáo hủy đơn. Cần lưu những nhóm nào để không bỏ sót thông tin?',
+    'Dữ liệu giả lập. Tháng này cửa hàng có 1.000 đơn, gồm 700 đơn trả trước và 300 đơn trả khi nhận. Mỗi đơn có đúng một cách thanh toán và một trạng thái cuối tháng, hủy hoặc không hủy. Ở mỗi hình thức thanh toán đều có đơn hủy và đơn không hủy. Khi chọn ngẫu nhiên một đơn, bạn cần biết cả cách thanh toán lẫn trạng thái.',
+    'Cách phân nhóm nào giữ đủ hai thông tin và xếp mỗi đơn vào đúng một nhóm?',
+    ['Trong từng hình thức thanh toán, chia tiếp theo trạng thái hủy', 'Mỗi đơn đi theo đúng một đường: cách trả tiền rồi trạng thái.'],
+    [['Chỉ chia theo hình thức thanh toán', 'Đơn DH001 và DH002 cùng trả trước, DH001 bị hủy, DH002 không. Thông tin nào phân biệt hai đơn này?', 'Nếu báo cáo chỉ ghi “trả trước”, bạn có biết DH001 đã bị hủy không?'],
+      ['Chỉ chia theo trạng thái hủy', 'Đơn DH003 trả trước và DH004 trả khi nhận đều bị hủy. Bản ghi chỉ ghi “hủy” có phân biệt được hai đơn không?', 'Muốn biết nhóm thanh toán nào hủy nhiều, bản ghi còn thiếu gì?']],
+    'Ví dụ: DH001 (trả trước, bị hủy) và DH002 (trả trước, không hủy). Mở nhánh trả trước bên dưới để xem hai đơn cùng cách thanh toán khác nhau ở đâu.',
+    'Mở cả hai nhánh bằng nút bên dưới rồi đọc một đường từ gốc đến lá.',
+    [['Dữ kiện đã cho', 'Số đơn'], ['Tất cả', '1.000'], ['Trả trước', '700'], ['Trả khi nhận', '300']],
+    { label: 'Mở nhánh', rows: [['Lá', 'Cách ghi'], ['1', 'Trả trước · hủy'], ['2', 'Trả trước · không hủy'], ['3', 'Trả khi nhận · hủy'], ['4', 'Trả khi nhận · không hủy']] },
+    'Bốn nhóm có cùng chiếm 25% không? Kiểm ở bước E'),
 
   '1.2': h('“55 bạn tham gia câu lạc bộ”: báo cáo này có tin được không?',
     'Lớp 60 sinh viên (giả lập): 30 bạn ở CLB AI, 25 bạn ở CLB Web, 12 bạn ở cả hai. Lớp trưởng cộng 30 + 25 và báo có 55 bạn tham gia ít nhất một câu lạc bộ.',
@@ -520,6 +522,52 @@ const table = ([head, ...rows]) => `<div style="overflow-x:auto"><table class="w
 
 export const UNKNOWN = 'unknown';
 
+/** Lợi ích sau bài, hiện cùng tình huống. */
+export const GAINS = {
+  "1.1":"đọc được cây và phát hiện cách chia nhóm làm mất thông tin",
+  "1.2":"kiểm được một báo cáo có đếm trùng người hay không",
+  "1.3":"biết khi nào đổi thứ tự tạo ra phương án mới",
+  "1.4":"biết khi nào không được chia đều xác suất",
+  "1.5":"báo đúng tỷ lệ gặp ít nhất một sự cố",
+  "1.6":"biết phải đọc tỷ lệ trên nhóm nào",
+  "1.7":"biết thông tin mới có đổi dự đoán hay không",
+  "1.8":"gộp đúng tỷ lệ của nhiều nguồn không đều nhau",
+  "2.1":"đánh giá một cảnh báo đáng tin đến đâu",
+  "2.2":"đặt giới hạn thử lại dựa trên phân phối",
+  "2.3":"đọc đúng xác suất của thời gian chờ",
+  "2.4":"lấy đúng con số từ bảng hai chiều",
+  "2.5":"tính rủi ro trong đúng nhóm người dùng",
+  "3.1":"dự trù chi phí mà không hiểu nhầm số trung bình",
+  "3.2":"chọn hệ thống ổn định chứ không chỉ nhanh trung bình",
+  "3.3":"biết đổi giá nào làm chi phí thất thường hơn",
+  "3.4":"đọc hệ số tương quan mà không bị đơn vị đánh lừa",
+  "4.1":"phân biệt một trường hợp cụ thể với một số lần lỗi",
+  "4.2":"biết khi nào lần rút trước làm đổi lần sau",
+  "4.3":"đọc hai đuôi của phân phối chuẩn",
+  "4.4":"ước lượng khả năng hệ thống không nhận yêu cầu",
+  "5.1":"phát hiện mẫu lệch mà tăng cỡ mẫu không chữa được",
+  "5.2":"chọn số đại diện khi có giá trị bất thường",
+  "5.3":"biết đo thêm bao nhiêu thì trung bình ổn định hơn",
+  "5.4":"đọc đúng dấu và độ bất định của một hiệu",
+  "5.5":"hiểu vì sao mất một bậc tự do",
+  "6.1":"không coi một ước lượng là lời hứa cho lần sau",
+  "6.2":"cân giữa độ chắc chắn và độ hẹp của khoảng",
+  "6.3":"đánh giá tỷ lệ đến từ mẫu nhỏ",
+  "6.4":"đọc đúng chiều của khoảng chênh lệch",
+  "6.5":"ước tính cỡ khảo sát trước khi tốn công",
+  "7.1":"đọc p-value theo ngưỡng đã chọn trước",
+  "7.2":"chọn đúng phía cần kiểm định",
+  "7.3":"chọn phân tích ghép cặp hay độc lập",
+  "7.4":"lấy đúng mốc khi kiểm một cam kết",
+  "7.5":"viết đúng mức tăng của thử nghiệm A/B",
+  "8.1":"không kết luận nhân quả từ một đám điểm",
+  "8.2":"so hai đường dự đoán bằng cùng một tiêu chí",
+  "8.3":"phát hiện mô hình sai dạng dù tổng sai số bằng 0",
+  "8.4":"nhận ra tăng trưởng theo tỷ lệ",
+  "8.5":"biết dữ liệu đã đủ kết luận có liên hệ chưa",
+  "8.6":"đưa ra đúng khoảng khi dự đoán cho một trường hợp"
+};
+
 /** Phương án theo thứ tự hiển thị; id đi theo nội dung nên gợi ý không phụ thuộc vị trí nút. */
 export function hookOptions(code) {
   const { right, wrong } = HOOKS[code];
@@ -585,10 +633,10 @@ export function mountHook(host, lesson, { user, storage = globalThis.localStorag
         <figure class="s-fig">${table(hook.a)}</figure>
       </div>
       <p id="hook-ask" class="mt-2"><strong>${esc(hook.ask)}</strong></p>
-      <p class="sv-hint">Đoán trước khi học công thức, không tính điểm.</p>
+      <p class="sv-hint">Đoán trước khi học công thức, không tính điểm. Học xong bạn ${GAINS[lesson.code]}.</p>
       <div class="choices" role="group" aria-labelledby="hook-ask">
         ${options.map((o) => `<button type="button" class="choice" data-hook="${o.id}">${esc(o.label)}</button>`).join('')}
-        <button type="button" class="choice" data-hook="${UNKNOWN}">Tôi chưa biết</button>
+        <button type="button" class="choice" data-hook="${UNKNOWN}">${lesson.code === '1.1' ? 'Tôi chưa biết, cho tôi xem một ví dụ' : 'Tôi chưa biết'}</button>
       </div>
       <div class="exercise-fb" data-fb aria-live="polite"></div>
       <div data-move></div>
@@ -600,6 +648,7 @@ export function mountHook(host, lesson, { user, storage = globalThis.localStorag
   const result = () => (range ? table(range.rows(value)) : shown ? table(hook.b.rows) : '');
   const drawMove = () => {
     if (!state.pick) return;
+    if (lesson.code === '1.1') { mountOrderTree(find('[data-move]'), state, save); return; }
     find('[data-move]').innerHTML = (range
       ? `<label class="lab-row"><span>${esc(range.label)}: <output>${n(value)}</output></span><input type="range" data-range min="${range.min}" max="${range.max}" step="${range.step}" value="${value}"></label>`
       : `<button type="button" class="btn btn-secondary btn-sm" data-toggle aria-expanded="${shown}">${esc(shown ? 'Ẩn kết quả' : hook.b.label)}</button>`) + `<div data-result aria-live="polite">${result()}</div>`;
@@ -624,7 +673,7 @@ export function mountHook(host, lesson, { user, storage = globalThis.localStorag
     if (option) {
       const pick = option.dataset.hook;
       const chosen = options.find((o) => o.id === pick);
-      state = { pick, assisted: Boolean(state.assisted || state.more || state.pick === UNKNOWN), more: false };
+      state = { open: state.open, pick, assisted: Boolean(state.assisted || state.more || state.pick === UNKNOWN), more: false };
       save();
       onPredict(chosen ? { predicted: pick, correct: chosen.ok, assisted: state.assisted } : { predicted: UNKNOWN });
       drawFeedback(); drawMove();

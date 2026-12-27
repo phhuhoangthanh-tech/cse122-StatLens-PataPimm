@@ -12,7 +12,7 @@ async function walk(stage) {
   const w = await import('/js/modules/curriculum/warmups.js');
   const { starterLadder } = await import('/js/modules/curriculum/starters.js');
   const own = w.LESSON_LADDERS[id]?.[stage]?.map((k) => w.LADDERS[k]);
-  const ladders = own || (stage === 'L' && !w.LESSON_LADDERS[id] && id !== 'ch01-counting' ? [starterLadder(id)] : []);
+  const ladders = id === 'ch01-sample-space' ? [] : own || (stage === 'L' && !w.LESSON_LADDERS[id] && !['ch01-counting'].includes(id) ? [starterLadder(id)] : []);
   const host = () => document.querySelector(stage === 'L' ? '#deep-ladders' : '#deep-e-ladders');
   for (let i = 0; i < 200 && !host()?.querySelector('.fd-ladder'); i += 1) await wait(150);
   let steps = 0;
@@ -31,7 +31,7 @@ async function walk(stage) {
 
 const ids = await page.run(async () => Object.keys((await import('/js/modules/curriculum/registry.js')).MICRO_LESSONS_BY_ID));
 const rows = [];
-for (const [id, stage] of [...ids.map((i) => [i, 'L']), ['ch01-sample-space', 'E']]) {
+for (const [id, stage] of [...ids.map((i) => [i, 'L'])]) {
   await page.run(() => Object.keys(localStorage).filter((k) => k.startsWith('statlens-ladder')).forEach((k) => localStorage.removeItem(k)));
   await page.go('about:blank', 50);
   await page.go(`student-dashboard.html#curriculum/${Number(id.slice(2, 4))}/lens/${id}/${stage}`, 900);

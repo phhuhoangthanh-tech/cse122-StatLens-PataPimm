@@ -11,10 +11,10 @@ export const QUIZ = {
   '1.1': {
     say: ({ w, a, b }) => `${w * 10} đơn trả trước, hủy ${vi(w * a / 10)}; ${(100 - w) * 10} đơn trả khi nhận, hủy ${vi((100 - w) * b / 10)}. Tổng ${vi((w * a + (100 - w) * b) / 10)}/1.000 đơn.`,
     simpler: 'Một nhánh một lần: lấy số đơn của nhánh, rồi lấy phần bị hủy trong đúng số đó.',
-    ask: 'Đơn trả trước chiếm 90% đơn thay vì 70%, hai tỷ lệ hủy giữ nguyên. Hai lá “hủy” trên cây đổi ra sao?',
-    options: [['Lá trả trước–hủy nặng thêm, lá khi nhận–hủy nhẹ đi, tổng hủy giảm', '+--'], ['Lá trả trước–hủy nặng thêm nên tổng hủy cũng tăng', '+.+'], ['Hai lá không đổi vì tỷ lệ hủy trong nhánh không đổi', '000']],
+    ask: 'Đơn trả trước chiếm 90% đơn thay vì 70%, hai tỷ lệ hủy giữ nguyên. Vẫn 1.000 đơn: tổng số đơn bị hủy thay đổi thế nào?',
+    options: [['Tổng số đơn hủy giảm', '..-'], ['Tổng số đơn hủy tăng', '..+'], ['Tổng số đơn hủy giữ nguyên', '..0']],
     test: { w: 90 }, hl: '0.0 1.0',
-    why: 'Mỗi lá bằng trọng số nhánh nhân tỷ lệ hủy. Đơn chuyển từ nhánh trả khi nhận (hủy 25%) sang nhánh trả trước (hủy 10%), nên phần mất lớn hơn phần thêm.',
+    why: 'Thêm 20 đơn hủy bên trả trước (70 thành 90) nhưng bớt 50 bên trả khi nhận (75 thành 25), nên tổng giảm 30, từ 145 còn 115. Mỗi lá bằng trọng số nhánh nhân tỷ lệ hủy. Đơn chuyển từ nhánh trả khi nhận (hủy 25%) sang nhánh trả trước (hủy 10%), nên phần mất lớn hơn phần thêm.',
     counter: { set: { w: 50, a: 50, b: 50 }, hl: '0.0 1.0', say: 'Ở bộ số này bốn lá cùng nặng 0,25, nên đếm 2 lá trên 4 lá cho đúng 0,5. Đếm lá chỉ đúng khi các lá đồng khả năng.' },
     pick: { ask: 'Trong 1.000 đơn có bao nhiêu đơn bị hủy? Chọn các lá thuộc biến cố “đơn bị hủy”.', total: 1000, unit: 'đơn', right: [0, 2],
       parts: ({ w, a, b }) => [['trả trước–hủy', w * a / 10, '0.0'], ['trả trước–giữ', w * (100 - a) / 10, '0.1'], ['khi nhận–hủy', (100 - w) * b / 10, '1.0'], ['khi nhận–giữ', (100 - w) * (100 - b) / 10, '1.1']] }

@@ -40,7 +40,10 @@ async function cases(code, half) {
   const before = fig();
   const toggle = $('[data-toggle]');
   const range = $('[data-range]');
-  if (toggle) {
+  if ($('[data-branch]')) {
+    for (const id of ['pre', 'cod']) { if ($(`[data-branch="${id}"]`).getAttribute('aria-expanded') !== 'true') { $(`[data-branch="${id}"]`).click(); await wait(); } }
+    if (!$('[data-move]').textContent.includes('Không gian mẫu')) bad.push('G06 mở đủ nhánh mà chưa đọc đường đi');
+  } else if (toggle) {
     toggle.click(); await wait();
     if (!fig() || fig() === before) bad.push('G06 nút không hiện kết quả');
     $('[data-toggle]').click(); await wait();
@@ -101,7 +104,11 @@ for (const [w, h] of [[360, 800], [1366, 768]]) {
       await page.run(() => { location.hash = location.hash.replace(/\/N$/, '/L'); });
       await new Promise((r) => setTimeout(r, 500));
       if (await page.run(() => document.querySelector('[data-hook][aria-pressed="true"]')?.dataset.hook) !== kept[0]) bad.push('G08 quay lại L');
-    } catch (e) { bad.push(e.message.split('\n')[0]); }
+    } catch (e) {
+      /* Ghi lại trang đang hiện gì, để phân biệt trang trắng do tải chậm với lỗi của bài. */
+      const seen = await page.run(() => `${location.hash} | ${document.readyState} | ${document.body.innerText.slice(0, 80)}`).catch(() => '?');
+      bad.push(`${e.message.split('\n')[0]} @ ${seen.replace(/\s+/g, ' ')}`);
+    }
     rows.push({ code, w, h, askTop, bad });
   }
 }
