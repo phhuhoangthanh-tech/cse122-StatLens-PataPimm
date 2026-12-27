@@ -1199,4 +1199,4 @@ body.lens-focus:has(.ws) .student-topnav-wrap { display: none; }
 }
 
 /* 04C: mục tiêu chạm tối thiểu 44px trong trang học */
-.lens-shell :is(button, a.btn), .ch00-shell :is(button, a.btn), .cur-ref-bar .btn, .lens-nav-foot .btn, .cur-road .btn { min-height: 44px; }
+.lens-shell :is(button, a.btn), .ch00-shell :is(button, a.btn), .cur-ref-bar .btn, .lens-nav-foot .btn, .cur-road .btn, .deep-main :is(button, a.btn) { min-height: 44px; }

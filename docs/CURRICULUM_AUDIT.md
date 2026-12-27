@@ -935,3 +935,16 @@ Sau lần quét chỉ thêm `.cur-road .btn` vào quy tắc 44px, đã đo lại
 
 NOT_RUN trong đợt này: 630 lượt chuyển sau sai; 252 ca UI bài 1.2; phép thử riêng từng bài ở mục 2 của 04C trên UI; Error DNA và lịch ôn trên UI; máy tính MC trên UI; checkpoint và dự án trên UI; 768, 1440, 1920, zoom 200%; ảnh trước/sau; trình đọc màn hình; điện thoại thật; Hỏi AI LIVE và MOCK trên UI; bản công khai.
 Cần người thật: duyệt toán (MATH_HUMAN_REVIEW), thử với sinh viên (RESEARCH_NOT_RUN), vấn đáp (STUDENT_ORAL_STATUS).
+
+### 04C, lượt chạy tiếp (2026-12-27)
+
+| Phạm vi | Kết quả | Trạng thái |
+|---|---|---|
+| 3 mức × 5 lần sai, 42 bài (tầng logic) | 630/630 lượt, đề không lặp | PASS |
+| Bài 1.2 trên giao diện, 360×800 và 1366×768 | 252/252; chuỗi 12→20→0→25→12 và đặt lại đúng | PASS |
+| Máy tính trên bảng phụ và trang riêng | phép tính, ca lỗi, MR/MC, STAT, DIST đúng | PARTIAL: chưa thử từng phím, lịch sử, hai hồ sơ |
+| 8 checkpoint ở 360px | sửa nút 33–38px, sau sửa 0 nút dưới 44px | PARTIAL: chưa nộp và chấm trên giao diện |
+| 42 bài bước E ở 768, 1440, 1920 | không tràn ngang | PASS |
+
+Thay các mục NOT_RUN tương ứng ở phần trên. Vẫn NOT_RUN: phép thử riêng từng bài (mục 2 của 04C) trên giao diện, Error DNA và lịch ôn trên giao diện, dự án trên giao diện, ảnh trước/sau, zoom 200%, trình đọc màn hình, điện thoại thật, Hỏi AI LIVE, bản công khai, duyệt toán, người học.
+**Kết luận không đổi: kỹ thuật local PARTIAL, nghiệm thu toàn diện CHƯA ĐẠT.**
