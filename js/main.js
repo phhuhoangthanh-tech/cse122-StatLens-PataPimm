@@ -55,8 +55,69 @@ const ICON_PATHS = {
   activity: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
   database: '<ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.66 3.13 3 7 3s7-1.34 7-3V5"/><path d="M5 12c0 1.66 3.13 3 7 3s7-1.34 7-3"/>',
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>',
-  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>'
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+  moon: '<path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>'
 };
+
+const THEME_KEY = 'statlens_theme_v1';
+
+function getStoredTheme() {
+  try {
+    const val = window.localStorage?.getItem(THEME_KEY);
+    return val === 'dark' || val === 'light' ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+export function getTheme() {
+  if (typeof document === 'undefined') return 'light';
+  const current = document.documentElement?.dataset?.theme;
+  if (current === 'dark' || current === 'light') return current;
+  return getStoredTheme() || (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+}
+
+function syncThemeButtons(theme) {
+  const isDark = theme === 'dark';
+  const label = isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
+  document.querySelectorAll('.theme-toggle').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(isDark));
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+    btn.innerHTML = icon(isDark ? 'sun' : 'moon', 18);
+  });
+}
+
+export function applyTheme(theme, { persist = false } = {}) {
+  const next = theme === 'dark' ? 'dark' : 'light';
+  if (typeof document === 'undefined') return next;
+  document.documentElement.dataset.theme = next;
+  if (persist) {
+    try {
+      window.localStorage?.setItem(THEME_KEY, next);
+    } catch { /* ignore storage quota / privacy mode */ }
+  }
+  syncThemeButtons(next);
+  return next;
+}
+
+function themeToggleHtml() {
+  const isDark = getTheme() === 'dark';
+  const label = isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
+  return `<button type="button" class="icon-btn theme-toggle" aria-label="${label}" aria-pressed="${isDark}" title="${label}">${icon(isDark ? 'sun' : 'moon', 18)}</button>`;
+}
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  applyTheme(getTheme());
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.theme-toggle')) return;
+    applyTheme(getTheme() === 'dark' ? 'light' : 'dark', { persist: true });
+  });
+  window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', (e) => {
+    if (!getStoredTheme()) applyTheme(e.matches ? 'dark' : 'light');
+  });
+}
 
 export function icon(name, size = 18) {
   return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`;
@@ -263,6 +324,7 @@ function headerToolsForRole(user, role) {
 
   return `
     <span class="role-pill-badge hide-mobile" title="Đăng nhập và phân quyền chạy trên trình duyệt này (chỉ minh họa)">${escapeHtml(space.badgeLabel)}</span>
+    ${themeToggleHtml()}
     <a class="icon-btn" href="${resolvePath('notifications.html')}" aria-label="Thông báo${unread ? `, ${unread} chưa đọc` : ''}">
       ${icon('bell', 20)}${unread ? `<span class="icon-dot">${unread}</span>` : ''}
     </a>
@@ -474,6 +536,7 @@ export function renderPublicHeader(activeId) {
         ${PUBLIC_LINKS.map((l) => `<a href="${resolvePath(l.href)}" class="${resolvedActive === l.id ? 'active' : ''}" ${resolvedActive === l.id ? 'aria-current="page"' : ''}>${l.label}</a>`).join('')}
       </nav>
       <div class="public-actions">
+        ${themeToggleHtml()}
         ${home
           ? `<a href="${resolvePath(home)}" class="btn btn-primary btn-sm">Vào không gian của tôi</a>`
           : `<a href="${resolvePath('login.html')}" class="btn btn-auth-login btn-sm public-login ${resolvedActive === 'login' ? 'is-current' : ''}" ${resolvedActive === 'login' ? 'aria-current="page"' : ''}>Đăng nhập</a>
