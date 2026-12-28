@@ -130,6 +130,7 @@ export const ROLE_MENUS = {
     { id: 'calculator', label: 'Máy tính thống kê', shortLabel: 'Máy tính', href: 'student-stats-calculator.html', icon: 'calc', more: true, permission: ACTIONS.VIEW_STUDENT_TOOLS },
     { id: 'hypothesis', label: 'Kiểm định giả thuyết', shortLabel: 'Kiểm định', href: 'pages/student/student-hypothesis-test.html', icon: 'scale', more: true, permission: ACTIONS.VIEW_STUDENT_TOOLS },
     { section: 'Luyện tập & Sửa lỗi' },
+    { id: 'tutor2', label: 'Trợ giảng AI 2.0', shortLabel: 'Trợ giảng AI', href: 'student-ai-tutor.html', icon: 'chat', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
     { id: 'errordna', label: 'Error DNA', shortLabel: 'Error DNA', href: 'student-dashboard.html#errordna', icon: 'dna', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
     { id: 'detective', label: 'Statistical Detective', shortLabel: 'Detective', href: 'student-dashboard.html#detective', icon: 'search', more: true, permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
     { id: 'quiz', label: 'Flashcard & Thi thử', shortLabel: 'Flashcard & Thi', href: 'student-dashboard.html#quiz', icon: 'cards', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
