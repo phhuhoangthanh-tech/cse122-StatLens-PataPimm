@@ -14,6 +14,7 @@ import { getMisconception } from '../lens-content.js';
 import { mountPrecheck, precheckFor, returnTarget } from './foundation.js';
 import { HOOKS, mountHook } from './hooks.js';
 import { mountBuilder } from './n-builder.js';
+import { mountLab } from './e-lab.js';
 import { mountOrderCards, mountPaths, mountBuildGroups } from './lesson11.js';
 import { mountLessonLadders } from './warmups.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
@@ -697,8 +698,9 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           <p class="lens-kicker">${STEPS[1].full}</p>
           <div id="deep-e-cards"></div>
           <div id="deep-e-body">
+          <div id="deep-e-lab"></div>
           <div id="deep-e-ladders"></div>
-          <div id="deep-e-anchor"></div>
+          <details class="worked-box mt-3"><summary><strong>Thí nghiệm trên case mở đầu</strong></summary><div id="deep-e-anchor"></div></details>
           <details class="worked-box mt-3"><summary><strong>Thí nghiệm mở rộng của bài (dữ liệu khác)</strong></summary><div id="deep-e-widget"></div>${lesson.explore.checkIntro
     ? `<p class="mt-3">${escapeHtml(lesson.explore.checkIntro)}</p><div id="deep-e-check" class="mt-3"></div></details>` : '</details>\n          <div id="deep-e-check" class="mt-3"></div>'}
           </div>
@@ -707,11 +709,14 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <button type="button" class="btn btn-primary" data-next="N">Sang bước N: Bài giảng toán học →</button>
           </div>
         </div>`;
+      mountLab(host.querySelector('#deep-e-lab'), lesson, { user, onObservation: (record) => markStepEvidence('E', record) });
       if (lesson.code === '1.1') {
-        /* Thí nghiệm có bảng tổng 0,145 nên chỉ mở sau ba thẻ dự đoán (hoặc khi người học bỏ qua). */
-        const body = host.querySelector('#deep-e-body');
-        body.hidden = true;
-        mountOrderCards(host.querySelector('#deep-e-cards'), { user, onReady: () => { body.hidden = false; }, onAnswer: (record) => markStepEvidence('E', record) });
+        /* 04J: ba câu ngắn là tùy chọn, không còn là cửa chặn thí nghiệm. */
+        const cards = host.querySelector('#deep-e-cards');
+        cards.innerHTML = '<details class="worked-box mt-3"><summary><strong>Ba câu ngắn về đồng khả năng (tùy chọn)</strong></summary><div></div></details>';
+        host.querySelector('#deep-e-body').prepend(host.querySelector('#deep-e-lab'));
+        host.querySelector('#deep-e-lab').after(cards);
+        mountOrderCards(cards.querySelector('details > div'), { user, onAnswer: (record) => markStepEvidence('E', record) });
       } else mountLessonLadders(host.querySelector('#deep-e-ladders'), lesson.id, 'E');
       const quiz = ALL_QUIZ[lesson.code];
       const anchorOptions = { onObservation: (record) => markStepEvidence('E', record) };

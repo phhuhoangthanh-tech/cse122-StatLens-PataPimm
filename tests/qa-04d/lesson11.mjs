@@ -16,7 +16,8 @@ const load = async (stage, ready) => {
 };
 const text = (s) => page.run((q) => document.querySelector(q)?.innerText || '', s);
 const click = (s) => page.run(async (q) => { document.querySelector(q).click(); await new Promise((r) => setTimeout(r, 40)); }, s);
-const visible = (s) => page.run((q) => Boolean(document.querySelector(q)?.offsetParent), s);
+/* checkVisibility: nội dung trong khối gập đang đóng vẫn có offsetParent. */
+const visible = (s) => page.run((q) => Boolean(document.querySelector(q)?.checkVisibility()), s);
 /** Bàn phím thật: đưa focus vào phần tử rồi nhấn Enter. */
 const enter = async (s) => {
   await page.run((q) => document.querySelector(q).focus(), s);
@@ -60,6 +61,7 @@ for (const [w, h] of [[1366, 768], [360, 800], [683, 384]]) {
   check(!await visible('#deep-e-anchor'), at('H02 thí nghiệm mở sớm'));
   check(!/145|14,5%\s*\n|0,145/.test(await text('#deep-e-cards .exercise-fb')), at('H02 lộ tổng'));
   await page.shot('.lens-panel', `${out}/E-truoc-${w}.png`);
+  await click('#deep-e-cards summary');
   await click('[data-card="equal"] [data-pick="0"]');
   check((await text('[data-card="equal"]')).includes('từng ĐƠN'), at('H03 bốn lá bằng nhau'));
   await click('[data-card="equal"] [data-pick="1"]');
@@ -71,6 +73,8 @@ for (const [w, h] of [[1366, 768], [360, 800], [683, 384]]) {
     await click(`[data-card="rate"] [data-pick="${i}"]`);
     check((await text('[data-card="rate"]')).includes(word), at(`H03 tỷ lệ ${i}`));
   }
+  /* 04J: thí nghiệm case cũ nằm trong khối gập, người học tự mở. */
+  await click('details:has(> #deep-e-anchor) > summary');
   check(await visible('#deep-e-anchor'), at('H05 thí nghiệm không mở'));
   await click('#deep-e-anchor [type="radio"][value="0"]');
   await page.run(async () => { const r = document.querySelector('#deep-e-anchor [type="radio"][value="0"]'); r.dispatchEvent(new Event('change', { bubbles: true })); await new Promise((ok) => setTimeout(ok, 100)); });
@@ -80,7 +84,8 @@ for (const [w, h] of [[1366, 768], [360, 800], [683, 384]]) {
   }
   await page.shot('.lens-panel', `${out}/E-sau-${w}.png`);
   await load('E', '[data-card="rate"]');
-  check(await visible('#deep-e-anchor'), at('H06 khôi phục thẻ E'));
+  await click('#deep-e-cards summary');
+  check((await text('[data-card="rate"]')).includes('145'), at('H06 khôi phục thẻ E'));
   check(await wide() <= 1, at('H08 tràn ngang E'));
 
   await load('N', '[data-path="0"]');

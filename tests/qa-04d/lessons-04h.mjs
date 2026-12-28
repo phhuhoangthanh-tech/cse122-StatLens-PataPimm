@@ -18,6 +18,7 @@ async function sliders() {
   const root = document.querySelector('#deep-e-anchor');
   const radio = root?.querySelector('input[type="radio"]');
   if (!radio) return { n: 0, bad };
+  root.closest('details').open = true;
   radio.click(); await wait();
   const ranges = [...root.querySelectorAll('input[type="range"]')];
   for (const r of ranges) {
@@ -36,6 +37,7 @@ async function sets() {
   const wait = () => new Promise((r) => setTimeout(r, 60));
   const bad = [];
   const root = document.querySelector('#deep-e-anchor');
+  root.closest('details').open = true;
   const slider = root.querySelector('[data-param="j"]');
   if (!slider) return ['không thấy thanh trượt phần chung'];
   for (const [j, expected] of [[0, [30, 25, 55, 5]], [12, [18, 13, 43, 17]], [20, [10, 5, 35, 25]]]) {
