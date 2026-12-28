@@ -203,7 +203,7 @@ export function buildConceptExplanation({ question, topic, rag, activeTopicId })
   }
   if (activeTopicId === 'normal' && /do lech chuan/.test(normalizeVi(question)) && !/phan phoi chuan/.test(normalizeVi(question))) {
     const fu = buildContextualFollowUp(question, activeTopicId);
-    if (fu) return fu;
+    if (fu) return { ...fu, keepTopic: activeTopicId };
   }
 
   const resolvedId = topic?.id || activeTopicId || null;
@@ -1027,8 +1027,8 @@ export function answerTutor2Turn({
     }
   }
 
-  // 6. Module 5: Xử lý câu hỏi ngoài giáo trình (TEST 7) — trung thực, không bịa trích dẫn
-  if (!rag.inCurriculum && !activeTopicId) {
+  // 6. Module 5: Xử lý câu hỏi ngoài giáo trình (TEST 7) — kể cả khi đang có activeTopic trong cùng hội thoại
+  if (rag.explicitOut || (!rag.inCurriculum && !activeTopicId)) {
     return {
       moduleId: 'rag',
       moduleLabel: 'M5 · Ngoài phạm vi giáo trình',
@@ -1059,7 +1059,7 @@ export function answerTutor2Turn({
       markdown: explained.markdown,
       visualSpec: explained.visualSpec || null,
       sources: rag.matches,
-      followUpTopic: detectedTopic?.id || activeTopicId,
+      followUpTopic: explained.keepTopic || detectedTopic?.id || activeTopicId,
       outOfScope: false
     };
   }

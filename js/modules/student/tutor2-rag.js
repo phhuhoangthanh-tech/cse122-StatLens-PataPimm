@@ -189,6 +189,7 @@ export function retrieveCurriculumChunks(query, { db = null, chapterId = null, t
   if (explicitOut && !detectedTopic) {
     return {
       inCurriculum: false,
+      explicitOut: true,
       chapterId: null,
       topic: null,
       matches: [],
