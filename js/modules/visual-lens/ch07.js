@@ -10,6 +10,8 @@ const n3 = (v) => num(v, 3);
 const n4 = (v) => num(v, 4);
 const move = (from, to, digits = 4) => (Math.abs(from - to) < 1e-12 ? `giữ nguyên ${num(to, digits)}` : `đổi ${num(from, digits)} → ${num(to, digits)}`);
 const ALPHAS = [['0.01', '0,01'], ['0.05', '0,05'], ['0.10', '0,10']];
+const DESIGNS = { paired: 'Ghép cặp', welch: 'Welch (hai mẫu độc lập)', pooled: 'Pooled (hai mẫu độc lập)' };
+const pv = (v) => (v < 0.0001 ? v.toExponential(2).replace('.', ',') : num(v, 4));
 const TAILS = [['left', 'H₁: nhỏ hơn (đuôi trái)'], ['right', 'H₁: lớn hơn (đuôi phải)'], ['two', 'H₁: khác (hai phía)']];
 const tailP = (stat, cdf, tail) => ({ left: cdf(stat), right: 1 - cdf(stat), two: 2 * Math.min(cdf(stat), 1 - cdf(stat)) }[tail]);
 const tailShade = (stat, tail, lim) => ({ left: [[-lim, stat]], right: [[stat, lim]], two: [[-lim, -Math.abs(stat)], [Math.abs(stat), lim]] }[tail]);
@@ -116,7 +118,7 @@ const oneMean = {
   },
   view: (r, { tail, mean, s, n }, shown) => `${note(`x̄ = ${num(mean)} g, s = ${num(s)} g, n = ${n}, df = ${r.df}, α = ${num(r.alpha, 2)}. ${TAILS.find(([v]) => v === tail)[1]}.`)}
     ${curvePlot((v) => studentTPDF(v, r.df), r.t, tail, shown, `Phân phối Student t thật, df = ${r.df}`)}
-    ${note(shown ? `SE = ${n4(r.se)} g, t = ${num(r.t, 4)}, p-value = ${r.pValue < 0.0001 ? r.pValue.toExponential(2) : n4(r.pValue)}.` : 'Tính SE = s/√n và thống kê t theo đối thuyết đã chọn.')}`,
+    ${note(shown ? `SE = ${n4(r.se)} g, t = ${num(r.t, 4)}, p-value = ${pv(r.pValue)}.` : 'Tính SE = s/√n và thống kê t theo đối thuyết đã chọn.')}`,
   fields: [
     { key: 'se', label: 'SE = s/√n = ?', share: false, answer: (r) => r.se },
     { key: 't', label: 't = (x̄ − 250)/SE = ?', share: false, answer: (r) => r.t, tolerance: { abs: 0.02, rel: 0.005 } },
@@ -126,7 +128,7 @@ const oneMean = {
   observe: 'Đổi đối thuyết H₁ giữa trái/phải/hai phía: vùng đuôi tô trên đường cong t và p-value đổi thế nào?',
   lab: {
     say: (r, p, before, key) => {
-      const line = `t = ${n3(r.t)} (df = ${r.df}), p = ${r.pValue < 0.0001 ? r.pValue.toExponential(2) : n4(r.pValue)}.`;
+      const line = `t = ${n3(r.t)} (df = ${r.df}), p = ${pv(r.pValue)}.`;
       if (!before) return { did: line, why: 'Đường cong dùng phân phối Student t thật với df = n − 1, không thay bằng chuẩn tắc.', mean: '' };
       if (key === 'tail') {
         return {
@@ -144,8 +146,8 @@ const oneMean = {
     track: (r, p) => [
       ['SE = s / √n', `${n4(r.se)} g`],
       ['Thống kê t', `${num(r.t, 4)} (df = ${r.df})`],
-      ['Hướng đối thuyết', p.tail],
-      ['p-value (t-distribution)', r.pValue < 0.0001 ? r.pValue.toExponential(2) : n4(r.pValue)],
+      ['Hướng đối thuyết', { left: 'nhỏ hơn (đuôi trái)', right: 'lớn hơn (đuôi phải)', two: 'khác (hai phía)' }[p.tail]],
+      ['p-value (t-distribution)', pv(r.pValue)],
       ['Quyết định', r.pValue <= r.alpha ? `Bác bỏ (α=${num(r.alpha, 2)})` : `Chưa bác bỏ (α=${num(r.alpha, 2)})`]
     ],
     task: (r, p) => `Kiểm định H₀: μ = 250 g với ${TAILS.find(([v]) => v === p.tail)[1]} ở α = ${num(r.alpha, 2)}. Mẫu n = ${p.n} gói có x̄ = ${num(p.mean, 3)} g, s = ${num(p.s, 3)} g.`,
@@ -210,7 +212,7 @@ const twoMeans = {
       if (!before) return { did: line, why: 'Ghép cặp dùng s_D/√n từ hiệu cùng đối tượng; hai nhóm độc lập cộng hai phương sai.', mean: '' };
       if (key === 'design') {
         return {
-          did: `Đổi thiết kế sang ${p.design}: SE ${move(before.r.se, r.se, 4)}, df ${move(before.r.df, r.df, 1)}.`,
+          did: `Đổi thiết kế sang ${DESIGNS[p.design]}: SE ${move(before.r.se, r.se, 4)}, df ${move(before.r.df, r.df, 1)}.`,
           why: p.design === 'paired' ? 'Ghép cặp khử chênh lệch nền giữa từng đối tượng nên SE lấy trực tiếp từ dãy hiệu D.' : p.design === 'pooled' ? 'Pooled gộp phương sai với df = n₁ + n₂ − 2 chỉ an toàn khi σ₁ ≈ σ₂.' : 'Welch không đòi hỏi phương sai bằng nhau và chỉnh df xuống tương ứng.',
           mean: 'Phải chọn thiết kế từ khâu thu thập dữ liệu, không đổi công thức theo p-value.'
         };
@@ -218,7 +220,7 @@ const twoMeans = {
       return { did: line, why: 'Tăng n hoặc giảm độ phân tán từng nhóm thu hẹp SE và đẩy |t| ra xa 0.', mean: 'Kiểm định mẫu độc lập không ghép cặp giả tạo giữa hai nhóm người lạ.' };
     },
     track: (r, p) => [
-      ['Thiết kế', p.design],
+      ['Thiết kế', DESIGNS[p.design]],
       ['Hiệu trung bình', num(r.mean, 2)],
       ['SE của hiệu', n4(r.se)],
       ['Bậc tự do df', num(r.df, 1)],
@@ -226,7 +228,7 @@ const twoMeans = {
     ],
     task: (r, p) => p.design === 'paired'
       ? `Cùng 5 đối tượng đo hiệu D = [1, 2, 3, 4, 5]. Kiểm định ghép cặp (${TAILS.find(([v]) => v === p.tail)[1]}) ở α = 0,05.`
-      : `Hai mẫu độc lập (${p.design}) mỗi nhóm n = ${p.n} có hiệu trung bình = 3, s₁ = ${p.s1}, s₂ = ${p.s2}. Kiểm định ${TAILS.find(([v]) => v === p.tail)[1]} ở α = 0,05.`,
+      : `Hai mẫu độc lập (${p.design === 'welch' ? 'Welch' : 'Pooled'}) mỗi nhóm n = ${p.n} có hiệu trung bình = 3, s₁ = ${p.s1}, s₂ = ${p.s2}. Kiểm định ${TAILS.find(([v]) => v === p.tail)[1]} ở α = 0,05.`,
     solve: (r, p) => p.design === 'paired'
       ? [`D̄ = 3, s_D = √2,5 ≈ 1,5811 ⇒ SE = s_D / √5 = ${n4(r.se)}`, `t = 3 / ${n4(r.se)} = ${n4(r.t)} (df = 4), p = ${n4(r.pValue)}`]
       : [`SE = ${n4(r.se)} (df = ${num(r.df, 1)})`, `t = 3 / ${n4(r.se)} = ${n4(r.t)}, p = ${n4(r.pValue)}`],

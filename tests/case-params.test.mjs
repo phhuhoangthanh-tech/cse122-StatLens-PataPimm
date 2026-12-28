@@ -30,7 +30,7 @@ const pmf = [0.5, 0.3, 0.15, 0.05];
 
 const ORACLE = {
   '1.1': ({ w, a, b }) => [w * a / 1e4, (100 - w) * b / 1e4, (w * a + (100 - w) * b) / 1e4],
-  '1.2': ({ a, b, j }) => [a - j, b - j, a + b - j, 100 - a - b + j],
+  '1.2': ({ a, b, j }) => [a - j, b - j, a + b - j, 60 - a - b + j],
   '1.3': ({ n, k, r }) => (r ? [choose(n + k - 1, k), n ** k] : [choose(n, k), choose(n, k) * [1, 1, 2, 6, 24, 120, 720, 5040, 40320][k]]),
   '1.4': ({ a, b, c }) => [a, b, c].map((v) => v / (a + b + c)),
   '1.5': ({ a, b, j }) => [(a + b - j) / 100, 1 - (a + b - j) / 100],
@@ -100,4 +100,9 @@ test('42 case: ít nhất 3 bộ tham số mỗi bài khớp công thức viết
   });
   assert.deepEqual(bad, []);
   assert.ok(compared > 500, `mới so ${compared} giá trị`);
+});
+
+test('cây 1.1 ghi số đơn từ 1.000: 700/300 rồi 70/630 và 75/225', () => {
+  const fig = JSON.stringify(CASES['1.1'].run({ w: 70, a: 10, b: 25 }).fig);
+  ['700', '300', '70', '630', '75', '225'].forEach((n) => assert.ok(fig.includes(`${n} đơn`), n));
 });

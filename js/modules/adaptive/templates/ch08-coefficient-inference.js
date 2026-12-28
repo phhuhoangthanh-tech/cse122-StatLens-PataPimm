@@ -51,7 +51,7 @@ const templates = [
       const lo = b - tCrit * se; const hi = b + tCrit * se;
       const pVal = 2 * (1 - studentTCDF(Math.abs(b / se), df));
       return {
-        prompt: `${DATA}Từ n = ${n} điểm: b = ${num(b, 1)}, SE(b) = ${num(se, 3)}, t = ${num(b / se, 2)} (df = ${df}, t*₀,₀₂₅ = ${num(tCrit, 3)}). Dựng KTC 95% cho β₁ và giải thích mối liên hệ với kiểm định β₁ = 0.`,
+        prompt: `${DATA}Hồi quy tuyến tính đơn y = β₀ + β₁x trên n = ${n} điểm cho: b = ${num(b, 1)}, SE(b) = ${num(se, 3)}, t = ${num(b / se, 2)} (df = ${df}, t*₀,₀₂₅ = ${num(tCrit, 3)}). Dựng KTC 95% cho β₁ và giải thích mối liên hệ với kiểm định β₁ = 0.`,
         fig: I([[lo, hi, 'KTC 95% cho β₁', b]], [[0, 'β₁ = 0']], 'độ dốc'),
         steps: [
           numQ('half', 'K', 'Nửa độ rộng (sai số biên) KTC 95% = t*·SE(b) bằng bao nhiêu?', tCrit * se, 'v0', 'Nhân giá trị tới hạn t* với SE(b).',
@@ -81,7 +81,7 @@ const templates = [
       const pVal = 2 * (1 - studentTCDF(Math.abs(t), df));
       const t90 = studentTQuantile(0.95, df); const t99 = studentTQuantile(0.995, df);
       return {
-        prompt: `${DATA}Trên cùng bộ dữ liệu (b = ${num(b, 1)}, SE(b) = ${num(se, 2)}, df = ${df}, t = ${num(t, 3)}, p = ${num(pVal, 4)}), bạn chuyển yêu cầu từ dựng KTC 90% (t* = ${num(t90, 3)}) sang KTC 99% (t* = ${num(t99, 3)}).`,
+        prompt: `${DATA}Một hồi quy tuyến tính đơn y = β₀ + β₁x cho kết quả (b = ${num(b, 1)}, SE(b) = ${num(se, 2)}, df = ${df}, t = ${num(t, 3)}, p = ${num(pVal, 4)}), bạn chuyển yêu cầu từ dựng KTC 90% (t* = ${num(t90, 3)}) sang KTC 99% (t* = ${num(t99, 3)}).`,
         fig: T(['Mức tin cậy', 't*', 'SE(b)', 'p-value', 'Nửa rộng t*·SE'], [['90%', num(t90, 3), num(se, 2), num(pVal, 4), num(t90 * se, 3)], ['99%', num(t99, 3), num(se, 2), num(pVal, 4), `=${num(t99 * se, 3)}`]]),
         steps: [
           numQ('hw99', 'K', 'Nửa độ rộng của KTC 99% cho β₁ bằng bao nhiêu?', t99 * se, '1.4', 'Lấy t*₉₉% nhân SE(b).',

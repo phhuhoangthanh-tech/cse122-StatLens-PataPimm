@@ -94,7 +94,8 @@ test('V11-05 Adaptive: 165 lượt chuyển trạng thái sai (11 bài × 3 cấ
         next(m, slot);
       }
       const finalView = m.engine.view(slot);
-      assert.ok(finalView.state.support !== 'solo', `${id} ${slot}: sau 5 lần sai phải có hỗ trợ`);
+      // Đề mới có thể lộ một lỗi khác (đếm riêng); nấc hỗ trợ chỉ bắt buộc khi lỗi đó đã lặp.
+      assert.ok(finalView.state.support !== 'solo' || finalView.state.streaks[v.last.code] === 1, `${id} ${slot}: sau 5 lần sai phải có hỗ trợ`);
     });
   });
   assert.equal(transitions, 165);

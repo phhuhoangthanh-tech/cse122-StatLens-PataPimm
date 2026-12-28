@@ -219,16 +219,16 @@ const templates = [
     }
   },
   {
-    id: '1.4-F-a', level: 'F', context: 'chia bánh theo phần', structure: 'base-share', skills: ['not-normalized', 'equal-share', 'unsure'],
+    id: '1.4-F-a', level: 'F', context: 'chia yêu cầu theo trọng số', structure: 'base-share', skills: ['not-normalized', 'equal-share', 'unsure'],
     sample: { a: 2, b: 3 },
     draw: drawFrom({ a: span(1, 9), b: span(1, 9) }),
     valid: ({ a, b }) => a !== b && apart([a / (a + b), a / b, 0.5], 0.012),
     build: ({ a, b }) => ({
-      prompt: `Hai bạn chia một chiếc bánh theo tỷ lệ ${a} : ${b}. Bạn thứ nhất nhận ${a} phần.`,
-      fig: B([['Bạn thứ nhất', a], ['Bạn thứ hai', b]]),
-      steps: [numQ('share', 'K', 'Bạn thứ nhất nhận bao nhiêu phần trăm chiếc bánh?', a / (a + b), '0 1', 'Cả bánh gồm mấy phần?',
-        [`${a} phần và ${b} phần.`, 'Cả hai thanh là cả chiếc bánh.', 'Lấy phần của mình chia cho tổng số phần.', `${a}/(${a} + ${b}) = ${pc(a / (a + b))}`, 'Hai phần trăm cộng lại 100%.', 'Chuẩn hóa trọng số cũng làm y như vậy.'],
-        { pct: true, wrongs: [['not-normalized', a / b, `Chia ${a} cho ${b}`, 'Đó là tỷ số giữa hai bạn, không phải phần của cả bánh.'], ['equal-share', 0.5, 'Chia đôi', 'Hai bạn không nhận bằng nhau.']] })]
+      prompt: `Bộ điều phối chia yêu cầu cho máy A và máy B theo trọng số ${a} : ${b}.`,
+      fig: B([['Máy A', a], ['Máy B', b]]),
+      steps: [numQ('share', 'K', 'Một yêu cầu tới máy A với xác suất bao nhiêu phần trăm?', a / (a + b), '0 1', 'Tổng trọng số là bao nhiêu?',
+        [`${a} phần và ${b} phần.`, 'Cả hai thanh là toàn bộ yêu cầu.', 'Lấy trọng số của máy A chia tổng trọng số.', `${a}/(${a} + ${b}) = ${pc(a / (a + b))}`, 'Hai phần trăm cộng lại 100%.', 'Chuẩn hóa trọng số cũng làm y như vậy.'],
+        { pct: true, wrongs: [['not-normalized', a / b, `Chia ${a} cho ${b}`, 'Đó là tỷ số giữa hai máy, không phải phần của toàn bộ.'], ['equal-share', 0.5, 'Chia đôi', 'Hai máy có trọng số khác nhau.']] })]
     })
   },
   {

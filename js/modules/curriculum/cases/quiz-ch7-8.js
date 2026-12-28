@@ -6,9 +6,10 @@ export const QUIZ_CH7_8 = {
   '7.1': {
     ask: 'Kéo thống kê z quan sát tăng từ 1,5 lên 2,0 (giữ α = 0,05 cố định). p-value (phía phải) và ngưỡng z tới hạn đổi thế nào?',
     options: [
-      ['p-value giảm mạnh (0,0668 → 0,0228 < 0,05), còn ngưỡng z tới hạn cố định 1,645 giữ nguyên', '-0'],
-      ['Cả p-value lẫn ngưỡng z tới hạn đều giảm theo', '--'],
-      ['Cả hai đều giữ nguyên vì cùng phân phối chuẩn tắc', '00']
+      ['p-value giảm, ngưỡng z giữ nguyên', '-0'],
+      ['p-value tăng, ngưỡng z giữ nguyên', '+0'],
+      ['p-value giữ nguyên, ngưỡng z giảm', '0-'],
+      ['p-value giảm, ngưỡng z tăng', '-+']
     ],
     test: { z: 2.0 },
     on: ({ z }) => `${z}:`,

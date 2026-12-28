@@ -547,3 +547,404 @@ Cảnh báo KaTeX "No character metrics" là do font không có số đo cho ch�
 ```
 node --test tests/
 ```
+
+## V12 • Người mới học (2026-12-26, nhánh dev; một phần đã commit cục bộ, chưa push)
+
+Kết luận chung: **PARTIAL**. Phần mã chạy được; chưa có bằng chứng từ người học thật.
+
+| Nhóm | Trạng thái | Đã làm và đã kiểm | Còn thiếu |
+|---|---|---|---|
+| Đợt A: lối vào, hồ sơ trắng, 10 bài nền, kiểm tra nền | PASS (máy) | Trình duyệt 360px: hồ sơ trắng không có tên/điểm mẫu; 10/10 bài nền đổi được hình, chọn được đáp án, lưu kết quả; quay lại đúng bài với đề tương đương | Chuyển tab, lỗi storage, đổi hồ sơ qua lại chưa thử tay; trình đọc màn hình |
+| Đợt B: 1.1, 1.2, 1.6 | PARTIAL | Thang túi bi, đếm đơn, 10 bạn, 300 email có nhánh 10 thư; 1.2 dùng 60 sinh viên ở L, E, case mở đầu; câu N5/N6 nằm trong đúng thí nghiệm | Bước N và một số đề S của 1.2 vẫn dùng ngữ cảnh email; chưa có bảng ký hiệu bấm-để-đọc trong bước N |
+| Đợt C: Adaptive, Recall | PARTIAL | Đang sửa lỗi thì giữ bối cảnh (cạn đề mới đổi); ôn 1/3/7/14/30; nút “Vì sao hệ thống gợi ý bài này?” | Chưa có kiểm tự động “câu hỏi dựa vào phần đang ẩn”; lần sai 1 chưa giảm cỡ số riêng |
+| Đợt D: quan sát người học | NOT_RUN | Kịch bản và phiếu ở docs/V12_PILOT.md | Cần người thật |
+| Đợt E: 39 bài còn lại | PARTIAL | 42/42 có điểm vào (1.2 dùng case CLB) và kiểm tra nền; quét UI 42/42 bước L ở 360px, hoàn thành mọi thang, không tràn ngang, không lỗi console; 5.1 và 7.1 có phương án cân bằng, không lộ số | Chỉ thêm tầng đời thường; chưa viết lại N/S theo 3 tầng; chưa đổi case mở đầu chương 2–8 sang tình huống trong bảng V12; chưa chạy lại toàn bộ cổng LQ |
+
+Lệnh: `node --test tests/` → 259/259. Số test xanh không chứng minh người học hiểu bài. Chưa kiểm: zoom 200%, điện thoại thật, bản public, vai trò giảng viên/quản trị. Chưa deploy.
+
+Kiểm thử đổi theo V12: mốc nhớ lại 1/3/7 → 1/3/7/14/30; bỏ yêu cầu “mỗi lần sai phải đổi bối cảnh”; oracle bài 1.2 từ 100 ticket sang 60 sinh viên.
+
+## V12.1 • Đợt 01/12: nhánh SV1 và hiện trạng (2026-12-26)
+
+Nhánh được giao: `feature/sv1-team-assignment` (chủ dự án xác nhận; không có ref `sv1` ở local và GitHub). Upstream `origin/feature/sv1-team-assignment`. SHA khi kiểm: `0a5ddd6`, cây sạch. Hơn `origin/dev` (`18a15eb`) 1 commit, chỉ đổi `README.md` và `docs/archive/team-assignment.md`. Đợt này không đổi tính năng.
+
+| Yêu cầu | Lệnh / input | Kỳ vọng | Thực tế | Kết quả |
+|---|---|---|---|---|
+| Nhánh SV1 | `git ls-remote --heads origin`, `git branch -vv` | Xác định một nhánh | Không có `sv1`; chủ dự án xác nhận tên dài | PASS |
+| Test gốc | `node --test tests/` (Node v26.15.0) | Không lỗi | 270/270 | PASS |
+| Tập ID | đối chiếu registry với bảng ID trong 01_Git.md | 42 ID, 8/5/4/4/5/5/5/6 | Khớp, không trùng, không thiếu; 10 bài nền | PASS |
+| Route | 42 bài × L/E/N/S, hồ sơ demo, 1366×768 | Mở được, không lỗi console, không tràn ngang | 168/168 | PASS |
+| Điều khiển | đếm `button,input,select,textarea,summary` trong bài | Kiểm kê | L 648, E 1092, N 2503, S 891 (đếm, chưa thao tác) | PARTIAL |
+| Bản public | so 5 tệp trên GitHub Pages với các ref | Biết public đang chạy gì | Trùng `dev` và nhánh SV1 | PASS |
+| Tái hiện lỗi | giao diện local và public | Ghi lỗi nền | B01, B02 dưới đây; đồng bộ 12 → 43 bài 1.2 chưa thử | PARTIAL |
+
+Lỗi nền (xử lý ở đợt 05):
+- **B01:** nhiều lối vào trợ giảng: “AI Tutor” trên thanh điều hướng, hai nút “LENS Mentor” trong bài, nút nổi “Hỏi AI”. V12.1 yêu cầu một.
+- **B02:** 360×800, bài 1.2 bước E: hàng nút công cụ bị cắt, tiêu đề đầu trang bị rút gọn, nút nổi “Hỏi AI” che tab bước E.
+
+Chưa thử: chat AI thật, vai trò giảng viên và quản trị, điện thoại thật. Điều kiện sang đợt 02: đạt.
+
+### V12.1 đợt 01, bổ sung (SHA `c2c1c55`, 270/270 test)
+
+| Yêu cầu | Input | Kỳ vọng độc lập | Thực tế | Kết quả |
+|---|---|---|---|---|
+| Đồng bộ bài 1.2 bước E | chọn A ∩ B rồi A ∪ B ở Sơ đồ Venn, Lưới ô, Bảng 2×2 (60 SV: 30, 25, chung 12) | 12 rồi 18+12+13 = 43 | Lưới: 12 ô rồi 43 ô sáng; bảng: ô 12 rồi 12, 18, 13; Venn: 1 rồi 3 vùng được tính | PASS |
+| Kiểm kê điều khiển | 42 bài × L/E/N/S | đủ 168 dòng | `docs/evidence/v12.1-01-inventory.csv`; tổng L 648, E 1092, N 2503, S 891; không lỗi console | PASS |
+
+Hai mục PARTIAL “Điều khiển” và đồng bộ 12 → 43 ở trên được đóng. Đợt 01 chỉ kiểm kê; thao tác từng điều khiển thuộc đợt 12.
+- **B03:** ở cách nhìn “Lưới ô”, nhãn cho trình đọc màn hình không nói ô nào đang được tính (sơ đồ Venn thì có). Xử lý ở đợt 05.
+
+## V12.1 • Đợt 02/12: trang đầu và 10 bài CH00 (2026-12-26)
+
+Nhánh `feature/sv1-team-assignment`, bắt đầu từ `8ce9e07` (biên bản đợt 01 đủ). CH00 không tính vào 42 bài, không đổi `docs/lw_lesson_matrix.json`. Tệp sửa: `foundation.js`, `api.js`, `main.js`, `overview.js`, `tests/v12-foundation.test.mjs`. `node --test tests/` → 272/272.
+
+Đã sửa: 0.1 cho chọn mang/không mang ô; 0.2 kiểm ¼ và chia không đều; 0.3 nối phân số tối giản và đổi chiều; 0.9 nêu tỷ lệ không gần 50% hơn sau từng lần; Σ ở 0.10 gắn với nhóm đang tô; học bài nền xong về đúng câu, đề tương đương (cả khi reload); 39 bài có tiền đề riêng thay câu chung theo chương; đổi hồ sơ xóa nháp phiên dùng chung; thẻ khác đổi hồ sơ sinh viên thì tải lại; kho đầy không còn văng lỗi và báo chưa lưu.
+
+| Yêu cầu | Input | Kỳ vọng độc lập | Thực tế (360×800, localhost) | Kết quả |
+|---|---|---|---|---|
+| Hồ sơ mới tách hồ sơ mẫu | xóa kho QA, `?start=new` | không tên Phú, không điểm mẫu, không hạn ôn, không đề xuất chương 8 | “Đến hạn ôn 0 bài”, việc nên làm là CH00 | PASS |
+| Năm lối vào | bấm từng lối | đúng đích; “Tiếp tục” chỉ khi có bài dở | 4 lối ở hồ sơ trắng, lối thứ 5 sau khi có bài dở; đúng đích | PASS |
+| “Chương 1” sau khi ở S 1.6 | bấm lối theo trường | mở L của 1.1 | `.../ch01-sample-space/L`; “Tiếp tục” về S 1.6 | PASS |
+| 10 bài nền | đổi mọi điều khiển, “chưa biết”, sai rồi đúng | hình đổi, giải thích theo lựa chọn, lưu `helped` | 10/10 | PASS |
+| Tiền đề trước bài chính | 42 bài, nhập đáp số; bỏ trống/sai định dạng | 1–3 câu; không phạt | 42/42 (hồ sơ mẫu mở đủ chương) | PASS |
+| Khôi phục đúng câu | “chưa biết” → bài nền → reload → quay lại | về đúng câu, dữ kiện tương đương, được focus | L 1.6, câu 0.4 đổi 40/15 → 50/18, focus `fd-pre-1` | PASS |
+| Reload, Back, link sâu | `#curriculum/intro/0.99`, Back | không lỗi | hiện danh sách; Back đúng | PASS |
+| Đổi hồ sơ, hai thẻ | đổi sang demo ở khung cùng origin | thẻ cũ tải lại, không lộ nháp, giữ hồ sơ mới | đúng | PASS |
+| Lỗi storage | `setItem` ném QuotaExceededError | không văng, báo người học | có thông báo | PASS |
+| Bàn phím, 1366×768 | mũi tên, Tab, Enter; 11 trang CH00 | thao tác được, không tràn ngang | đúng | PASS |
+| Thời lượng 3–5 phút mỗi bài | người học thật | đo được | chưa đo | NOT_RUN |
+| Zoom 200%, trình đọc màn hình, điện thoại thật | | | chưa thử | NOT_RUN |
+
+Điều kiện sang đợt 03: đạt về kỹ thuật.
+
+### V12.1 đợt 02, bổ sung sau soát lại (từ `644f0d6`, 274/274 test)
+
+Lần chốt trước bỏ sót ba yêu cầu: sai thì có đề khác, hình đọc được bằng trình đọc màn hình và ma trận từng điều khiển. Đã bổ sung.
+
+| Yêu cầu | Input | Kỳ vọng độc lập | Thực tế | Kết quả |
+|---|---|---|---|---|
+| Sai thì có đề khác, giữ lời giải tới khi chọn tiếp | 10 bài: chọn sai → “Làm đề khác” → chọn đúng | đề mới khác dữ kiện, một đáp án đúng, focus vào đề | 10/10 | PASS |
+| Ma trận điều khiển CH00 | mọi giá trị, mọi tổ hợp điều khiển | công thức tính riêng trong test | `docs/evidence/v12.1-02-controls.csv` (273 dòng) | PASS |
+| Đổi A→B→A | mỗi điều khiển trên trình duyệt | hình đổi rồi về đúng như cũ | 10/10 | PASS |
+| Khung 683×384 (tương đương zoom 200% của 1366×768) và 360×800 | 10 bài | không tràn ngang, nút ≥ 44px | 10/10 | PASS |
+| Nhãn đọc màn hình nói vùng đang tô | 0.2, 0.7, 0.10 | nhãn đổi theo điều khiển | đã bổ sung, kiểm bằng test/DOM; chưa nghe bằng trình đọc thật | PARTIAL |
+
+Ma trận `lw_lesson_matrix.json` dành cho 42 bài nên CH00 ghi ở tệp CSV riêng. Vẫn NOT_RUN: thời lượng 3–5 phút với người thật, zoom thật của trình duyệt, trình đọc màn hình thật, điện thoại thật.
+
+## V12.1 đợt 03: ba bài mẫu 1.1, 1.2, 1.6
+
+Nhánh `feature/sv1-team-assignment`, bắt đầu từ `f600e57`; SHA sau đợt xem `git log`. Lệnh: `node --test tests/` → 277/277. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ demo. Oracle 1.2: t, 30−t, 25−t, 5+t, tính riêng trong test và trong kịch bản DOM.
+
+**Sửa:** thang “đếm hai CLB” ở bước L của 1.2; bảng An/Bình/Chi/Dũng khi sai S1; “Tôi chưa biết” ở bước E không còn công bố hết kết quả; lời giải theo trạng thái, dự đoán cũ thu vào lịch sử; Tự kiểm tra 1.2 lấy dữ kiện đang xem, giữ bản chụp đề, có nút về dữ kiện gốc; miền phần chung theo bối cảnh (80 máy nhận t=28); Hỏi AI nổi đọc trạng thái đang mở; tên bước N bằng tiếng Việt; bỏ phép tính cài trong đáp án câu kiểm 1.2; ô nhập cao 44px.
+
+| Yêu cầu | Thực tế | Kết quả |
+|---|---|---|
+| 126 tổ hợp ở 360×800 và 1366×768 | 126/126 mỗi cỡ, không lộ đáp án trước khi chốt, không chọn sẵn miền | PASS |
+| 182 cặp biểu thức–t | test `v11-07-qa` | PASS |
+| 12 → 20 → 0 → 25 → đặt lại | số 43, 35, 55, 30 đúng ở Venn, lưới, bảng | PASS |
+| Nhập trống, −1, 61, 1/4, 25%, 0,25, 12abc | bị từ chối, không tính lần sai | PASS |
+| VS01, VS02 (lời giải, bản chụp đề, Hỏi AI ngoại tuyến) | đúng ở t=20, t=0 | PASS |
+| VS03, VS08 | đã chạy trên trình duyệt | PASS |
+| VS04, VS05, VS07 | dựa vào cơ chế Error DNA và thang hỗ trợ có sẵn, chỉ chạy test | PARTIAL |
+| VS06 cân bằng độ dài đáp án | chỉ sửa câu kiểm E của 1.2, chưa rà toàn bộ 1.1, 1.6 | PARTIAL |
+| VS10 L, E, N, S và Hỏi AI từng ID | 3/3 ID mở đủ 4 bước; Hỏi AI chỉ thử sâu ở 1.2 | PARTIAL |
+| Thang 1.1 (túi bi, 1.000 đơn) và 1.6 (10 bạn, 300 email, nhánh 10 thư) | chạy hết từng màn | PASS |
+| Khung 683×384 (zoom 200%) | 1.2 E đúng số, không tràn | PASS |
+| Ảnh trước/sau, trình đọc màn hình, điện thoại, zoom thật, người học thật | chưa làm | NOT_RUN |
+| Hỏi AI dịch vụ thật có nhận trạng thái | thuộc đợt 07 | NOT_RUN |
+
+Còn mở: B02 (thanh công cụ bị cắt ở 360px) thuộc đợt 05. Theo yêu cầu file 03, kiểm lại ba bài sau khi đổi lõi ở đợt 04.
+
+## V12.1 đợt 04: Adaptive Solve, Error DNA, nhớ lại và máy tính
+
+Nhánh `feature/sv1-team-assignment`, bắt đầu từ `275c0cb`; SHA sau đợt xem `git log`. Lệnh: `node --test tests/`. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ mới.
+
+**Sửa:** sai lần đầu lấy bộ số nhỏ hơn của cùng mẫu; nút “Vì sao gợi ý” nêu câu trả lời gần nhất và đường về (bài nền CH00, bước E, bước N); câu phân biệt chương 1 hỏi “đang xét ai”; 1.1 và 1.6 sai lặp được đếm lại trên nhóm nhỏ; lượt ôn ghi `delayedRecall`; mốc ôn cấu hình được, bỏ trùng.
+
+**Bàn giao cho đợt nội dung**
+- `linkOf(lesson, engine.view(slot))` trong `js/modules/adaptive/link.js`: 13 trường lessonId, skillId, contextId, prerequisites, introducedSymbols, visualId, taskId, seed, attemptId, stepId, supportLevel, errorEvidence, nextAction.
+- `createAdaptive({ ..., recallDays })`; mặc định 1, 3, 7, 14, 30.
+- Test chuẩn: `tests/v12-adaptive.test.mjs`, dùng `tests/adaptive-kit.mjs`.
+
+| Yêu cầu | Bằng chứng | Kết quả |
+|---|---|---|
+| Liên kết 13 trường | test trên 3 bài mẫu; mới là API, giao diện chưa dùng | PARTIAL |
+| Không hỏi nội dung đang ẩn | quét đề 42 bài theo cụm từ; chưa kiểm ký hiệu chưa giới thiệu | PARTIAL |
+| Không chẩn đoán từ một số, có câu phân biệt | test và trình duyệt | PASS |
+| Sai 5 lần liên tiếp, đề mới, không lặp | test và trình duyệt 3 bài mẫu | PASS |
+| Thang 1 giảm số | test | PASS |
+| Thang 2 chọn nhóm, 3 tô trực tiếp, 4 tách đếm và chia | đang là đối chiếu hình, chia nhỏ, về N; chưa đúng từng nấc đặc tả | PARTIAL |
+| Đúng có hỗ trợ thì rút gợi ý; hai lượt độc lập khác bối cảnh và S3 | test sẵn có | PASS |
+| Ôn trễ trước, đúng, sau mốc | đồng hồ giả | PASS (không phải bằng chứng nhớ thật) |
+| Tải lại giữ đề, nháp máy tính, lịch sử | trình duyệt | PASS |
+| Máy tính: panel và trang riêng, bảng MC, bộ nhớ, lỗi, Esc trả focus | test và trình duyệt | PASS |
+| 360×800, 683×384 của máy tính | không tràn, phím ≥ 44px | PASS |
+| Trình đọc màn hình, điện thoại, zoom thật, người học thật, Hỏi AI dịch vụ thật | chưa làm | NOT_RUN |
+
+Chưa kết luận chất lượng 39 bài còn lại. Theo đợt 03, ba bài mẫu đã chạy lại toàn bộ test sau khi đổi lõi.
+
+## V12.1 đợt 05: giãn bố cục và hợp nhất Hỏi AI (VS08, AI-01, AI-02)
+
+Nhánh `feature/sv1-team-assignment`, bắt đầu từ `8df640a`; SHA sau đợt xem `git log`. Lệnh: `node --test tests/`. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ QA.
+
+**Sửa:** bỏ trang AI Tutor, nút nổi, ngăn LENS Mentor và các liên kết cũ; một công cụ “Hỏi AI” (`js/modules/curriculum/ask-ai.js`) trong LENS và CH00; `#aitutor` chuyển về bài gần nhất hoặc CH00 bằng `location.replace`; lịch sử theo bài ở khóa mới `statlens_chat:<mã người dùng>` (khôi phục dữ liệu mẫu cũng xóa); hội thoại cũ trong `sessionStorage` giữ nguyên, chỉ xem, không nạp làm ngữ cảnh.
+
+**Bỏ theo đợt này:** danh sách câu hỏi mẫu và bộ chọn bốn chế độ của trang cũ. Bộ trả lời theo quy tắc vẫn dùng cho câu hỏi tự do.
+
+| Yêu cầu | Bằng chứng | Kết quả |
+|---|---|---|
+| Một điểm vào, không còn nút nổi, menu AI Tutor, nhãn LENS Mentor | test tĩnh; đếm trên trình duyệt ở bài 1.2 và CH00 | PASS (chưa đếm lại theo vai giảng viên, quản trị) |
+| URL cũ, không lặp chuyển hướng | test; `#aitutor` về bài 1.2 | PASS |
+| Lịch sử theo bài, tải lại còn, xóa có xác nhận | test và trình duyệt | PASS |
+| Enter gửi, Shift+Enter, không gửi khi đang gõ tiếng Việt, Escape trả focus | sự kiện giả lập trên trình duyệt | PASS (chưa gõ bằng bộ gõ thật) |
+| Cạnh bài khi đủ rộng, dưới bài khi hẹp, khung dưới trên điện thoại, mở rộng | 360×800, 683×384, 768×1024, 1366×768, 1440×900, 1920×1080; không tràn ngang | PASS (ảnh chụp chỉ ở 360 và 1440) |
+| Nút chạm ≥ 44 px trong khung | đo trên trình duyệt | PASS |
+| VS08: nhãn tiếng Việt | đổi nốt chuỗi còn lại, ID và đường dẫn giữ nguyên | PASS |
+| Khóa gợi ý ở bước S và khi chưa chốt | test và trình duyệt | PASS |
+| “Chỉ trên hình” | viền và cuộn tới hình đầu tiên đang hiện, chưa chỉ đúng từng chi tiết | PARTIAL |
+| Gửi, dừng, thử lại với dịch vụ AI thật | chưa cấu hình dịch vụ | NOT_RUN |
+| Trình đọc màn hình, điện thoại và bàn phím ảo thật, zoom thật, độ tương phản | chưa đo | NOT_RUN |
+
+Không đổi quyền thi.
+
+## V12.1 đợt 06: Hỏi AI theo ngữ cảnh và lỗi sai (AI-03, AI-04, AI-05)
+
+Nhánh `feature/sv1-team-assignment`, bắt đầu từ `ea90c12`; SHA sau đợt xem `git log`. Lệnh: `node --test tests/`. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ QA. Bộ trả lời là **quy tắc offline**; đường gọi dịch vụ ngoài chỉ thử bằng **adapter giả** trong test.
+
+**Lỗi đã tái hiện và sửa:** kéo thanh trượt ở bước E bài 1.2 thì trợ giảng vẫn đọc đề gốc (30, 25, 12). Nay đọc dữ kiện đang xem và giữ lịch sử trong phiên để phân biệt số cũ.
+
+**Thêm:** `js/modules/student/tutor-teach.js` (`buildTutorContext`, `numberReply`, `needOf`, `keySteps`, `fullExplanation`, câu hỏi nhỏ cho 1.1, 1.2, 1.6); nút trong khung cho viền vùng hình, xem lại bước N rồi quay lại, luyện đề mới, từng phím bấm, gợi mở có xác nhận ở bước S.
+
+| Yêu cầu | Đầu vào, kỳ vọng | Kết quả |
+|---|---|---|
+| Ca 1.2: t = 12, 20, 0, 25 | trình duyệt và test: 43, 35, 55, 30; 0 ở “chỉ B” không bị coi là thiếu | PASS |
+| “Vì sao lúc trước là 35?” khi đang t = 0 | nêu 35 thuộc t = 20 và 55 hiện tại | PASS (lịch sử mất khi tải lại, khi đó trợ giảng nói không đoán) |
+| Ngữ cảnh chỉ gồm phần được phép | test: không mã người dùng, chưa chốt thì không kèm kết quả | PASS |
+| Bỏ phản hồi đến muộn | adapter giả đổi dữ kiện giữa lúc chờ | PASS (mock); dịch vụ thật NOT_RUN |
+| Câu hỏi nhỏ, sai thì gợi ý, đúng thì quay về mục tiêu | 1.2 (An, Bình, Dũng), 1.1, 1.6 | PASS |
+| Viền đúng vùng, xem lại N và quay lại, luyện thêm, bấm máy, gợi mở ở S | trình duyệt | PASS cho ba bài mẫu |
+| Khung 360 px | không tràn, nút ≥ 44 px | PASS |
+| Đủ tám loại nhu cầu, khác nhau theo từng bước L/E/N/S | nhận diện bằng cụm từ; đọc đề, kiểm bước tính, vận dụng, ôn lại chưa có mẫu trả lời riêng | PARTIAL |
+| Lời giải đầy đủ có đủ dữ kiện, hình, nguyên lý, điều kiện, tính, đơn vị, ý nghĩa | ghép từ nội dung sẵn có; đơn vị chưa tách riêng | PARTIAL |
+| Viền vùng ở ngoài thí nghiệm bước E và ở 39 bài còn lại | chỉ viền cả hình | NOT_RUN |
+| Tab mới, hai câu gửi liên tiếp với mạng chậm thật, người học thật, trình đọc màn hình | chưa làm | NOT_RUN |
+
+Không thay đổi ngưỡng mở khóa; trợ giảng không ghi điểm hay năng lực.
+
+## V12.1 đợt 07: dịch vụ AI, kiểm số và bộ hội thoại (AI-06, AI-07, AI-08)
+
+Nhánh `feature/sv1-team-assignment`, bắt đầu từ `20d42bd`; SHA sau đợt xem `git log`. Lệnh: `node --test tests/` (309 test đạt), `CONV_OUT=docs/qa/V12_1_HOI_THOAI_27.md node --test tests/v12-conversation.test.mjs`. **LOCAL** đã chạy trên trình duyệt; **MOCK** chạy trong test và qua mã worker thật với mô hình giả trên máy cục bộ; **LIVE = NOT_RUN** (không có khóa, không gọi dịch vụ tính phí).
+
+**Lỗi đã tái hiện và sửa**
+- Chọn “Hỏi chung, không đính dữ liệu bài” vẫn gửi dữ kiện đang xem và lịch sử của bài cho dịch vụ. Nay không gửi.
+- Đọc hình, hỏi chỗ sai, xin vận dụng mới trả câu “Mình chưa rõ ý bạn”. Nay có câu trả lời theo bài.
+- Enter hai lần khi đang chờ thì hủy rồi gửi lại cùng câu. Nay không gửi trùng.
+
+**Thêm:** `js/modules/student/tutor-verify.js` (tính lại phép tính, bỏ câu có số không có căn cứ hoặc xác suất ngoài miền, rồi hiện số của bộ tính trong trang); nhãn LOCAL, MOCK, LIVE; dặn mô hình không bịa số, nguồn; `tests/v12-conversation.test.mjs`; [phản hồi 27 ca](qa/V12_1_HOI_THOAI_27.md); [phiếu quan sát](qa/V12_1_PHIEU_QUAN_SAT.md).
+
+| Yêu cầu | Bằng chứng | Kết quả |
+|---|---|---|
+| AI-06: số lấy từ bộ tính, mâu thuẫn thì bỏ phần số | test số lạ, phép tính sai, số của đề cũ, đổi đơn vị; trình duyệt với mô hình giả | PASS (mock) |
+| AI-06: tra nội dung theo lessonId, mục tiêu, phiên bản; kiểm đơn vị, miền giá trị, làm tròn | theo lessonId; nội dung chưa có số phiên bản; đơn vị chưa kiểm riêng | PARTIAL |
+| AI-06: lý giải sai dùng đúng số | không bắt được tự động, có test ghi rõ giới hạn | FAIL ở bộ kiểm tự động, cần người chấm |
+| AI-07: adapter tách, không khóa trong client, dữ liệu tối thiểu, xóa lịch sử, hủy, chống trùng, lỗi mạng, hành động cố định | test và trình duyệt | PASS (LOCAL, MOCK) |
+| AI-07: xác thực quyền và quy chế thi ở server | chưa có đăng nhập thật; worker tin `assessmentMode` do trang gửi | PARTIAL |
+| AI-07: `wrangler dev`, khóa thật, 429 thật, lưu giữ dữ liệu phía nhà cung cấp, tên mô hình và giá | chưa chạy | NOT_RUN |
+| AI-08: 27 ca ba bài mẫu | 27 đạt theo chấm của trợ lý; chưa có chuyên gia | PASS phần tự động và tự chấm |
+| AI-08: 378 ca cho 42 ID, ca bổ sung CH00 | còn 39 ID (351 ca) và CH00 | NOT_RUN |
+| §6: thử với người học | có phiếu, chưa mời ai | NOT_RUN |
+
+**Giới hạn:** nhãn LIVE nghĩa là máy chủ đã cấu hình có trả lời; trang không biết phía sau máy chủ đó là mô hình thật hay giả. Bộ kiểm số có thể bỏ nhầm câu đúng nhưng dùng số giáo trình không có.
+
+## V12.1 đợt 08: Chương 1–2, 13 bài
+
+Ngày 2026-12-26. Nhánh `feature/sv1-team-assignment`, SHA đầu đợt `cfd053b`. Kết luận chung: **PARTIAL**.
+
+**Tệp sửa:** `starters.js` (ô chạm–đếm cho 10 bài, hạ số câu tính về 4–10 đối tượng), `warmups.js`, `css/lens.css` (ô chạm; nút L/E/N/S cao 44px thay 40px), `ch01-ch04.js` (thêm `cp1-q7`, `cp1-q8` cho hai mục tiêu chưa có câu), `project-tasks.js` (dự án chương 1 và 2 thêm ô và lời giải, `variantId` v2), `drills.js` (chỗ hay nhầm của 1.3), tests, `docs/qa/V12_1_HOI_THOAI_117.md`.
+
+**Lệnh:** `node --test tests/` (343/343 đạt); `CONV_OUT=docs/qa/V12_1_HOI_THOAI_117.md node --test tests/v12-conversation.test.mjs`. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ mẫu `sv-01`.
+
+| Yêu cầu | Trạng thái | Bằng chứng, phần thiếu |
+| --- | --- | --- |
+| 13 bài × bất biến Phụ lục A | PASS | `tests/v12-ch12.test.mjs`, số kỳ vọng viết tay. |
+| Số chuẩn Phụ lục B ở tình huống đầu bài | PASS | Cùng tệp. Ngữ cảnh S1/S2/S3 theo Phụ lục B từng bài: NOT_RUN. |
+| 52 cặp N, 39 cấp S, 195 lượt chuyển sau sai | PASS (tự động) | `v11-02-labs`, `v11-02-adaptive`, chạy lại trong bộ 343. "13 N3": chưa đối chiếu riêng. |
+| 117 mẫu đề S × ít nhất 3 seed | PASS | `v11b-templates` + `oracles-ch1-2`: 12 seed, mỗi mẫu ít nhất 10 biến thể. |
+| 117 hội thoại (9 × 13) | PARTIAL | Tự động 117/117 ở LOCAL và MOCK. Chấm tay mới đọc một phần 10 bài mới (bảng cuối tệp hội thoại). LIVE: NOT_RUN. |
+| 2 checkpoint đủ mục tiêu | PASS | Mọi `objectiveId` có ít nhất một câu; CH01 8 câu, CH02 6 câu. |
+| 2 dự án theo Phụ lục B | PARTIAL | Đã có cây/biến cố/đếm/tổng xác suất và retry/SLA, nhưng còn ghép bối cảnh cảm biến với bối cảnh dịch vụ, chưa phải một bản đồ dịch vụ thống nhất. |
+| 13 bài L, E, N, S và Hỏi AI trên UI | PASS | 52 màn ở 360×800 và 1366×768: không màn trống, không tràn ngang, không lỗi console; Hỏi AI mở và trả lời ở cả 13 bài (360×800). |
+| VS09 chạm–đếm | PASS cho 10 bài mới | Đánh dấu và bỏ đánh dấu chạy thật; ô cao 44px. |
+| VS03 "Tôi chưa biết" ở 10 bài mới | PARTIAL | Có "giải thích đơn giản hơn"; chưa có đủ "Thử lại", "Lưu và nghỉ" ở bước L. |
+| Ba tầng đời sống, học đường, chuyên ngành | PARTIAL | Có đời sống và chuyên ngành; tầng học đường chưa rà từng bài. |
+| Bàn phím, trình đọc màn hình, zoom 200%, 126 tổ hợp 1.2 bằng tay | NOT_RUN | Để đợt 12. |
+
+**ID còn thiếu:** không bài nào vắng; các dòng PARTIAL/NOT_RUN ở trên áp cho 10 bài ngoài 1.1, 1.2, 1.6.
+
+## V12.1 đợt 09: Chương 3–4, 8 bài
+
+Ngày 2026-12-26. Nhánh `feature/sv1-team-assignment`, SHA đầu đợt `b2b3210` (đợt 09–11 làm chung một lượt theo yêu cầu). Kết luận: **PARTIAL**.
+
+**Tệp sửa (chung 09–11):** `starters.js` (ô chạm–đếm 4–10 đối tượng cho 29 bài; hạ số ở các câu tính lớn hơn 10), `ch05-ch08.js` (thêm `cp6-q7`, `cp6-q8`, `cp8-q7`), `project-tasks.js` (dự án chương 3–8 thêm ô và lời giải), `drills.js` (chỗ hay nhầm của 1.7, 4.1, 4.4, 5.1), `tests/v12-ch38.test.mjs`, `tests/v12-conversation.test.mjs`, `docs/qa/V12_1_HOI_THOAI_378.md`.
+
+**Lệnh:** `node --test tests/` (432/432 đạt); `CONV_OUT=docs/qa/V12_1_HOI_THOAI_378.md node --test tests/v12-conversation.test.mjs`. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ mẫu `sv-01`.
+
+| Yêu cầu | Trạng thái | Bằng chứng, phần thiếu |
+| --- | --- | --- |
+| 8 bài × thao tác và bất biến Phụ lục A | PASS | `v12-ch38`, số kỳ vọng viết tay, chạy trên mô hình của thí nghiệm (chưa bấm tay từng điều khiển trên UI). |
+| Số chuẩn Phụ lục B ở tình huống đầu bài | PASS | Cùng tệp.  |
+| 32 cặp N, 72 mẫu đề S × ít nhất 3 seed, 120 lượt chuyển sau sai | PASS (tự động) | Test V11 và `oracles-ch*` chạy lại trong bộ 432; mỗi mẫu ít nhất 7 biến thể. "N3": chưa đối chiếu riêng. |
+| 72 hội thoại | PARTIAL | Tự động đạt ở LOCAL và MOCK. Chấm tay mới đọc ca "sai ở đâu". LIVE: NOT_RUN. |
+| Checkpoint đủ mục tiêu | PASS | Mọi `objectiveId` có ít nhất một câu. |
+| Dự án chương theo Phụ lục B | PARTIAL | Đã có chi phí, biến thiên, tương quan, chọn phân phối và kiểm bằng mô phỏng. Bối cảnh trong một dự án còn ghép từ nhiều nguồn, chưa thành một báo cáo thống nhất. |
+| L, E, N, S và Hỏi AI trên UI | PASS | 360×800 và 1366×768: không màn trống, không tràn ngang, không lỗi console; chạm–đếm và Hỏi AI (360×800) chạy ở mọi bài. |
+| VS03 "Thử lại", "Lưu và nghỉ" ở bước L; ba tầng đời sống, học đường, chuyên ngành | PARTIAL | Chưa rà từng bài. |
+| Ngữ cảnh S1/S2/S3 theo Phụ lục B | NOT_RUN | Chưa đối chiếu nội dung từng đề. |
+| Bàn phím, trình đọc màn hình, zoom 200% | NOT_RUN | Để đợt 12. |
+
+## V12.1 đợt 10: Chương 5–6, 10 bài
+
+Ngày 2026-12-26. Nhánh `feature/sv1-team-assignment`, SHA đầu đợt `b2b3210` (đợt 09–11 làm chung một lượt theo yêu cầu). Kết luận: **PARTIAL**.
+
+**Tệp sửa (chung 09–11):** `starters.js` (ô chạm–đếm 4–10 đối tượng cho 29 bài; hạ số ở các câu tính lớn hơn 10), `ch05-ch08.js` (thêm `cp6-q7`, `cp6-q8`, `cp8-q7`), `project-tasks.js` (dự án chương 3–8 thêm ô và lời giải), `drills.js` (chỗ hay nhầm của 1.7, 4.1, 4.4, 5.1), `tests/v12-ch38.test.mjs`, `tests/v12-conversation.test.mjs`, `docs/qa/V12_1_HOI_THOAI_378.md`.
+
+**Lệnh:** `node --test tests/` (432/432 đạt); `CONV_OUT=docs/qa/V12_1_HOI_THOAI_378.md node --test tests/v12-conversation.test.mjs`. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ mẫu `sv-01`.
+
+| Yêu cầu | Trạng thái | Bằng chứng, phần thiếu |
+| --- | --- | --- |
+| 10 bài × thao tác và bất biến Phụ lục A | PASS | `v12-ch38`, số kỳ vọng viết tay, chạy trên mô hình của thí nghiệm (chưa bấm tay từng điều khiển trên UI). |
+| Số chuẩn Phụ lục B ở tình huống đầu bài | PASS | Cùng tệp.  |
+| 40 cặp N, 90 mẫu đề S × ít nhất 3 seed, 150 lượt chuyển sau sai | PASS (tự động) | Test V11 và `oracles-ch*` chạy lại trong bộ 432; mỗi mẫu ít nhất 7 biến thể. "N3": chưa đối chiếu riêng. |
+| 90 hội thoại | PARTIAL | Tự động đạt ở LOCAL và MOCK. Chấm tay mới đọc ca "sai ở đâu". LIVE: NOT_RUN. |
+| Checkpoint đủ mục tiêu | PASS | Mọi `objectiveId` có ít nhất một câu. |
+| Dự án chương theo Phụ lục B | PARTIAL | Đã có trọng số chọn mẫu, mô tả, ghép cặp, χ², sai số chuẩn, khoảng tin cậy và cỡ mẫu. Bối cảnh trong một dự án còn ghép từ nhiều nguồn, chưa thành một báo cáo thống nhất. |
+| L, E, N, S và Hỏi AI trên UI | PASS | 360×800 và 1366×768: không màn trống, không tràn ngang, không lỗi console; chạm–đếm và Hỏi AI (360×800) chạy ở mọi bài. |
+| VS03 "Thử lại", "Lưu và nghỉ" ở bước L; ba tầng đời sống, học đường, chuyên ngành | PARTIAL | Chưa rà từng bài. |
+| Ngữ cảnh S1/S2/S3 theo Phụ lục B | NOT_RUN | Chưa đối chiếu nội dung từng đề. |
+| Bàn phím, trình đọc màn hình, zoom 200% | NOT_RUN | Để đợt 12. |
+
+## V12.1 đợt 11: Chương 7–8, 11 bài
+
+Ngày 2026-12-26. Nhánh `feature/sv1-team-assignment`, SHA đầu đợt `b2b3210` (đợt 09–11 làm chung một lượt theo yêu cầu). Kết luận: **PARTIAL**.
+
+**Tệp sửa (chung 09–11):** `starters.js` (ô chạm–đếm 4–10 đối tượng cho 29 bài; hạ số ở các câu tính lớn hơn 10), `ch05-ch08.js` (thêm `cp6-q7`, `cp6-q8`, `cp8-q7`), `project-tasks.js` (dự án chương 3–8 thêm ô và lời giải), `drills.js` (chỗ hay nhầm của 1.7, 4.1, 4.4, 5.1), `tests/v12-ch38.test.mjs`, `tests/v12-conversation.test.mjs`, `docs/qa/V12_1_HOI_THOAI_378.md`.
+
+**Lệnh:** `node --test tests/` (432/432 đạt); `CONV_OUT=docs/qa/V12_1_HOI_THOAI_378.md node --test tests/v12-conversation.test.mjs`. Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ mẫu `sv-01`.
+
+| Yêu cầu | Trạng thái | Bằng chứng, phần thiếu |
+| --- | --- | --- |
+| 11 bài × thao tác và bất biến Phụ lục A | PASS | `v12-ch38`, số kỳ vọng viết tay, chạy trên mô hình của thí nghiệm (chưa bấm tay từng điều khiển trên UI). |
+| Số chuẩn Phụ lục B ở tình huống đầu bài | PASS | Cùng tệp.  |
+| 44 cặp N, 99 mẫu đề S × ít nhất 3 seed, 165 lượt chuyển sau sai | PASS (tự động) | Test V11 và `oracles-ch*` chạy lại trong bộ 432; mỗi mẫu ít nhất 7 biến thể. "N3": chưa đối chiếu riêng. |
+| 99 hội thoại | PARTIAL | Tự động đạt ở LOCAL và MOCK. Chấm tay mới đọc ca "sai ở đâu". LIVE: NOT_RUN. |
+| Checkpoint đủ mục tiêu | PASS | Mọi `objectiveId` có ít nhất một câu. |
+| Dự án chương theo Phụ lục B | PARTIAL | Đã có kế hoạch chốt trước, A/B, không dừng tùy ý, KTC hệ số góc và biến đổi log. Bối cảnh trong một dự án còn ghép từ nhiều nguồn, chưa thành một báo cáo thống nhất. |
+| L, E, N, S và Hỏi AI trên UI | PASS | 360×800 và 1366×768: không màn trống, không tràn ngang, không lỗi console; chạm–đếm và Hỏi AI (360×800) chạy ở mọi bài. |
+| VS03 "Thử lại", "Lưu và nghỉ" ở bước L; ba tầng đời sống, học đường, chuyên ngành | PARTIAL | Chưa rà từng bài. |
+| Ngữ cảnh S1/S2/S3 theo Phụ lục B | NOT_RUN | Chưa đối chiếu nội dung từng đề. |
+| Bàn phím, trình đọc màn hình, zoom 200% | NOT_RUN | Để đợt 12. |
+
+## V12.1 đợt 12: nghiệm thu cuối
+
+Ngày 2026-12-27. Nhánh `feature/sv1-team-assignment` (tên `sv1` không có trên GitHub), SHA đầu đợt `664cdf1`; SHA sau đợt xem `git log`. Kết luận chung: **PARTIAL**. Không mục nào FAIL sau khi sửa.
+
+**Lỗi tìm thấy và đã sửa:** đáp án đúng dài hẳn hơn phương án sai ở 22 câu dự đoán và 12 câu làm quen (VS06); bước L thiếu “Thử lại”, “Lưu và nghỉ” (VS03); “Lưu và nghỉ” ở phần luyện quay lại đúng trang cũ; câu hỏi ngoài phạm vi ở CH00 và “hỏi chung” bị trả lời bằng bảng email của bài 1.6; chương 6 thiếu tình huống quán ăn 10 và 1.000 đánh giá; chương 7 thiếu dự đoán bốn lựa chọn z 1,5 → 2; Hỏi AI không nhận √, lũy thừa, tổ hợp, ln khi xin bấm máy.
+
+**Tệp sửa:** `cases/ch1-2.js`, `ch3-5.js`, `ch6-8.js` (câu dự đoán), `starters.js`, `warmups.js`, `deep-renderer.js`, `adaptive/panel.js`, `ask-ai.js`, `student/tutor-teach.js`, `tests/v12-qa.test.mjs`, hướng dẫn học mã, đề cương nghiên cứu, `docs/qa/V12_1_MA_TRAN_42.csv`.
+
+**Lệnh:** `node --test tests/` (437/437); `CONV_OUT=docs/qa/V12_1_HOI_THOAI_378.md node --test tests/v12-conversation.test.mjs` (132/132). Trình duyệt: máy chủ tĩnh cục bộ, hồ sơ mẫu `sv-01`, kích thước giả lập.
+
+### Phép kiểm
+
+| Phép kiểm, kỳ vọng độc lập | Thực tế | Kết quả |
+| --- | --- | --- |
+| 1.2: 7 biểu thức × t 0, 12, 25 × 3 cách nhìn × 2 chế độ; số theo bảng đặc tả | 126/126 ở 360×800 và 126/126 ở 1366×768; chưa chốt thì không tô | PASS |
+| 1.2: 182 cặp biểu thức–t, tổng 60 | test | PASS |
+| 1.2: nhận 0, 60; từ chối trống, −1, 61, 1/4, 25%, 0,25, 12abc, không cộng lần sai; nhập 12 và 55 cho hợp được giải thích đúng | trình duyệt | PASS |
+| 42 bài ở 360×800: L, E, N, S, “chưa biết”, đổi điều khiển, đổi cách nhìn, đặt lại, tự kiểm đề mới, Hỏi AI | 42/42; 211/211 điều khiển; xem `V12_1_MA_TRAN_42.csv` | PASS |
+| Máy tính, bảng MC, cả panel và trang riêng | 18 phép đúng, các ca lỗi báo lỗi; STAT [2,4,6] và DIST B(4; 0,5), Φ(0) trên panel | PASS (thư viện DIST/STAT chưa lặp lại trên trang riêng) |
+| Bố cục và Hỏi AI: 360, 768, 1440, 1920, 683×384 (tương đương zoom 200% của 1366) | không tràn ngang, Escape trả focus; mở rộng rồi thu về giữ chữ đang gõ (đo ở 1440) | PASS; zoom thật của trình duyệt NOT_RUN |
+| Nút chạm khoảng 44 px toàn vùng bài | có nút 35 px ở bề rộng 683 | PARTIAL |
+| Ảnh đại diện lưu theo chương; chụp trước/sau 12 → 20 → 0 | chỉ đo DOM, không lưu ảnh | NOT_RUN |
+| CH00: 10 bài nền ở 360×800; Hỏi AI ở trang danh sách | 10/10 có nội dung, không tràn ngang; trả lời đúng sau sửa. Trang từng bài nền không có nút Hỏi AI | PARTIAL |
+| Ba chế độ học, PDF, vai giảng viên và quản trị trên trình duyệt | chỉ test tự động | NOT_RUN |
+| Hỏi AI trong lượt quét 42 bài | chỉ xác nhận mở khung, gửi được, có nhãn ngoại tuyến; nội dung trả lời do bộ 378 ca kiểm | PASS |
+
+### Số đạt theo chương (L, E, N, S và Hỏi AI trên UI)
+
+CH01 8/8 · CH02 5/5 · CH03 4/4 · CH04 4/4 · CH05 5/5 · CH06 5/5 · CH07 5/5 · CH08 6/6. CH00 (10 bài, tính riêng): 10/10 mở được.
+
+### VS và AI
+
+| Mã | Kết quả | Còn thiếu |
+| --- | --- | --- |
+| VS01, VS02 | PARTIAL | Chưa rà từng bài rằng mô tả trợ năng và lời giải đổi theo trạng thái. |
+| VS03 | PASS | “Lưu và nghỉ” nhớ câu đang làm theo bài trên máy này, không theo từng tài khoản. |
+| VS04 | PARTIAL | Ngộ nhận và câu xác nhận mới đối chiếu kỹ ở bài mẫu. |
+| VS05, VS07 | PASS (tự động) | Chưa thử người học. |
+| VS06 | PARTIAL | Đã cân dự đoán và câu làm quen; phương án của đề luyện thích ứng chưa đo. |
+| VS08, VS09, VS10 | PASS | CH00 tính riêng. |
+| AI-01, AI-02 | PARTIAL | Vai giảng viên, quản trị; bộ gõ tiếng Việt thật. |
+| AI-03, AI-04, AI-05 | PARTIAL | Đủ tám nhu cầu theo bước; viền đúng chi tiết hình ở 39 bài. |
+| AI-06, AI-07 | PARTIAL | Kiểm đơn vị riêng; xác thực ở server; LIVE NOT_RUN. |
+| AI-08 | PARTIAL | 378 ca tự động đạt ở LOCAL, MOCK; chấm tay một phần; ca bổ sung CH00 NOT_RUN; chưa có chuyên gia. |
+
+### LQ
+
+| Cổng | Kết quả | Ghi chú |
+| --- | --- | --- |
+| LQ-01 | PARTIAL | 42/42 ID, 168 bước N, 378 mẫu S, 8 checkpoint, 8 dự án; “42 N3” chưa đối chiếu riêng. |
+| LQ-02 | PASS (tự động) | Đáp số đối chiếu oracle; duyệt chuyên gia ở LQ-14. |
+| LQ-03 | PARTIAL | Điều khiển 42/42; chưa rà trạng thái ARIA từng bài. |
+| LQ-04, LQ-05 | PARTIAL | Đúng số bằng test; hình và việc lộ qua hình chưa xem bằng mắt từng bài. |
+| LQ-06 | PARTIAL | Luồng K/C/T, 630 lượt chuyển, mốc ôn bằng test; hình/bước của 4.2, 6.1, 7.3, 8.1 chưa xem lại. |
+| LQ-07 | PARTIAL | Xem AI-08. |
+| LQ-08 | PARTIAL | Trình đọc màn hình, bàn phím thật, điện thoại thật NOT_RUN. |
+| LQ-09 | PASS | Test HOF/callback; quét không thấy khóa API trong mã và tài liệu. |
+| LQ-10, LQ-11 | PARTIAL | Vai khác, PDF, báo cáo dự án thống nhất. |
+| LQ-12 | PARTIAL | Đã có 42 câu vấn đáp và 8 demo; năng lực sinh viên NOT_RUN. |
+| LQ-13 | NOT_RUN | PUBLIC_UNVERIFIED, không deploy. |
+| LQ-14 | NOT_RUN | MATH_HUMAN_REVIEW chưa có. |
+| LQ-15 | NOT_RUN | RESEARCH_NOT_RUN. |
+
+PRODUCT_LOCAL_FULL: chưa đạt. PRODUCT_PUBLIC_VERIFIED: không. STUDENT_ORAL_STATUS: NOT_RUN.
+
+**Điều kiện chuyển đợt:** đây là đợt cuối. Nộp thi hay công bố “hoàn tất” còn cần người duyệt toán, thử với người học và các mục PARTIAL ở trên.
+
+## V12.1 · 04C: sửa lỗi và nghiệm thu (2026-12-27)
+
+Nhánh `feature/sv1-team-assignment`, mốc đầu `cdc453f`. Ma trận máy đọc được: `docs/qa/V12_1_MA_TRAN_04C.csv`.
+
+**Kết luận kỹ thuật local: PARTIAL. Nghiệm thu toàn diện 04C: CHƯA ĐẠT.**
+
+Lỗi tái hiện và đã sửa:
+
+| Mã | Trước | Sau | Tệp |
+|---|---|---|---|
+| B04-02 | Trang từng bài nền không có Hỏi AI | Có, đọc đúng hình, không chọn hộ câu tự làm, hội thoại riêng từng bài | `ch00-intro.js`, `ask-ai.js` |
+| B04-03 | “Vào Chương 1” mở lại lượt dở 1.6 S | Mở 1.1 L; lượt dở vẫn ở “Tiếp tục” | `progress.js`, `overview.js` |
+| B04-04, B04-07 | Ba bài mẫu bày nhiều nhiệm vụ cùng lúc | Hiện lần lượt, có nút bỏ qua không ghi thành tích | `warmups.js`, `deep-renderer.js` |
+| Giao diện | Nút cao 28–38px trong trang học | Tối thiểu 44px ở các nút đã đo | `lens.css` |
+
+Đã chạy: `node --test tests/` 440/440; 42/42 bài (L, E, N, S, Hỏi AI) ở 360×800 và 1366×768; 10/10 bài nền ở 360×800.
+Sau lần quét chỉ thêm `.cur-road .btn` vào quy tắc 44px, đã đo lại nút đó.
+
+| Chương | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Quét giao diện đạt/tổng | 8/8 | 5/5 | 4/4 | 4/4 | 5/5 | 5/5 | 5/5 | 6/6 |
+
+NOT_RUN trong đợt này: 630 lượt chuyển sau sai; 252 ca UI bài 1.2; phép thử riêng từng bài ở mục 2 của 04C trên UI; Error DNA và lịch ôn trên UI; máy tính MC trên UI; checkpoint và dự án trên UI; 768, 1440, 1920, zoom 200%; ảnh trước/sau; trình đọc màn hình; điện thoại thật; Hỏi AI LIVE và MOCK trên UI; bản công khai.
+Cần người thật: duyệt toán (MATH_HUMAN_REVIEW), thử với sinh viên (RESEARCH_NOT_RUN), vấn đáp (STUDENT_ORAL_STATUS).
+
+### 04C, lượt chạy tiếp (2026-12-27)
+
+| Phạm vi | Kết quả | Trạng thái |
+|---|---|---|
+| 3 mức × 5 lần sai, 42 bài (tầng logic) | 630/630 lượt, đề không lặp | PASS |
+| Bài 1.2 trên giao diện, 360×800 và 1366×768 | 252/252; chuỗi 12→20→0→25→12 và đặt lại đúng | PASS |
+| Máy tính trên bảng phụ và trang riêng | phép tính, ca lỗi, MR/MC, STAT, DIST đúng | PARTIAL: chưa thử từng phím, lịch sử, hai hồ sơ |
+| 8 checkpoint ở 360px | sửa nút 33–38px, sau sửa 0 nút dưới 44px | PARTIAL: chưa nộp và chấm trên giao diện |
+| 42 bài bước E ở 768, 1440, 1920 | không tràn ngang | PASS |
+
+Thay các mục NOT_RUN tương ứng ở phần trên. Vẫn NOT_RUN: phép thử riêng từng bài (mục 2 của 04C) trên giao diện, Error DNA và lịch ôn trên giao diện, dự án trên giao diện, ảnh trước/sau, zoom 200%, trình đọc màn hình, điện thoại thật, Hỏi AI LIVE, bản công khai, duyệt toán, người học.
+**Kết luận không đổi: kỹ thuật local PARTIAL, nghiệm thu toàn diện CHƯA ĐẠT.**

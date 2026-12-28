@@ -8,7 +8,7 @@ import part2 from './ch3-5.js';
 import part3 from './ch6-8.js';
 
 export const MECHANISMS = { ...part1, ...part2, ...part3 };
-export const STAGES = ['Ban đầu', 'Biến đổi', 'Nối với công thức', 'Phá điều kiện'];
+export const STAGES = ['Ban đầu', 'Biến đổi', 'Nối với công thức', 'Đổi điều kiện'];
 const UNSURE = 'Tôi chưa biết';
 
 export const stageText = (m, at, x) => (typeof m.stages[at] === 'function' ? m.stages[at](x) : m.stages[at]);

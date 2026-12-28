@@ -99,7 +99,7 @@ const templates = [
     build: ({ yBase, jump }) => {
       const yNew = yBase + jump;
       return {
-        prompt: `${DATA}Trên đồ thị phân tán [10; 80], nếu kéo riêng một điểm cuối ở biên x = 80 từ y = ${yBase} vọt lên y = ${yNew}, các điểm còn lại nằm phẳng quanh đường cũ thì điều gì xảy ra?`,
+        prompt: `${DATA}Một đồ thị phân tán có x từ 10 đến 80, trung bình x̄ = 45; các điểm nằm sát đường hồi quy ban đầu. Chỉ điểm cuối tại x = 80 bị kéo từ y = ${yBase} lên y = ${yNew}, các điểm khác giữ nguyên. Đường hồi quy OLS sẽ thay đổi ra sao?`,
         fig: T(['Điểm biên x = 80', 'y = 25 (bình thường)', `y = ${yNew} (đột biến)`], [['Vị trí x', 'xa tâm x̄ = 45', 'xa tâm x̄ = 45 (đòn bẩy cao)'], ['Ảnh hưởng lên đường OLS', 'bám sát đám điểm', `kéo mạnh đường dốc lên, phần dư khác đi`]]),
         steps: [
           numQ('delta', 'K', 'Điểm biên x = 80 vừa bị kéo lệch lên thêm bao nhiêu đơn vị so với y = ' + yBase + '?', jump, 'r1', 'Lấy giá trị mới trừ 25.',
@@ -195,7 +195,7 @@ const templates = [
           numQ('resid', 'K', 'Phần dư e = y − ŷ của sinh viên này bằng bao nhiêu?', e, 'r2', 'y − ŷ.',
             [`ŷ(${x0}) = ${num(yhat, 2)}.`, 'Hàng cuối.', 'e = y − ŷ.', `e = ${yObs} − ${num(yhat, 2)} = ${num(e, 2)}.`, 'Cao hơn dự đoán trung bình của nhóm cùng giờ học.', 'Phần dư có dấu cho biết điểm thực tế nằm cao hay thấp hơn mô hình tuyến tính.'],
             { tol: 1e-2, wrongs: [['swap-x-y', -e, 'Lấy ngược ŷ − y', 'Phần dư là y − ŷ.']] }),
-          pickQ('causal', 'C', 'Trưởng bộ môn muốn kết luận: "Chỉ cần ép sinh viên ngồi đủ 8 giờ, không đổi phương pháp, chắc chắn tăng đúng 0,6 điểm mỗi giờ." Nhận xét nào đúng?', [
+          pickQ('causal', 'C', `Trưởng bộ môn muốn kết luận: "Chỉ cần ép sinh viên ngồi đủ 8 giờ, không đổi phương pháp, chắc chắn tăng đúng ${num(b, 1)} điểm mỗi giờ." Nhận xét nào đúng?`, [
             ['Không chắc nhân quả thuần túy: dữ liệu quan sát có biến nhiễu (nền tảng kiến thức, động lực), và mỗi người vẫn có phần dư lớn', null, 'Đúng: hồi quy trên dữ liệu quan sát mô tả xu hướng liên kết, chưa chứng minh tác động can thiệp nhân quả 100%.'],
             ['Đúng tuyệt đối vì r = 0,72 là tương quan dương mạnh', 'r-equals-causation', 'r chỉ đo độ thẳng và hướng tăng chung trên quan sát; nó không chứng minh ép tăng x sẽ đẩy y đi đúng b!'],
             ['Sai chỉ vì x = 8 nằm ngoài miền [1; 8]', 'extrapolation-blind', 'x = 8 vẫn nằm ở biên [1; 8]; cái sai nằm ở suy diễn nhân quả từ dữ liệu quan sát.']

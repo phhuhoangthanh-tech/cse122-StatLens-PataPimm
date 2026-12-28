@@ -1178,3 +1178,5 @@ progress.progress-native::-moz-progress-bar {
   height: auto;
   display: block;
 }
+.start-choices { display: grid; gap: 8px; margin-bottom: 16px; }
+.start-choices .btn { min-height: 44px; }

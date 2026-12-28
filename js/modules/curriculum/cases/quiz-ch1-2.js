@@ -5,24 +5,31 @@
  * hl: khóa tô ở tình huống dự đoán; on(p): khóa tô ở mọi giá trị, dùng khi chính vùng tô là điều đang đổi.
  * pick: chọn các phần của hình rồi cộng; `right` là chỉ số các phần cần chọn.
  */
+import { vi } from './kit.js';
+
 export const QUIZ = {
   '1.1': {
-    ask: 'Online chiếm 90% đơn thay vì 70%, hai tỷ lệ hủy giữ nguyên. Hai lá “hủy” trên cây đổi ra sao?',
-    options: [['Lá online–hủy nặng thêm, lá COD–hủy nhẹ đi, tổng hủy giảm', '+--'], ['Lá online–hủy nặng thêm nên tổng hủy cũng tăng', '+.+'], ['Hai lá không đổi vì tỷ lệ hủy trong nhánh không đổi', '000']],
+    say: ({ w, a, b }) => `${w * 10} đơn trả trước, hủy ${vi(w * a / 10)}; ${(100 - w) * 10} đơn trả khi nhận, hủy ${vi((100 - w) * b / 10)}. Tổng ${vi((w * a + (100 - w) * b) / 10)}/1.000 đơn.`,
+    simpler: 'Một nhánh một lần: lấy số đơn của nhánh, rồi lấy phần bị hủy trong đúng số đó.',
+    ask: 'Đơn trả trước chiếm 90% đơn thay vì 70%, hai tỷ lệ hủy giữ nguyên. Vẫn 1.000 đơn: tổng số đơn bị hủy thay đổi thế nào?',
+    options: [['Tổng số đơn hủy giảm', '..-'], ['Tổng số đơn hủy tăng', '..+'], ['Tổng số đơn hủy giữ nguyên', '..0']],
     test: { w: 90 }, hl: '0.0 1.0',
-    why: 'Mỗi lá bằng trọng số nhánh nhân tỷ lệ hủy. Đơn chuyển từ nhánh COD (hủy 25%) sang nhánh online (hủy 10%), nên phần mất lớn hơn phần thêm.',
+    why: 'Thêm 20 đơn hủy bên trả trước (70 thành 90) nhưng bớt 50 bên trả khi nhận (75 thành 25), nên tổng giảm 30, từ 145 còn 115. Mỗi lá bằng trọng số nhánh nhân tỷ lệ hủy. Đơn chuyển từ nhánh trả khi nhận (hủy 25%) sang nhánh trả trước (hủy 10%), nên phần mất lớn hơn phần thêm.',
     counter: { set: { w: 50, a: 50, b: 50 }, hl: '0.0 1.0', say: 'Ở bộ số này bốn lá cùng nặng 0,25, nên đếm 2 lá trên 4 lá cho đúng 0,5. Đếm lá chỉ đúng khi các lá đồng khả năng.' },
     pick: { ask: 'Trong 1.000 đơn có bao nhiêu đơn bị hủy? Chọn các lá thuộc biến cố “đơn bị hủy”.', total: 1000, unit: 'đơn', right: [0, 2],
-      parts: ({ w, a, b }) => [['online–hủy', w * a / 10, '0.0'], ['online–giữ', w * (100 - a) / 10, '0.1'], ['COD–hủy', (100 - w) * b / 10, '1.0'], ['COD–giữ', (100 - w) * (100 - b) / 10, '1.1']] }
+      parts: ({ w, a, b }) => [['trả trước–hủy', w * a / 10, '0.0'], ['trả trước–không hủy', w * (100 - a) / 10, '0.1'], ['khi nhận–hủy', (100 - w) * b / 10, '1.0'], ['khi nhận–không hủy', (100 - w) * (100 - b) / 10, '1.1']] }
   },
   '1.2': {
-    ask: 'Số ticket dính cả hai tăng từ 12 lên 20, còn |A| = 40 và |B| = 30 giữ nguyên. Bốn ô của bảng đổi thế nào?',
-    options: [['Hai ô “chỉ A”, “chỉ B” giảm, hợp giảm, ô ngoài tăng', '---+'], ['Hợp tăng vì có thêm ticket dính lỗi', '..+.'], ['Chỉ ô chung đổi, ba ô còn lại giữ nguyên', '00.0']],
+    say: ({ a, b, j }) => (j > Math.min(a, b) || a + b - j > 60 ? '' : j === 0 ? `Hai CLB không có bạn chung nên cộng ${a} và ${b} được ${a + b}.`
+      : `Chung ${j}: chỉ A còn ${a - j}, chỉ B còn ${b - j}, ít nhất một là ${a} + ${b} − ${j} = ${a + b - j}.${j === b ? ' Mọi bạn CLB Web đều ở CLB AI, nên chỉ riêng “chỉ B” bằng 0.' : ''}`),
+    simpler: 'Chỉ nhìn hàng CLB AI: hai ô trong hàng phải cộng lại đúng bằng số bạn CLB AI.',
+    ask: 'Số bạn ở cả hai CLB tăng từ 12 lên 20, còn |A| = 30 và |B| = 25 giữ nguyên. Bốn ô của bảng đổi thế nào?',
+    options: [['Hai ô “chỉ A”, “chỉ B” giảm, hợp giảm, ô ngoài tăng', '---+'], ['Hợp tăng vì thêm người vào câu lạc bộ', '..+.'], ['Chỉ ô chung đổi, ba ô còn lại giữ nguyên', '00.0']],
     test: { j: 20 }, hl: '0.1 0.2 1.1 1.2',
-    why: 'Hàng A phải cộng lại 40, cột B phải cộng lại 30. Ô chung thêm 8 thì mỗi ô “chỉ” mất 8, hợp mất 8 và ô ngoài thêm 8.',
-    counter: { set: { j: 0 }, hl: '0.1', say: 'Khi ô chung bằng 0, hợp đúng bằng 40 + 30 = 70. Chỉ lúc xung khắc như vậy mới được cộng thẳng.' },
-    pick: { ask: 'Chọn các ô của “ít nhất một trong hai vấn đề”.', total: 100, unit: 'ticket', right: [0, 1, 2],
-      parts: ({ a, b, j }) => [['A và B', j, '0.1'], ['chỉ A', a - j, '0.2'], ['chỉ B', b - j, '1.1'], ['ngoài cả hai', 100 - a - b + j, '1.2']] }
+    why: 'Hàng A phải cộng lại 30, cột B phải cộng lại 25. Ô chung thêm 8 thì mỗi ô “chỉ” mất 8, hợp mất 8 và ô ngoài thêm 8.',
+    counter: { set: { j: 0 }, hl: '0.1', say: 'Hai CLB không có bạn chung nên cộng 30 và 25 được 55. Chỉ lúc xung khắc như vậy mới được cộng thẳng.' },
+    pick: { ask: 'Chọn các ô của “ở ít nhất một câu lạc bộ”.', total: 60, unit: 'bạn', right: [0, 1, 2],
+      parts: ({ a, b, j }) => [['A và B', j, '0.1'], ['chỉ A', a - j, '0.2'], ['chỉ B', b - j, '1.1'], ['ngoài cả hai', 60 - a - b + j, '1.2']] }
   },
   '1.3': {
     ask: 'Nhóm có 9 người thay vì 8, vẫn chọn 3. Số nhóm và số cách phân vai đổi thế nào so với nhau?',
@@ -46,6 +53,8 @@ export const QUIZ = {
     counter: { set: { j: 0 }, hl: '0 1 2', say: 'Phần giao bằng 0 thì P(A ∪ B) = 0,12 + 0,08 = 0,20. Phép cộng thẳng chỉ đúng ở trường hợp xung khắc này.' }
   },
   '1.6': {
+    say: ({ a, b }) => `Trong 200 ảnh thiếu sáng có ${a} lỗi. Trong ${a + b} ảnh lỗi có ${a} ảnh thiếu sáng. Hai câu dùng hai mẫu số khác nhau.${a + b ? '' : ' Không có ảnh lỗi nên câu thứ hai không xác định.'}`,
+    simpler: 'Đọc điều đã biết trước, chỉ tay vào đúng hàng hoặc cột đó, rồi mới đếm.',
     ask: 'Số ảnh đủ sáng bị lỗi tăng từ 40 lên 200, hàng thiếu sáng giữ nguyên. Tỷ lệ nào đứng yên?',
     options: [['P(lỗi | thiếu sáng) đứng yên, còn P(thiếu sáng | lỗi) giảm', '0+-'], ['P(thiếu sáng | lỗi) đứng yên vì ảnh thiếu sáng không đổi', '..0'], ['Cả ba cùng tăng vì có nhiều lỗi hơn', '+++']],
     test: { b: 200 }, hl: 'c1',

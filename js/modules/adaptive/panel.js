@@ -8,6 +8,8 @@ import { buildSteps, openFigure } from './solution.js';
 import { renderFigure } from './fallback.js';
 import { catalogFor } from './catalog.js';
 import { inputNote } from './grade.js';
+import { precheckFor } from '../curriculum/foundation.js';
+import { mountLadder, LADDERS } from '../curriculum/warmups.js';
 
 const stagesOf = buildSteps(renderFigure);
 const figureOf = openFigure(renderFigure);
@@ -47,8 +49,28 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
   /* ---------- Từng mảnh giao diện ---------- */
   const progressHtml = ({ state, nextDue }) => {
     const { mastery, run } = state;
-    if (mastery.state === 'provisional') return `Tạm đạt từ ${day(mastery.at)}. ${nextDue ? `Kiểm tra nhớ lại bằng đề mới: ${mastery.due.filter((d) => d >= nextDue).map(day).join(', ')}.` : 'Đã qua ba mốc nhớ lại 1, 3, 7 ngày.'}`;
+    if (mastery.state === 'provisional') return `Tạm đạt từ ${day(mastery.at)}. ${nextDue ? `Chưa đến mốc thì chưa có dữ liệu nhớ trễ. Kiểm tra nhớ lại bằng đề mới: ${mastery.due.filter((d) => d >= nextDue).map(day).join(', ')}.` : 'Đã qua các mốc nhớ lại 1, 3, 7, 14, 30 ngày.'}`;
     return `${mastery.state === 'reopened' ? 'Lần ôn vừa rồi còn sai nên mục tiêu được mở lại. ' : ''}Để tạm đạt: tự làm đúng 2 lượt liên tiếp ở hai bối cảnh, có một bài S3. Hiện có ${run.length}/2.`;
+  };
+  const suggestHtml = ({ state, cur }) => (state.focus && state.streaks[state.focus] ? `<details class="worked-box ad-why"><summary>Vì sao hệ thống gợi ý bài này?</summary>
+    <p>Bằng chứng: bạn đã vướng lỗi “${escapeHtml(engine.errorInfo(state.focus).label)}” ${state.streaks[state.focus]} lần ở bài này. ${state.repair ? 'Đề mới giữ bối cảnh và đổi dữ kiện' : 'Đề mới đổi bối cảnh'}; cách hỗ trợ: ${escapeHtml(SUPPORT[cur.support])}.</p>
+    ${evidenceHtml(state.log)}
+    <p class="mb-0">${routesHtml(state)}</p></details>` : '');
+  /** Đúng chứng cứ gần nhất, không chỉ đếm số lần. */
+  const evidenceHtml = (log) => {
+    const hit = [...log].reverse().find((l) => !l.ok);
+    return hit ? `<p>Lần gần nhất bạn trả lời <strong>${escapeHtml(hit.shown || hit.answer)}</strong>${hit.certain ? '' : ' (nguyên nhân còn nghi vấn)'}.</p>` : '';
+  };
+  /** Thiếu nền → CH00, nhầm ý nghĩa → E, sai công thức → N, sai phép tính → làm lại ở S (đang đứng). */
+  const routesHtml = (state) => {
+    const dim = engine.errorInfo(state.focus).dim;
+    const page = `#curriculum/${lesson.chapterId}/lens/${lesson.id}`;
+    const base = precheckFor(lesson.id)?.lesson;
+    return [
+      state.support === 'base' && base ? `<a href="#curriculum/intro/${base}">Ôn bài nền ${base}</a>` : '',
+      dim === 'C' ? `<a href="${page}/E">Thử lại ý nghĩa ở bước E</a>` : '',
+      `<a href="${page}/N">Quay lại phần giải thích ở bước N</a>`
+    ].filter(Boolean).join(' · ');
   };
   const contrastHtml = (view) => {
     const c = view.cur.support === 'contrast' && (contrasts[view.cur.focus] || contrasts.default);
@@ -86,7 +108,7 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
     if (last.ok) return '';
     if (last.certain) return `<p><strong>Chỗ lệch đầu tiên:</strong> ${escapeHtml(last.why)} <span class="badge badge-muted">${DIMENSIONS[engine.errorInfo(last.code).dim || step.dim].label}</span></p>`;
     if (last.probed) return `<p>${last.code === 'unsure' ? 'Chưa đủ căn cứ để gọi tên lỗi, nên máy chỉ ghi là giả thuyết.' : `Theo lời bạn: ${escapeHtml(engine.errorInfo(last.code).label.toLowerCase())}. Ví dụ sau sẽ luyện đúng chỗ này.`}</p>`;
-    return `<fieldset class="ad-options" data-ad-probe><legend>Máy chưa biết bạn lệch ở đâu. Bạn đã làm thế nào?</legend>
+    return `<fieldset class="ad-options" data-ad-probe><legend>Máy chưa biết bạn lệch ở đâu. ${lesson.chapterId === 1 ? 'Bạn đang xét ai, và đã làm thế nào?' : 'Bạn đã làm thế nào?'}</legend>
       ${engine.probesFor(step).map(({ code, did }) => `<button type="button" class="choice" data-ad="probe" data-code="${escapeHtml(code)}">${escapeHtml(did)}</button>`).join('')}
       <p class="sv-hint m-0">Câu này không chấm điểm, chỉ để chọn ví dụ sau cho đúng chỗ.</p></fieldset>`;
   };
@@ -103,7 +125,7 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
   const actionsHtml = (view) => {
     const { cur, last, state, step } = view;
     const button = (ad, label, primary, data = '') => `<button type="button" class="btn ${primary ? 'btn-primary' : 'btn-secondary'}" data-ad="${ad}" ${data}>${escapeHtml(label)}</button>`;
-    const rest = `<a class="btn btn-soft" href="#curriculum/${lesson.chapterId}/lens" data-ad-rest>Lưu và nghỉ</a>`;
+    const rest = `<a class="btn btn-soft" href="#dashboard" data-ad-rest>Lưu và nghỉ</a>`;
     if (cur.status === 'review') return button('advance', 'Câu tiếp theo', true) + rest;
     if (cur.status === 'done') {
       const forward = { S1: 'S2', S2: 'S3' }[slot];
@@ -133,6 +155,7 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
     host.innerHTML = `<article class="lens-q-card ad-card" data-ad-status="${cur.status}">
       <div class="lens-q-head"><h4>Câu ${cur.step + 1}/${task.steps.length}</h4><span class="badge badge-primary">${task.practiced ? 'Luyện lại bài mở đầu' : SUPPORT[cur.support]}</span></div>
       <p class="sv-hint m-0" data-ad-progress>${escapeHtml(progressHtml(view))}</p>
+      ${suggestHtml(view)}
       ${local.unsaved ? '<p class="form-error" role="alert">Trình duyệt không lưu được (bộ nhớ đầy hoặc bị chặn). Câu vừa làm chỉ hiện trên màn hình.</p>' : ''}
       ${contrastHtml(view)}
       <p class="exercise-q">${escapeHtml(task.prompt)}</p>
@@ -145,6 +168,12 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
       </div><figure class="s-fig" data-ad-fig>${asking ? figureOf(task, cur.step) : stages[local.stage].figure()}
         <figcaption class="sv-hint">${asking ? 'Dữ kiện của đề. Phần “?” là phần bạn tự tìm.' : `Hình của bước “${stages[local.stage].title}”.`}</figcaption></figure></div>
     </article>`;
+    // 1.2 sai ở S1: phân biệt lại “ít nhất một” và “đúng một”, không chỉ đổi số rồi lặp đáp án.
+    // 1.1 và 1.6 sai lặp: đọc lại cây hoặc nhóm điều kiện trước khi làm tiếp.
+    const repeat = (view.state.streaks[view.state.focus] || 0) >= 2;
+    const help = !asking && last?.ok === false && (task.template.id.startsWith('1.2-S1') ? 'friends'
+      : repeat && { 'ch01-sample-space': 'orders', 'ch01-conditional': 'inbox' }[lesson.id]);
+    if (help) mountLadder(host.querySelector('.ad-main').appendChild(host.ownerDocument.createElement('div')), LADDERS[help]);
     if (focus) host.querySelector(focus)?.focus({ preventScroll: focus === '[data-ad-stage]' });
     onRender(view);
   };

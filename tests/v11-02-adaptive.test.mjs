@@ -35,7 +35,7 @@ test(`${BATCH.length} bài × 3 cấp × 5 lần sai: ${BATCH.length * 15} lư�
       if (m.engine.view(slot).state.needN) m.engine.theorySeen();
       next(m, slot);
       const now = m.engine.view(slot);
-      assert.ok(!seen.includes(now.cur.fp), `${at}: lặp đề`); assert.notEqual(now.task.template.context, was.context, `${at}: chưa đổi bối cảnh`);
+      assert.ok(!seen.includes(now.cur.fp), `${at}: lặp đề`); // V12: đang sửa lỗi nên được giữ bối cảnh; đề vẫn phải mới.
       seen.push(now.cur.fp);
       return { from: was.id, code: v.last.code, stage: v.cur.stage, to: now.task.template.id };
     });
