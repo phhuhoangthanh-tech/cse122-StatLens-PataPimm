@@ -102,8 +102,8 @@ export const ACTION_CATALOG = Object.freeze([
   { action: ACTIONS.MANAGE_FEATURE_FLAGS, label: 'Bật/tắt tính năng G1–G5 theo lớp (A5)', group: 'Quản trị', isWrite: true },
   { action: ACTIONS.VIEW_AUDIT_LOGS, label: 'Xem nhật ký hệ thống (Audit Logs)', group: 'Quản trị', isWrite: false },
   { action: ACTIONS.MANAGE_AUDIT_LOGS, label: 'Hoàn tác thao tác quản trị / xuất / xóa nhật ký (A2)', group: 'Quản trị', isWrite: true },
-  { action: ACTIONS.MANAGE_DATA_DOCTOR, label: 'Chạy Bác sĩ dữ liệu & sửa dữ liệu lỗi (A3)', group: 'Quản trị', isWrite: true },
-  { action: ACTIONS.USE_RBAC_SANDBOX, label: 'Dùng Sân thử phân quyền (A4)', group: 'Quản trị', isWrite: false },
+  { action: ACTIONS.MANAGE_DATA_DOCTOR, label: 'Chạy Kiểm tra dữ liệu & sửa dữ liệu lỗi (A3)', group: 'Quản trị', isWrite: true },
+  { action: ACTIONS.USE_RBAC_SANDBOX, label: 'Dùng Kiểm tra phân quyền (A4)', group: 'Quản trị', isWrite: false },
   { action: ACTIONS.MANAGE_SYNTHETIC_DATA, label: 'Tạo / xóa dữ liệu lớp giả lập (A6)', group: 'Quản trị', isWrite: true },
   { action: ACTIONS.USE_IMPERSONATION, label: 'Xem với tư cách người dùng (A1 — chỉ đọc)', group: 'Quản trị', isWrite: false },
 

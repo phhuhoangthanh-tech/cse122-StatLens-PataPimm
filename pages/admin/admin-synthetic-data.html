@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Máy tạo dữ liệu giả (A6) — StatLens</title>
+  <title>Quản lý dữ liệu mẫu (A6) — StatLens</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,13 +11,14 @@
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
   <link rel="stylesheet" href="../../css/student.css" />
+  <script>try{var t=localStorage.getItem('statlens_theme_v1');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');}catch{}</script>
 </head>
 <body>
   <div id="app-shell">
     <div id="page-content">
       <div class="grid grid-3 mb-4">
         <section class="sv-sheet" aria-labelledby="a6-form-title">
-          <h2 id="a6-form-title">A6. Máy tạo dữ liệu giả trình diễn</h2>
+          <h2 id="a6-form-title">A6. Quản lý dữ liệu mẫu trình diễn</h2>
           <p class="sv-hint">Sinh một lớp học mẫu theo <strong>seed</strong> và <strong>phân phối điểm</strong> chọn được để trình diễn G1–G5. Mọi bản ghi đều gắn nhãn rõ <code>[Dữ liệu giả lập]</code> và có thể xóa sạch bất kỳ lúc nào.</p>
 
           <form id="a6-form" class="mt-3">
@@ -84,7 +85,7 @@
       renderAppShell({
         role: 'admin',
         activeId: 'synthetic',
-        title: 'Máy tạo dữ liệu giả (A6)',
+        title: 'Quản lý dữ liệu mẫu (A6)',
         subtitle: 'Sinh lớp học mẫu theo seed & phân phối chọn được, đánh dấu rõ và xóa sạch 1 chạm'
       });
 

@@ -78,14 +78,21 @@ export function getTheme() {
   return getStoredTheme() || (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 }
 
+function themeToggleLabel(isDark) {
+  return {
+    aria: isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối',
+    short: isDark ? 'Sáng' : 'Tối'
+  };
+}
+
 function syncThemeButtons(theme) {
   const isDark = theme === 'dark';
-  const label = isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
+  const lbl = themeToggleLabel(isDark);
   document.querySelectorAll('.theme-toggle').forEach((btn) => {
     btn.setAttribute('aria-pressed', String(isDark));
-    btn.setAttribute('aria-label', label);
-    btn.title = label;
-    btn.innerHTML = icon(isDark ? 'sun' : 'moon', 18);
+    btn.setAttribute('aria-label', lbl.aria);
+    btn.title = lbl.aria;
+    btn.innerHTML = `${icon(isDark ? 'sun' : 'moon', 16)}<span class="theme-toggle-text">${lbl.short}</span>`;
   });
 }
 
@@ -104,8 +111,8 @@ export function applyTheme(theme, { persist = false } = {}) {
 
 function themeToggleHtml() {
   const isDark = getTheme() === 'dark';
-  const label = isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
-  return `<button type="button" class="icon-btn theme-toggle" aria-label="${label}" aria-pressed="${isDark}" title="${label}">${icon(isDark ? 'sun' : 'moon', 18)}</button>`;
+  const lbl = themeToggleLabel(isDark);
+  return `<button type="button" class="theme-toggle" aria-label="${lbl.aria}" aria-pressed="${isDark}" title="${lbl.aria}">${icon(isDark ? 'sun' : 'moon', 16)}<span class="theme-toggle-text">${lbl.short}</span></button>`;
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
@@ -223,13 +230,13 @@ export const ROLE_MENUS = {
   ],
   admin: [
     { section: 'Vận hành hệ thống' },
-    { id: 'dashboard', label: 'Sức khỏe hệ thống', shortLabel: 'Tổng quan vận hành', href: 'admin-dashboard.html', icon: 'shield', permission: ACTIONS.VIEW_ADMIN_SPACE },
-    { id: 'users', label: 'Tài khoản, Vai trò & Lớp học', shortLabel: 'Tài khoản & Lớp', href: 'pages/admin/admin-user-management.html', icon: 'users', permission: ACTIONS.MANAGE_USERS },
-    { id: 'config', label: 'Cấu hình, Công tắc G1–G5 (A5) & Sao lưu', shortLabel: 'Cấu hình & Công tắc', href: 'pages/admin/admin-distribution-config.html', icon: 'sliders', permission: ACTIONS.MANAGE_SYSTEM_CONFIG },
-    { id: 'logs', label: 'Cỗ máy thời gian — Nhật ký & Hoàn tác (A2)', shortLabel: 'Cỗ máy thời gian', href: 'pages/admin/admin-audit-logs.html', icon: 'clock', permission: ACTIONS.VIEW_AUDIT_LOGS },
-    { id: 'doctor', label: 'Bác sĩ dữ liệu (A3)', shortLabel: 'Bác sĩ dữ liệu', href: 'pages/admin/admin-data-doctor.html', icon: 'activity', permission: ACTIONS.MANAGE_DATA_DOCTOR },
-    { id: 'rbac', label: 'Sân thử phân quyền (A4)', shortLabel: 'Sân thử RBAC', href: 'pages/admin/admin-rbac-sandbox.html', icon: 'lock', permission: ACTIONS.USE_RBAC_SANDBOX },
-    { id: 'synthetic', label: 'Máy tạo dữ liệu giả (A6)', shortLabel: 'Tạo dữ liệu giả', href: 'pages/admin/admin-synthetic-data.html', icon: 'database', permission: ACTIONS.MANAGE_SYNTHETIC_DATA },
+    { id: 'dashboard', label: 'Tổng quan hệ thống', shortLabel: 'Tổng quan hệ thống', href: 'admin-dashboard.html', icon: 'shield', permission: ACTIONS.VIEW_ADMIN_SPACE },
+    { id: 'users', label: 'Quản lý người dùng & Lớp học', shortLabel: 'Quản lý người dùng & Lớp học', href: 'pages/admin/admin-user-management.html', icon: 'users', permission: ACTIONS.MANAGE_USERS },
+    { id: 'config', label: 'Cấu hình hệ thống', shortLabel: 'Cấu hình hệ thống', href: 'pages/admin/admin-distribution-config.html', icon: 'sliders', permission: ACTIONS.MANAGE_SYSTEM_CONFIG },
+    { id: 'logs', label: 'Lịch sử & Khôi phục dữ liệu', shortLabel: 'Lịch sử & Khôi phục dữ liệu', href: 'pages/admin/admin-audit-logs.html', icon: 'clock', permission: ACTIONS.VIEW_AUDIT_LOGS },
+    { id: 'doctor', label: 'Kiểm tra dữ liệu', shortLabel: 'Kiểm tra dữ liệu', href: 'pages/admin/admin-data-doctor.html', icon: 'activity', permission: ACTIONS.MANAGE_DATA_DOCTOR },
+    { id: 'rbac', label: 'Kiểm tra phân quyền', shortLabel: 'Kiểm tra phân quyền', href: 'pages/admin/admin-rbac-sandbox.html', icon: 'lock', permission: ACTIONS.USE_RBAC_SANDBOX },
+    { id: 'synthetic', label: 'Quản lý dữ liệu mẫu', shortLabel: 'Quản lý dữ liệu mẫu', href: 'pages/admin/admin-synthetic-data.html', icon: 'database', permission: ACTIONS.MANAGE_SYNTHETIC_DATA },
     { section: 'Cá nhân', mobileOnly: true },
     { id: 'profile', label: 'Hồ sơ quản trị', shortLabel: 'Hồ sơ', href: 'profile.html', icon: 'user', mobileOnly: true, permission: ACTIONS.VIEW_PROFILE },
     { id: 'notifications', label: 'Cảnh báo vận hành', shortLabel: 'Thông báo', href: 'notifications.html', icon: 'bell', mobileOnly: true, permission: ACTIONS.VIEW_NOTIFICATIONS },

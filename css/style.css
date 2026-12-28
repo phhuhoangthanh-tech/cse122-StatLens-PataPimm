@@ -1182,27 +1182,43 @@ progress.progress-native::-moz-progress-bar {
 .start-choices .btn { min-height: 44px; }
 
 /* ---------- Theme Toggle Button (Shared Public + App Shell) ---------- */
-.icon-btn.theme-toggle {
-  display: inline-grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--muted);
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1;
   cursor: pointer;
+  white-space: nowrap;
   flex-shrink: 0;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.icon-btn.theme-toggle:hover {
-  background: var(--surface-subtle);
+.theme-toggle:hover {
+  background: var(--primary-soft);
   color: var(--primary);
-  border-color: var(--border);
+  border-color: var(--primary);
 }
-.icon-btn.theme-toggle:focus-visible {
+.theme-toggle:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .theme-toggle {
+    min-width: 38px;
+    padding: 0;
+  }
+  .theme-toggle-text {
+    display: none;
+  }
 }
 
 /* ---------- Dark Mode Design Tokens & Surface Overrides ---------- */
@@ -1233,11 +1249,24 @@ progress.progress-native::-moz-progress-bar {
   --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.5);
 }
 
-:root[data-theme="dark"] .btn-primary {
+:root[data-theme="dark"] .btn-primary,
+:root[data-theme="dark"] .public-nav > a.active,
+:root[data-theme="dark"] .public-nav > a[aria-current="page"],
+:root[data-theme="dark"] .student-topnav .nav-item.active,
+:root[data-theme="dark"] .avatar,
+:root[data-theme="dark"] .ov-steps .is-completed,
+:root[data-theme="dark"] .reader-pages [aria-current],
+:root[data-theme="dark"] .chat-user,
+:root[data-theme="dark"] .sc-chip.is-active,
+:root[data-theme="dark"] .vl-chip[aria-pressed="true"],
+:root[data-theme="dark"] .vl-modes .sc-chip[aria-pressed="true"],
+:root[data-theme="dark"] .calc-key.is-equals,
+:root[data-theme="dark"] .floating-tutor-btn {
   background: #2563EB;
+  border-color: #2563EB;
   color: #FFFFFF;
 }
-:root[data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #1D4ED8; }
+:root[data-theme="dark"] .btn-primary:hover:not(:disabled) { background: #1D4ED8; border-color: #1D4ED8; }
 :root[data-theme="dark"] .btn-success { background: #0F766E; color: #FFFFFF; }
 :root[data-theme="dark"] .btn-danger { background: #B91C1C; color: #FFFFFF; }
 :root[data-theme="dark"] .btn-soft:hover:not(:disabled) { background: rgba(59, 130, 246, 0.28); }
@@ -1245,6 +1274,7 @@ progress.progress-native::-moz-progress-bar {
 :root[data-theme="dark"] .btn-github-demo:hover:not(:disabled) { background: #334155; }
 
 :root[data-theme="dark"] .nav-item:hover,
+:root[data-theme="dark"] .public-nav > a:hover,
 :root[data-theme="dark"] .nav-more:has(.active) summary,
 :root[data-theme="dark"] .choice:hover,
 :root[data-theme="dark"] .try-options button:hover,
@@ -1310,6 +1340,7 @@ progress.progress-native::-moz-progress-bar {
   color: var(--text);
   border-color: var(--border);
 }
+:root[data-theme="dark"] .guest-body,
 :root[data-theme="dark"] .guest-hero {
   background-image:
     linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
