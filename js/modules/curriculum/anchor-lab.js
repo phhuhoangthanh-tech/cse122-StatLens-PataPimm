@@ -92,7 +92,7 @@ export function mountAnchorLab(host, lesson, { saved, storage = globalThis.sessi
     if (!name) return;
     params = { ...params, [name]: Number(e.target.value) };
     changes += 1;
-    storage?.setItem(key, JSON.stringify(params));
+    try { storage?.setItem(key, JSON.stringify(params)); } catch { /* bộ nhớ đầy: chỉ mất phần ghi nhớ giao diện */ }
     draw();
   });
   find('[data-predict]').addEventListener('change', draw);

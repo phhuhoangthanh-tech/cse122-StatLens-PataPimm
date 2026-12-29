@@ -337,6 +337,29 @@ export function diagnoseSpotError(errCase, badStepPick, violationPick, fixRaw) {
   return { status: 'ok', ok: true, value: fixRes.value, summary: errCase.explain };
 }
 
+/** Mã nội bộ của đặc tả → mã Error DNA sẵn có. Lỗi không khớp mã nào thì không gán, tránh chẩn đoán sai. */
+export const ERROR_DNA_CODES = Object.fromEntries(Object.entries({
+  'equiprobability-bias': 'equiprobable_bias uniform_values_bias',
+  'conditional-denominator': 'wrong_denominator cond_vs_joint joint_vs_conditional unnormalized_row',
+  'de-morgan-negation': 'demorgan_confusion union_vs_complement',
+  'union-double-count': 'add_without_overlap',
+  'counting-order': 'order_overcount order_confusion',
+  'counting-replacement': 'replacement_error forgot_without_replacement wrong_replacement_model',
+  'bayes-inversion': 'condition_inversion bayes_inversion',
+  'mutually-exclusive-vs-independent': 'indep_is_disjoint',
+  'pmf-vs-pdf': 'density_is_prob',
+  'wrong-df-n': 'wrong_variance_denom df_forgot_estimated_mean df_constraint_confusion wrong_regression_df',
+  'sampling-vs-data-spread': 'estimate_as_se sd_instead_of_se forgot_sqrt_n forgot_sqrt',
+  'use-z-unknown-sigma': 'z_instead_of_t',
+  'sample-vs-model': 'gambler_fallacy',
+  'misread-ci': 'ci_as_individual_coverage random_parameter_fallacy',
+  'misread-pvalue': 'pvalue_is_prob_h0_true',
+  'accept-h0-fallacy': 'accept_h0_as_true ci_zero_means_beta_is_zero',
+  'extrapolation-causation': 'correlation_is_causation',
+  'paired-vs-independent': 'paired_treated_as_independent',
+  'mean-vs-prediction-interval': 'ci_mean_used_for_individual prediction_interval_shrinks_to_zero_myth',
+}).flatMap(([dna, own]) => own.split(' ').map((code) => [code, dna])));
+
 /* ---------- 5. Lịch nhớ lại D0 → D30 (nối trực tiếp lịch Error DNA hiện có) & Chỉ số Tử / Mẫu (F1) ---------- */
 
 export const RECALL_STAGE_FOCUS = [
@@ -461,7 +484,11 @@ export function mountSelfSolve(host, lesson, {
     const raw = JSON.parse(storage?.getItem(key) || 'null');
     if (raw?.version === VERSION) state = { ...state, ...raw, seeds: { ...state.seeds, ...raw.seeds }, teach: { ...state.teach, ...raw.teach } };
   } catch { /* bản lưu hỏng: tạo mới an toàn */ }
-  const save = () => { try { storage?.setItem(key, JSON.stringify(state)); } catch { /* đầy bộ nhớ: vẫn cho thao tác */ } };
+  /* Vẽ lại có thể chạy sau lệnh lưu nên chèn cảnh báo ở microtask. */
+  const warnUnsaved = () => queueMicrotask(() => {
+    if (!host.querySelector('[data-save-warn]')) host.insertAdjacentHTML('afterbegin', '<p class="form-error" data-save-warn role="alert">Bộ nhớ trình duyệt đầy: chưa lưu được. Tải lại trang sẽ mất phần vừa làm.</p>');
+  });
+  const save = () => { try { storage?.setItem(key, JSON.stringify(state)); } catch { warnUnsaved(); /* vẫn cho thao tác */ } };
 
   const modelMemo = (seed = state.seeds.model) => (state.models[seed] ||= {
     order: 'attrA_first', rows: [], eventRaw: '',
@@ -482,7 +509,8 @@ export function mountSelfSolve(host, lesson, {
 
   const hasBrowserApi = () => Boolean(user && globalThis.window?.localStorage);
 
-  const recordOutcome = ({ kind, seed, ok, assisted, errorCode = '', detail = '', isTransfer = false }) => {
+  const recordOutcome = ({ kind, seed, ok, assisted, errorCode: ownCode = '', detail = '', isTransfer = false }) => {
+    const errorCode = ERROR_DNA_CODES[ownCode] || '';
     const todayKey = toLocalDateKey(clock());
     const progress = hasBrowserApi() ? getStudentProgress(user.id) : null;
     const sched = progress?.lens?.schedules?.[lesson.objectiveId] || null;
@@ -510,27 +538,29 @@ export function mountSelfSolve(host, lesson, {
       at: clock().toISOString()
     };
     state.log = [entry, ...state.log].slice(0, 120);
-    if (hasBrowserApi()) {
-      recordLensAttempt({
-        attemptId,
-        lessonId: lesson.id,
-        chapterId: lesson.chapterId,
-        objectiveId: lesson.objectiveId,
-        questionId,
-        variantId,
-        isCorrect: ok,
-        misconceptionId: ok ? '' : errorCode,
-        errorCode: ok ? '' : errorCode,
-        errorType: isTransfer ? 'Sai điều kiện áp dụng' : 'Sai suy luận',
-        hintCount: assisted ? 1 : 0,
-        assistanceFlags: assisted ? ['self_scaffold'] : [],
-        wasIndependent,
-        isTransfer,
-        recall: isDueRecall,
-        detail,
-        nowOverride: clock().toISOString()
-      }, user.id);
-    }
+    try {
+      if (hasBrowserApi()) {
+        recordLensAttempt({
+          attemptId,
+          lessonId: lesson.id,
+          chapterId: lesson.chapterId,
+          objectiveId: lesson.objectiveId,
+          questionId,
+          variantId,
+          isCorrect: ok,
+          misconceptionId: ok ? '' : errorCode,
+          errorCode: ok ? '' : errorCode,
+          errorType: isTransfer ? 'Sai điều kiện áp dụng' : 'Sai suy luận',
+          hintCount: assisted ? 1 : 0,
+          assistanceFlags: assisted ? ['self_scaffold'] : [],
+          wasIndependent,
+          isTransfer,
+          recall: isDueRecall,
+          detail,
+          nowOverride: clock().toISOString()
+        }, user.id);
+      }
+    } catch { warnUnsaved(); /* tiến độ chung không ghi được: vẫn hiện phản hồi */ }
     onAttempt(entry);
     return { wasIndependent, isDueRecall };
   };

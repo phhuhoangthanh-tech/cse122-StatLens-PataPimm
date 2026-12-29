@@ -318,16 +318,16 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     const r = result();
     const open = state.guess !== '';
     const verdict = !open ? '' : state.guess === 'x' ? `Chưa biết cũng được. Kết quả thật: ${said[truth]}.` : `Bạn đoán ${said[state.guess]}; thí nghiệm cho thấy ${said[truth]}${state.guess === truth ? ' (khớp)' : ' (khác dự đoán, hãy xem cột Chênh)'}.`;
-    return `${e1Html()}<fieldset class="lab-changed" data-e2><legend>E2 · Thay một biến — Dự đoán: đổi “${esc(control(k).label)}” từ ${esc(shown(k, b[k]))} sang ${esc(shown(k, v))} thì ${esc(sp.y[0].toLowerCase() === sp.y[0] ? sp.y : `“${sp.y}”`)} sẽ thế nào?</legend>
+    return `${e1Html()}<fieldset class="lab-changed" data-e2><legend>E2 · Thay một biến — Dự đoán (không bắt buộc, có thể đổi số ngay): đổi “${esc(control(k).label)}” từ ${esc(shown(k, b[k]))} sang ${esc(shown(k, v))} thì ${esc(sp.y[0].toLowerCase() === sp.y[0] ? sp.y : `“${sp.y}”`)} sẽ thế nào?</legend>
         ${[['up', 'Tăng'], ['down', 'Giảm'], ['same', 'Giữ nguyên'], ['x', 'Tôi chưa biết']].map(([id, name]) => `<button type="button" class="sc-chip${state.guess === id ? ' is-active' : ''}" data-guess="${id}" aria-pressed="${state.guess === id}">${name}</button>`).join('')}</fieldset>
       <p class="sv-hint">Giữ cố định: ${esc(sp.holds)}</p>
-      ${open ? `<p role="status"><strong>${esc(verdict)}</strong></p>${presetsHtml()}<div class="s-cols"><div>${inputs([control(k)])}</div><div>${view(r, true)}</div></div>
-        <label for="wl-note-${lesson.id}">Tôi thay… / Tôi giữ nguyên… / Tôi quan sát… / Quy luật này đúng khi…</label><textarea id="wl-note-${lesson.id}" class="form-control" rows="3" data-note>${esc(state.note)}</textarea>`
-    : `<p><strong>Dữ kiện đang xem:</strong> ${esc(list(state.params))}.</p>${r.err || state.errAt !== null ? '' : picture(r)}`}
+      ${open ? `<p role="status"><strong>${esc(verdict)}</strong></p>` : `<p><strong>Dữ kiện đang xem:</strong> ${esc(list(state.params))}.</p>`}
+      ${presetsHtml()}<div class="s-cols"><div>${inputs([control(k)])}</div><div>${view(r, true)}</div></div>
+        <label for="wl-note-${lesson.id}">Tôi thay… / Tôi giữ nguyên… / Tôi quan sát… / Quy luật này đúng khi…</label><textarea id="wl-note-${lesson.id}" class="form-control" rows="3" data-note>${esc(state.note)}</textarea>
       ${state.history.length ? `<details><summary>Các dự đoán đã ghi</summary><ul>${state.history.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></details>` : ''}
       <details class="worked-box mt-2" data-e3${state.errAt !== null ? ' open' : ''}><summary><strong>E3 · Thử phản ví dụ &amp; trường hợp phá quy luật</strong></summary>
         <div class="mt-2">${sp.errs.map(([name], i) => `<button type="button" class="sc-chip${state.errAt === i ? ' is-active' : ''}" data-err="${i}" aria-pressed="${state.errAt === i}">${esc(name)}</button>`).join('')}
-        ${state.errAt === null ? '' : `<p class="mt-1 mb-0" role="status">${esc(sp.errs[state.errAt][2])} <em>Đang đặt: ${esc(list(state.params))}.</em></p>${open ? '' : view(result(), true)}`}</div></details>`;
+        ${state.errAt === null ? '' : `<p class="mt-1 mb-0" role="status">${esc(sp.errs[state.errAt][2])} <em>Đang đặt: ${esc(list(state.params))}.</em></p>`}</div></details>`;
   };
 
   const simHtml = () => {

@@ -619,8 +619,11 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
     // Bước đang xem nằm trên URL để tải lại và chia sẻ đúng chỗ (không tạo thêm mục lịch sử).
     if (location.hash.startsWith('#curriculum/')) history.replaceState(null, '', `#curriculum/${lesson.chapterId}/lens/${lesson.id}/${step}`);
     if (user) {
-      recordLensVisit(lesson.id, step, user.id);
-      setLastMicroLesson(lesson.chapterId, lesson.id, step, user.id);
+      /* Bộ nhớ đầy không được chặn việc chuyển bước. */
+      try {
+        recordLensVisit(lesson.id, step, user.id);
+        setLastMicroLesson(lesson.chapterId, lesson.id, step, user.id);
+      } catch (e) { console.warn('Không lưu được vị trí học:', e); }
     }
     container.querySelectorAll('[data-step]').forEach((b) => {
       const on = b.dataset.step === step;
@@ -632,7 +635,8 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
 
   function markStepEvidence(stepKey, payload) {
     if (!user) return;
-    recordLensStep(lesson.id, stepKey, { ...payload, status: 'evidence_submitted' }, user.id);
+    /* Bộ nhớ đầy: khối đang thao tác tự báo "chưa lưu"; không đánh dấu bước là đã có minh chứng. */
+    try { recordLensStep(lesson.id, stepKey, { ...payload, status: 'evidence_submitted' }, user.id); } catch { return; }
     container.querySelector(`[data-step="${stepKey}"]`)?.classList.add('is-done');
     if (onProgressChange) onProgressChange();
   }
@@ -844,7 +848,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       const tabKey = `statlens_n_tab:${lesson.id}`;
       pairTabs = createTabs([...host.querySelectorAll('[data-n-tab]')], [...host.querySelectorAll('[data-n-panel]')], {
         initial: Number(sessionStorage.getItem(tabKey) || 0),
-        onSelect: (i) => sessionStorage.setItem(tabKey, String(i))
+        onSelect: (i) => { try { sessionStorage.setItem(tabKey, String(i)); } catch { /* chỉ mất vị trí tab */ } }
       });
       host.querySelector('[data-n-all]').addEventListener('click', (e) => {
         const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';

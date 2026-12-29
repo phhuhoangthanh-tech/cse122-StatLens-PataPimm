@@ -87,7 +87,7 @@ export function mountLadder(host, ladder, onDone = () => {}) {
   const paint = (focus) => {
     const step = queue[at];
     if (!step) {
-      globalThis.localStorage?.setItem(doneKey, '1');
+      try { globalThis.localStorage?.setItem(doneKey, '1'); } catch { /* bộ nhớ đầy: chỉ mất phần ghi nhớ giao diện */ }
       body.innerHTML = `<p class="ok" tabindex="-1">✓ Xong phần làm quen.</p><p>${ladder.end}</p><button type="button" class="btn btn-soft" data-again>Làm lại từ đầu</button>`;
       body.querySelector('[data-again]').addEventListener('click', () => { globalThis.localStorage?.removeItem(saveKey); globalThis.localStorage?.removeItem(doneKey); queue = ladder.steps; at = 0; paint(true); });
       if (focus) body.querySelector('p').focus({ preventScroll: true });
@@ -115,7 +115,7 @@ export function mountLadder(host, ladder, onDone = () => {}) {
     };
     body.querySelector('[data-retry]').addEventListener('click', () => paint(true));
     body.querySelector('[data-rest]').addEventListener('click', () => {
-      globalThis.localStorage?.setItem(saveKey, String(Math.min(at, ladder.steps.length - 1)));
+      try { globalThis.localStorage?.setItem(saveKey, String(Math.min(at, ladder.steps.length - 1))); } catch { /* bộ nhớ đầy: chỉ mất phần ghi nhớ giao diện */ }
       globalThis.location.hash = 'dashboard';
     });
     body.querySelector('[data-help]').addEventListener('click', () => { fb.innerHTML = `<p>${step.simpler}</p>`; });

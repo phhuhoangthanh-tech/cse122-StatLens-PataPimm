@@ -756,7 +756,7 @@ export const SELF_SPECS_2 = {
         ],
         badStep: 1,
         violations: [
-          'Vi phạm điều kiện xấp xỉ chuẩn n·p̂ ≥ 10 (ở đây x = 0 < 10 làm SE_Wald suy biến giả tạo về 0; với khoảng Wilson 95% при z = 1,96, cận trên vẫn lên tới z²/(n + z²) ≈ 27,75%!)',
+          'Vi phạm điều kiện xấp xỉ chuẩn n·p̂ ≥ 10 (ở đây x = 0 < 10 làm SE_Wald suy biến giả tạo về 0; với khoảng Wilson 95% với z = 1,96, cận trên vẫn lên tới z²/(n + z²) ≈ 27,75%!)',
           'Lẽ ra với x = 0 thì p̂ phải bằng 0,5',
           'Chỉ cần nâng z* từ 1,96 lên 2,576 trong công thức Wald là khoảng không còn bằng 0'
         ],
@@ -1605,15 +1605,14 @@ export const SELF_SPECS_2 = {
       }
     ],
     transfer: (seed) => {
-      const n = pick([4, 5, 6, 8], seed);
-      // 4 điểm ở 4 góc hình vuông (1,1), (1,3), (3,1), (3,3) -> r = 0
+      const d = pick([{ n: 12, r: 0.6 }, { n: 20, r: -0.4 }, { n: 15, r: 0.8 }, { n: 8, r: 0 }], seed);
       return {
-        story: `Bối cảnh mới (S3 · Kiểm tra đám điểm trước khi hồi quy): Một tập dữ liệu gồm ${n} cặp điểm đối xứng đều ở 4 góc quanh tâm, có hiệp phương sai mẫu bằng 0 nhưng cả hai trục X và Y đều có độ lệch chuẩn dương.`,
+        story: `Bối cảnh mới (S3 · Kiểm tra đám điểm trước khi hồi quy): Một tập dữ liệu gồm ${d.n} điểm có hệ số tương quan mẫu r = ${d.r}; cả hai trục X và Y đều có độ lệch chuẩn dương.`,
         ask: 'Nếu thêm 1 điểm nằm đúng tại tâm (x̄; ȳ) của đám điểm đó, hệ số tương quan Pearson r bằng bao nhiêu?',
-        answer: 0, tol: 1e-6, pct: false, errorCode: 'outlier_driven_correlation',
-        wrongs: [[0.5, 'arbitrary_corr', 'Điểm tại đúng tâm (x̄; ȳ) đóng góp (x̄ − x̄)(ȳ − ȳ) = 0 vào cả tử số lẫn tỷ số phương sai nên r vẫn bằng 0!']],
-        hint: 'Điểm (x̄; ȳ) có độ lệch x − x̄ = 0 và y − ȳ = 0 nên tử số hiệp phương sai vẫn bằng 0.',
-        why: 'Tử số Σ(xᵢ − x̄)(yᵢ − ȳ) vẫn bằng 0 trong khi mẫu số dương → r = 0.'
+        answer: d.r, tol: 0.001, pct: false, errorCode: 'outlier_driven_correlation',
+        wrongs: [[d.r ? 0 : 0.5, 'arbitrary_corr', 'Điểm tại đúng tâm (x̄; ȳ) có độ lệch bằng 0 ở cả hai trục: không cộng gì vào tử số lẫn hai tổng bình phương, nên r giữ nguyên.']],
+        hint: 'Điểm (x̄; ȳ) có x − x̄ = 0 và y − ȳ = 0, và trung bình mẫu không đổi khi thêm nó.',
+        why: `Thêm điểm tại tâm không đổi x̄, ȳ, Σ(x − x̄)(y − ȳ), Σ(x − x̄)² và Σ(y − ȳ)² nên r vẫn bằng ${d.r}.`
       };
     },
     teachBack: {

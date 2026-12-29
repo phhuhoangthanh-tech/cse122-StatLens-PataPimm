@@ -230,7 +230,7 @@ function renderDeepView(mount, { ctx, ch, plan, activeLessonId, initialStep, tas
   });
 
   const stage = mount.querySelector('#deep-main-stage');
-  localStorage.setItem(mapKey, '1'); // §6A: mở mặc định lần đầu, sau đó thu gọn
+  try { localStorage.setItem(mapKey, '1'); } catch { /* bộ nhớ đầy: mục lục mở lại lần sau */ } // §6A: mở mặc định lần đầu, sau đó thu gọn
 
   const drawSelected = (stepOverride) => {
     side.querySelectorAll('[data-lid]').forEach((b) => {
@@ -416,7 +416,7 @@ function renderExamView(mount, { ctx, ch, plan, isLast }) {
         <button type="button" class="btn btn-primary mt-2" data-mock-submit>Nộp cả đề</button></div>`;
     const status = mockHost.querySelector('[data-mock-status]');
     const keep = () => {
-      sessionStorage.setItem(key, JSON.stringify(picks));
+      try { sessionStorage.setItem(key, JSON.stringify(picks)); } catch { /* bộ nhớ đầy: chỉ mất phần ghi nhớ giao diện */ }
       status.textContent = `Đã ghi ${held.size}/${items.length} câu. Kết quả và lời giải mở sau khi nộp.`;
     };
     const holdFor = (item) => (run, choiceId) => {
@@ -561,7 +561,7 @@ function renderChapter(ctx, { sectionArg, lessonArg, stepArg, task }) {
   const ch = db.chapters.find((c) => c.id === openId);
   const plan = getChapterPlan(ch.id);
   const isLast = ch.id === db.chapters[db.chapters.length - 1].id;
-  markLessonViewed(ch.id, user.id);
+  try { markLessonViewed(ch.id, user.id); } catch (e) { console.warn('Không lưu được tiến độ:', e); }
   reader?.destroy();
   reader = null;
   readingPdfActive = false;
@@ -720,7 +720,7 @@ export function renderCurriculum(root, ctx, [idArg, sectionArg, lessonArg, stepA
   renderRoadmap(ctx);
   // click (kể cả Enter/Space) chạy trước khi details đổi trạng thái; chỉ lưu lựa chọn do người học bấm.
   root.querySelector('.roadmap-collapse summary').addEventListener('click', (e) => {
-    sessionStorage.setItem(ROADMAP_PREF, e.currentTarget.parentElement.open ? '0' : '1');
+    try { sessionStorage.setItem(ROADMAP_PREF, e.currentTarget.parentElement.open ? '0' : '1'); } catch { /* bộ nhớ đầy: chỉ mất phần ghi nhớ giao diện */ }
   });
   document.getElementById('cur-roadmap').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-chap]');

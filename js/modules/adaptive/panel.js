@@ -23,8 +23,8 @@ export function engineFor(lesson, user) {
   const engine = createAdaptive({
     lesson, ...parts,
     load: () => (user ? getAdaptive(lesson.id, user.id) : guest),
-    onChange: (state) => { if (user) return saveAdaptive(lesson.id, state, user.id); guest = state; return true; },
-    onAttempt: (attempt, state) => { if (user) return recordLensAttempt({ ...attempt, adaptive: state }, user.id); guest = state; return true; },
+    onChange: (state) => { if (user) { try { return saveAdaptive(lesson.id, state, user.id); } catch { return false; } } guest = state; return true; },
+    onAttempt: (attempt, state) => { if (user) { try { return recordLensAttempt({ ...attempt, adaptive: state }, user.id); } catch { return false; } } guest = state; return true; },
     isSeen: (t) => Boolean(user && t.questionId && getItemExposure(t.questionId, t.variantId, user.id))
   });
   /** Nhiệm vụ vừa làm gần nhất, để mở bước S đúng chỗ. */
@@ -203,7 +203,7 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
   host.onclick = (e) => { const b = e.target.closest('[data-ad]'); if (b) ACTIONS[b.dataset.ad](b); };
   host.oninput = (e) => {
     const { cur } = engine.view(slot);
-    if (cur && e.target.name === 'answer') sessionStorage.setItem(draftKey(cur), e.target.value);
+    if (cur && e.target.name === 'answer') try { sessionStorage.setItem(draftKey(cur), e.target.value); } catch { /* bộ nhớ đầy: chỉ mất phần ghi nhớ giao diện */ }
   };
   host.onsubmit = (e) => {
     e.preventDefault();

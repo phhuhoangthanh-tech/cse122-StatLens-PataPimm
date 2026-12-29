@@ -30,7 +30,7 @@ const S3_SEED0_ORACLE = {
   '5.1': 0.20, '5.2': 49, '5.3': 25, '5.4': Math.sqrt(20), '5.5': 12,
   '6.1': 0.02, '6.2': 420 - 2.0639 * 3, '6.3': 0.25 + 1.96 * Math.sqrt(0.1875 / 200), '6.4': -1.0, '6.5': 601,
   '7.1': 0.80, '7.2': -2.5, '7.3': 3.0, '7.4': 2.0, '7.5': 30,
-  '8.1': 0, '8.2': 4, '8.3': 2, '8.4': Math.exp(0.10), '8.5': 3.0, '8.6': 5
+  '8.1': 0.6 /* đề mới: điểm ở tâm giữ nguyên r = 0,6 */, '8.2': 4, '8.3': 2, '8.4': Math.exp(0.10), '8.5': 3.0, '8.6': 5
 };
 
 test('04L F2.1: kiểm kê hai chiều 42 bài, phân bố 8/5/4/4/5/5/5/6 (cộng dồn 8..42), đủ 4 trụ cột tự lực', () => {
@@ -279,4 +279,17 @@ test('04L F1: đồng hồ giả D0/+1/+3/+7/+14/+30, tử/mẫu không gán 0% 
   const ctrlB = mountSelfSolve(hostB, lesson, { user: { id: 'other-student' }, storage, clock: () => new Date('2027-01-10T09:10:00Z') });
   assert.equal(ctrlB.getState().log.length, 0);
   assert.ok(ctrlA);
+});
+
+test('mã lỗi bước S chỉ ánh xạ sang mã Error DNA có thật', async () => {
+  const { ERROR_DNA_CODES } = await import('../js/modules/curriculum/self-solve.js');
+  const { MISCONCEPTIONS } = await import('../js/modules/lens-content.js');
+  Object.values(ERROR_DNA_CODES).forEach((id) => assert.ok(MISCONCEPTIONS[id], id));
+  assert.equal(ERROR_DNA_CODES.bayes_inversion, 'bayes-inversion');
+});
+
+test('đổi đề S3 bài 1.4 và 8.1 cho bốn đáp án khác nhau, không còn chữ Cyrillic', async () => {
+  const { SELF_SPECS, transferVariantFor } = await import('../js/modules/curriculum/self-specs.js');
+  ['1.4', '8.1'].forEach((code) => assert.equal(new Set([0, 1, 2, 3].map((i) => transferVariantFor(code, i).answer)).size, 4, code));
+  assert.doesNotMatch(SELF_SPECS['6.3'].errors[0].violations.join(), /[\u0400-\u04FF]/);
 });

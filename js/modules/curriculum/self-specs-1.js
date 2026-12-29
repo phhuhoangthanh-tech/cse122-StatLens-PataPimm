@@ -371,7 +371,7 @@ export const SELF_SPECS_1 = {
       }
     ],
     transfer: (seed) => {
-      const d = pick([{ a: 6, b: 3, c: 1 }, { a: 7, b: 2, c: 1 }, { a: 4, b: 5, c: 1 }, { a: 9, b: 4, c: 3 }], seed);
+      const d = pick([{ a: 6, b: 3, c: 1 }, { a: 5, b: 2, c: 3 }, { a: 4, b: 2, c: 2 }, { a: 9, b: 4, c: 3 }], seed);
       const tot = d.a + d.b + d.c;
       const ans = (d.a + d.b) / tot;
       return {

@@ -149,7 +149,11 @@ export function mountBuilder(host, lesson, { user, storage = globalThis.localSto
   let state = load(storage, key);
   if (!['guided', 'build', 'recall'].includes(state.fading)) state.fading = 'build';
   let lit = null;
-  const save = () => { try { storage?.setItem(key, JSON.stringify(state)); } catch { /* bộ nhớ đầy: vẫn học tiếp được */ } };
+  /* Vẽ lại có thể chạy sau lệnh lưu nên chèn cảnh báo ở microtask. */
+  const warnUnsaved = () => queueMicrotask(() => {
+    if (!host.querySelector('[data-save-warn]')) host.insertAdjacentHTML('afterbegin', '<p class="form-error" data-save-warn role="alert">Bộ nhớ trình duyệt đầy: chưa lưu được. Tải lại trang sẽ mất phần vừa làm.</p>');
+  });
+  const save = () => { try { storage?.setItem(key, JSON.stringify(state)); } catch { warnUnsaved(); /* vẫn học tiếp được */ } };
   const isRecall = () => state.fading === 'recall' && Boolean(spec.recall);
   const current = () => (isRecall() ? spec.recall : spec.steps[Math.min(state.at, spec.steps.length - 1)]);
   const memo = () => {

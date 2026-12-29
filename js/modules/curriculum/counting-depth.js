@@ -177,7 +177,7 @@ export function mountCountingDepth(host, key, storage = globalThis.sessionStorag
   all('[data-explain]').forEach((area) => {
     const slot = `${key}:${area.dataset.explain}`;
     area.value = storage?.getItem(slot) || '';
-    area.addEventListener('input', () => storage?.setItem(slot, area.value));
+    area.addEventListener('input', () => { try { storage?.setItem(slot, area.value); } catch { /* bộ nhớ đầy: chỉ mất phần ghi nhớ giao diện */ } });
   });
   drawStars();
   drawPartition();
