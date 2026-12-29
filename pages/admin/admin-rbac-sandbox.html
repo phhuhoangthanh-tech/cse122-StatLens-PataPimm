@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sân thử phân quyền (A4) — StatLens</title>
+  <title>Kiểm tra phân quyền (A4) — StatLens</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,13 +11,14 @@
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
   <link rel="stylesheet" href="../../css/student.css" />
+  <script>try{var t=localStorage.getItem('statlens_theme_v1');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');}catch{}</script>
 </head>
 <body>
   <div id="app-shell">
     <div id="page-content">
       <div class="grid grid-3 mb-4">
         <section class="sv-sheet" aria-labelledby="a4-form-title">
-          <h2 id="a4-form-title">A4. Sân thử phân quyền RBAC</h2>
+          <h2 id="a4-form-title">A4. Kiểm tra phân quyền RBAC</h2>
           <p class="sv-hint">Chọn vai trò, thao tác và ngữ cảnh tài nguyên — gọi trực tiếp hàm <code>explainPermission(user, action, resource)</code> từ <code>js/permissions.js</code> để kiểm chứng quy tắc được phép hay bị chặn và lý do.</p>
 
           <form id="a4-form" class="mt-3">
@@ -69,7 +70,7 @@
       renderAppShell({
         role: 'admin',
         activeId: 'rbac',
-        title: 'Sân thử phân quyền (A4)',
+        title: 'Kiểm tra phân quyền (A4)',
         subtitle: 'Kiểm thử trực tiếp hàm can(user, action, resource) và giải thích quy tắc RBAC'
       });
 

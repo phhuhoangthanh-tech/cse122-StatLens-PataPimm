@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cấu hình hệ thống &amp; Sao lưu — StatLens</title>
+  <title>Cấu hình hệ thống — StatLens</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
   <link rel="stylesheet" href="../../css/student.css" />
+  <script>try{var t=localStorage.getItem('statlens_theme_v1');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');}catch{}</script>
 </head>
 <body>
   <div id="app-shell">
@@ -90,7 +91,7 @@
         <div class="sv-sheet-head">
           <div>
             <h2 id="flags-title">A5. Công tắc tính năng giảng dạy (G1 – G5) theo lớp</h2>
-            <p class="sv-hint">Bật hoặc tắt từng tính năng G1–G5 độc lập cho từng lớp học. Thay đổi áp dụng ngay lập tức cho Giảng viên và có thể hoàn tác tại Cỗ máy thời gian (A2).</p>
+            <p class="sv-hint">Bật hoặc tắt từng tính năng G1–G5 độc lập cho từng lớp học. Thay đổi áp dụng ngay lập tức cho Giảng viên và có thể hoàn tác tại Lịch sử &amp; Khôi phục dữ liệu (A2).</p>
           </div>
         </div>
         <div class="table-wrap" id="flags-matrix-wrap"></div>
@@ -126,7 +127,7 @@
       renderAppShell({
         role: 'admin',
         activeId: 'config',
-        title: 'Cấu hình & Sao lưu',
+        title: 'Cấu hình hệ thống',
         subtitle: 'Quản lý danh mục phân phối, sao lưu và khôi phục dữ liệu hệ thống'
       });
 

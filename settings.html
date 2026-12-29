@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/responsive.css" />
   <link rel="stylesheet" href="./css/student.css" />
+  <script>try{var t=localStorage.getItem('statlens_theme_v1');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');}catch{}</script>
 </head>
 <body>
   <div id="app-shell">
@@ -42,10 +43,10 @@
         body.innerHTML = `
           <div class="notebook-callout mb-3">
             <strong>Phiên bản cấu trúc dữ liệu:</strong> <span class="font-mono">schemaVersion = ${Number(db.schemaVersion || CURRENT_SCHEMA_VERSION)}</span>.<br/>
-            Toàn bộ cấu hình phân phối, cờ tính năng và sao lưu/khôi phục JSON nằm trong mục <strong>Cấu hình &amp; Sao lưu</strong>.
+            Toàn bộ cấu hình phân phối, cờ tính năng và sao lưu/khôi phục JSON nằm trong mục <strong>Cấu hình hệ thống</strong>.
           </div>
           <div class="flex wrap gap-2">
-            <a href="./pages/admin/admin-distribution-config.html" class="btn btn-primary btn-sm">Mở Cấu hình &amp; Sao lưu JSON</a>
+            <a href="./pages/admin/admin-distribution-config.html" class="btn btn-primary btn-sm">Mở Cấu hình hệ thống</a>
             <button type="button" id="btn-reset-all" class="btn btn-danger btn-sm">Khôi phục toàn bộ dữ liệu mẫu</button>
           </div>
         `;

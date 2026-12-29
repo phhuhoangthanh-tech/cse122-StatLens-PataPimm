@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản lý Tài khoản, Vai trò &amp; Lớp học — StatLens</title>
+  <title>Quản lý người dùng &amp; Lớp học — StatLens</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
   <link rel="stylesheet" href="../../css/student.css" />
+  <script>try{var t=localStorage.getItem('statlens_theme_v1');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');}catch{}</script>
 </head>
 <body>
   <div id="app-shell">
@@ -140,7 +141,7 @@
       renderAppShell({
         role: 'admin',
         activeId: 'users',
-        title: 'Tài khoản & Lớp học',
+        title: 'Quản lý người dùng & Lớp học',
         subtitle: 'Quản lý tài khoản, vai trò, khóa/mở khóa và phân công giảng viên phụ trách lớp'
       });
 

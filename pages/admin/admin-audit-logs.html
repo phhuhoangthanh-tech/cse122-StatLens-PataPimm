@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cỗ máy thời gian — Nhật ký &amp; Hoàn tác (A2) — StatLens</title>
+  <title>Lịch sử &amp; Khôi phục dữ liệu (A2) — StatLens</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
   <link rel="stylesheet" href="../../css/student.css" />
+  <script>try{var t=localStorage.getItem('statlens_theme_v1');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');}catch{}</script>
   <style>
     .diff-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 0.5rem; }
     .diff-box { padding: 0.65rem 0.75rem; border-radius: 8px; border: 1px solid var(--border); font-size: 0.8rem; overflow-x: auto; }
@@ -23,7 +24,7 @@
 <body>
   <div id="app-shell">
     <div id="page-content">
-      <dl class="ov-stats mb-4" aria-label="Thống kê Cỗ máy thời gian">
+      <dl class="ov-stats mb-4" aria-label="Thống kê Lịch sử &amp; Khôi phục dữ liệu">
         <div><dt>Tổng bản ghi</dt><dd class="font-mono" id="stat-total-logs">0</dd><span>Tất cả sự kiện hệ thống</span></div>
         <div><dt>Có thể hoàn tác</dt><dd class="font-mono" id="stat-undoable">0</dd><span>Thao tác quản trị có snapshot</span></div>
         <div><dt>Đã hoàn tác</dt><dd class="font-mono" id="stat-undone">0</dd><span>Đã khôi phục trạng thái trước</span></div>
@@ -33,8 +34,8 @@
       <section class="sv-sheet" aria-labelledby="audit-logs-title">
         <div class="sv-sheet-head">
           <div>
-            <h2 id="audit-logs-title">A2. Cỗ máy thời gian — Nhật ký &amp; Hoàn tác thao tác quản trị</h2>
-            <p class="sv-hint">Ghi rõ ai làm gì, khi nào, giá trị trước và sau. Mọi thao tác quản trị (tạo/sửa tài khoản, đổi vai trò, phân công lớp, cấu hình phân phối, Bác sĩ dữ liệu) đều hoàn tác được và tự ghi nhật ký hoàn tác.</p>
+            <h2 id="audit-logs-title">A2. Lịch sử &amp; Khôi phục dữ liệu — Nhật ký &amp; Hoàn tác thao tác quản trị</h2>
+            <p class="sv-hint">Ghi rõ ai làm gì, khi nào, giá trị trước và sau. Mọi thao tác quản trị (tạo/sửa tài khoản, đổi vai trò, phân công lớp, cấu hình phân phối, Kiểm tra dữ liệu) đều hoàn tác được và tự ghi nhật ký hoàn tác.</p>
           </div>
           <div class="flex wrap gap-2">
             <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh">Làm mới</button>
@@ -117,7 +118,7 @@
       renderAppShell({
         role: 'admin',
         activeId: 'logs',
-        title: 'Cỗ máy thời gian (A2)',
+        title: 'Lịch sử & Khôi phục dữ liệu (A2)',
         subtitle: 'Theo dõi giá trị trước/sau và hoàn tác các thao tác quản trị'
       });
 
