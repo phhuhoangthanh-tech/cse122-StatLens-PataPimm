@@ -41,7 +41,7 @@ export const E_SPECS = {
     },
     y: 'Số đơn hủy kỳ vọng trên 1.000 đơn', sweep: 'x', alt: { y: 'Tỷ lệ hủy chung (%)', f: (v) => v / 10, line: 12 }, holds: 'Tổng 1.000 đơn và hai tỷ lệ hủy trong từng nhóm.',
     predict: ['x', 90], line: 120,
-    goal: { k: 'x', ask: 'Giữ a = 10%, b = 25%. Tìm tỷ trọng trả trước NHỎ NHẤT (bước 1%) để số đơn hủy kỳ vọng không vượt 120.', ok: (r) => r.y <= 120 + 1e-9, best: 'min' },
+    goal: { k: 'x', ask: (s = 1) => `Giữ a = 10%, b = 25%. Tìm tỷ trọng trả trước NHỎ NHẤT (bước ${s}%) để số đơn hủy kỳ vọng không vượt 120.`, ok: (r) => r.y <= 120 + 1e-9, best: 'min' },
     errs: [['Đếm đều bốn lá', { x: 50, a: 50, b: 50 }, 'Chỉ khi cả ba bằng 50% thì bốn lá mới cùng 25%.'],
       ['Lấy trung bình cộng 10% và 25%', { x: 50, a: 10, b: 25 }, '17,5% chỉ đúng khi hai nhóm đông bằng nhau. Trả về 70/30 để thấy lệch.'],
       ['Tưởng tỷ trọng luôn đổi được tổng hủy', { a: 15, b: 15 }, 'Hai tỷ lệ bằng nhau thì đường nằm ngang.'],
@@ -117,17 +117,54 @@ export const E_SPECS = {
     sim: (r) => r.y / 100, rule: 'Hai xưởng rời nhau và phủ hết sản phẩm.'
   }),
   '2.1': spec({
-    q: '1.000 giao dịch giả lập có g giao dịch gian lận. Máy bắt được t% gian lận; cứ 11 giao dịch thường thì báo nhầm 1. Đã thấy cảnh báo, khả năng gian lận thật?',
-    controls: [c('g', 'Số giao dịch gian lận', 10, 0, 500), c('t', 'Độ nhạy', 90, 0, 100, 5, '%')],
-    calc: ({ g, t }) => {
-      const tp = (g * t) / 100; const fp = (1000 - g) / 11;
-      if (tp + fp === 0) return { err: 'Không có cảnh báo nào: không xác định được P(gian lận | báo).' };
-      return { y: tp / (tp + fp), rows: [['Báo đúng kỳ vọng', tp], ['Báo nhầm kỳ vọng', fp], ['P(gian lận | báo)', tp / (tp + fp)], ['P(báo | gian lận)', t / 100], ['Tỷ lệ báo nhầm', 1 / 11]], bars: [['Báo đúng', tp], ['Báo nhầm', fp], ['Bỏ sót', g - tp]] };
+    q: 'Bộ lọc giả lập chạy trên 10.000 email, trong đó p% là thư rác. Máy bắt đúng TPR = 90% thư rác và gắn cờ nhầm FPR = 5% thư thường. Đã bị gắn cờ, xác suất là thư rác thật là bao nhiêu?',
+    controls: [c('p', 'Tỷ lệ thư rác (tỷ lệ nền)', 1, 0, 50, 1, '%'), c('tpr', 'Độ nhạy TPR (bắt đúng thư rác)', 90, 0, 100, 5, '%'), c('fpr', 'Tỷ lệ báo nhầm FPR (gắn cờ thư thường)', 5, 0, 50, 1, '%')],
+    presets: [['1% rác (gốc)', { p: 1 }], ['5% rác', { p: 5 }], ['10% rác', { p: 10 }], ['20% rác', { p: 20 }], ['50% rác', { p: 50 }]],
+    calc: ({ p, tpr, fpr }) => {
+      const spam = 100 * p; const ham = 10000 - spam;
+      const tp = (spam * tpr) / 100; const fn = spam - tp;
+      const fp = (ham * fpr) / 100; const tn = ham - fp;
+      const flagged = tp + fp;
+      if (flagged === 0) return { err: 'Không có email nào bị gắn cờ (mẫu số = 0): không xác định được P(rác | gắn cờ).' };
+      return {
+        y: tp / flagged,
+        rows: [
+          ['Thư rác · bị gắn cờ (TP)', tp],
+          ['Thư rác · không gắn cờ (FN)', fn],
+          ['Thư thường · bị gắn cờ nhầm (FP)', fp],
+          ['Thư thường · không gắn cờ (TN)', tn],
+          ['Tổng thư bị gắn cờ (mẫu số)', flagged],
+          ['P(rác | gắn cờ)', tp / flagged],
+          ['P(gắn cờ | rác) = TPR', tpr / 100]
+        ],
+        bars: [['Rác · gắn cờ (TP)', tp], ['Thường · gắn nhầm (FP)', fp], ['Rác · bỏ sót (FN)', fn]]
+      };
     },
-    y: 'P(gian lận | báo)', sweep: 'g', holds: 'Tỷ lệ báo nhầm 1/11 (990 giao dịch thường cho 90 báo nhầm).', predict: ['g', 50], line: 0.5,
-    goal: { k: 'g', ask: 'Giữ độ nhạy 90%. Cần ÍT NHẤT bao nhiêu giao dịch gian lận để cảnh báo đúng nhiều hơn cảnh báo nhầm?', ok: (r) => r.y > 0.5, best: 'min' },
-    errs: [['Nhầm với P(báo | gian lận)', { g: 10 }, '9/99 khác 9/10: mẫu số là mọi cảnh báo.'], ['Tưởng tỷ lệ báo sai cố định nghĩa là số báo sai cố định', { g: 500 }, 'Ít giao dịch thường hơn thì số báo nhầm giảm.']],
-    sim: (r) => r.y, rule: 'Kết luận gắn với đúng tỷ lệ nền đang đặt.'
+    y: 'P(rác | gắn cờ)', sweep: 'p', holds: '10.000 email, TPR = 90%, FPR = 5%.', predict: ['p', 10], line: 0.5,
+    goal: { k: 'p', ask: 'Giữ TPR = 90%, FPR = 5%. Tỷ lệ nền thư rác NHỎ NHẤT (bước 1%) để số thư rác bị gắn cờ nhiều hơn thư thường bị gắn nhầm (P > 50%)?', ok: (r) => r.y > 0.5, best: 'min' },
+    errs: [
+      ['Đảo điều kiện (chọn 90%)', { p: 1 }, '90/100 = 90% là P(gắn cờ | rác). Giữ nguyên tử số 90 nhưng đổi mẫu số sang 585 thư bị gắn cờ: 90/585 ≈ 15,38%.'],
+      ['Nhầm với 1 − FPR (chọn 95%)', { p: 1 }, '95% là tỷ lệ thư thường KHÔNG bị gắn cờ (9.405/9.900), không trả lời câu hỏi về 585 thư đã bị gắn cờ.'],
+      ['Tỷ lệ nền tăng mạnh', { p: 50 }, 'Khi 50% là rác: 4.500 báo đúng và 250 báo nhầm → 4.500/4.750 ≈ 94,74%.']
+    ],
+    sim: (r) => r.y,
+    rule: 'Xác suất hậu nghiệm phụ thuộc mạnh vào tỷ lệ nền; cùng một bộ lọc cho độ chính xác rất khác khi tỷ lệ thư rác thay đổi.',
+    ext: spec({
+      title: '1.000 giao dịch gian lận (chuyển giao)',
+      reason: 'Áp dụng cùng quy tắc Bayes sang bối cảnh phát hiện gian lận tài chính.',
+      same: 'Giữ nguyên cấu trúc bảng bốn ô và công thức TP / (TP + FP).',
+      q: '1.000 giao dịch giả lập có g giao dịch gian lận. Máy bắt được t% gian lận; cứ 11 giao dịch thường thì báo nhầm 1. Đã thấy cảnh báo, khả năng gian lận thật?',
+      controls: [c('g', 'Số giao dịch gian lận', 10, 0, 500), c('t', 'Độ nhạy', 90, 0, 100, 5, '%')],
+      calc: ({ g, t }) => {
+        const tp = (g * t) / 100; const fp = (1000 - g) / 11;
+        if (tp + fp === 0) return { err: 'Không có cảnh báo nào: không xác định được P(gian lận | báo).' };
+        return { y: tp / (tp + fp), rows: [['Báo đúng kỳ vọng', tp], ['Báo nhầm kỳ vọng', fp], ['P(gian lận | báo)', tp / (tp + fp)], ['P(báo | gian lận)', t / 100], ['Tỷ lệ báo nhầm', 1 / 11]], bars: [['Báo đúng', tp], ['Báo nhầm', fp], ['Bỏ sót', g - tp]] };
+      },
+      y: 'P(gian lận | báo)', sweep: 'g', holds: 'Tỷ lệ báo nhầm 1/11 (990 giao dịch thường cho 90 báo nhầm).', predict: ['g', 50], line: 0.5,
+      goal: { k: 'g', ask: 'Giữ độ nhạy 90%. Cần ÍT NHẤT bao nhiêu giao dịch gian lận để cảnh báo đúng nhiều hơn cảnh báo nhầm?', ok: (r) => r.y > 0.5, best: 'min' },
+      errs: [['Nhầm với P(báo | gian lận)', { g: 10 }, '9/99 khác 9/10: mẫu số là mọi cảnh báo.'], ['Tưởng tỷ lệ báo sai cố định nghĩa là số báo sai cố định', { g: 500 }, 'Ít giao dịch thường hơn thì số báo nhầm giảm.']],
+      sim: (r) => r.y, rule: 'Kết luận gắn với đúng tỷ lệ nền đang đặt.'
+    })
   }),
   '2.2': spec({
     q: 'Thử hai lượt độc lập, mỗi lượt thành công với xác suất p%. X là số lượt thành công.',
@@ -176,13 +213,42 @@ export const E_SPECS = {
     sim: (r) => r.y / 100, rule: 'Kỳ vọng là trung bình có trọng số.'
   }),
   '3.2': spec({
-    q: 'Thời gian phản hồi nhận một trong hai giá trị m − d hoặc m + d giây, mỗi giá trị xác suất 1/2.',
-    controls: [c('d', 'Độ lệch quanh tâm', 1, 0, 5, 0.5, 'giây'), c('m', 'Tâm', 5, 5, 10, 0.5, 'giây')],
-    calc: ({ d, m }) => ({ y: d * d, rows: [['Hai giá trị', `${m - d} và ${m + d}`], ['E(X)', m], ['Var(X) (giây²)', d * d], ['Độ lệch chuẩn (giây)', d]], iv: [['Hai giá trị quanh tâm', m - d, m + d]] }),
-    y: 'Phương sai (giây²)', sweep: 'd', holds: 'Hai giá trị đối xứng, đồng xác suất.', predict: ['d', 5],
-    goal: { k: 'd', ask: 'Tạo phương sai 25 giây².', ok: (r) => r.y === 25 },
-    errs: [['Tưởng dời tâm làm đổi phương sai', { m: 10 }, 'Dời cả hai giá trị thì độ lệch giữ nguyên.'], ['Không dao động', { d: 0 }, 'Hai giá trị trùng nhau: phương sai 0.']],
-    rule: 'Phương sai đo độ lệch bình phương quanh tâm.'
+    q: 'Ba lần đo độ trễ đối xứng quanh tâm 100 ms: [100 − d; 100; 100 + d] ms (A: 98, 100, 102 ms; B: 80, 100, 120 ms). So phương sai mô tả (chia n = 3) và phương sai mẫu hiệu chỉnh (chia n − 1 = 2).',
+    controls: [c('d', 'Độ lệch đối xứng quanh 100 ms', 2, 0, 30, 2, 'ms')],
+    presets: [['Bộ A: 98, 100, 102 ms (gốc)', { d: 2 }], ['Bộ B: 80, 100, 120 ms', { d: 20 }]],
+    calc: ({ d }) => {
+      const pop = (2 * d * d) / 3; const smp = d * d;
+      return {
+        y: smp,
+        rows: [
+          ['Ba quan sát (ms)', `${100 - d}; 100; ${100 + d}`],
+          ['Trung bình (ms)', 100],
+          ['Phương sai mô tả chia n = 3 (ms²)', pop],
+          ['Phương sai mẫu hiệu chỉnh chia n − 1 = 2 (ms²)', smp],
+          ['Độ lệch chuẩn mẫu s (ms)', d]
+        ],
+        iv: [['Ba điểm quanh 100 ms', 100 - d, 100 + d]]
+      };
+    },
+    y: 'Phương sai mẫu hiệu chỉnh s² (ms²)', sweep: 'd', holds: 'Tâm 100 ms, số điểm n = 3 và đơn vị ms.', predict: ['d', 20],
+    goal: { k: 'd', ask: 'Chọn độ lệch d (ms) để thu được bộ B (80, 100, 120 ms) có phương sai mẫu hiệu chỉnh s² = 400 ms².', ok: (r) => Math.abs(r.y - 400) < 1e-9 },
+    errs: [
+      ['Nhầm đơn vị ms² với ms', { d: 20 }, 'Phương sai là 400 ms² (hoặc 800/3 ms² nếu chia n); độ lệch chuẩn mới có đơn vị ms (20 ms).'],
+      ['Không dao động', { d: 0 }, 'Ba điểm đều bằng 100 ms: cả hai phương sai đều bằng 0 ms².']
+    ],
+    rule: 'Chia n dùng để mô tả đúng tập quan sát; chia n − 1 dùng để ước lượng không chệch phương sai tổng thể. Kết luận chỉ giới hạn ở dữ liệu đã quan sát.',
+    ext: spec({
+      title: 'Mô hình hai điểm đối xứng m ± d (đơn vị giây)',
+      reason: 'Tách riêng mô hình hai điểm đồng xác suất có phương sai d² khỏi bộ ba điểm tính theo ms.',
+      same: 'Giữ nguyên ý tưởng phương sai đo bình phương độ lệch quanh tâm.',
+      q: 'Thời gian phản hồi nhận một trong hai giá trị m − d hoặc m + d giây, mỗi giá trị xác suất 1/2.',
+      controls: [c('d', 'Độ lệch quanh tâm', 1, 0, 5, 0.5, 'giây'), c('m', 'Tâm', 5, 5, 10, 0.5, 'giây')],
+      calc: ({ d, m }) => ({ y: d * d, rows: [['Hai giá trị', `${m - d} và ${m + d}`], ['E(X)', m], ['Var(X) (giây²)', d * d], ['Độ lệch chuẩn (giây)', d]], iv: [['Hai giá trị quanh tâm', m - d, m + d]] }),
+      y: 'Phương sai (giây²)', sweep: 'd', holds: 'Hai giá trị đối xứng, đồng xác suất.', predict: ['d', 5],
+      goal: { k: 'd', ask: 'Tạo phương sai 25 giây².', ok: (r) => r.y === 25 },
+      errs: [['Tưởng dời tâm làm đổi phương sai', { m: 10 }, 'Dời cả hai giá trị thì độ lệch giữ nguyên.'], ['Không dao động', { d: 0 }, 'Hai giá trị trùng nhau: phương sai 0.']],
+      rule: 'Phương sai đo độ lệch bình phương quanh tâm.'
+    })
   }),
   '3.3': spec({
     q: 'Phí X có kỳ vọng 10, phương sai 4. Hóa đơn Y = aX + b.',
@@ -212,13 +278,41 @@ export const E_SPECS = {
     sim: (r) => r.y, rule: 'Cần p không đổi và các lần độc lập.'
   }),
   '4.2': spec({
-    q: 'Lô L linh kiện có 40% lỗi (L = 5 thì có 2 lỗi). Đã rút được một cái lỗi. Cái thứ hai lỗi với xác suất nào?',
-    controls: [c('L', 'Cỡ lô', 5, 5, 100, 5), pick('back', 'Bỏ lại sau khi rút', YES)],
-    calc: ({ L, back }) => { const K = 0.4 * L; const y = back ? 0.4 : (K - 1) / (L - 1); return { y, rows: [['P(lần hai lỗi | lần đầu lỗi)', y], ['P(cả hai lỗi)', 0.4 * y], ['Số lỗi trong lô', K]], bars: [['Lần đầu', 0.4], ['Lần hai', y]] }; },
-    y: 'P(lần hai lỗi)', sweep: 'L', holds: 'Tỷ lệ lỗi ban đầu 40%.', predict: ['back', 1], line: 0.39,
-    goal: { k: 'L', ask: 'Không bỏ lại: lô NHỎ NHẤT (bước 5) để xác suất lần hai lỗi từ 0,39 trở lên?', ok: (r) => r.y >= 0.39, best: 'min' },
-    errs: [['Coi không hoàn lại như độc lập', { back: 0, L: 5 }, '1/4 khác 2/5.'], ['Tưởng lô lớn vẫn khác nhiều', { L: 100 }, 'Lô lớn thì hai cách rút gần nhau.']],
-    sim: (r) => r.y, rule: 'Có hoàn lại mới giữ xác suất không đổi.'
+    q: 'Lô 20 linh kiện có 5 cái lỗi (25%). Biết lần đầu đã rút được một linh kiện lỗi. Nếu đổi việc hoàn lại, xác suất lần hai lỗi và xác suất cả hai lần lỗi thay đổi ra sao?',
+    controls: [pick('back', 'Hoàn lại linh kiện sau lần rút đầu', YES)],
+    calc: ({ back }) => {
+      const p2 = back ? 5 / 20 : 4 / 19;
+      return {
+        y: p2,
+        rows: [
+          ['Cỡ lô ban đầu / số lỗi', '20 / 5'],
+          ['P(lần hai lỗi | lần đầu lỗi)', p2],
+          ['P(cả hai lần đều lỗi)', (5 / 20) * p2],
+          ['So sánh: 4/19 hay 5/20', back ? '5/20 = 0,25 (có hoàn lại)' : '4/19 ≈ 0,2105 (không hoàn lại)']
+        ],
+        bars: [['Lần đầu (5/20)', 5 / 20], ['Lần hai | đầu lỗi', p2], ['Cả hai lỗi', (5 / 20) * p2]]
+      };
+    },
+    y: 'P(lần hai lỗi | lần đầu lỗi)', sweep: 'back', holds: 'Lô 20 linh kiện, 5 cái lỗi, biết lần đầu đã rút lỗi.', predict: ['back', 1],
+    goal: { k: 'back', ask: 'Chọn chế độ rút để xác suất lần hai lỗi giữ nguyên 5/20 = 0,25.', ok: (r) => Math.abs(r.y - 0.25) < 1e-9 },
+    errs: [
+      ['Nhầm P(lần hai lỗi | lần đầu lỗi) với P(cả hai lỗi)', { back: 0 }, '4/19 ≈ 0,2105 là xác suất lần hai khi ĐÃ BIẾT lần đầu lỗi; cả hai lần lỗi là (5/20)×(4/19) = 1/19 ≈ 0,0526.'],
+      ['Coi không hoàn lại như có hoàn lại', { back: 1 }, 'Chỉ khi bỏ lại thì tỷ lệ lỗi giữ nguyên 5/20 = 0,25.']
+    ],
+    sim: (r) => r.y,
+    rule: 'Rút không hoàn lại làm giảm cả số lỗi lẫn số linh kiện còn lại (4/19 khác 5/20).',
+    ext: spec({
+      title: 'Biến thể lô nhỏ: 5 linh kiện có 2 lỗi (và mở rộng cỡ lô)',
+      reason: 'Quan sát sự khác biệt lớn ở lô nhỏ (1/4 vs 2/5) và xu hướng hội tụ khi cỡ lô tăng.',
+      same: 'Cùng cơ chế rút có/không hoàn lại.',
+      q: 'Lô L linh kiện có 40% lỗi (L = 5 thì có 2 lỗi). Đã rút được một cái lỗi. Cái thứ hai lỗi với xác suất nào?',
+      controls: [c('L', 'Cỡ lô', 5, 5, 100, 5), pick('back', 'Bỏ lại sau khi rút', YES)],
+      calc: ({ L, back }) => { const K = 0.4 * L; const y = back ? 0.4 : (K - 1) / (L - 1); return { y, rows: [['P(lần hai lỗi | lần đầu lỗi)', y], ['P(cả hai lỗi)', 0.4 * y], ['Số lỗi trong lô', K]], bars: [['Lần đầu', 0.4], ['Lần hai', y]] }; },
+      y: 'P(lần hai lỗi)', sweep: 'L', holds: 'Tỷ lệ lỗi ban đầu 40%.', predict: ['back', 1], line: 0.39,
+      goal: { k: 'L', ask: 'Không bỏ lại: lô NHỎ NHẤT (bước 5) để xác suất lần hai lỗi từ 0,39 trở lên?', ok: (r) => r.y >= 0.39, best: 'min' },
+      errs: [['Coi không hoàn lại như độc lập', { back: 0, L: 5 }, '1/4 khác 2/5.'], ['Tưởng lô lớn vẫn khác nhiều', { L: 100 }, 'Lô lớn thì hai cách rút gần nhau.']],
+      sim: (r) => r.y, rule: 'Có hoàn lại mới giữ xác suất không đổi.'
+    })
   }),
   '4.3': spec({
     q: 'Điểm kiểm tra theo phân phối chuẩn, trung bình 70, độ lệch chuẩn σ. Xét xác suất vượt ngưỡng c.',
@@ -257,13 +351,38 @@ export const E_SPECS = {
     rule: 'Trung vị chỉ phụ thuộc vị trí giữa.'
   }),
   '5.3': spec({
-    q: 'Thời gian xử lý lệch phải (phân phối mũ), trung bình và σ đều 10 ms. Lấy trung bình của n quan sát độc lập.',
-    controls: [c('n', 'Cỡ mỗi mẫu', 4, 4, 100, 4)],
-    calc: ({ n }) => ({ y: 10 / Math.sqrt(n), rows: [['σ của một quan sát (ms)', 10], ['SE của trung bình (ms)', 10 / Math.sqrt(n)]], bars: [['σ gốc', 10], ['SE', 10 / Math.sqrt(n)]] }),
-    y: 'SE của trung bình mẫu (ms)', sweep: 'n', holds: 'Tổng thể lệch, phương sai hữu hạn.', predict: ['n', 16], line: 2.5,
-    goal: { k: 'n', ask: 'Cỡ mẫu NHỎ NHẤT để SE không quá một nửa SE ở n = 4?', ok: (r) => r.y <= 2.5 + 1e-9, best: 'min' },
-    errs: [['Tưởng gấp đôi n giảm nửa SE', { n: 8 }, 'SE chỉ giảm còn 1/√2.'], ['Đánh đồng dữ liệu gốc với trung bình', { n: 100 }, 'Dữ liệu gốc vẫn lệch; chỉ trung bình mẫu gần chuẩn hơn.']],
-    means: true, rule: 'SE = σ/√n với quan sát độc lập.'
+    q: 'Tổng thể có trung bình 60 ms và σ = 12 ms, lấy mẫu độc lập cùng phân phối (khi mô phỏng dùng phân phối lệch chọn rõ: 48 + Mũ(12 ms)). Đổi cỡ mẫu n từ 16 lên 64.',
+    controls: [c('n', 'Cỡ mỗi mẫu n', 16, 4, 100, 4)],
+    presets: [['n = 16 (gốc, SE = 3 ms)', { n: 16 }], ['n = 64 (SE = 1,5 ms)', { n: 64 }]],
+    calc: ({ n }) => ({
+      y: 12 / Math.sqrt(n),
+      rows: [
+        ['Trung bình tổng thể μ (ms)', 60],
+        ['σ của từng quan sát (ms)', 12],
+        ['SE của trung bình mẫu = σ/√n (ms)', 12 / Math.sqrt(n)]
+      ],
+      bars: [['σ gốc (12 ms)', 12], ['SE ở n = 16 (3 ms)', 3], [`SE ở n = ${n}`, 12 / Math.sqrt(n)]]
+    }),
+    y: 'SE của trung bình mẫu (ms)', sweep: 'n', holds: 'μ = 60 ms, σ = 12 ms, quan sát độc lập cùng phân phối.', predict: ['n', 64], line: 1.5,
+    goal: { k: 'n', ask: 'Cỡ mẫu n NHỎ NHẤT (bước 4) để SE giảm còn một nửa so với n = 16 (SE ≤ 1,5 ms)?', ok: (r) => r.y <= 1.5 + 1e-9, best: 'min' },
+    errs: [
+      ['Tưởng gấp đôi n giảm nửa SE', { n: 32 }, 'n = 32 chỉ giảm SE còn 3/√2 ≈ 2,12 ms; phải tăng gấp 4 (n = 64) mới còn 1,5 ms.'],
+      ['Đánh đồng phân phối gốc với phân phối trung bình', { n: 64 }, 'Phân phối gốc không đổi theo n; chỉ phân phối của trung bình mẫu co hẹp và gần chuẩn hơn (không chuẩn chính xác ở n hữu hạn).']
+    ],
+    means: true, meansShift: 48, meansScale: 12,
+    rule: 'SE = σ/√n đúng với mẫu độc lập cùng phân phối; hai mômen (μ, σ) không xác định duy nhất một phân phối gốc.',
+    ext: spec({
+      title: 'Ví dụ phụ: phân phối mũ trung bình 10 ms',
+      reason: 'Minh họa trên một phân phối lệch mạnh hơn bắt đầu từ 0 ms.',
+      same: 'Cùng quy luật SE = σ/√n.',
+      q: 'Thời gian xử lý lệch phải (phân phối mũ), trung bình và σ đều 10 ms. Lấy trung bình của n quan sát độc lập.',
+      controls: [c('n', 'Cỡ mỗi mẫu', 4, 4, 100, 4)],
+      calc: ({ n }) => ({ y: 10 / Math.sqrt(n), rows: [['σ của một quan sát (ms)', 10], ['SE của trung bình (ms)', 10 / Math.sqrt(n)]], bars: [['σ gốc', 10], ['SE', 10 / Math.sqrt(n)]] }),
+      y: 'SE của trung bình mẫu (ms)', sweep: 'n', holds: 'Tổng thể lệch, phương sai hữu hạn.', predict: ['n', 16], line: 2.5,
+      goal: { k: 'n', ask: 'Cỡ mẫu NHỎ NHẤT để SE không quá một nửa SE ở n = 4?', ok: (r) => r.y <= 2.5 + 1e-9, best: 'min' },
+      errs: [['Tưởng gấp đôi n giảm nửa SE', { n: 8 }, 'SE chỉ giảm còn 1/√2.'], ['Đánh đồng dữ liệu gốc với trung bình', { n: 100 }, 'Dữ liệu gốc vẫn lệch; chỉ trung bình mẫu gần chuẩn hơn.']],
+      means: true, meansShift: 0, meansScale: 10, rule: 'SE = σ/√n với quan sát độc lập.'
+    })
   }),
   '5.4': spec({
     q: 'Nhóm A: trung bình 8, độ lệch chuẩn 4, cỡ m. Nhóm B: trung bình 6, độ lệch chuẩn 3, cỡ 9. Hai nhóm độc lập.',
@@ -298,13 +417,13 @@ export const E_SPECS = {
     rule: 'Ước lượng điểm là một số tính từ mẫu.'
   }),
   '6.2': spec({
-    q: '16 gói: trung bình 250,5 g, độ lệch chuẩn mẫu 4 g, chưa biết σ nên dùng t với 15 bậc tự do.',
+    q: '16 gói cà phê độc lập từ tổng thể gần chuẩn: trung bình 250,5 g, s = 4 g, chưa biết σ nên dùng phân phối t với df = 15, SE = 1 g.',
     controls: [pick('level', 'Mức tin cậy', ['90%', '95%', '99%'], 1)],
-    calc: ({ level }) => { const t = [1.753, 2.131, 2.947][level]; return { y: 2 * t, rows: [['t tới hạn (df = 15)', t], ['Cận dưới (g)', 250.5 - t], ['Cận trên (g)', 250.5 + t], ['Độ rộng (g)', 2 * t]], iv: [['Khoảng tin cậy', 250.5 - t, 250.5 + t]] }; },
-    y: 'Độ rộng khoảng (g)', sweep: 'level', holds: 'Cùng một mẫu.', predict: ['level', 2],
+    calc: ({ level }) => { const t = [1.75305, 2.13145, 2.94671][level]; return { y: 2 * t, rows: [['SE = s/√16 (g)', 1], ['t tới hạn (df = 15)', t], ['Cận dưới (g)', 250.5 - t], ['Cận trên (g)', 250.5 + t], ['Độ rộng (g)', 2 * t]], iv: [['Khoảng tin cậy', 250.5 - t, 250.5 + t]] }; },
+    y: 'Độ rộng khoảng (g)', sweep: 'level', holds: 'Cùng mẫu 16 gói, x̄ = 250,5 g, s = 4 g, df = 15.', predict: ['level', 2],
     goal: { k: 'level', ask: 'Chọn mức tin cậy cho khoảng rộng hơn 5 g.', ok: (r) => r.y > 5 },
-    errs: [['Tưởng 95% là 95% dữ liệu', { level: 1 }, 'Khoảng nói về μ, không về từng gói.'], ['Tưởng tin cậy cao thì hẹp', { level: 2 }, 'Muốn chắc hơn phải rộng hơn.']],
-    cover: true, rule: 'Độ phủ là tính chất của quy trình khi lặp lại, không bảo đảm đúng 95/100.'
+    errs: [['Tưởng 95% là 95% cá thể trong khoảng', { level: 1 }, 'Khoảng [248,369; 252,631] g nói về trung bình tổng thể μ, không phải 95% từng gói.'], ['Tưởng tin cậy cao thì khoảng hẹp', { level: 2 }, 'Đổi lên 99% trên cùng mẫu làm khoảng rộng hơn.']],
+    cover: true, rule: 'Độ phủ là tính chất của quy trình khi lặp lại, không ép đúng 95/100 lần.'
   }),
   '6.3': spec({
     q: 'Tỷ lệ mẫu p̂ từ n quan sát độc lập. Khoảng Wilson 95%.',
@@ -380,13 +499,50 @@ export const E_SPECS = {
     sim: () => 0.5, rule: 'Xấp xỉ chuẩn cần n·p₀ và n·(1−p₀) đủ lớn.'
   }),
   '7.5': spec({
-    q: 'Bản A nhấp 10%, bản B nhấp 15%, mỗi bản n người (chia ngẫu nhiên).',
-    controls: [c('n', 'Số người mỗi bản', 200, 50, 2000, 50)],
-    calc: ({ n }) => { const se = Math.sqrt((0.09 + 0.1275) / n); return { y: se, rows: [['Chênh (điểm phần trăm)', 5], ['Tăng tương đối (%)', 50], ['SE của hiệu', se], ['Cận dưới 95%', 0.05 - 1.96 * se], ['Cận trên 95%', 0.05 + 1.96 * se]], iv: [['B − A', 0.05 - 1.96 * se, 0.05 + 1.96 * se]] }; },
-    y: 'SE của hiệu', sweep: 'n', holds: 'Hai tỷ lệ 10% và 15%.', predict: ['n', 800],
-    goal: { k: 'n', ask: 'Cỡ mỗi bản NHỎ NHẤT (bước 50) để khoảng 95% nằm hẳn trên 0?', ok: (r) => r.rows[3][1] > 0, best: 'min' },
-    errs: [['Thấy tăng 50% là kết luận', { n: 50 }, 'Mẫu nhỏ: khoảng phủ cả 0.'], ['Nhầm 5 điểm phần trăm với 5%', { n: 2000 }, 'Chênh tuyệt đối 5 điểm, tương đối 50%.']],
-    rule: 'Kết luận hiệu quả còn cần chia nhóm ngẫu nhiên và kế hoạch dừng.'
+    q: 'Thử nghiệm A/B phân bổ ngẫu nhiên: bản A có kA/1.000 chuyển đổi (gốc 100/1.000 = 10%), bản B có kB/1.000 chuyển đổi (gốc 130/1.000 = 13%), mỗi bản n người. Tách SE gộp (kiểm định H₀) khỏi SE không gộp (KTC 95%).',
+    controls: [c('kA', 'Số chuyển đổi A (trên 1.000)', 100, 0, 500, 10), c('kB', 'Số chuyển đổi B (trên 1.000)', 130, 0, 500, 10), c('n', 'Cỡ mẫu mỗi bản', 1000, 100, 5000, 100)],
+    calc: ({ kA, kB, n }) => {
+      const pA = kA / 1000; const pB = kB / 1000;
+      const diff = pB - pA;
+      const rel = kA === 0 ? 'Không xác định (mức A = 0)' : ((pB - pA) / pA) * 100;
+      const seCi = Math.sqrt((pA * (1 - pA) + pB * (1 - pB)) / n);
+      const pPool = (pA + pB) / 2;
+      const seH0 = Math.sqrt(pPool * (1 - pPool) * (2 / n));
+      const z = seH0 > 0 ? diff / seH0 : 0;
+      return {
+        y: seCi,
+        rows: [
+          ['Chênh tuyệt đối B − A (điểm %)', diff * 100],
+          ['Tăng tương đối so với A (%)', rel],
+          ['SE không gộp (dùng cho KTC 95%)', seCi],
+          ['KTC 95% cận dưới', diff - 1.96 * seCi],
+          ['KTC 95% cận trên', diff + 1.96 * seCi],
+          ['SE gộp theo H₀ (dùng cho kiểm định z)', seH0],
+          ['Thống kê z (H₀: pA = pB)', z]
+        ],
+        iv: [['KTC 95% (B − A, SE không gộp)', diff - 1.96 * seCi, diff + 1.96 * seCi]]
+      };
+    },
+    y: 'SE không gộp của hiệu', sweep: 'n', holds: 'Phân bổ ngẫu nhiên, giữ hai tỷ lệ chuyển đổi khi đổi cỡ mẫu.', predict: ['n', 4000],
+    goal: { k: 'n', ask: 'Giữ A = 10% (100/1.000), B = 13% (130/1.000). Cỡ mẫu mỗi bản NHỎ NHẤT (bước 100) để KTC 95% nằm hẳn trên 0?', ok: (r) => r.rows[3][1] > 0, best: 'min' },
+    errs: [
+      ['Nhầm 3 điểm phần trăm với tăng 30% tương đối', { kA: 100, kB: 130, n: 1000 }, '13% − 10% = 3 điểm phần trăm, còn (13 − 10)/10 = +30% tương đối.'],
+      ['A = 0 thì tăng tương đối không xác định', { kA: 0, kB: 130, n: 1000 }, 'Không chia cho 0; chỉ nêu chênh tuyệt đối 13 điểm phần trăm.'],
+      ['Ý nghĩa thống kê chưa đủ để triển khai', { kA: 100, kB: 130, n: 200 }, 'Ở n = 200 khoảng phủ cả 0; ngay cả khi có ý nghĩa thống kê vẫn cần xét chi phí và giá trị triển khai.']
+    ],
+    rule: 'Dùng SE gộp cho kiểm định H₀: pA = pB và SE không gộp cho KTC. Phân biệt ý nghĩa thống kê với giá trị triển khai.',
+    ext: spec({
+      title: 'Ví dụ riêng: tỷ lệ nhấp 10% và 15%',
+      reason: 'Tách riêng bài 10% và 15% (tỷ lệ nhấp) khỏi bộ chính 100/1.000 và 130/1.000 chuyển đổi.',
+      same: 'Cùng cấu trúc phân biệt điểm phần trăm và tăng tương đối.',
+      q: 'Bản A nhấp 10%, bản B nhấp 15%, mỗi bản n người (chia ngẫu nhiên).',
+      controls: [c('n', 'Số người mỗi bản', 200, 50, 2000, 50)],
+      calc: ({ n }) => { const se = Math.sqrt((0.09 + 0.1275) / n); return { y: se, rows: [['Chênh (điểm phần trăm)', 5], ['Tăng tương đối (%)', 50], ['SE của hiệu', se], ['Cận dưới 95%', 0.05 - 1.96 * se], ['Cận trên 95%', 0.05 + 1.96 * se]], iv: [['B − A', 0.05 - 1.96 * se, 0.05 + 1.96 * se]] }; },
+      y: 'SE của hiệu', sweep: 'n', holds: 'Hai tỷ lệ 10% và 15%.', predict: ['n', 800],
+      goal: { k: 'n', ask: 'Cỡ mỗi bản NHỎ NHẤT (bước 50) để khoảng 95% nằm hẳn trên 0?', ok: (r) => r.rows[3][1] > 0, best: 'min' },
+      errs: [['Thấy tăng 50% là kết luận', { n: 50 }, 'Mẫu nhỏ: khoảng phủ cả 0.'], ['Nhầm 5 điểm phần trăm với 5%', { n: 2000 }, 'Chênh tuyệt đối 5 điểm, tương đối 50%.']],
+      rule: 'Kết luận hiệu quả còn cần chia nhóm ngẫu nhiên và kế hoạch dừng.'
+    })
   }),
   '8.1': spec({
     q: 'Năm điểm (1;2), (2;3), (3;5), (4;4), (5;6) và một điểm ngoại lệ (10; y).',
@@ -434,12 +590,28 @@ export const E_SPECS = {
     rule: 'Khớp với kiểm định hai phía 5% cùng mô hình.'
   }),
   '8.6': spec({
-    q: 'Hồi quy ŷ = 1 + x khớp trên x từ 1 đến 5 (n = 5, x̄ = 3, Sxx = 10, s² = 0,8). Chọn x₀.',
+    q: 'Hồi quy ŷ = 2,2 + 0,6x khớp từ cùng mẫu 5 điểm (1;2), (2;4), (3;5), (4;4), (5;5): n = 5, x̄ = 3, Sxx = 10, s² = 0,8, df = 3, t* = 3,18245 (95%). Chọn x₀ để so khoảng trung bình và dự đoán một quan sát mới.',
     controls: [c('x', 'Điểm x₀', 3, 1, 8, 0.5)],
-    calc: ({ x }) => { const v = 1 / 5 + (x - 3) ** 2 / 10; const m = 3.182 * Math.sqrt(0.8 * v); const p = 3.182 * Math.sqrt(0.8 * (1 + v)); return { y: p, rows: [['ŷ', 1 + x], ['Nửa rộng khoảng trung bình', m], ['Nửa rộng khoảng cá nhân', p], ['Ngoại suy?', x > 5 ? 'Có, ngoài dữ liệu' : 'Không']], iv: [['Trung bình', 1 + x - m, 1 + x + m], ['Cá nhân', 1 + x - p, 1 + x + p]] }; },
-    y: 'Nửa rộng khoảng cá nhân', sweep: 'x', holds: 'Mô hình và mức tin cậy 95%.', predict: ['x', 5],
+    presets: [['x₀ = 1 (ŷ = 2,8)', { x: 1 }], ['x₀ = 3 (tâm, ŷ = 4)', { x: 3 }], ['x₀ = 5 (ŷ = 5,2)', { x: 5 }], ['x₀ = 7 (ngoại suy)', { x: 7 }]],
+    calc: ({ x }) => {
+      const yhat = 2.2 + 0.6 * x;
+      const v = 1 / 5 + (x - 3) ** 2 / 10;
+      const m = 3.18245 * Math.sqrt(0.8 * v);
+      const p = 3.18245 * Math.sqrt(0.8 * (1 + v));
+      return {
+        y: p,
+        rows: [
+          ['ŷ = 2,2 + 0,6x₀', yhat],
+          ['Nửa rộng KTC trung bình (95%)', m],
+          ['Nửa rộng khoảng dự đoán cá nhân (95%)', p],
+          ['Ngoại suy ngoài [1; 5]?', x < 1 || x > 5 ? 'Có, cảnh báo ngoài miền dữ liệu' : 'Không']
+        ],
+        iv: [['Trung bình 95%', yhat - m, yhat + m], ['Dự đoán cá nhân 95%', yhat - p, yhat + p]]
+      };
+    },
+    y: 'Nửa rộng khoảng dự đoán cá nhân', sweep: 'x', holds: 'Mẫu gốc n = 5, x̄ = 3, Sxx = 10, s² = 0,8, df = 3, mức 95%.', predict: ['x', 5],
     goal: { k: 'x', ask: 'Tại x₀ nào khoảng cho trung bình hẹp nhất?', ok: (r) => r.rows[1][1] <= 1.28 },
-    errs: [['Coi hai khoảng như nhau', { x: 3 }, 'Khoảng cá nhân luôn rộng hơn khi có sai số.'], ['Ngoại suy vô tư', { x: 8 }, 'Ngoài 1–5, công thức vẫn cho số nhưng không đáng tin.']],
-    rule: 'Chỉ dùng trong miền dữ liệu.'
+    errs: [['Coi hai khoảng như nhau', { x: 3 }, 'Khoảng cá nhân cộng thêm biến thiên s² của chính quan sát mới nên luôn rộng hơn khi s² > 0.'], ['Ngoại suy vô tư', { x: 8 }, 'Ngoài miền [1; 5], công thức vẫn cho số nhưng không còn bảo đảm tuyến tính.']],
+    rule: 'Hai dải tính từ cùng một mẫu gốc và chỉ đáng tin trong miền dữ liệu [1; 5].'
   })
 };

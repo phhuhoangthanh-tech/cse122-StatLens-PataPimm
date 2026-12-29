@@ -14,7 +14,9 @@ import { getMisconception } from '../lens-content.js';
 import { mountPrecheck, precheckFor, returnTarget } from './foundation.js';
 import { HOOKS, mountHook } from './hooks.js';
 import { mountBuilder } from './n-builder.js';
-import { mountLab } from './e-lab.js';
+import { mountLab, baseParams as eBaseParams } from './e-lab.js';
+import { E_SPECS } from './e-specs.js';
+import { mountSelfSolve } from './self-solve.js';
 import { mountOrderCards, mountPaths, mountBuildGroups } from './lesson11.js';
 import { mountLessonLadders } from './warmups.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
@@ -738,9 +740,29 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       });
     } else if (step === 'N') {
       const n = lesson.navigate;
+      const eSpec = E_SPECS[lesson.code];
+      let eCompareNote = 'Phần N dùng bộ dữ kiện gốc xuyên suốt từ bước L và E.';
+      if (eSpec) {
+        try {
+          const wl = JSON.parse(localStorage.getItem(`statlens_wl:${user?.id || 'guest'}:${lesson.id}`) || 'null');
+          const b = eBaseParams(eSpec);
+          const diffs = wl?.params ? eSpec.controls.filter((c) => Math.abs((wl.params[c.k] ?? b[c.k]) - b[c.k]) > 1e-9) : [];
+          if (diffs.length) {
+            eCompareNote = `Phần N đang dùng dữ kiện gốc của bài để dựng công thức chuẩn (ở bước E bạn vừa thử kịch bản đổi ${diffs.map((c) => `${c.label} = ${wl.params[c.k]}${c.unit || ''}`).join(', ')}).`;
+          }
+        } catch { /* bỏ qua nếu trình duyệt chặn localStorage */ }
+      }
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[2].full}</p>
+          <div class="lens-callout-box mb-3" data-n-bridge>
+            <p class="mb-1"><strong>Trực giác nhanh:</strong> ${escapeHtml(n.intuition)}</p>
+            <p class="sv-hint mb-2" data-n-origin>${escapeHtml(eCompareNote)}</p>
+            <div class="flex wrap gap-2">
+              <button type="button" class="btn btn-primary btn-sm" data-n-jump="build">Thử tự dựng công thức →</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-n-jump="recall">Đi thẳng mức Nhớ lại (số mới) →</button>
+            </div>
+          </div>
           <div class="n-tabs" role="tablist" aria-label="Các cặp ví dụ và phần đào sâu">
             ${['Cùng hiểu tình huống', 'Xem cách giải', 'Thử trường hợp khác', 'Làm cùng hướng dẫn', 'Vì sao công thức đúng?'].map((label) => `<button type="button" role="tab" class="sc-chip" data-n-tab>${label}</button>`).join('')}
             <button type="button" class="btn btn-soft btn-sm" data-n-all aria-pressed="false">Xem đầy đủ lý thuyết</button>
@@ -831,6 +853,12 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       });
       mountMechanism(host.querySelector('[data-mech]'), lesson);
       mountBuilder(host.querySelector('[data-builder]'), lesson, { user });
+      host.querySelectorAll('[data-n-jump]').forEach((btn) => btn.addEventListener('click', () => {
+        pairTabs.select(3);
+        const mode = btn.dataset.nJump === 'recall' ? 'recall' : 'build';
+        const targetBtn = host.querySelector(`[data-builder] [data-fading="${mode}"]`);
+        if (targetBtn) { targetBtn.click(); targetBtn.focus({ preventScroll: false }); }
+      }));
       const controllers = mountNExamples([...host.querySelectorAll('[data-ex]')], lesson, {
         onShow: (i) => pairTabs.select(i),
         renderGuided: (slot, onResult) => {
@@ -903,6 +931,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
               <a class="btn btn-soft btn-sm" href="#errordna">Để hôm khác (Xem lịch ôn)</a>
             </div>
           </div>
+          <div class="mt-3" data-self-solve></div>
           <details class="worked-box mt-3" data-role="R" data-after>
             <summary><strong>Truy hồi sau khi học: dựng lại sơ đồ với dữ kiện mới</strong></summary>
             <div id="deep-s-recall" class="mt-2"></div>
@@ -913,6 +942,12 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
           </div>
         </div>`;
       if (lesson.code === '1.1') mountBuildGroups(host.querySelector('[data-build]'), { user });
+      mountSelfSolve(host.querySelector('[data-self-solve]'), lesson, {
+        user,
+        onAttempt: (att) => {
+          if (att?.isTransfer) markStepEvidence('S', { transferSubmitted: true, transferCorrect: att.isCorrect });
+        }
+      });
 
       if (!oneByOne[0]) renderV4Question(host.querySelector('#deep-s-case'), {
         item: { ...lesson.solve.caseQuestion, objectiveId: lesson.objectiveId },
