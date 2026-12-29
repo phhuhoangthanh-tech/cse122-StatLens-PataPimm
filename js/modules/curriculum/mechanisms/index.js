@@ -56,7 +56,7 @@ export function mountMechanism(host, lesson, { storage = globalThis.sessionStora
   };
   host.querySelectorAll('[data-stage]').forEach((b) => b.addEventListener('click', () => {
     at = Number(b.dataset.stage);
-    storage?.setItem(key, String(at));
+    try { storage?.setItem(key, String(at)); } catch { /* bộ nhớ đầy: chỉ mất phần ghi nhớ giao diện */ }
     draw();
   }));
   host.querySelectorAll('input[type="radio"]').forEach((r) => r.addEventListener('change', draw));

@@ -149,7 +149,7 @@ const eventAlgebra = {
   },
   fields: [
     { key: 'regions', type: 'set', label: 'Biểu thức gồm những miền nào?', options: REGIONS, answer: (r) => r.set },
-    { key: 'count', type: 'count', label: 'Có bao nhiêu phần tử?', placeholder: 'Nhập số sinh viên từ 0 đến 60', max: (r) => r.scene.N, unit: (r) => r.scene.unit, answer: (r) => r.size,
+    { key: 'count', type: 'count', label: 'Có bao nhiêu phần tử?', placeholder: 'Nhập số đếm, không phải xác suất', max: (r) => r.scene.N, unit: (r) => r.scene.unit, answer: (r) => r.size,
       near: (r, p) => {
         const { scene: s, counts: c } = r;
         return [

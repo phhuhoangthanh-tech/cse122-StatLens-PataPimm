@@ -10,8 +10,9 @@ const pick = (t, ask, right, wrong1, wrong2, hint, story) => ({ t, ask, options:
 const build = (t, ask, v, f, wrongs, hint, why, extra = {}) => ({ t, ask, v, f, wrongs, hint, why, ...extra });
 
 /** Khung chung: gọi tên → dựng → đổi điều kiện → dựng lại số mới (giấu cách làm cho tới khi thử). */
-const lesson = ({ title, kind = MATH, story, name, ask, v, f, wrongs, hint, why, change, story2, v2, k, req }) => ({
+const lesson = ({ title, kind = MATH, story, name, ask, v, f, wrongs, hint, why, change, story2, v2, k, req, recall }) => ({
   title, kind, story,
+  recall: recall || build('Nhớ lại', `${ask} (dựng độc lập trên tình huống mới, không nhìn công thức)`, v2, f, wrongs, hint, why, { k, req, story: story2 }),
   steps: [
     pick('Gọi tên', ...name, hint),
     build('Dựng', ask, v, f, wrongs, hint, why, { k, req }),
@@ -20,8 +21,9 @@ const lesson = ({ title, kind = MATH, story, name, ask, v, f, wrongs, hint, why,
   ]
 });
 /** Bài khái niệm: ba quyết định rồi áp dụng ở tình huống mới. */
-const rule = ({ title, story, name, act, change, story2, again }) => ({
+const rule = ({ title, story, name, act, change, story2, again, recall }) => ({
   title, kind: RULE, story,
+  recall: recall || pick('Nhớ lại', ...again, story2),
   steps: [pick('Gọi tên', ...name), pick('Dựng quy tắc', ...act), pick('Đổi điều kiện', ...change), pick('Tình huống mới', ...again, story2)]
 });
 
@@ -31,6 +33,14 @@ const counts = { n: ['tổng số đơn', 1000], t: ['đơn trả trước', 700
 export const N_SPECS = {
   '1.1': {
     title: 'bốn kết quả, trọng số và biến cố “hủy”', kind: MODEL, story: orders,
+    recall: build('Nhớ lại',
+      'Xác suất một đơn được chọn ngẫu nhiên trong 2.000 đơn vừa trả trước vừa bị hủy là bao nhiêu? (Tự dựng từ đại lượng hoặc nhập phân số / số thập phân / phần trăm).',
+      { n: ['tổng số đơn', 2000], t: ['đơn trả trước', 1200], h: ['đơn trả trước và hủy', 180], c: ['đơn trả khi nhận', 800], d: ['đơn khi nhận và hủy', 200] },
+      't/n*h/t',
+      [['h/t', '180/1.200 = 15% là tỷ lệ hủy TRONG nhóm trả trước, không phải trên toàn bộ 2.000 đơn (9%).'], ['(h+d)/n', '380/2.000 = 19% là xác suất hủy chung của cả cửa hàng, không phải riêng lá trả trước và hủy.']],
+      'Phân biệt hai mẫu số: 180 đơn vừa trả trước vừa hủy tính trên toàn bộ 2.000 đơn (khác với 180/1.200 = 15% trong nhóm trả trước).',
+      '180/2.000 = (1.200/2.000) × (180/1.200) = 0,09 (9%), khác hẳn 15% trong nhóm trả trước.',
+      { req: ['t', 'n', 'h'], story: 'Tình huống mới (Nhớ lại): Tháng sau cửa hàng có 2.000 đơn, gồm 1.200 đơn trả trước (trong đó 180 đơn vừa trả trước vừa hủy) và 800 đơn trả khi nhận (200 đơn hủy). Chọn đều một đơn trong 2.000 đơn.' }),
     steps: [
       pick('Phép thử', 'Khi chọn đều một đơn, mỗi lần thử cần ghi gì để trả lời được câu hỏi về cách trả và hủy?',
         ['Cặp (cách trả tiền, trạng thái hủy)', 'Mã đơn chỉ ra đơn nào; kết quả mô hình đang ghi là cặp thuộc tính.'],
@@ -44,9 +54,9 @@ export const N_SPECS = {
       pick('Trọng số', 'Giữ nguyên 70 đơn trả trước bị hủy. Con số 7% lấy mẫu số nào?',
         ['1.000 đơn toàn cửa hàng', '70/1.000 = 7% là xác suất của lá. 70/700 = 10% là tỷ lệ trong nhóm trả trước.'],
         ['700 đơn trả trước', 'Chia cho 700 ra 10%, là tỷ lệ trong nhóm, không phải 7%.'], ['145 đơn hủy', 'Chia cho 145 là hỏi trong các đơn hủy.'], '70 chia cho số nào thì được 0,07?'),
-      build('Tự dựng', 'Dựng xác suất đơn vừa trả trước vừa hủy bằng tích dọc đường: phần trả trước, rồi phần hủy trong nhóm đó.', counts, 't/n*h/t',
-        [['h/t', 'Đây là tỷ lệ hủy TRONG nhóm trả trước, chưa nhân phần trả trước trong cửa hàng.'], ['t/n+h/t', 'Đi dọc một đường thì nhân, không cộng.']],
-        'P(T) = t/n, P(H|T) = h/t. Ghép hai tỷ số bằng phép nhân.', 'Số t = 700 ở tử và mẫu triệt tiêu vì t khác 0, còn h/n = 70/1.000. Tổng quát: P(T∩H) = P(T)·P(H|T) khi P(T) > 0.', { req: ['t', 'n', 'h'] }),
+      build('Tự dựng', 'Dựng xác suất đơn vừa trả trước vừa hủy dọc theo đường trên cây: ghép phần trả trước trong cửa hàng với tỷ lệ hủy trong nhóm đó.', counts, 't/n*h/t',
+        [['h/t', 'Đây là tỷ lệ hủy TRONG nhóm trả trước, chưa ghép với tỷ trọng nhóm trả trước trong cửa hàng.'], ['t/n+h/t', 'Hai bước nối tiếp trên cùng một đường không ghép bằng phép cộng.']],
+        'P(T) = t/n, P(H|T) = h/t. Ghép hai tỷ số dọc theo một nhánh của cây.', 'Số t = 700 ở tử và mẫu triệt tiêu vì t khác 0, còn h/n = 70/1.000 = 7%. Tổng quát: P(T∩H) = P(T)·P(H|T) khi P(T) > 0.', { req: ['t', 'n', 'h'] }),
       build('Tổng hợp', 'Dựng xác suất một đơn bất kỳ bị hủy từ hai lá hủy.', counts, '(h+d)/n',
         [['h/t+d/c', '10% và 25% thuộc hai mẫu số khác nhau, không cộng thẳng.'], ['(h/t+d/c)/2', 'Trung bình đơn giản coi hai nhóm đông bằng nhau; ở đây là 700 và 300.']],
         'Cộng số đơn (hoặc xác suất) của hai lá rời nhau.', 'Hai lá rời nhau nên cộng được: 0,07 + 0,075 = 0,145. Nhóm trả khi nhận có nhiều hơn 5 đơn hủy.', { req: ['h', 'd', 'n'], k: [2] }),
@@ -123,13 +133,13 @@ export const N_SPECS = {
     story2: 'Tỷ trọng đổi: A làm 30%, B làm 70%; tỷ lệ lỗi giữ nguyên.', v2: { wa: ['phần của A', 0.3], pa: ['lỗi trong A', 0.02], wb: ['phần của B', 0.7], pb: ['lỗi trong B', 0.05] }
   }),
   '2.1': lesson({
-    title: 'đảo chiều một cảnh báo', story: '1.000 giao dịch: 10 gian lận, hệ thống báo đúng 9 trong số đó và báo nhầm 90 giao dịch thường.',
-    name: ['Đã thấy cảnh báo, mẫu số là gì?', ['Mọi cảnh báo, cả đúng lẫn nhầm', 'Điều đã biết là có cảnh báo.'], ['Các giao dịch gian lận', 'Đó là chiều “gian lận rồi mới báo”.'], ['Toàn bộ 1.000 giao dịch', 'Giao dịch không báo đã bị loại.']],
-    ask: 'Dựng P(gian lận | có cảnh báo).', v: { tp: ['báo đúng', 9], fp: ['báo nhầm', 90], g: ['giao dịch gian lận', 10], n: ['tổng giao dịch', 1000] }, f: 'tp/(tp+fp)',
-    wrongs: [['tp/g', 'Đây là tỷ lệ gian lận được phát hiện, chiều ngược.'], ['tp/n', 'Đây là xác suất vừa gian lận vừa báo.']],
-    hint: 'Gom mọi cảnh báo, rồi xem bao nhiêu trong đó đúng.', why: '9/99 ≈ 9,1%, khác xa 9/10, vì giao dịch thường quá đông.',
-    change: ['Gian lận hiếm hơn nữa, độ nhạy và tỷ lệ báo nhầm giữ nguyên. P(gian lận | báo) ra sao?', ['Giảm, vì cảnh báo nhầm chiếm phần lớn hơn', 'Tỷ lệ nền thấp kéo xác suất hậu nghiệm xuống.'], ['Giữ nguyên vì máy phát hiện không đổi', 'Xác suất này phụ thuộc cả tỷ lệ nền.'], ['Tăng', 'Ít gian lận thì cảnh báo đúng ít đi.']],
-    story2: 'Kênh khác: 45 cảnh báo đúng, 45 cảnh báo nhầm, 50 giao dịch gian lận trong 1.000.', v2: { tp: ['báo đúng', 45], fp: ['báo nhầm', 45], g: ['giao dịch gian lận', 50], n: ['tổng giao dịch', 1000] }
+    title: 'đảo chiều một cảnh báo (Bayes từ bảng 10.000 email)', story: '10.000 email giả lập có 1% thư rác (100 thư). Bộ lọc gắn cờ đúng 90% thư rác (90 thư) và gắn cờ nhầm 5% thư thường (495 trong 9.900 thư), tổng 585 thư bị gắn cờ.',
+    name: ['Đã thấy email bị gắn cờ, mẫu số là gì?', ['585 email bị gắn cờ (90 rác + 495 thường)', 'Điều đã biết là email có cờ nên chỉ xét cột bị gắn cờ.'], ['100 thư rác (cho ra 90%)', 'Giữ tử số 90 nhưng chia 100 là chiều ngược P(gắn cờ | rác).'], ['9.900 thư thường (cho ra 95% không gắn cờ)', '95% là tỷ lệ thư thường không bị gắn cờ, không trả lời câu hỏi về thư đã bị gắn cờ.']],
+    ask: 'Dựng P(rác | bị gắn cờ).', v: { tp: ['rác bị gắn cờ', 90], fp: ['thường bị gắn nhầm', 495], g: ['tổng thư rác', 100], n: ['tổng email', 10000] }, f: 'tp/(tp+fp)',
+    wrongs: [['tp/g', 'Đây là tỷ lệ bắt đúng thư rác TPR = 90/100 = 90%, chiều ngược lại.'], ['tp/n', 'Đây là xác suất vừa là rác vừa bị gắn cờ trên toàn bộ 10.000 email.']],
+    hint: 'Gom mọi email bị gắn cờ (90 + 495 = 585), rồi lấy phần thư rác chia cho tổng đó.', why: '90/585 ≈ 15,38%, khác xa 90%, vì 9.900 thư thường rất đông nên 5% báo nhầm tạo tới 495 cờ giả.',
+    change: ['Tỷ lệ nền thư rác tăng từ 1% lên 10%, TPR = 90% và FPR = 5% giữ nguyên. P(rác | gắn cờ) ra sao?', ['Tăng mạnh lên 66,67% (900/1.350), vì số báo đúng tăng còn số báo nhầm giảm', 'Tỷ lệ nền cao kéo xác suất hậu nghiệm lên nhanh.'], ['Giữ nguyên 15,38% vì bộ lọc không đổi', 'Xác suất hậu nghiệm phụ thuộc cả tỷ lệ nền.'], ['Giảm xuống', 'Nhiều thư rác hơn làm số báo đúng tăng mạnh.']],
+    story2: 'Chuyển giao sang 1.000 giao dịch: 10 gian lận, máy báo đúng 9 và báo nhầm 90 (tổng 99 cảnh báo → 9/99 ≈ 9,09%).', v2: { tp: ['báo đúng', 9], fp: ['báo nhầm', 90], g: ['giao dịch gian lận', 10], n: ['tổng giao dịch', 1000] }
   }),
   '2.2': lesson({
     title: 'từ chuỗi kết quả sang biến ngẫu nhiên', kind: MODEL, story: 'Thử hai lần độc lập, mỗi lần thành công với xác suất 0,6. X là số lần thành công.',
@@ -177,13 +187,13 @@ export const N_SPECS = {
     story2: 'Luật mới: 10 nghìn (0,8) hoặc 60 nghìn (0,2).', v2: { x: ['mức thấp', 10], p: ['xác suất mức thấp', 0.8], y: ['mức cao', 60], q: ['xác suất mức cao', 0.2] }
   }),
   '3.2': lesson({
-    title: 'phương sai là trung bình bình phương độ lệch', story: 'Thời gian phản hồi là 5 hoặc 15 giây, mỗi giá trị xác suất 1/2; trung bình 10 giây.',
-    name: ['Vì sao bình phương độ lệch trước khi lấy trung bình?', ['Để độ lệch âm và dương không triệt tiêu', 'Trung bình độ lệch quanh kỳ vọng luôn bằng 0.'], ['Để ra đơn vị giây', 'Bình phương cho giây², muốn về giây phải lấy căn.'], ['Để số lớn hơn', 'Mục đích không phải làm số to.']],
-    ask: 'Dựng Var(X) (giây²).', v: { a: ['giá trị thứ nhất', 5], b: ['giá trị thứ hai', 15], m: ['trung bình', 10] }, f: '((a-m)^2+(b-m)^2)/2', k: [2],
-    wrongs: [['((a-m)+(b-m))/2', 'Độ lệch âm và dương triệt tiêu, luôn ra 0.'], ['b-a', 'Đây là khoảng biến thiên, không phải phương sai.']],
-    hint: 'Lệch, bình phương, rồi nhân trọng số 1/2 mỗi giá trị.', why: '(25 + 25)/2 = 25 giây², độ lệch chuẩn 5 giây.',
-    change: ['Hai dịch vụ cùng trung bình, Var = 1 và 25. Dịch vụ Var = 1 thì sao?', ['Thời gian ổn định hơn quanh trung bình', 'Phân tán nhỏ hơn.'], ['Nhanh hơn', 'Cùng trung bình nên không nhanh hơn về mức bình quân.'], ['Không bao giờ chậm', 'Phương sai nhỏ không loại trừ trường hợp chậm.']],
-    story2: 'Dịch vụ khác nhận 9 hoặc 11 giây, trung bình 10.', v2: { a: ['giá trị thứ nhất', 9], b: ['giá trị thứ hai', 11], m: ['trung bình', 10] }
+    title: 'phương sai và đơn vị ms² (chia n vs chia n − 1)', story: 'Đo 3 lần độ trễ bộ B: 80, 100, 120 ms (cùng tâm 100 ms với bộ A: 98, 100, 102 ms). Điểm giữa 100 có độ lệch 0.',
+    name: ['Vì sao bình phương độ lệch trước khi cộng?', ['Để độ lệch âm và dương không triệt tiêu (đơn vị trở thành ms²)', 'Tổng độ lệch quanh trung bình luôn bằng 0.'], ['Để ra đơn vị ms', 'Bình phương cho ms²; lấy căn mới về ms.'], ['Để số lớn hơn', 'Mục đích là đo độ phân tán.']],
+    ask: 'Dựng phương sai mẫu hiệu chỉnh s² (chia n − 1 = 2, đơn vị ms²).', v: { a: ['điểm thấp nhất (ms)', 80], b: ['điểm cao nhất (ms)', 120], m: ['trung bình (ms)', 100] }, f: '((a-m)^2+(b-m)^2)/2', k: [2, 3],
+    wrongs: [['((a-m)+(b-m))/2', 'Độ lệch âm (−20) và dương (+20) triệt tiêu, luôn ra 0.'], ['((a-m)^2+(b-m)^2)/3', 'Chia n = 3 là phương sai mô tả (800/3 hay 8/3 ms²); phương sai mẫu hiệu chỉnh chia n − 1 = 2.']],
+    hint: 'Điểm giữa lệch 0 nên chỉ còn bình phương hai độ lệch đầu cuối, rồi chia n − 1 = 2 (chia n = 3 ra phương sai mô tả 800/3 ms²).', why: '(400 + 400)/2 = 400 ms² (s = 20 ms); chia n = 3 cho 800/3 ms².',
+    change: ['So bộ A (98, 100, 102 ms; s² = 4 ms²) và bộ B (80, 100, 120 ms; s² = 400 ms²). Kết luận nào đúng?', ['Trong dữ liệu đã quan sát, bộ A ít biến thiên hơn quanh 100 ms', 'Cùng tâm 100 ms, phương sai nhỏ hơn thể hiện độ phân tán nhỏ hơn.'], ['Bộ A nhanh hơn về trung bình', 'Cả hai đều có trung bình 100 ms.'], ['Bộ A không bao giờ trễ', 'Kết luận chỉ giới hạn ở 3 quan sát đã đo.']],
+    story2: 'Bộ A có 3 quan sát: 98, 100, 102 ms (trung bình 100 ms).', v2: { a: ['điểm thấp nhất (ms)', 98], b: ['điểm cao nhất (ms)', 102], m: ['trung bình (ms)', 100] }
   }),
   '3.3': lesson({
     title: 'dịch và co giãn', story: 'Phí X có Var(X) = 4. Hóa đơn Y = 2X + 3.',
@@ -213,13 +223,13 @@ export const N_SPECS = {
     story2: 'Ba lần thử, mỗi lần thành công 0,2; vẫn hỏi đúng hai lần.', v2: { c: ['số đường C(3,2)', 3], p: ['xác suất thành công', 0.2] }
   }),
   '4.2': lesson({
-    title: 'rút không hoàn lại', story: 'Lô 5 linh kiện có 2 cái lỗi. Rút lần lượt 2 cái, không bỏ lại.',
-    name: ['Sau khi cái đầu lỗi, cái thứ hai lỗi với xác suất nào?', ['1/4, vì còn 1 cái lỗi trong 4 cái', 'Cả tử và mẫu cùng giảm.'], ['2/5 như lần đầu', 'Lô đã mất một cái lỗi.'], ['1/5', 'Trong lô chỉ còn 4 cái.']],
-    ask: 'Dựng P(cả hai lỗi).', v: { n: ['số linh kiện', 5], k: ['số cái lỗi', 2] }, f: 'k/n*((k-1)/(n-1))', k: [1, 2],
-    wrongs: [['(k/n)^2', 'Đây là trường hợp bỏ lại trước khi rút tiếp.'], ['(k-1)/(n-1)', 'Đây là xác suất cái thứ hai lỗi khi đã biết cái đầu lỗi.']],
-    hint: 'Xác suất cái đầu lỗi nhân xác suất cái sau lỗi khi đã biết điều đó.', why: '2/5 × 1/4 = 1/10, trùng với C(2,2)/C(5,2).',
-    change: ['Lô rất lớn so với số cái rút thì hai cách rút khác nhau nhiều không?', ['Ít, vì tỷ lệ lỗi gần như không đổi', 'Khi đó nhị thức là xấp xỉ.'], ['Khác rất nhiều', 'Lấy đi vài cái hầu như không đổi tỷ lệ.'], ['Trùng khít', 'Vẫn khác một chút.']],
-    story2: 'Lô 10 linh kiện có 4 cái lỗi.', v2: { n: ['số linh kiện', 10], k: ['số cái lỗi', 4] }
+    title: 'rút có và không hoàn lại (lô 20 linh kiện, 5 lỗi)', story: 'Lô 20 linh kiện có 5 cái lỗi. Rút lần lượt 2 cái không hoàn lại.',
+    name: ['Sau khi cái đầu lỗi, cái thứ hai lỗi với xác suất nào?', ['4/19, vì còn 4 cái lỗi trong 19 cái còn lại', 'Cả tử và mẫu đều giảm 1 so với 5/20.'], ['5/20 như lần đầu', 'Lô đã mất một cái lỗi nên không còn 5/20.'], ['4/20', 'Tổng linh kiện còn lại là 19, không phải 20.']],
+    ask: 'Dựng P(cả hai lỗi).', v: { n: ['số linh kiện', 20], k: ['số cái lỗi', 5] }, f: 'k/n*((k-1)/(n-1))', k: [1, 2],
+    wrongs: [['(k/n)^2', 'Đây là trường hợp có hoàn lại (5/20 × 5/20).'], ['(k-1)/(n-1)', 'Đây là P(lần hai lỗi | lần đầu lỗi) = 4/19, chưa nhân P(lần đầu lỗi) = 5/20.']],
+    hint: 'Nhân P(lần đầu lỗi) = k/n với P(lần hai lỗi | lần đầu lỗi) = (k − 1)/(n − 1).', why: '(5/20) × (4/19) = 1/19 ≈ 0,0526, phân biệt rõ với 4/19.',
+    change: ['Nếu hoàn lại chiếc đầu tiên trước khi rút chiếc thứ hai thì xác suất lần hai lỗi là?', ['5/20 = 0,25, giữ nguyên như lần đầu', 'Có hoàn lại làm hai lần rút độc lập.'], ['4/19 như cũ', 'Chiếc đầu đã được trả về lô.'], ['1/19', '1/19 là xác suất cả hai lần lỗi khi không hoàn lại.']],
+    story2: 'Biến thể riêng: lô 5 linh kiện có 2 cái lỗi, rút 2 cái không hoàn lại (P lần hai | đầu lỗi = 1/4, cả hai lỗi = 1/10).', v2: { n: ['số linh kiện', 5], k: ['số cái lỗi', 2] }
   }),
   '4.3': lesson({
     title: 'đổi sang thang z', kind: MODEL, story: 'Điểm kiểm tra theo phân phối chuẩn, trung bình 70, độ lệch chuẩn 10. Xét mốc 80.',
@@ -365,13 +375,13 @@ export const N_SPECS = {
     story2: '400 quan sát, tỷ lệ mẫu 0,55, H₀: 0,5.', v2: { p: ['tỷ lệ mẫu', 0.55], q: ['tỷ lệ của H₀', 0.5], n: ['cỡ mẫu', 400] }
   }),
   '7.5': lesson({
-    title: 'chênh tuyệt đối và thay đổi tương đối', story: 'Bản A chuyển đổi 10%, bản B 15%.',
-    name: ['15% − 10% gọi là gì?', ['5 điểm phần trăm', 'Chênh lệch tuyệt đối.'], ['Tăng 5%', 'Dễ hiểu nhầm là tương đối.'], ['Tăng 50 điểm phần trăm', '50% là mức tương đối.']],
-    ask: 'Dựng mức tăng tương đối của B so với A.', v: { a: ['tỷ lệ A', 0.1], b: ['tỷ lệ B', 0.15] }, f: '(b-a)/a',
-    wrongs: [['b-a', 'Đây là chênh tuyệt đối, chưa chia cho mức gốc.'], ['(b-a)/b', 'Mức gốc là A, không phải B.']],
-    hint: 'Chênh lệch chia mức gốc.', why: '0,05/0,1 = 0,5, tức tăng tương đối 50%.',
-    change: ['Đã đủ kết luận B tốt hơn chưa?', ['Chưa, cần cỡ mẫu và độ bất định', 'Con số tương đối không nói về sai số.'], ['Rồi, vì tăng 50%', '50% có thể từ rất ít người.'], ['Rồi nếu chạy một tuần', 'Thời gian không thay cho phân tích.']],
-    story2: 'Bản A 4%, bản B 5%.', v2: { a: ['tỷ lệ A', 0.04], b: ['tỷ lệ B', 0.05] }
+    title: 'chênh tuyệt đối và thay đổi tương đối (A/B 100/1.000 vs 130/1.000)', story: 'Bản A có 100/1.000 (10%) chuyển đổi, bản B có 130/1.000 (13%) chuyển đổi.',
+    name: ['13% − 10% gọi là gì?', ['3 điểm phần trăm', 'Chênh lệch tuyệt đối giữa hai tỷ lệ.'], ['Tăng 3% tương đối', 'Tăng tương đối là (13 − 10)/10 = 30%.'], ['Tăng 30 điểm phần trăm', '30% là mức tăng tương đối.']],
+    ask: 'Dựng mức tăng tương đối của B so với A.', v: { a: ['tỷ lệ A', 0.1], b: ['tỷ lệ B', 0.13] }, f: '(b-a)/a',
+    wrongs: [['b-a', 'Đây là chênh tuyệt đối 3 điểm phần trăm, chưa chia cho mức gốc A.'], ['(b-a)/b', 'Mức gốc để so là A, không phải B.']],
+    hint: 'Chênh lệch chia mức gốc A (chỉ xác định khi A > 0).', why: '0,03/0,10 = 0,30, tức tăng tương đối 30% (chênh tuyệt đối 3 điểm phần trăm).',
+    change: ['Khi bản A có 0 chuyển đổi (a = 0) thì mức tăng tương đối tính được không?', ['Không xác định vì chia cho 0; chỉ nêu chênh tuyệt đối', 'Phải kiểm mẫu số khác 0.'], ['Bằng 100%', 'Không chia được cho 0.'], ['Bằng đúng tỷ lệ B', 'Đó là chênh tuyệt đối, không phải tương đối.']],
+    story2: 'Ví dụ riêng: bản A 10%, bản B 15% (chênh 5 điểm %, tăng tương đối 50%).', v2: { a: ['tỷ lệ A', 0.1], b: ['tỷ lệ B', 0.15] }
   }),
   '8.1': rule({
     title: 'đọc đám điểm mà không vội nói nhân quả', story: 'Số kem bán ra và số vụ đuối nước theo tháng nằm gần một đường thẳng đi lên.',
@@ -417,11 +427,11 @@ export const N_SPECS = {
     story2: 'Hệ số 2, SE 0,5, t = 2,101.', v2: { b: ['hệ số ước lượng', 2], t: ['giá trị tới hạn', 2.101], e: ['sai số chuẩn', 0.5] }
   }),
   '8.6': lesson({
-    title: 'dải dự đoán rộng hơn dải trung bình', kind: MODEL, story: 'Hồi quy tuyến tính chuẩn tại một x: sai số chuẩn của trung bình 0,4; độ lệch chuẩn sai số 1.',
-    name: ['Dải nào rộng hơn?', ['Dải dự đoán cho một cá nhân', 'Thêm dao động của chính cá nhân đó.'], ['Dải cho trung bình', 'Trung bình ít dao động hơn.'], ['Bằng nhau', 'Cá nhân còn sai số riêng.']],
-    ask: 'Dựng sai số chuẩn cho dự đoán cá nhân.', v: { s: ['độ lệch chuẩn sai số', 1], m: ['SE của trung bình', 0.4] }, f: '√(s^2+m^2)',
-    wrongs: [['s+m', 'Cộng phương sai rồi mới lấy căn.'], ['m', 'Đây là SE cho trung bình, thiếu dao động cá nhân.']],
-    hint: 'Hai nguồn bất định độc lập: cộng bình phương rồi căn.', why: '√(1 + 0,16) ≈ 1,077.',
+    title: 'dải dự đoán rộng hơn dải trung bình (ŷ = 2,2 + 0,6x)', kind: MODEL, story: 'Từ cùng mẫu 5 điểm (x = 1..5, s² = 0,8, s ≈ 0,8944), đường hồi quy là ŷ = 2,2 + 0,6x. Tại x₀ = 3 có ŷ = 4 và SE của trung bình là 0,4.',
+    name: ['Ở cùng x₀ và mức tin cậy, dải nào rộng hơn?', ['Dải dự đoán cho một quan sát mới', 'Cộng thêm biến thiên s² của chính quan sát mới đó.'], ['Dải cho trung bình', 'Trung bình ít dao động hơn từng cá thể.'], ['Bằng nhau', 'Quan sát mới còn có sai số riêng.']],
+    ask: 'Dựng sai số chuẩn cho dự đoán một quan sát mới.', v: { s: ['độ lệch chuẩn phần dư s (√0,8)', 0.894427], m: ['SE của trung bình tại x₀ = 3', 0.4] }, f: '√(s^2+m^2)',
+    wrongs: [['s+m', 'Cộng phương sai rồi mới lấy căn, không cộng thẳng hai độ lệch chuẩn.'], ['m', 'Đây là SE cho trung bình, thiếu biến thiên cá thể s².']],
+    hint: 'Hai nguồn bất định độc lập: cộng bình phương rồi lấy căn.', why: '√(0,8 + 0,16) ≈ 0,9798; lớn hơn hẳn 0,4 của trung bình.',
     change: ['Cỡ mẫu tăng rất lớn thì sai số dự đoán cá nhân?', ['Tiến về độ lệch chuẩn sai số, không về 0', 'Dao động cá nhân vẫn còn.'], ['Về 0', 'Chỉ phần SE trung bình về 0.'], ['Tăng', 'Ước lượng tốt hơn.']],
     story2: 'Mô hình khác: độ lệch chuẩn sai số 3, SE trung bình 4.', v2: { s: ['độ lệch chuẩn sai số', 3], m: ['SE của trung bình', 4] }
   })

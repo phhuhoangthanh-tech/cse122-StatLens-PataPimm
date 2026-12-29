@@ -72,8 +72,8 @@ export const HOOKS = {
     { label: 'Tách nhóm gặp cả hai', rows: [['Nhóm phiên', 'Số phiên trên 100'], ['Chỉ lỗi giao diện', '9'], ['Cả hai', '3'], ['Chỉ lỗi API', '5'], ['Không lỗi', '83']] },
     'Bật lớp chung trên hình ở bước E'),
 
-  '1.6': h('Ảnh đã bị lỗi nhận dạng: nó có chủ yếu là ảnh thiếu sáng?',
-    'Bộ 1.000 ảnh giả lập: 200 ảnh thiếu sáng có 40 ảnh lỗi; 800 ảnh đủ sáng có 40 ảnh lỗi. Bạn lấy đều một ảnh trong nhóm ảnh LỖI.',
+  '1.6': h('Ảnh đã bị nhận dạng sai: nó có chủ yếu là ảnh thiếu sáng?',
+    'Bộ 1.000 ảnh giả lập: trong 200 ảnh thiếu sáng có 40 ảnh nhận dạng sai; trong 800 ảnh đủ sáng cũng có 40 ảnh nhận dạng sai. Bạn chọn ngẫu nhiên đều một ảnh trong nhóm ảnh nhận dạng sai.',
     'Xác suất ảnh đó là ảnh thiếu sáng là bao nhiêu?',
     ['50%', 'Chỉ xét 80 ảnh lỗi, trong đó 40 ảnh thiếu sáng.'],
     [['20%', '20% là tỷ lệ lỗi trong nhóm ảnh thiếu sáng, tức câu hỏi theo chiều ngược lại.', 'Đề đã cho biết điều gì về ảnh được lấy: nó thiếu sáng, hay nó bị lỗi?'],
@@ -82,7 +82,7 @@ export const HOOKS = {
     'Đổi nhóm đang xét thì mẫu số đổi: hỏi trong ảnh lỗi khác với hỏi trong ảnh thiếu sáng.',
     [['Nhóm ảnh', 'Tổng số', 'Số ảnh lỗi'], ['Thiếu sáng', '200', '40'], ['Đủ sáng', '800', '40']],
     { label: 'Chỉ giữ các ảnh lỗi', rows: [['Trong 80 ảnh lỗi', 'Số ảnh'], ['Thiếu sáng', '40'], ['Đủ sáng', '40']] },
-    'Lọc từng nhóm ở bước E'),
+    'Kiểm chứng ở bước E'),
 
   '1.7': h('Máy thứ nhất vừa hỏng, máy dự phòng có nguy hiểm hơn không?',
     'Hệ thống giả lập có hai máy. Xét trong một ngày: máy 1 hỏng với xác suất 0,1, máy 2 hỏng với xác suất 0,2. Giả sử hai máy hỏng độc lập.',

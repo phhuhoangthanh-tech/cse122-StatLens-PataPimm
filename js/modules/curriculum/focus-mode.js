@@ -13,7 +13,7 @@ export function mountLayoutTools(host, { root = document.body, storage = globalT
       root.classList.toggle(key, active);
       button.textContent = active ? on : off;
       button.setAttribute('aria-pressed', String(active));
-      storage?.setItem(`statlens_${key}`, active ? '1' : '');
+      try { storage?.setItem(`statlens_${key}`, active ? '1' : ''); } catch { /* bộ nhớ đầy: chỉ mất phần ghi nhớ giao diện */ }
     };
     set(storage?.getItem(`statlens_${key}`) === '1');
     button.addEventListener('click', () => set(!root.classList.contains(key)));

@@ -6,6 +6,7 @@
 import { esc, venn } from '../visual-lens/svg.js';
 import { createSeededRng } from '../lens-math.js';
 import { E_SPECS, normal } from './e-specs.js';
+import { HOOKS, hookOptions } from './hooks.js';
 
 export const VERSION = 1;
 const fmt = (v) => (typeof v === 'number' ? v.toLocaleString('vi-VN', { maximumFractionDigits: 4 }) : v);
@@ -16,23 +17,34 @@ export const baseParams = (spec) => Object.fromEntries(spec.controls.map((k) => 
 export const grid = (control, step = control.step) => Array.from({ length: Math.floor((control.max - control.min) / step + 1e-9) + 1 }, (_, i) => round(control.min + i * step));
 
 /** Nhận “0,5” hoặc “0.5”; trả { value } hoặc { error }. Không kẹp âm thầm. */
-export function parseParam(control, raw) {
+export function parseParam(control, raw, stepOverride) {
+  const step = stepOverride || control.step;
   const text = String(raw).trim().replace('−', '-').replace(',', '.');
   if (!/^-?\d+(\.\d+)?$/.test(text)) return { error: `“${raw}” không phải một số.` };
   const value = Number(text);
   if (value < control.min || value > control.max) return { error: `${control.label}: chỉ nhận từ ${fmt(control.min)} đến ${fmt(control.max)}.` };
-  const steps = (value - control.min) / control.step;
-  return Math.abs(steps - Math.round(steps)) > 1e-6 ? { error: `${control.label}: theo bước ${fmt(control.step)}.` } : { value };
+  const steps = (value - control.min) / step;
+  return Math.abs(steps - Math.round(steps)) > 1e-6 ? { error: `${control.label}: theo bước ${fmt(step)}.` } : { value };
 }
 
-/** validate + calculate + render: một thay đổi hợp lệ = đúng một lượt vẽ; sai thì giữ trạng thái cũ. */
+/** validate + calculate + render: một thay đổi hợp lệ = đúng một lượt vẽ; sai hoặc bị khóa thì giữ trạng thái cũ. */
 export function createExperiment(spec, render, start = {}) {
   const legal = (k, v) => !('error' in parseParam(k, v));
   let params = spec.controls.reduce((all, k) => (legal(k, start[k.k]) ? { ...all, [k.k]: Number(start[k.k]) } : all), baseParams(spec));
-  const apply = (changes) => {
-    const failed = Object.entries(changes).map(([key, raw]) => parseParam(spec.controls.find((k) => k.k === key), raw)).find((r) => r.error);
+  const apply = (changes, { locked = [], stepOverrides = {} } = {}) => {
+    for (const [key] of Object.entries(changes)) {
+      if (locked.includes(key)) {
+        const ctrl = spec.controls.find((k) => k.k === key);
+        return { error: `${ctrl?.label || key}: đang được khóa cố định trong chế độ này.` };
+      }
+    }
+    const failed = Object.entries(changes).map(([key, raw]) => {
+      const ctrl = spec.controls.find((k) => k.k === key);
+      if (!ctrl) return { error: `Tham số không hợp lệ: ${key}` };
+      return parseParam(ctrl, raw, stepOverrides[key]);
+    }).find((r) => r.error);
     if (failed) return failed;
-    params = { ...params, ...Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, Number(String(v).replace(',', '.'))])) };
+    params = { ...params, ...Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, Number(String(v).replace('−', '-').replace(',', '.'))])) };
     render(params, spec.calc(params));
     return {};
   };
@@ -167,75 +179,164 @@ const table = (spec, before, after) => `<div class="table-wrap"><table class="da
 /* ---------- Giao diện ---------- */
 
 const MODES = [['guide', 'Có hướng dẫn'], ['free', 'Tự do'], ['goal', 'Thử thách']];
-const fresh = (spec) => ({ version: VERSION, mode: 'guide', params: baseParams(spec), guess: '', note: '', saves: [], pins: {}, locks: {}, checked: false, step: null, seed: 1, trials: 100, ran: null, q: 0.5, leaves: [], checkedLeaves: null, ratio: false, errAt: null, unit: false, history: [], total: '', totalMsg: '' });
+const GLOSSARY = [
+  ['Ω', 'Không gian mẫu: tập mọi kết quả có thể xảy ra của phép thử.'],
+  ['σ', 'Độ lệch chuẩn tổng thể: đo mức độ phân tán của từng quan sát quanh trung bình.'],
+  ['SE', 'Sai số chuẩn (Standard Error): độ dao động của một thống kê mẫu (như trung bình mẫu) qua các lần lấy mẫu.'],
+  ['TPR', 'Tỷ lệ phát hiện đúng (độ nhạy): tỷ lệ bị gắn cờ trong nhóm thật sự dương tính.'],
+  ['FPR', 'Tỷ lệ báo nhầm: tỷ lệ bị gắn cờ nhầm trong nhóm thật sự âm tính.'],
+  ['KTC', 'Khoảng tin cậy: khoảng ước lượng tham số tổng thể ở mức tin cậy cho trước.'],
+  ['BNN', 'Biến ngẫu nhiên: đại lượng nhận giá trị số gắn với kết quả của phép thử.'],
+  ['df', 'Bậc tự do (degrees of freedom): số giá trị được tự do biến thiên sau khi áp ràng buộc.'],
+  ['Sxx', 'Tổng bình phương độ lệch của x quanh trung bình x̄: Σ(xᵢ − x̄)².'],
+  ['x₀', 'Một giá trị đầu vào cụ thể tại đó ta ước lượng trung bình hoặc dự đoán một quan sát mới.']
+];
+const fresh = (spec) => ({ version: VERSION, ext: false, mode: 'guide', e1Open: false, params: baseParams(spec), guess: '', note: '', saves: [], pins: {}, locks: {}, checked: false, step: null, seed: 1, trials: 100, ran: null, q: 0.5, leaves: [], checkedLeaves: null, ratio: false, errAt: null, unit: false, history: [], total: '', totalMsg: '' });
 
 export function mountLab(host, lesson, { user, storage = globalThis.localStorage, onObservation = () => {}, confirm = (m) => globalThis.confirm(m) } = {}) {
-  const spec = E_SPECS[lesson.code];
-  if (!spec) { host.hidden = true; return null; }
+  const rootSpec = E_SPECS[lesson.code];
+  if (!rootSpec) { host.hidden = true; return null; }
   const key = `statlens_wl:${user?.id || 'guest'}:${lesson.id}`;
-  let state = fresh(spec);
+  let state = fresh(rootSpec);
   let stale = '';
   try {
     const old = JSON.parse(storage?.getItem(key) || 'null');
     if (old?.version === VERSION) state = { ...state, ...old };
     else if (old) { state.saves = old.saves || []; stale = 'Phiên bản thí nghiệm đã đổi: bản lưu cũ được giữ nhưng có thể không tái lập đúng.'; }
   } catch { /* bản lưu hỏng: bắt đầu lại */ }
+  const activeSpec = () => (state.ext && rootSpec.ext ? rootSpec.ext : rootSpec);
   let message = '';
   const save = () => { try { storage?.setItem(key, JSON.stringify(state)); } catch { message = 'Bộ nhớ trình duyệt đầy: chưa lưu được.'; } };
   let renders = 0;
-  const engine = createExperiment(spec, (params) => {
-    if (JSON.stringify(params) !== JSON.stringify(state.params)) Object.assign(state, { checkedLeaves: null, totalMsg: '' });
-    state.params = params;
-    state.checked = false;
-  }, state.params);
-  state.params = engine.params;
-  const base = baseParams(spec);
-  const control = (k) => spec.controls.find((item) => item.k === k);
+  let engine = null;
+  const initEngine = (startParams) => {
+    const sp = activeSpec();
+    engine = createExperiment(sp, (params) => {
+      if (JSON.stringify(params) !== JSON.stringify(state.params)) Object.assign(state, { checkedLeaves: null, totalMsg: '' });
+      state.params = params;
+      state.checked = false;
+    }, startParams);
+    state.params = engine.params;
+  };
+  initEngine(state.params);
+  const baseOf = () => baseParams(activeSpec());
+  const control = (k) => activeSpec().controls.find((item) => item.k === k);
+  const goalStep = () => { const sp = activeSpec(); return state.step || control(sp.goal.k).step; };
+  const goalLockedKeys = () => {
+    const sp = activeSpec();
+    return state.mode === 'goal' ? sp.controls.filter((k) => k.k !== sp.goal.k).map((k) => k.k) : [];
+  };
+  const stepOverrides = () => {
+    const sp = activeSpec();
+    return state.mode === 'goal' ? { [sp.goal.k]: goalStep() } : {};
+  };
+  const effectiveStep = (k) => (state.mode === 'goal' && k.k === activeSpec().goal.k ? goalStep() : k.step);
+  const offGridInfo = () => {
+    const sp = activeSpec();
+    if (state.mode !== 'goal') return null;
+    const gCtrl = control(sp.goal.k);
+    const step = goalStep();
+    const val = state.params[gCtrl.k];
+    if (!('error' in parseParam(gCtrl, val, step))) return null;
+    const pts = grid(gCtrl, step);
+    const lo = [...pts].reverse().find((v) => v <= val) ?? pts[0];
+    const hi = pts.find((v) => v >= val) ?? pts.at(-1);
+    return { ctrl: gCtrl, val, step, lo, hi };
+  };
   const shown = (k, v) => (control(k).choices ? control(k).choices[v] : `${fmt(v)}${control(k).unit ? `${control(k).unit === '%' ? '' : ' '}${control(k).unit}` : ''}`);
-  const list = (p) => spec.controls.map((k) => `${k.label}: ${shown(k.k, p[k.k])}`).join('; ');
-  const changed = () => spec.controls.filter((k) => !near(state.params[k.k], base[k.k]));
-  const goalStep = () => state.step || control(spec.goal.k).step;
+  const list = (p) => activeSpec().controls.map((k) => `${k.label}: ${shown(k.k, p[k.k])}`).join('; ');
+  const changed = () => { const b = baseOf(); return activeSpec().controls.filter((k) => !near(state.params[k.k], b[k.k])); };
 
   const inputs = (keys, lockable) => keys.map((k) => {
     const id = `wl-${lesson.id}-${k.k}`;
     const v = state.params[k.k];
-    const locked = Boolean(state.locks[k.k]);
+    const isGoalLock = state.mode === 'goal' && k.k !== activeSpec().goal.k;
+    const locked = Boolean(state.locks[k.k]) || isGoalLock;
+    const step = effectiveStep(k);
     const off = locked ? ' disabled' : '';
     const body = k.choices
       ? `<span role="group" aria-label="${esc(k.label)}">${k.choices.map((name, i) => `<button type="button" class="sc-chip${v === i ? ' is-active' : ''}" data-set="${k.k}" data-v="${i}" aria-pressed="${v === i}"${off}>${esc(name)}</button>`).join('')}</span>`
       : `<span style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><button type="button" class="btn btn-soft btn-sm" data-nudge="${k.k}" data-v="-1" aria-label="Giảm ${esc(k.label)}"${off}>−</button>
-          <input type="range" style="flex:1 1 120px;min-width:0" data-range="${k.k}" min="${k.min}" max="${k.max}" step="${k.step}" value="${v}" aria-label="${esc(k.label)}"${off}>
+          <input type="range" style="flex:1 1 120px;min-width:0" data-range="${k.k}" min="${k.min}" max="${k.max}" step="${step}" value="${v}" aria-label="${esc(k.label)}"${off}>
           <button type="button" class="btn btn-soft btn-sm" data-nudge="${k.k}" data-v="1" aria-label="Tăng ${esc(k.label)}"${off}>+</button>
           <input id="${id}" class="form-control" style="width:6.5em" inputmode="decimal" data-num="${k.k}" value="${esc(String(v).replace('.', ','))}"${off}></span>`;
-    return `<div class="mb-3"><label for="${id}" style="display:block">${esc(k.label)}${k.unit ? ` (${esc(k.unit)})` : ''}</label>${body}${lockable ? `<label class="lens-radio"><input type="checkbox" data-lock="${k.k}"${locked ? ' checked' : ''}> Khóa (giữ cố định)</label>` : ''}</div>`;
+    return `<div class="mb-3"><label for="${id}" style="display:block">${esc(k.label)}${k.unit ? ` (${esc(k.unit)})` : ''}${isGoalLock ? ' <span class="sv-hint">(khóa ở mức gốc trong Thử thách)</span>' : ''}</label>${body}${lockable ? `<label class="lens-radio"><input type="checkbox" data-lock="${k.k}"${locked ? ' checked' : ''}> Khóa (giữ cố định)</label>` : ''}</div>`;
   }).join('');
 
-  const result = () => spec.calc(state.params);
-  const picture = (r) => (lesson.code === '1.1' ? `${treeFig(state.params, r, state.leaves, state.ratio)}<button type="button" class="btn btn-soft btn-sm mb-2" data-ratio aria-pressed="${state.ratio}">${state.ratio ? 'Xem theo số đơn' : 'Xem theo tỷ lệ'}</button>` : figure(spec, r));
-  const view = (r, compare) => (r.err ? `<p class="form-error" role="alert">${esc(r.err)}</p>` : `<p><strong>${esc(spec.y)}: ${fmt(r.y)}</strong>${compare ? ` (gốc ${fmt(spec.calc(base).y)})` : ''}</p>
+  const result = () => activeSpec().calc(state.params);
+  const picture = (r) => (lesson.code === '1.1' && !state.ext ? `${treeFig(state.params, r, state.leaves, state.ratio)}<button type="button" class="btn btn-soft btn-sm mb-2" data-ratio aria-pressed="${state.ratio}">${state.ratio ? 'Xem theo số đơn' : 'Xem theo tỷ lệ'}</button>` : figure(activeSpec(), r));
+  const view = (r, compare) => {
+    const sp = activeSpec(); const b = baseOf();
+    return (r.err ? `<p class="form-error" role="alert">${esc(r.err)}</p>` : `<p><strong>${esc(sp.y)}: ${fmt(r.y)}</strong>${compare ? ` (gốc ${fmt(sp.calc(b).y)})` : ''}</p>
     ${picture(r)}
-    ${table(spec, compare ? spec.calc(base) : null, r)}`);
+    ${table(sp, compare ? sp.calc(b) : null, r)}`);
+  };
+
+  const presetsHtml = () => {
+    const sp = activeSpec();
+    if (!sp.presets?.length) return '';
+    return `<div class="vl-chips mb-2" role="group" aria-label="Mốc thử nhanh">${sp.presets.map(([label, over], i) => {
+      const active = Object.entries(over).every(([k, v]) => near(state.params[k], v));
+      return `<button type="button" class="sc-chip${active ? ' is-active' : ''}" data-preset="${i}" aria-pressed="${active}">${esc(label)}</button>`;
+    }).join('')}</div>`;
+  };
+
+  const e1Html = () => {
+    if (state.ext || !HOOKS[lesson.code]) return '';
+    const hook = HOOKS[lesson.code];
+    const hookKey = `statlens_hook:${user?.id || 'guest'}:${lesson.id}`;
+    let hookState = {};
+    try { hookState = JSON.parse(storage?.getItem(hookKey) || '{}') || {}; } catch { hookState = {}; }
+    const opts = hookOptions(lesson.code);
+    const chosen = hookState.pick ? opts.find((o) => o.id === hookState.pick) : null;
+    const hasPick = Boolean(hookState.pick);
+    const openE1 = hasPick || Boolean(state.e1Open);
+    const addedData = lesson.code === '1.1'
+      ? 'Ở bước L mới biết 1.000 đơn gồm 700 đơn trả trước và 300 đơn trả khi nhận. Nay cửa hàng cung cấp thêm hai tỷ lệ hủy: 10% ở nhóm trả trước và 25% ở nhóm trả khi nhận.'
+      : '';
+    const verifyNote = lesson.code === '1.1'
+      ? 'Kiểm chứng trên 1.000 đơn gốc: bốn lá lần lượt là 70, 630, 75, 225 đơn — tương ứng 7%, 63%, 7,5%, 22,5% (không cùng chiếm 25%). Cùng 70 đơn trả trước bị hủy cho 10% trong nhóm trả trước (70/700) nhưng chỉ 7% trên toàn cửa hàng (70/1.000).'
+      : lesson.code === '1.6'
+        ? 'Kiểm chứng: chỉ xét 40 + 40 = 80 ảnh nhận dạng sai, trong đó 40 ảnh thiếu sáng, nên xác suất là 40/80 = 50%. Đừng lẫn với 40/200 = 20% (tỷ lệ sai trong ảnh thiếu sáng, chiều ngược lại) và 40/1.000 = 4% (vừa thiếu sáng vừa sai, trên toàn bộ ảnh).'
+        : lesson.code === '2.1'
+        ? 'Kiểm chứng trên 10.000 email gốc (1% rác = 100 thư, bắt đúng 90% = 90 thư, gắn nhầm 5% trên 9.900 thư thường = 495 thư): có 90 thư rác trong 585 thư có cờ, tức 90/585 ≈ 15,38%. Chọn 90% là giữ tử 90 nhưng chia nhầm cho 100 thư rác (đảo điều kiện); chọn 95% là tỷ lệ không gắn nhầm trong thư thường.'
+        : `${hook.right[0]} — ${hook.right[1]}`;
+    const pickSummary = !hasPick ? ''
+      : hookState.pick === 'unknown' ? 'Ở bước L bạn đã chọn “Tôi chưa biết” (không cần chọn lại).'
+        : chosen ? `Ở bước L bạn đã dự đoán: “${chosen.label}” (${chosen.ok ? 'khớp với dữ kiện gốc' : 'cần đối chiếu lại mẫu số/điều kiện'}).` : '';
+    return `<div class="worked-box mb-2" data-e1>
+      <p class="mb-1"><strong>E1 · Kiểm chứng câu hỏi từ bước L.</strong> ${esc(rootSpec.sameAsL ? rootSpec.q : hook.s)}</p>
+      <p class="mb-1"><strong>${esc(hook.ask)}</strong></p>
+      ${addedData ? `<p class="sv-hint mb-1">${esc(addedData)}</p>` : ''}
+      ${pickSummary ? `<p class="mb-1">${esc(pickSummary)}</p>` : `<button type="button" class="btn btn-soft btn-sm" data-e1-toggle="${state.e1Open ? 0 : 1}" aria-expanded="${Boolean(state.e1Open)}">${state.e1Open ? 'Ẩn kiểm chứng bước L' : 'Kiểm chứng câu hỏi bước L trên dữ kiện gốc'}</button>`}
+      ${openE1 ? `<p class="mt-1 mb-0" role="status">${esc(verifyNote)}${chosen && !chosen.ok ? ` <em>Lưu ý lựa chọn ở L:</em> ${esc(chosen.hint)}` : ''}</p>` : ''}
+    </div>`;
+  };
 
   const guide = () => {
-    const [k, v] = spec.predict;
-    const truth = direction(spec);
+    const sp = activeSpec(); const b = baseOf();
+    const [k, v] = sp.predict;
+    const truth = direction(sp);
     const said = { up: 'tăng', down: 'giảm', same: 'giữ nguyên' };
     const r = result();
     const open = state.guess !== '';
     const verdict = !open ? '' : state.guess === 'x' ? `Chưa biết cũng được. Kết quả thật: ${said[truth]}.` : `Bạn đoán ${said[state.guess]}; thí nghiệm cho thấy ${said[truth]}${state.guess === truth ? ' (khớp)' : ' (khác dự đoán, hãy xem cột Chênh)'}.`;
-    return `<fieldset class="lab-changed"><legend>Dự đoán: đổi “${esc(control(k).label)}” từ ${esc(shown(k, base[k]))} sang ${esc(shown(k, v))} thì ${esc(spec.y[0].toLowerCase() === spec.y[0] ? spec.y : `“${spec.y}”`)} sẽ thế nào?</legend>
+    return `${e1Html()}${!state.ext && !rootSpec.sameAsL && HOOKS[lesson.code] ? `<p data-e-case><strong>Thí nghiệm ở E2 dùng tình huống sau.</strong> ${esc(sp.q)}</p>` : ''}<fieldset class="lab-changed" data-e2><legend>E2 · Thay một biến — Dự đoán (không bắt buộc, có thể đổi số ngay): đổi “${esc(control(k).label)}” từ ${esc(shown(k, b[k]))} sang ${esc(shown(k, v))} thì ${esc(sp.y[0].toLowerCase() === sp.y[0] ? sp.y : `“${sp.y}”`)} sẽ thế nào?</legend>
         ${[['up', 'Tăng'], ['down', 'Giảm'], ['same', 'Giữ nguyên'], ['x', 'Tôi chưa biết']].map(([id, name]) => `<button type="button" class="sc-chip${state.guess === id ? ' is-active' : ''}" data-guess="${id}" aria-pressed="${state.guess === id}">${name}</button>`).join('')}</fieldset>
-      <p class="sv-hint">Giữ cố định: ${esc(spec.holds)}</p>
-      ${open ? `<p role="status"><strong>${esc(verdict)}</strong></p><div class="s-cols"><div>${inputs([control(k)])}</div><div>${view(r, true)}</div></div>
-        <label for="wl-note-${lesson.id}">Tôi thay… / Tôi giữ nguyên… / Tôi quan sát… / Quy luật này đúng khi…</label><textarea id="wl-note-${lesson.id}" class="form-control" rows="3" data-note>${esc(state.note)}</textarea>`
-    : `<p><strong>Dữ kiện đang xem:</strong> ${esc(list(state.params))}.</p>${r.err || state.errAt !== null ? '' : picture(r)}`}
+      <p class="sv-hint">Giữ cố định: ${esc(sp.holds)}</p>
+      ${open ? `<p role="status"><strong>${esc(verdict)}</strong></p>` : ''}
+      <p><strong>Dữ kiện đang xem:</strong> ${esc(list(state.params))}.</p>
+      ${presetsHtml()}<div class="s-cols"><div>${inputs([control(k)])}</div><div>${view(r, true)}</div></div>
+        <label for="wl-note-${lesson.id}">Tôi thay… / Tôi giữ nguyên… / Tôi quan sát… / Quy luật này đúng khi…</label><textarea id="wl-note-${lesson.id}" class="form-control" rows="3" data-note>${esc(state.note)}</textarea>
       ${state.history.length ? `<details><summary>Các dự đoán đã ghi</summary><ul>${state.history.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></details>` : ''}
-      <div class="mt-2"><p class="mb-1"><strong>Thử trường hợp phá quy luật</strong></p>${spec.errs.map(([name], i) => `<button type="button" class="sc-chip${state.errAt === i ? ' is-active' : ''}" data-err="${i}" aria-pressed="${state.errAt === i}">${esc(name)}</button>`).join('')}
-        ${state.errAt === null ? '' : `<p role="status">${esc(spec.errs[state.errAt][2])} <em>Đang đặt: ${esc(list(state.params))}.</em></p>${open ? '' : view(result(), true)}`}</div>`;
+      <details class="worked-box mt-2" data-e3${state.errAt !== null ? ' open' : ''}><summary><strong>E3 · Thử phản ví dụ &amp; trường hợp phá quy luật</strong></summary>
+        <div class="mt-2">${sp.errs.map(([name], i) => `<button type="button" class="sc-chip${state.errAt === i ? ' is-active' : ''}" data-err="${i}" aria-pressed="${state.errAt === i}">${esc(name)}</button>`).join('')}
+        ${state.errAt === null ? '' : `<p class="mt-1 mb-0" role="status">${esc(sp.errs[state.errAt][2])} <em>Đang đặt: ${esc(list(state.params))}.</em></p>`}</div></details>`;
   };
 
   const simHtml = () => {
-    if (lesson.code !== '1.1' && !spec.sim && !spec.means && !spec.cover && !spec.chi) return '';
+    const sp = activeSpec();
+    if (lesson.code !== '1.1' && !sp.sim && !sp.means && !sp.cover && !sp.chi) return '';
     const r = result();
     if (r.err) return '';
     const head = `<h5 class="mt-3">Kỳ vọng và thực nghiệm</h5><p class="sv-hint">Phía trên là mô hình lý thuyết. Phần này chạy mô phỏng có seed: cùng seed và dữ kiện cho cùng chuỗi.</p>
@@ -245,26 +346,30 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     const ran = state.ran;
     if (!ran || ran.key !== JSON.stringify(state.params)) return `${head}<p class="sv-hint">${ran ? 'Dữ kiện đã đổi: kết quả cũ đã bỏ, hãy chạy lại.' : 'Chưa chạy.'}</p>`;
     const { n, seed } = ran;
-    if (lesson.code === '1.1') {
+    if (lesson.code === '1.1' && !state.ext) {
       const s = simulateOrders(state.params, n, seed);
       return `${head}<p>Seed ${seed}, ${fmt(n)} đơn: trả trước·hủy ${s.counts[0]}, trả trước·không ${s.counts[1]}, khi nhận·hủy ${s.counts[2]}, khi nhận·không ${s.counts[3]}. Hủy ${s.hits} đơn, tần suất ${fmt(s.freq * 100)}%; kỳ vọng với ${fmt(n)} đơn là ${fmt((r.y / 1000) * n)} đơn (${fmt(r.y / 10)}%).${s.counts[0] + s.counts[1] ? '' : ' Nhóm trả trước: Không có dữ liệu.'}${s.counts[2] + s.counts[3] ? '' : ' Nhóm trả khi nhận: Không có dữ liệu.'}</p>${pathFig(s.path, r.y / 1000)}<p class="sv-hint">Một lượt có thể vượt 120 dù kỳ vọng thấp hơn vì ngẫu nhiên; tăng số lượt không làm sai số giảm ở mọi bước.</p>`;
     }
     const rng = createSeededRng(seed);
-    if (spec.means) {
-      const means = Array.from({ length: n }, () => Array.from({ length: state.params.n }, () => -10 * Math.log(1 - rng())).reduce((a, b) => a + b, 0) / state.params.n);
-      const bins = Array.from({ length: 10 }, (_, i) => [`${i * 3}–${i * 3 + 3} ms`, means.filter((m) => Math.min(9, Math.floor(m / 3)) === i).length]);
-      return `${head}<p>${fmt(n)} trung bình mẫu, mỗi mẫu ${state.params.n} quan sát (ô cuối gồm cả giá trị lớn hơn).</p>${barFig(bins)}`;
+    if (sp.means) {
+      const shift = sp.meansShift || 0;
+      const scaleExp = sp.meansScale || 10;
+      const means = Array.from({ length: n }, () => Array.from({ length: state.params.n }, () => shift - scaleExp * Math.log(1 - rng())).reduce((a, b) => a + b, 0) / state.params.n);
+      const lo = shift;
+      const w = scaleExp * 0.3;
+      const bins = Array.from({ length: 10 }, (_, i) => [`${fmt(Math.round((lo + i * w) * 10) / 10)}–${fmt(Math.round((lo + (i + 1) * w) * 10) / 10)} ms`, means.filter((m) => Math.min(9, Math.max(0, Math.floor((m - lo) / w))) === i).length]);
+      return `${head}<p>Số lượt mô phỏng M = ${fmt(n)} (riêng với cỡ mẫu n = ${state.params.n}). Mô phỏng từ phân phối giả định ${shift ? `${shift} + Mũ(${scaleExp} ms)` : `Mũ(${scaleExp} ms)`} (ô cuối gồm cả giá trị lớn hơn).</p>${barFig(bins)}`;
     }
-    if (spec.chi) {
+    if (sp.chi) {
       const sums = Array.from({ length: n }, () => { const xs = Array.from({ length: state.params.n }, () => normal(rng)); const m = xs.reduce((a, b) => a + b, 0) / xs.length; return [xs.reduce((s, x) => s + x * x, 0), xs.reduce((s, x) => s + (x - m) ** 2, 0)]; });
       return `${head}<p>Trung bình qua ${fmt(n)} mẫu: biết μ ${fmt(sums.reduce((s, v) => s + v[0], 0) / n)} (lý thuyết ${state.params.n}); ước lượng μ ${fmt(sums.reduce((s, v) => s + v[1], 0) / n)} (lý thuyết ${state.params.n - 1}).</p>`;
     }
-    if (spec.cover) {
-      const t = [1.753, 2.131, 2.947][state.params.level];
+    if (sp.cover) {
+      const t = [1.75305, 2.13145, 2.94671][state.params.level];
       const hits = Array.from({ length: 100 }, () => { const xs = Array.from({ length: 16 }, () => 250 + 4 * normal(rng)); const m = xs.reduce((a, b) => a + b, 0) / 16; const sd = Math.sqrt(xs.reduce((s, x) => s + (x - m) ** 2, 0) / 15); return Math.abs(m - 250) <= (t * sd) / 4; }).filter(Boolean).length;
       return `${head}<p>100 khoảng từ 100 mẫu 16 gói, μ thật = 250 g (chỉ biết vì đang mô phỏng): <strong>${hits}/100</strong> khoảng chứa μ. Không bắt buộc đúng bằng mức tin cậy.</p>`;
     }
-    const p = spec.sim(r, state.params);
+    const p = sp.sim(r, state.params);
     const s = simulate(p, n, seed);
     return `${head}<p>Seed ${seed}: ${s.hits}/${fmt(n)} lượt xảy ra, tần suất ${fmt(s.freq)}; xác suất lý thuyết ${fmt(p)}.</p>${pathFig(s.path, p)}`;
   };
@@ -272,65 +377,96 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
   const coinHtml = () => {
     const leaves = coinDie(state.q);
     const p = leaves.filter(([id]) => id === 'N5' || id === 'N6').reduce((s, [, w]) => s + w, 0);
-    return `<details class="worked-box mt-3"><summary><strong>Thí nghiệm xu – xúc xắc: tám đường không đồng khả năng</strong></summary>
-      <p>Đồng xu đầu ra Sấp với xác suất q. Sấp thì tung tiếp một xu cân đối, Ngửa thì gieo xúc xắc cân đối; lần hai độc lập với lần đầu.</p>
+    return `<details class="worked-box mt-3"><summary><strong>Thí nghiệm xu – xúc xắc: khi nào tám kết quả đồng khả năng?</strong></summary>
+      <p>Đồng xu đầu ra Sấp với xác suất q. Thiết bị ở lần hai tùy kết quả lần đầu: ra Sấp (S) thì tung tiếp một đồng xu khác, cân đối; ra Ngửa (N) thì gieo một xúc xắc cân đối.</p>
       <span role="group" aria-label="q">${[0, 0.25, 0.5, 0.75, 1].map((q) => `<button type="button" class="sc-chip${state.q === q ? ' is-active' : ''}" data-q="${q}" aria-pressed="${state.q === q}">q = ${fmt(q)}</button>`).join('')}</span>
-      ${barFig(leaves)}<p role="status">Với q = ${fmt(state.q)}: P(N5 hoặc N6) = (1 − q) × 2/6 = <strong>${fmt(p)}</strong>.${state.q === 0.5 ? ' Dữ kiện riêng, q = 0,5: xu cân đối.' : ''}</p>
+      ${barFig(leaves)}<p role="status">Với q = ${fmt(state.q)}: P(N5 hoặc N6) = (1 − q) × 2/6 = <strong>${fmt(p)}</strong>.${state.q > 0 && state.q < 1 ? ` Mỗi kết quả bắt đầu bằng S có xác suất q/2 = ${fmt(state.q / 2)}; mỗi kết quả bắt đầu bằng N có (1 − q)/6 = ${fmt((1 - state.q) / 6)}. ${state.q === 0.25 ? 'Cả tám bằng 1/8 nên đồng khả năng.' : 'Hai nhóm khác nhau nên tám kết quả không đồng khả năng.'}` : ` Một nhóm có xác suất 0 nên tám kết quả không đồng khả năng.`}</p>
       <button type="button" class="btn btn-soft btn-sm" data-qreset>Đặt lại riêng thí nghiệm này</button></details>`;
   };
 
-  const unitButton = () => (spec.alt ? `<button type="button" class="btn btn-soft btn-sm" data-unit aria-pressed="${state.unit}">${state.unit ? 'Trục y: số đơn (mốc 120)' : 'Trục y: tỷ lệ % (mốc 12%)'}</button>` : '');
+  const unitButton = () => { const sp = activeSpec(); return (sp.alt ? `<button type="button" class="btn btn-soft btn-sm" data-unit aria-pressed="${state.unit}">${state.unit ? 'Trục y: số đơn (mốc 120)' : 'Trục y: tỷ lệ % (mốc 12%)'}</button>` : ''); };
   const free = () => {
+    const sp = activeSpec(); const b = baseOf();
     const r = result();
     const pins = ['A', 'B'].filter((id) => state.pins[id]);
-    return `<div class="s-cols"><div>${inputs(spec.controls, true)}
+    return `${presetsHtml()}<div class="s-cols"><div>${inputs(sp.controls, true)}
         ${changed().length > 1 ? `<p class="sv-hint" role="status">Đang đổi ${changed().length} biến cùng lúc: khó quy kết thay đổi cho riêng biến nào.</p>` : ''}
         <button type="button" class="btn btn-soft btn-sm" data-reset>Đặt lại dữ kiện gốc</button>
         <button type="button" class="btn btn-secondary btn-sm" data-pin="A">Ghim A</button> <button type="button" class="btn btn-secondary btn-sm" data-pin="B">Ghim B</button>
         ${pins.length ? '<button type="button" class="btn btn-soft btn-sm" data-unpin>Gỡ ghim</button>' : ''}</div>
-      <div>${view(r, true)}${r.err ? '' : `${unitButton()}${sweepFig(spec, state.params, undefined, state.unit && spec.alt)}`}</div></div>
-    ${pins.length ? `<div class="table-wrap"><table class="data-table" data-compare><thead><tr><th scope="col">Mốc</th><th scope="col">Đầu vào</th><th scope="col">${esc(spec.y)}</th></tr></thead><tbody>${pins.map((id) => { const out = spec.calc(state.pins[id]); return `<tr><th scope="row">${id}</th><td>${esc(list(state.pins[id]))}</td><td>${out.err ? esc(out.err) : fmt(out.y)}</td></tr>`; }).join('')}</tbody></table></div>` : ''}
+      <div>${view(r, true)}${r.err ? '' : `${unitButton()}${sweepFig(sp, state.params, undefined, state.unit && sp.alt)}`}</div></div>
+    ${pins.length ? `<div class="table-wrap"><table class="data-table" data-compare><thead><tr><th scope="col">Mốc</th><th scope="col">Đầu vào</th><th scope="col">${esc(sp.y)}</th></tr></thead><tbody>${pins.map((id) => { const out = sp.calc(state.pins[id]); return `<tr><th scope="row">${id}</th><td>${esc(list(state.pins[id]))}</td><td>${out.err ? esc(out.err) : fmt(out.y)}</td></tr>`; }).join('')}</tbody></table></div>` : ''}
     ${simHtml()}
     <h5 class="mt-3">Nhật ký thí nghiệm (chỉ lưu trên máy này)</h5>
     <div class="flex wrap gap-2"><label>Tên bản lưu <input class="form-control" data-name maxlength="60" placeholder="Ví dụ: mốc 90%"></label>
       <button type="button" class="btn btn-primary btn-sm" data-save>Lưu kịch bản</button>${state.saves.length ? '<button type="button" class="btn btn-soft btn-sm" data-csv>Xuất CSV</button>' : ''}</div>
-    <ul>${state.saves.map((s, i) => `<li><strong>${esc(s.name)}</strong>: ${esc(list({ ...base, ...s.params }))} → ${fmt(s.y)}
+    <ul>${state.saves.map((s, i) => `<li><strong>${esc(s.name)}</strong>: ${esc(list({ ...b, ...s.params }))} → ${fmt(s.y)}
       <button type="button" class="btn btn-soft btn-sm" data-restore="${i}">Khôi phục</button> <button type="button" class="btn btn-soft btn-sm" data-rename="${i}">Đổi tên theo ô trên</button> <button type="button" class="btn btn-soft btn-sm" data-delete="${i}">Xóa</button></li>`).join('')}</ul>`;
   };
 
   const goal = () => {
-    const g = spec.goal;
+    const sp = activeSpec(); const b = baseOf();
+    const g = sp.goal;
     const r = result();
+    const step = goalStep();
+    const offGrid = offGridInfo();
+    const askText = typeof g.ask === 'function' ? g.ask(step) : g.ask;
     let verdict = '';
-    if (state.checked) {
-      const solved = solveGoal(spec, goalStep());
+    if (offGrid) {
+      verdict = `Giá trị hiện tại ${fmt(offGrid.val)}${offGrid.ctrl.unit ? offGrid.ctrl.unit : ''} không nằm trên lưới bước ${fmt(step)}${offGrid.ctrl.unit ? offGrid.ctrl.unit : ''}. Chọn mốc hợp lệ (${fmt(offGrid.lo)} hoặc ${fmt(offGrid.hi)}) trước khi kiểm tra.`;
+    } else if (state.checked) {
+      const solved = solveGoal(sp, step);
       const ok = !r.err && g.ok(r, state.params);
-      const others = spec.controls.filter((k) => k.k !== g.k && !near(state.params[k.k], base[k.k]));
+      const others = sp.controls.filter((k) => k.k !== g.k && !near(state.params[k.k], b[k.k]));
       verdict = others.length ? `Đề yêu cầu giữ ${others.map((k) => k.label).join(', ')} ở mức gốc. Đặt lại rồi thử.`
         : !ok ? `Chưa đạt mục tiêu.${solved.hits.length ? ' Xem đại lượng chính còn cách mốc bao xa rồi chỉnh tiếp.' : ' Ở bước này không mức nào đạt được.'}`
           : solved.best === null ? '✓ Đạt mục tiêu.' : near(state.params[g.k], solved.best) ? `✓ Đạt mục tiêu và đúng mức ${g.best === 'min' ? 'nhỏ' : 'lớn'} nhất (mức kế bên không đạt).`
             : `✓ Đạt mục tiêu, nhưng chưa phải mức ${g.best === 'min' ? 'nhỏ' : 'lớn'} nhất. Thử ${g.best === 'min' ? 'giảm' : 'tăng'} tiếp.`;
     }
-    const steps = lesson.code === '1.1' ? `<p>Bước thử: ${[1, 5].map((s) => `<button type="button" class="sc-chip${goalStep() === s ? ' is-active' : ''}" data-step="${s}" aria-pressed="${goalStep() === s}">${s}%</button>`).join('')}</p>` : '';
-    if (verdict.startsWith('✓') && !verdict.includes('chưa phải')) { const { hits } = solveGoal(spec, goalStep()); verdict += ` Các mức đạt ở bước này: từ ${fmt(hits[0])} đến ${fmt(hits.at(-1))}.`; }
-    return `<p><strong>${esc(g.ask)}</strong></p>${steps}<div class="s-cols"><div>${inputs(spec.controls)}<button type="button" class="btn btn-primary btn-sm" data-check>Kiểm tra mục tiêu</button> <button type="button" class="btn btn-soft btn-sm" data-reset>Đặt lại dữ kiện gốc</button></div>
-      <div>${view(r, false)}${state.checked && !r.err ? `${unitButton()}${sweepFig(spec, state.params, spec.sweep === g.k ? goalStep() : undefined, state.unit && spec.alt)}` : ''}</div></div>
+    const steps = lesson.code === '1.1' && !state.ext ? `<p>Bước thử: ${[1, 5].map((s) => `<button type="button" class="sc-chip${step === s ? ' is-active' : ''}" data-step="${s}" aria-pressed="${step === s}">${s}%</button>`).join('')}</p>` : '';
+    const snapButtons = offGrid ? `<p class="mb-2"><button type="button" class="btn btn-secondary btn-sm" data-snap="${offGrid.lo}">Đưa về mốc ${fmt(offGrid.lo)}${offGrid.ctrl.unit || ''}</button> <button type="button" class="btn btn-secondary btn-sm" data-snap="${offGrid.hi}">Đưa về mốc ${fmt(offGrid.hi)}${offGrid.ctrl.unit || ''}</button></p>` : '';
+    if (!offGrid && verdict.startsWith('✓') && !verdict.includes('chưa phải')) { const { hits } = solveGoal(sp, step); verdict += ` Các mức đạt ở bước này: từ ${fmt(hits[0])} đến ${fmt(hits.at(-1))}.`; }
+    return `<p><strong>${esc(askText)}</strong></p>${steps}${snapButtons}<div class="s-cols"><div>${inputs(sp.controls)}<button type="button" class="btn btn-primary btn-sm" data-check${offGrid ? ' disabled' : ''}>Kiểm tra mục tiêu</button> <button type="button" class="btn btn-soft btn-sm" data-reset>Đặt lại dữ kiện gốc</button></div>
+      <div>${view(r, false)}${state.checked && !offGrid && !r.err ? `${unitButton()}${sweepFig(sp, state.params, sp.sweep === g.k ? step : undefined, state.unit && sp.alt)}` : ''}</div></div>
       <p data-verdict role="status"><strong>${esc(verdict)}</strong></p>
-      ${state.checked && verdict.startsWith('✓') ? `<p>${esc(spec.rule)} Phản ví dụ để tự hỏi: khi nào kết luận này không còn đúng?</p>` : ''}`;
+      ${state.checked && !offGrid && verdict.startsWith('✓') ? `<p>${esc(sp.rule)} Phản ví dụ để tự hỏi: khi nào kết luận này không còn đúng?</p>` : ''}`;
+  };
+
+  const extBanner = () => {
+    if (!rootSpec.ext) return '';
+    if (!state.ext) {
+      return `<div class="mt-2"><button type="button" class="btn btn-soft btn-sm" data-ext="1">Mở Ví dụ mở rộng: ${esc(rootSpec.ext.title)}</button></div>`;
+    }
+    return `<div class="worked-box mb-2" role="region" aria-label="Ví dụ mở rộng"><p class="mb-1"><strong>Ví dụ mở rộng: ${esc(rootSpec.ext.title)}</strong></p>
+      <p class="sv-hint mb-1">Lý do đổi mô hình: ${esc(rootSpec.ext.reason)} · Yếu tố giữ nguyên: ${esc(rootSpec.ext.same)}</p>
+      <p class="sv-hint mb-1">Kết quả chấm của mô hình mở rộng tách riêng với mô hình gốc.</p>
+      <button type="button" class="btn btn-secondary btn-sm" data-ext="0">← Quay về mô hình gốc</button></div>`;
+  };
+
+  const glossaryHtml = () => {
+    const sp = activeSpec();
+    const corpus = `${sp.q} ${sp.y} ${sp.holds} ${sp.rule}`;
+    const used = GLOSSARY.filter(([sym]) => corpus.includes(sym));
+    if (!used.length) return '';
+    return `<details class="mt-2"><summary>Giải nghĩa ký hiệu trong bài (${used.map(([s]) => esc(s)).join(', ')})</summary><ul>${used.map(([s, d]) => `<li><code>${esc(s)}</code>: ${esc(d)}</li>`).join('')}</ul></details>`;
   };
 
   function draw(focus) {
     renders += 1;
+    const sp = activeSpec();
     /* Vẽ lại không được tự gập các khối đang mở. */
     const opened = [...host.querySelectorAll('details[open] > summary')].map((el) => el.textContent);
     host.innerHTML = `<section class="fd-pre mb-3" aria-labelledby="wl-${lesson.id}">
-      <h4 id="wl-${lesson.id}">Phòng thí nghiệm “Nếu… thì?”</h4>
-      <p>${esc(spec.q)}</p>
+      <h4 id="wl-${lesson.id}">Phòng thí nghiệm “Nếu… thì?”${state.ext ? ' · Ví dụ mở rộng' : ''}</h4>
+      ${state.ext ? extBanner() : ''}
+      ${state.mode === 'guide' && !state.ext && HOOKS[lesson.code] ? '' : `<p>${esc(sp.q)}</p>`}
       <p class="sv-hint">Dữ liệu giả lập, không tính điểm.${stale ? ` ${esc(stale)}` : ''}</p>
       <div class="vl-chips" role="group" aria-label="Cách khám phá">${MODES.map(([id, name]) => `<button type="button" class="sc-chip${state.mode === id ? ' is-active' : ''}" data-mode="${id}" aria-pressed="${state.mode === id}">${name}</button>`).join('')}</div>
       <p class="form-error" data-msg role="alert"${message ? '' : ' hidden'}>${esc(message)}</p>
       ${state.mode === 'guide' ? guide() : state.mode === 'free' ? free() : goal()}
-      ${lesson.code === '1.1' ? `${leafHtml()}${coinHtml()}` : ''}
+      ${!state.ext ? extBanner() : ''}
+      ${glossaryHtml()}
+      ${lesson.code === '1.1' && !state.ext ? `${leafHtml()}${coinHtml()}` : ''}
       <p class="mt-2 sv-hint">Sang bước N phần lý thuyết dùng dữ kiện gốc của bài, không dùng số bạn đang thử.</p>
     </section>`;
     host.querySelectorAll('summary').forEach((el) => { if (opened.includes(el.textContent)) el.parentElement.open = true; });
@@ -341,28 +477,60 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     <p data-leaffb role="status">${state.checkedLeaves === null ? '' : esc(state.checkedLeaves)}</p>
     ${state.checkedLeaves?.startsWith('✓') ? `<label>Tổng số đơn hủy kỳ vọng (đơn) <input class="form-control" style="width:7em" inputmode="decimal" data-totalin value="${esc(state.total)}"></label> <button type="button" class="btn btn-soft btn-sm" data-total>Kiểm tổng</button><p data-totalmsg role="status">${esc(state.totalMsg)}</p>` : ''}</div>`;
 
-  const set = (changes) => {
-    const { error } = engine.apply(changes);
+  const set = (changes, opts = {}) => {
+    const locked = opts.ignoreGoalLock ? [] : goalLockedKeys();
+    const steps = opts.ignoreStepOverride ? {} : stepOverrides();
+    const { error } = engine.apply(changes, { locked, stepOverrides: steps });
     message = error || '';
   };
   const actions = {
-    'data-mode': (v) => { state.mode = v; state.checked = false; },
+    'data-mode': (v) => {
+      state.mode = v;
+      state.checked = false;
+      if (v === 'goal') {
+        const sp = activeSpec(); const b = baseOf();
+        const restore = Object.fromEntries(sp.controls.filter((k) => k.k !== sp.goal.k).map((k) => [k.k, b[k.k]]));
+        if (Object.keys(restore).length) set(restore, { ignoreGoalLock: true, ignoreStepOverride: true });
+      }
+    },
+    'data-e1-toggle': (v) => { state.e1Open = v === '1'; },
+    'data-ext': (v) => {
+      state.ext = v === '1' && Boolean(rootSpec.ext);
+      Object.assign(state, { mode: 'guide', guess: '', checked: false, step: null, errAt: null, ran: null, locks: {}, pins: {}, checkedLeaves: null, totalMsg: '' });
+      initEngine(baseOf());
+    },
+    'data-preset': (v) => {
+      const sp = activeSpec();
+      const over = sp.presets?.[Number(v)]?.[1];
+      if (over) set({ ...baseOf(), ...over }, { ignoreGoalLock: true, ignoreStepOverride: true });
+    },
+    'data-snap': (v) => {
+      const sp = activeSpec();
+      set({ [sp.goal.k]: v });
+      state.checked = false;
+    },
     'data-guess': (v) => {
+      const sp = activeSpec();
       state.guess = v;
       state.errAt = null;
-      set({ ...base, [spec.predict[0]]: spec.predict[1] });
+      set({ ...baseOf(), [sp.predict[0]]: sp.predict[1] }, { ignoreGoalLock: true, ignoreStepOverride: true });
       state.history = [...state.history, `${list(state.params)} — bạn đoán: ${{ up: 'tăng', down: 'giảm', same: 'giữ nguyên', x: 'chưa biết' }[v]}`].slice(-10);
-      onObservation({ params: state.params, observation: `Dự đoán ${v}, kết quả ${direction(spec)}`, checks: 1 });
+      onObservation({ params: state.params, observation: `Dự đoán ${v}, kết quả ${direction(sp)}`, checks: 1 });
     },
-    'data-err': (v) => { state.errAt = Number(v); set({ ...base, ...spec.errs[state.errAt][1] }); },
+    'data-err': (v) => { const sp = activeSpec(); state.errAt = Number(v); set({ ...baseOf(), ...sp.errs[state.errAt][1] }, { ignoreGoalLock: true, ignoreStepOverride: true }); },
     'data-set': (v, el) => set({ [el.getAttribute('data-set')]: v }),
-    'data-nudge': (v, el) => { const k = control(el.getAttribute('data-nudge')); const next = round(state.params[k.k] + Number(v) * k.step); if (next >= k.min && next <= k.max) set({ [k.k]: next }); },
-    'data-x': (v) => { if (!state.locks[spec.sweep]) set({ [spec.sweep]: v }); },
-    'data-reset': () => { set(base); state.errAt = null; },
+    'data-nudge': (v, el) => {
+      const k = control(el.getAttribute('data-nudge'));
+      const step = effectiveStep(k);
+      const next = round(state.params[k.k] + Number(v) * step);
+      if (next >= k.min && next <= k.max) set({ [k.k]: next });
+    },
+    'data-x': (v) => { const sp = activeSpec(); if (!state.locks[sp.sweep]) set({ [sp.sweep]: v }); },
+    'data-reset': () => { set(baseOf(), { ignoreGoalLock: true, ignoreStepOverride: true }); state.errAt = null; state.checked = false; },
     'data-pin': (v) => { state.pins[v] = { ...state.params }; },
     'data-unpin': () => { state.pins = {}; },
     'data-step': (v) => { state.step = Number(v); state.checked = false; },
-    'data-check': () => { state.checked = true; },
+    'data-check': () => { if (!offGridInfo()) state.checked = true; },
     'data-trials': (v) => { state.trials = Number(v); },
     'data-run': () => { state.ran = { n: state.trials, seed: state.seed, key: JSON.stringify(state.params) }; },
     'data-ratio': () => { state.ratio = !state.ratio; },
@@ -381,16 +549,19 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     'data-q': (v) => { state.q = Number(v); },
     'data-qreset': () => { state.q = 0.5; },
     'data-save': () => {
+      const sp = activeSpec();
       const r = result();
       const name = host.querySelector('[data-name]').value.trim() || `Kịch bản ${state.saves.length + 1}`;
       if (r.err) { message = r.err; return; }
-      state.saves = [...state.saves, { name, lesson: lesson.id, version: VERSION, params: { ...state.params }, locks: { ...state.locks }, seed: state.seed, trials: state.trials, guess: state.guess, goal: spec.goal.ask, note: state.note, y: r.y, unit: spec.y }].slice(-30);
+      const askStr = typeof sp.goal.ask === 'function' ? sp.goal.ask(goalStep()) : sp.goal.ask;
+      state.saves = [...state.saves, { name, lesson: lesson.id, version: VERSION, ext: state.ext, params: { ...state.params }, locks: { ...state.locks }, seed: state.seed, trials: state.trials, guess: state.guess, goal: askStr, note: state.note, y: r.y, unit: sp.y }].slice(-30);
     },
-    'data-restore': (v) => { const s = state.saves[Number(v)]; set({ ...base, ...s.params }); Object.assign(state, { locks: { ...s.locks }, seed: s.seed, trials: s.trials, note: s.note }); },
+    'data-restore': (v) => { const s = state.saves[Number(v)]; set({ ...baseOf(), ...s.params }, { ignoreGoalLock: true, ignoreStepOverride: true }); Object.assign(state, { locks: { ...s.locks }, seed: s.seed, trials: s.trials, note: s.note }); },
     'data-rename': (v) => { const name = host.querySelector('[data-name]').value.trim(); if (name) state.saves = state.saves.map((s, i) => (i === Number(v) ? { ...s, name } : s)); else message = 'Gõ tên mới vào ô “Tên bản lưu” trước.'; },
     'data-delete': (v) => { if (confirm(`Xóa bản lưu “${state.saves[Number(v)].name}”?`)) state.saves = state.saves.filter((_, i) => i !== Number(v)); },
     'data-csv': () => {
-      const rows = [['Tên', 'Bài', ...spec.controls.map((k) => k.label), spec.y, 'Seed', 'Số lượt', 'Ghi chú'], ...state.saves.map((s) => [s.name, s.lesson, ...spec.controls.map((k) => s.params[k.k]), s.y, s.seed, s.trials, s.note])];
+      const sp = activeSpec();
+      const rows = [['Tên', 'Bài', ...sp.controls.map((k) => k.label), sp.y, 'Seed', 'Số lượt', 'Ghi chú'], ...state.saves.map((s) => [s.name, s.lesson, ...sp.controls.map((k) => s.params[k.k]), s.y, s.seed, s.trials, s.note])];
       const url = URL.createObjectURL(new Blob(['\ufeff', toCsv(rows)], { type: 'text/csv;charset=utf-8' }));
       Object.assign(document.createElement('a'), { href: url, download: `what-if-${lesson.code}.csv` }).click();
       URL.revokeObjectURL(url);

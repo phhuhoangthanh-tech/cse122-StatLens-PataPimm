@@ -23,8 +23,8 @@ export function engineFor(lesson, user) {
   const engine = createAdaptive({
     lesson, ...parts,
     load: () => (user ? getAdaptive(lesson.id, user.id) : guest),
-    onChange: (state) => { if (user) return saveAdaptive(lesson.id, state, user.id); guest = state; return true; },
-    onAttempt: (attempt, state) => { if (user) return recordLensAttempt({ ...attempt, adaptive: state }, user.id); guest = state; return true; },
+    onChange: (state) => { if (user) { try { return saveAdaptive(lesson.id, state, user.id); } catch { return false; } } guest = state; return true; },
+    onAttempt: (attempt, state) => { if (user) { try { return recordLensAttempt({ ...attempt, adaptive: state }, user.id); } catch { return false; } } guest = state; return true; },
     isSeen: (t) => Boolean(user && t.questionId && getItemExposure(t.questionId, t.variantId, user.id))
   });
   /** Nhiệm vụ vừa làm gần nhất, để mở bước S đúng chỗ. */
@@ -49,7 +49,7 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
   /* ---------- Từng mảnh giao diện ---------- */
   const progressHtml = ({ state, nextDue }) => {
     const { mastery, run } = state;
-    if (mastery.state === 'provisional') return `Tạm đạt từ ${day(mastery.at)}. ${nextDue ? `Chưa đến mốc thì chưa có dữ liệu nhớ trễ. Kiểm tra nhớ lại bằng đề mới: ${mastery.due.filter((d) => d >= nextDue).map(day).join(', ')}.` : 'Đã qua các mốc nhớ lại 1, 3, 7, 14, 30 ngày.'}`;
+    if (mastery.state === 'provisional') return `Tạm đạt từ ${day(mastery.at)}. ${nextDue ? `Chưa đến mốc thì chưa có dữ liệu nhớ trễ. Lịch nhớ lại (D+1 dựng lại, D+3 tìm lỗi, D+7 chuyển giao, D+14 phối hợp, D+30 độc lập): ${mastery.due.filter((d) => d >= nextDue).map(day).join(', ')}.` : 'Đã qua các mốc nhớ lại 1, 3, 7, 14, 30 ngày.'}`;
     return `${mastery.state === 'reopened' ? 'Lần ôn vừa rồi còn sai nên mục tiêu được mở lại. ' : ''}Để tạm đạt: tự làm đúng 2 lượt liên tiếp ở hai bối cảnh, có một bài S3. Hiện có ${run.length}/2.`;
   };
   const suggestHtml = ({ state, cur }) => (state.focus && state.streaks[state.focus] ? `<details class="worked-box ad-why"><summary>Vì sao hệ thống gợi ý bài này?</summary>
@@ -203,7 +203,7 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
   host.onclick = (e) => { const b = e.target.closest('[data-ad]'); if (b) ACTIONS[b.dataset.ad](b); };
   host.oninput = (e) => {
     const { cur } = engine.view(slot);
-    if (cur && e.target.name === 'answer') sessionStorage.setItem(draftKey(cur), e.target.value);
+    if (cur && e.target.name === 'answer') try { sessionStorage.setItem(draftKey(cur), e.target.value); } catch { /* bộ nhớ đầy: chỉ mất phần ghi nhớ giao diện */ }
   };
   host.onsubmit = (e) => {
     e.preventDefault();

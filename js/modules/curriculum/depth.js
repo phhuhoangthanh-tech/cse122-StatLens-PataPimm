@@ -293,7 +293,7 @@ export function mountDepth(host, lesson, user) {
   </details>`;
   const box = host.querySelector('details');
   box.open = sessionStorage.getItem(key) === '1';
-  box.addEventListener('toggle', () => sessionStorage.setItem(key, box.open ? '1' : '0'));
+  box.addEventListener('toggle', () => { try { sessionStorage.setItem(key, box.open ? '1' : '0'); } catch { /* bộ nhớ đầy: chỉ mất phần ghi nhớ giao diện */ } });
   host.querySelector('[data-depth-check]').addEventListener('click', () => {
     const picked = host.querySelector(`input[name="depth-${lesson.code}"]:checked`);
     const feedback = host.querySelector('[data-depth-fb]');

@@ -53,7 +53,7 @@ export function mountNExamples(hosts, lesson, { renderGuided, onShow = () => {},
     const key = `statlens_ex_step:${example.id}`;
     const saved = Number(storage?.getItem(key) || 0);
     const controller = mountExample(hosts[i], example, {
-      onStepChange: (at) => storage?.setItem(key, String(at)),
+      onStepChange: (at) => { try { storage?.setItem(key, String(at)); } catch { /* bộ nhớ đầy: chỉ mất phần ghi nhớ giao diện */ } },
       onRegionSelect: () => hosts[i].querySelector('.ex-steps li.is-current button')?.focus({ preventScroll: true })
     });
     if (saved > 0) controller.go(saved);
