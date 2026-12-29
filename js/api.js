@@ -40,6 +40,8 @@ const DEFAULT_DISTRIBUTIONS = Object.freeze({
   chisquare: true
 });
 
+export const DEFAULT_MENTOR_ENDPOINT = 'https://statlens-mentor-proxy.statlens-patapimm.workers.dev';
+
 export const DEFAULT_CLASS_FEATURES = Object.freeze({
   G1: true,
   G2: true,
@@ -270,14 +272,17 @@ export function migrateDB(rawDb) {
   if (!db.systemConfig || typeof db.systemConfig !== 'object') {
     db.systemConfig = {
       distributions: { ...DEFAULT_DISTRIBUTIONS },
-      mentor: { enabled: false, endpoint: '', updatedAt: '' },
+      mentor: { enabled: true, endpoint: DEFAULT_MENTOR_ENDPOINT, updatedAt: '' },
       updatedAt: new Date().toLocaleString('vi-VN')
     };
     changed = true;
   } else {
     db.systemConfig.distributions = { ...DEFAULT_DISTRIBUTIONS, ...(db.systemConfig.distributions || {}) };
     if (!db.systemConfig.mentor || typeof db.systemConfig.mentor !== 'object') {
-      db.systemConfig.mentor = { enabled: false, endpoint: '', updatedAt: '' };
+      db.systemConfig.mentor = { enabled: true, endpoint: DEFAULT_MENTOR_ENDPOINT, updatedAt: '' };
+      changed = true;
+    } else if (!db.systemConfig.mentor.endpoint && !db.systemConfig.mentor.updatedAt) {
+      db.systemConfig.mentor = { enabled: true, endpoint: DEFAULT_MENTOR_ENDPOINT, updatedAt: '' };
       changed = true;
     }
   }

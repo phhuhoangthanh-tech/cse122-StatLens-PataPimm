@@ -12,7 +12,10 @@ import { buildGeminiPayload } from './prompt.js';
 import { callGeminiJson, createGeminiSseStream, UpstreamGeminiError } from './gemini.js';
 
 const DEFAULT_MODEL = 'gemini-helium';
+const DEFAULT_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 const DEFAULT_CACHE_TTL = 3600;
+const DEFAULT_UPSTREAM_TIMEOUT_MS = 4000;
+const DEFAULT_FALLBACK_TIMEOUT_MS = 12000;
 const MAX_BODY_BYTES = 24 * 1024; // 24KB cap chống DoS payload lớn
 
 export function parseAllowedOrigins(raw) {
@@ -126,7 +129,9 @@ export default {
     const originAllowed = !origin || allowedOrigins.includes(origin);
     const corsOrigin = origin && originAllowed ? origin : '';
     const model = String(env.GEMINI_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+    const fallbackModel = String(env.GEMINI_FALLBACK_MODEL || DEFAULT_FALLBACK_MODEL).trim();
     const cacheTtl = Math.max(60, Math.min(86400, Number(env.CACHE_TTL_SECONDS) || DEFAULT_CACHE_TTL));
+    const timeoutMs = Number(env.UPSTREAM_TIMEOUT_MS) || DEFAULT_UPSTREAM_TIMEOUT_MS;
     const fetchImpl = env.__FETCH || fetch;
 
     // 1. CORS allowlist check
@@ -312,17 +317,52 @@ export default {
       }
     };
 
-    // 9. Call Gemini (SSE stream or JSON)
-    try {
-      const cacheStatus = cacheRequest ? 'MISS' : 'BYPASS';
+    // 9. Call Gemini (SSE stream or JSON) với fallback tự động khi model chính quá tải (503 / timeout)
+    const shouldTryFallback = (err, usedModel) => {
+      if (!fallbackModel || fallbackModel === usedModel) return false;
+      if (!(err instanceof UpstreamGeminiError)) return false;
+      return err.code === 'UPSTREAM_TIMEOUT' || err.upstreamStatus === 503 || err.upstreamStatus === 429;
+    };
+
+    const runModel = async (activeModel, attemptTimeoutMs) => {
+      const payload = activeModel === model ? geminiPayload : buildGeminiPayload(reqData, activeModel);
       if (reqData.stream) {
         const sseStream = await createGeminiSseStream({
           apiKey: env.GEMINI_API_KEY,
-          payload: geminiPayload,
+          payload,
           fetchImpl,
-          timeoutMs: Number(env.UPSTREAM_TIMEOUT_MS) || 12000,
+          timeoutMs: attemptTimeoutMs,
           onComplete: persistCache
         });
+        return { kind: 'stream', sseStream, activeModel };
+      }
+      const result = await callGeminiJson({
+        apiKey: env.GEMINI_API_KEY,
+        payload,
+        fetchImpl,
+        timeoutMs: attemptTimeoutMs
+      });
+      return { kind: 'json', result, activeModel };
+    };
+
+    try {
+      const cacheStatus = cacheRequest ? 'MISS' : 'BYPASS';
+      let outcome;
+      try {
+        outcome = await runModel(model, timeoutMs);
+      } catch (primaryErr) {
+        if (!shouldTryFallback(primaryErr, model)) throw primaryErr;
+        logStructured('warn', 'upstream_fallback', {
+          requestId,
+          fromModel: model,
+          toModel: fallbackModel,
+          reason: primaryErr.code,
+          upstreamStatus: primaryErr.upstreamStatus
+        });
+        outcome = await runModel(fallbackModel, Math.max(timeoutMs, DEFAULT_FALLBACK_TIMEOUT_MS));
+      }
+
+      if (outcome.kind === 'stream') {
         const headers = buildSecurityHeaders({
           origin: corsOrigin,
           requestId,
@@ -333,29 +373,25 @@ export default {
         logStructured('info', 'stream_started', {
           requestId,
           mode: reqData.mode,
+          model: outcome.activeModel,
           chapterId: reqData.chapterId,
           cacheStatus,
           durationMs: Date.now() - startedAt
         });
-        return new Response(sseStream, { status: 200, headers });
+        return new Response(outcome.sseStream, { status: 200, headers });
       }
 
-      const result = await callGeminiJson({
-        apiKey: env.GEMINI_API_KEY,
-        payload: geminiPayload,
-        fetchImpl,
-        timeoutMs: Number(env.UPSTREAM_TIMEOUT_MS) || 12000
-      });
-      persistCache(result.text);
+      persistCache(outcome.result.text);
       logStructured('info', 'json_completed', {
         requestId,
         mode: reqData.mode,
+        model: outcome.activeModel,
         chapterId: reqData.chapterId,
         cacheStatus,
         durationMs: Date.now() - startedAt
       });
       return jsonResponse(
-        { text: result.text, mode: reqData.mode, model, cached: false, usage: result.usage },
+        { text: outcome.result.text, mode: reqData.mode, model: outcome.activeModel, cached: false, usage: outcome.result.usage },
         200,
         {
           origin: corsOrigin,
@@ -375,6 +411,8 @@ export default {
         requestId,
         status,
         code,
+        upstreamStatus: err instanceof UpstreamGeminiError ? err.upstreamStatus : null,
+        upstreamDetail: err instanceof UpstreamGeminiError ? err.upstreamDetail : String(err?.message || '').slice(0, 160),
         durationMs: Date.now() - startedAt
       });
       const errBody = makeErrorResponse(status, code, message);
