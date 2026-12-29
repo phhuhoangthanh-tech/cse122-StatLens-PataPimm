@@ -1,5 +1,8 @@
 import { T, B, R, D, F, G, C, vi, q, sum, need, slide } from './kit.js';
 
+/** Số đơn kỳ vọng trong 1.000 đơn ứng với một xác suất. */
+const don = (share) => `${vi(1000 * share, 1)} đơn`;
+
 export default {
   '1.1': {
     s: 'Cửa hàng giả lập: 70% đơn thanh toán trước, trong đó 10% bị hủy; 30% đơn thanh toán khi nhận hàng, trong đó 25% bị hủy.',
@@ -11,11 +14,11 @@ export default {
       const [p, x, y] = [w / 100, a / 100, b / 100];
       const [oh, ch] = [p * x, (1 - p) * y];
       return {
-        fig: R([['Trả trước', vi(p), [['hủy', vi(x), q(oh)], ['giữ', vi(1 - x), q(p - oh)]]], ['Trả khi nhận', vi(1 - p), [['hủy', vi(y), q(ch)], ['giữ', vi(1 - y), q(1 - p - ch)]]]]),
+        fig: R([['Trả trước', `${vi(p)} · ${don(p)}`, [['hủy', vi(x), `${q(oh)} · ${don(oh)}`], ['không hủy', vi(1 - x), `${q(p - oh)} · ${don(p - oh)}`]]], ['Trả khi nhận', `${vi(1 - p)} · ${don(1 - p)}`, [['hủy', vi(y), `${q(ch)} · ${don(ch)}`], ['không hủy', vi(1 - y), `${q(1 - p - ch)} · ${don(1 - p - ch)}`]]]]),
         out: [['P(trả trước và hủy)', oh], ['P(khi nhận và hủy)', ch], ['P(hủy)', oh + ch]]
       };
     },
-    steps: [['Liệt kê bốn kết quả cuối: trả trước–hủy, trả trước–giữ, khi nhận–hủy, khi nhận–giữ.', '0 1'], ['Nhân dọc nhánh: trả trước–hủy 0,7 × 0,1 = 0,07.', '0.0 0.1'], ['khi nhận–hủy 0,3 × 0,25 = 0,075.', '1.0 1.1'], ['Cộng hai lá “hủy”: 0,07 + 0,075 = 0,145. Nhóm trả trước chỉ hủy 10% nhưng chiếm 70% đơn nên đóng góp gần bằng COD.', '0.0 1.0']],
+    steps: [['Liệt kê bốn kết quả cuối: trả trước–hủy, trả trước–không hủy, khi nhận–hủy, khi nhận–không hủy.', '0 1'], ['Nhân dọc nhánh: trả trước–hủy 0,7 × 0,1 = 0,07.', '0.0 0.1'], ['khi nhận–hủy 0,3 × 0,25 = 0,075.', '1.0 1.1'], ['Cộng hai lá “hủy”: 0,07 + 0,075 = 0,145. Nhóm trả trước chỉ hủy 10% nhưng chiếm 70% đơn nên đóng góp gần bằng COD.', '0.0 1.0']],
     guide: ['Trọng số ghi trên từng nhánh và xác suất ở lá', 'Lá không đồng khả năng nên không đếm lá', 'Cộng đúng các lá thuộc biến cố “đơn bị hủy”'],
     k: [0, 2],
     c: ['Vì sao không được lấy 2 lá “hủy” chia 4 lá?', 'Bốn lá có xác suất khác nhau', 'Vì thiếu lá thứ năm', 'Vì tỷ lệ hủy đã tính bằng %'],
@@ -25,7 +28,7 @@ export default {
   '1.2': {
     s: 'Lớp 60 sinh viên (giả lập): 30 bạn ở CLB AI (A), 25 bạn ở CLB Web (B), 12 bạn ở cả hai.',
     ask: 'Có bao nhiêu bạn ở ít nhất một câu lạc bộ, không đếm ai hai lần?',
-    pred: ['Ít hơn 55 vì 12 bạn bị tính hai lần', 'Đúng 55 bạn', 'Đúng 12 bạn'],
+    pred: ['Ít hơn 55 bạn', 'Đúng 55 bạn', 'Đúng 12 bạn'],
     reveal: 'Hợp = 30 + 25 − 12 = 43; không CLB nào còn 17.',
     in: [slide('a', 'Số bạn CLB AI |A|', 0, 60, 1, 30), slide('b', 'Số bạn CLB Web |B|', 0, 60, 1, 25), slide('j', 'Số bạn ở cả hai', 0, 60, 1, 12)],
     run: ({ a, b, j }) => {
@@ -46,7 +49,7 @@ export default {
   '1.3': {
     s: 'Nhóm dự án giả lập có 8 thành viên, cần chọn 3 người kiểm thử.',
     ask: 'Có bao nhiêu cách nếu ba người làm cùng việc? Nếu mỗi người một vai khác nhau thì sao?',
-    pred: ['Phân vai cho nhiều cách hơn vì đổi vai tạo phương án mới', 'Hai trường hợp bằng nhau', 'Đều bằng 8 × 3 = 24'],
+    pred: ['Phân vai cho nhiều cách hơn', 'Hai trường hợp bằng nhau', 'Đều bằng 8 × 3 = 24'],
     reveal: 'C(8,3) = 56; A(8,3) = 336 = 56 × 3!.',
     in: [slide('n', 'Số thành viên n', 0, 12, 1, 8), slide('k', 'Số người chọn k', 0, 6, 1, 3), slide('r', 'Được chọn lặp lại? (0 = không, 1 = có)', 0, 1, 1, 0)],
     watch: 2,
@@ -73,7 +76,7 @@ export default {
   '1.4': {
     s: 'Bộ điều phối giả lập chia request cho máy A, B, C theo trọng số 5 : 3 : 2. Log 1.000 request ghi được 480, 310, 210.',
     ask: 'Xác suất mô hình của mỗi máy là bao nhiêu, và log lệch như vậy đã đủ kết luận bộ điều phối sai chưa?',
-    pred: ['Chưa đủ: tần suất dao động quanh xác suất mô hình', 'Sai rồi vì 480 khác 500', 'Mỗi máy có xác suất 1/3'],
+    pred: ['Chưa thể kết luận là sai', 'Sai rồi vì 480 khác 500', 'Mỗi máy có xác suất 1/3'],
     reveal: 'P = (0,5; 0,3; 0,2); tần suất (0,48; 0,31; 0,21) là dữ liệu quan sát, không phải mô hình.',
     in: [slide('a', 'Trọng số A', 0, 10, 1, 5), slide('b', 'Trọng số B', 0, 10, 1, 3), slide('c', 'Trọng số C', 0, 10, 1, 2)],
     run: ({ a, b, c }) => {
@@ -94,7 +97,7 @@ export default {
   '1.5': {
     s: 'Ứng dụng giả lập: xác suất một phiên gặp lỗi giao diện 0,12; lỗi API 0,08; gặp cả hai 0,03.',
     ask: 'Tỷ lệ phiên gặp ít nhất một lỗi là bao nhiêu, và bao nhiêu phiên không lỗi?',
-    pred: ['Nhỏ hơn 0,20 vì phần cả hai bị cộng hai lần', 'Đúng 0,20', 'Đúng 0,23'],
+    pred: ['Nhỏ hơn 0,20', 'Đúng 0,20', 'Đúng 0,23'],
     reveal: '0,12 + 0,08 − 0,03 = 0,17; không lỗi nào 0,83.',
     in: [slide('a', 'P(lỗi giao diện) (%)', 0, 100, 1, 12), slide('b', 'P(lỗi API) (%)', 0, 100, 1, 8), slide('j', 'P(cả hai) (%)', 0, 100, 1, 3)],
     run: ({ a, b, j }) => {
@@ -113,7 +116,7 @@ export default {
   '1.6': {
     s: 'Bộ 1.000 ảnh giả lập: 200 ảnh thiếu sáng có 40 ảnh lỗi nhận dạng; 800 ảnh đủ sáng có 40 ảnh lỗi.',
     ask: 'Mục tiêu là cải thiện nhóm có tỷ lệ lỗi cao nhất. Nhóm nào được ưu tiên, và tỷ lệ của nhóm đó tính trên bao nhiêu ảnh?',
-    pred: ['Thiếu sáng: số lỗi bằng nhau nhưng tỷ lệ lỗi cao hơn nhiều', 'Hai nhóm như nhau vì cùng 40 lỗi', 'Đủ sáng vì có nhiều ảnh hơn'],
+    pred: ['Thiếu sáng, vì tỷ lệ lỗi cao hơn', 'Hai nhóm như nhau vì cùng 40 lỗi', 'Đủ sáng vì có nhiều ảnh hơn'],
     reveal: 'Đổi mẫu số thì câu trả lời đổi: so tỷ lệ lỗi trong từng nhóm.',
     in: [slide('a', 'Lỗi trong 200 ảnh thiếu sáng', 0, 200, 5, 40), slide('b', 'Lỗi trong 800 ảnh đủ sáng', 0, 800, 5, 40)],
     run: ({ a, b }) => ({
@@ -174,7 +177,7 @@ export default {
   '2.1': {
     s: 'Bộ lọc thư rác giả lập chạy trên 10.000 email: 1% là rác, bắt đúng 90% thư rác (TPR), gắn nhầm 5% thư thường (FPR).',
     ask: 'Một email bị gắn cờ thì khả năng thật sự là thư rác bao nhiêu?',
-    pred: ['Khoảng 15%, vì thư thường quá nhiều', 'Khoảng 90%', 'Khoảng 95%'],
+    pred: ['Khoảng 15%', 'Khoảng 90%', 'Khoảng 95%'],
     reveal: 'TP = 90, FP = 495 nên precision = 90/585 ≈ 15,38%.',
     in: [slide('r', 'Tỷ lệ nền (%)', 0, 100, 1, 1), slide('t', 'TPR (%)', 0, 100, 1, 90), slide('f', 'FPR (%)', 0, 100, 1, 5)],
     run: ({ r, t, f }) => {
@@ -195,7 +198,7 @@ export default {
   '2.2': {
     s: 'X là số lần API phải thử lại trong một request (giả lập): P(0)=0,50; P(1)=0,30; P(2)=0,15; P(3)=0,05.',
     ask: 'Đặt giới hạn retry bằng mấy thì ít nhất 80% request được phục vụ?',
-    pred: ['Giới hạn 1, vì F(1) = 0,8', 'Giới hạn 0', 'Phải là 3'],
+    pred: ['Giới hạn 1', 'Giới hạn 0', 'Phải là 3'],
     reveal: 'F(1) = 0,50 + 0,30 = 0,80; P(X > 1) = 0,20.',
     in: [slide('k', 'Giới hạn retry k', 0, 3, 1, 1)],
     run: ({ k }) => {
@@ -213,7 +216,7 @@ export default {
   '2.3': {
     s: 'Mô hình giả định: độ trễ X (giây) phân phối đều trên [0; 0,5].',
     ask: 'Tỷ lệ request vượt ngưỡng SLA 0,35 giây là bao nhiêu?',
-    pred: ['0,30, tính bằng diện tích phần bên phải 0,35', 'Bằng f(0,35) = 2', 'Bằng 0,35'],
+    pred: ['Bằng 0,30', 'Bằng f(0,35) = 2', 'Bằng 0,35'],
     reveal: 'f = 2 trên miền; diện tích (0,5 − 0,35) × 2 = 0,30. P(X = 0,35) = 0.',
     in: [slide('c', 'Ngưỡng (giây)', 0, 0.5, 0.01, 0.35)],
     run: ({ c }) => ({

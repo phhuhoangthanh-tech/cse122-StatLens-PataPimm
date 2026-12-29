@@ -18,6 +18,10 @@ export function mountQuizLab(host, lesson, quiz, { saved, storage = globalThis.s
   let guess = stored?.guess ?? '';
   let chosen = [];
   let changes = 0;
+  let simple = false;
+  let pointed = '';
+  /** Các trạng thái đã xem trong phiên, để Hỏi AI phân biệt số của lần trước. */
+  const past = [];
   const base = runCase(c).out;
   const tested = runCase(c, { ...defaults(c), ...quiz.test }).out;
   const truth = signsOf(base, tested);
@@ -80,14 +84,20 @@ export function mountQuizLab(host, lesson, quiz, { saved, storage = globalThis.s
     find('[data-now]').textContent = !open ? 'Đang xem dữ kiện gốc. Chọn một dự đoán để mở thanh trượt.' : atBase ? `Đang xem dữ kiện gốc (${list(params)}).` : `Đang thử ${list(params)}.`;
     // Chưa dự đoán thì chỉ nhắc phải chọn; đã dự đoán thì đối chiếu bằng dấu của hai lần chạy mô hình.
     const right = guess !== UNKNOWN && open && fits(quiz.options[Number(guess)][1], truth);
+    const unknown = guess === UNKNOWN;
+    const answer = () => `<p><strong class="${right ? 'ok' : 'bad'}">${right ? '✓ Dự đoán khớp với mô hình.' : '✗ Mô hình cho kết quả khác.'}</strong> ${base.map(([label, v], i) => `${escapeHtml(label)}: ${vi(v)} → ${vi(tested[i][1])}`).join('; ')}.</p><p>${escapeHtml(quiz.why)}</p>`;
     find('[data-verdict]').innerHTML = !open ? '<p class="sv-hint">Kết quả sau khi đổi được che tới lúc bạn chọn.</p>'
-      : `<p><strong class="${guess === UNKNOWN ? '' : right ? 'ok' : 'bad'}">${guess === UNKNOWN ? 'Đã ghi nhận là chưa biết.' : right ? '✓ Dự đoán khớp với mô hình.' : '✗ Mô hình cho kết quả khác.'}</strong> ${base.map(([label, v], i) => `${escapeHtml(label)}: ${vi(v)} → ${vi(tested[i][1])}`).join('; ')}.</p><p>${escapeHtml(quiz.why)}</p>`;
-    find('[data-say]').textContent = atCounter ? quiz.counter.say : '';
+      // Chưa biết thì không công bố kết quả: cho một việc nhỏ rồi để tự thử.
+      : unknown ? `<p><strong>Đã ghi nhận là chưa biết.</strong> Thử một việc nhỏ: kéo một thanh trượt, rồi đọc dòng nào đổi.</p>${simple ? `<p>${escapeHtml(quiz.simpler || 'Chỉ nhìn một ô của hình và một dòng của bảng. Số đó tăng, giảm hay đứng yên?')}</p>` : ''}
+        <div class="lab-buttons"><button type="button" class="btn btn-soft btn-sm" data-go="simpler">Giải thích đơn giản hơn</button><button type="button" class="btn btn-soft btn-sm" data-go="retry">Thử lại</button><a class="btn btn-soft btn-sm" href="#dashboard">Lưu và nghỉ</a></div>`
+        // Dữ kiện đã khác mốc dự đoán: lời giải cũ thu vào lịch sử, không đứng cạnh kết quả mới.
+        : isAt(quiz.test) ? answer() : `<details><summary>Lịch sử dự đoán (mốc: ${escapeHtml(list({ ...defaults(c), ...quiz.test }))})</summary>${answer()}</details>`;
+    find('[data-say]').textContent = atCounter ? quiz.counter.say : open && !atBase && quiz.say ? quiz.say(params) : '';
     const error = find('[data-error]');
     try {
       const result = runCase(c, params);
       const signs = signsOf(base, result.out);
-      const on = quiz.on ? quiz.on(params) : atCounter ? quiz.counter.hl : isAt(quiz.test) ? quiz.hl : chosen.length ? chosen.map((i) => parts()[i][2]).join(' ') : result.cut || '';
+      const on = pointed || (quiz.on ? quiz.on(params) : atCounter ? quiz.counter.hl : isAt(quiz.test) ? quiz.hl : chosen.length ? chosen.map((i) => parts()[i][2]).join(' ') : result.cut || '');
       find('[data-fig]').innerHTML = drawFigure(result.fig, { current: on, steps: caseSteps(c), all: true });
       find('[data-values]').innerHTML = `<div class="table-wrap"><table class="data-table vl-table vl-track"><thead><tr><th scope="col">Đại lượng</th><th scope="col">Dữ kiện gốc</th>${atBase ? '' : '<th scope="col">Đang thử</th>'}</tr></thead>
         <tbody>${result.out.map(([label, value], i) => { const same = result.out.length === base.length; return `<tr class="${same && signs[i] !== '0' ? 'is-changed' : ''}"><th scope="row">${escapeHtml(label)}</th><td>${same ? vi(base[i][1]) : '—'}</td>${atBase ? '' : `<td>${vi(value)}<small>${same ? WORD[signs[i]] : ''}</small></td>`}</tr>`; }).join('')}</tbody></table></div>`;
@@ -101,11 +111,24 @@ export function mountQuizLab(host, lesson, quiz, { saved, storage = globalThis.s
     if (quiz.pick) { find('[data-pickbox]').hidden = !error.hidden; if (error.hidden) drawPick(); }
   };
 
-  const move = (next) => { params = { ...defaults(c), ...next }; changes += 1; save(); draw(); };
+  const totalOf = (set) => (quiz.pick ? quiz.pick.right.reduce((s, i) => s + quiz.pick.parts(set)[i][1], 0) : null);
+  /** Ghi trạng thái sắp bỏ đi. */
+  const remember = () => {
+    pointed = '';
+    if (guess === '') return;
+    try {
+      const entry = { label: list(params), total: totalOf(params), rows: runCase(c, params).out.map(([k, v]) => [k, vi(v)]) };
+      if (past.at(-1)?.label !== entry.label) past.push(entry);
+      if (past.length > 40) past.shift();
+    } catch { /* ngoài miền: không có số để nhớ */ }
+  };
+  const move = (next) => { remember(); params = { ...defaults(c), ...next }; changes += 1; save(); draw(); };
   const record = (what) => onObservation({ params: { ...params }, observation: what.slice(0, 600), checks: changes });
   const summary = (out) => base.map(([label, v], i) => `${label}: ${vi(v)} → ${vi(out[i]?.[1])}`).join('; ');
 
   const GO = {
+    simpler: () => { simple = true; draw(); },
+    retry: () => { guess = ''; simple = false; move({}); find('[type="radio"]').focus(); },
     reset: () => move({}),
     test: () => move(quiz.test),
     counter: () => { move(quiz.counter.set); record(`Phản ví dụ (${list(params)}): ${quiz.counter.say}`); },
@@ -122,6 +145,7 @@ export function mountQuizLab(host, lesson, quiz, { saved, storage = globalThis.s
 
   root.addEventListener('input', ({ target }) => {
     if (!target.dataset.param) return;
+    remember();
     params = { ...params, [target.dataset.param]: Number(target.value) };
     changes += 1;
     save();
@@ -131,8 +155,8 @@ export function mountQuizLab(host, lesson, quiz, { saved, storage = globalThis.s
   root.addEventListener('change', ({ target }) => {
     if (target.type !== 'radio') return;
     guess = target.value;
-    move(quiz.test);
-    record(`Dự đoán: ${guess === UNKNOWN ? 'chưa biết' : quiz.options[Number(guess)][0]}. Kết quả: ${summary(tested)}`);
+    move(guess === UNKNOWN ? {} : quiz.test);
+    record(`Dự đoán: ${guess === UNKNOWN ? 'chưa biết' : quiz.options[Number(guess)][0]}. ${guess === UNKNOWN ? '' : ` Kết quả: ${summary(tested)}`}`);
   });
   root.addEventListener('click', ({ target }) => {
     const button = target.closest('button');
@@ -147,13 +171,25 @@ export function mountQuizLab(host, lesson, quiz, { saved, storage = globalThis.s
   });
   draw();
   return {
+    /** Viền đúng một vùng trên hình; đổi dữ kiện thì bỏ viền. */
+    point: (region) => {
+      pointed = region;
+      draw();
+      find('[data-fig]').scrollIntoView?.({ block: 'nearest' });
+    },
     /** Cho Mentor: chưa chọn dự đoán thì chỉ có đề, không có kết quả. */
     getSnapshot: () => {
       const open = guess !== '';
       let out = [];
       try { if (open) out = runCase(c, params).out; } catch { /* dữ kiện ngoài miền: không có số để đọc */ }
       return {
-        title: 'Thí nghiệm trên case mở đầu', mode: open ? 'explore' : 'check', open, params: { ...params }, given: c.s, text: '',
+        title: 'Thí nghiệm trên case mở đầu', mode: open ? 'explore' : 'check', open, params: { ...params }, text: '',
+        // Đã kéo khỏi đề gốc thì đọc số đang xem, không đọc lại câu chuyện ban đầu.
+        given: isAt({}) ? c.s : `Đã đổi so với đề gốc. ${list(params)}.`,
+        label: list(params), atBase: isAt({}), past: past.map((p) => ({ ...p })),
+        parts: quiz.pick ? parts().map(([label, value, region]) => [label, open ? value : null, region]) : [],
+        right: open && quiz.pick ? quiz.pick.right : [],
+        outOf: quiz.pick ? `${quiz.pick.total.toLocaleString('vi-VN')} ${quiz.pick.unit}` : '',
         picked: quiz.pick ? chosen.map((i) => parts()[i][0]) : [],
         say: open ? { did: find('[data-now]').textContent, why: find('[data-say]').textContent, mean: '' } : null,
         rows: out.map(([label, value]) => [label, vi(value)])

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StatLens AI Tutor 2.0 — Trợ giảng Xác suất Thống kê</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="icon" type="image/svg+xml" href="./assets/images/icons/logo-bell-curve.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/responsive.css" />
+  <link rel="stylesheet" href="./css/student.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="page-content">
+      <div class="t2-shell" id="t2-shell">
+        <!-- Sidebar: Lịch sử hội thoại, Learning Insights, Chủ đề đã học, Câu hỏi đã lưu -->
+        <aside class="sv-sheet t2-sidebar" id="t2-sidebar" aria-label="Bảng điều khiển học tập AI Tutor 2.0">
+          <div class="t2-side-head">
+            <strong>Lịch sử &amp; Học tập</strong>
+            <div class="flex gap-1">
+              <button type="button" class="btn btn-primary btn-sm" id="t2-new-chat">+ Mới</button>
+              <button type="button" class="btn btn-secondary btn-sm t2-mobile-close" id="t2-close-side" aria-label="Đóng bảng phụ">✕</button>
+            </div>
+          </div>
+
+          <section class="t2-side-block" aria-labelledby="t2-insights-title">
+            <h3 id="t2-insights-title">Góc nhìn học tập</h3>
+            <div id="t2-insights" class="t2-insights"></div>
+          </section>
+
+          <section class="t2-side-block" aria-labelledby="t2-threads-title">
+            <div class="flex justify-between items-center mb-1">
+              <h3 id="t2-threads-title">Hội thoại gần đây</h3>
+              <button type="button" class="btn btn-soft btn-sm t2-mini-btn" id="t2-clear-all" title="Xóa toàn bộ lịch sử hội thoại của tài khoản này">Xóa hết</button>
+            </div>
+            <ul id="t2-thread-list" class="t2-list"></ul>
+          </section>
+
+          <section class="t2-side-block" aria-labelledby="t2-topics-title">
+            <h3 id="t2-topics-title">Chủ đề đã học</h3>
+            <div id="t2-studied-topics" class="t2-chip-list"></div>
+          </section>
+
+          <section class="t2-side-block" aria-labelledby="t2-saved-title">
+            <h3 id="t2-saved-title">Câu hỏi đã lưu</h3>
+            <ul id="t2-saved-list" class="t2-list"></ul>
+          </section>
+        </aside>
+
+        <!-- Vùng Chat chính -->
+        <section class="sv-sheet t2-main" aria-labelledby="t2-title">
+          <header class="t2-header">
+            <div class="flex items-center gap-2 min-w-0">
+              <button type="button" class="btn btn-secondary btn-sm t2-mobile-toggle" id="t2-open-side" aria-controls="t2-sidebar" aria-expanded="false">☰ Lịch sử</button>
+              <div class="min-w-0">
+                <div class="flex wrap items-center gap-2">
+                  <h2 id="t2-title" class="m-0">StatLens AI Tutor 2.0</h2>
+                  <span class="badge badge-primary" id="t2-status-badge">Local Verified · 8 Chương</span>
+                </div>
+                <p class="sv-hint m-0" id="t2-context-pill">Trợ giảng Xác suất Thống kê · Giải thích bản chất, giải 9 bước, phân tích lỗi Error DNA &amp; trực quan hóa.</p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" id="t2-header-new">+ Cuộc hội thoại mới</button>
+          </header>
+
+          <!-- 5 Quick Actions -->
+          <div class="t2-quick-bar" id="t2-quick-bar" role="group" aria-label="Thao tác nhanh AI Tutor">
+            <button type="button" class="sc-chip" data-quick="explain" data-prompt="Phương sai là gì? Em chưa hiểu bản chất.">Giải thích khái niệm</button>
+            <button type="button" class="sc-chip" data-quick="solve" data-prompt="Cho X ~ B(10, 0.3), tính xác suất P(X = 3) từng bước">Giải bài tập</button>
+            <button type="button" class="sc-chip" data-quick="practice" data-prompt="Tạo 5 bài tập về phân phối nhị thức">Tạo bài tập</button>
+            <button type="button" class="sc-chip" data-quick="error" data-prompt="Em sử dụng công thức Z để giải bài này khi chưa biết sigma">Kiểm tra lỗi sai</button>
+            <button type="button" class="sc-chip" data-quick="advisor" data-prompt="Em còn 7 ngày nữa thi môn Xác suất Thống kê, nên ôn tập như thế nào?">Ôn tập 7 ngày</button>
+          </div>
+
+          <!-- Khung tin nhắn -->
+          <div class="t2-chat-log" id="t2-chat-log" role="log" aria-live="polite" tabindex="0" aria-label="Nội dung hội thoại AI Tutor 2.0"></div>
+
+          <!-- Vùng nhập câu hỏi -->
+          <form class="t2-input-form" id="t2-input-form">
+            <textarea id="t2-input" class="form-control t2-textarea" rows="2" maxlength="1200" placeholder="Hỏi khái niệm, dán đề bài (kèm số liệu), dán lời giải cần kiểm tra lỗi, hoặc yêu cầu tạo 5 bài tập... (Enter để gửi, Shift+Enter xuống dòng)" aria-label="Nhập câu hỏi cho StatLens AI Tutor 2.0" required></textarea>
+            <div class="t2-input-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="t2-clear-input" title="Xóa nội dung đang gõ">Xóa</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="t2-stop-btn" hidden>Dừng</button>
+              <button type="submit" class="btn btn-primary" id="t2-send-btn">Gửi</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { ACTIONS, requirePermission, ensureDB, getDBSync, getStudentProgress, saveStudentProgress } from './js/api.js';
+    import { renderAppShell, escapeHtml, renderKatexIn, showToast } from './js/main.js';
+    import { formatSafeMentorMarkdown } from './js/modules/student/tutor-format.js';
+    import { getMentorConfig, buildSafeRemotePayload, streamMentorResponse } from './js/modules/student/tutor-remote.js';
+    import {
+      loadTutor2Store, saveTutor2Store, createThread, getActiveThread,
+      deleteThread, clearAllThreads, toggleSaveQuestion, recordTopicStudied, recordPracticeMistake
+    } from './js/modules/student/tutor2-store.js';
+    import { getTopicById, renderInlineVisualSvg } from './js/modules/student/tutor2-rag.js';
+    import { answerTutor2Turn, gradePracticeItem } from './js/modules/student/tutor2-engine.js';
+
+    const user = requirePermission(ACTIONS.VIEW_STUDENT_DASHBOARD);
+    if (user) {
+      renderAppShell({
+        role: user.role,
+        activeId: 'tutor2',
+        title: 'StatLens AI Tutor 2.0',
+        subtitle: 'Trợ giảng Xác suất Thống kê thông minh — 8 module học tập & trực quan hóa'
+      });
+
+      const db = await ensureDB();
+      const mentorCfg = getMentorConfig(db);
+      let store = loadTutor2Store(user.id);
+      let activeModeHint = 'auto';
+      let activeStreamCtrl = null;
+
+      const sidebarEl = document.getElementById('t2-sidebar');
+      const openSideBtn = document.getElementById('t2-open-side');
+      const closeSideBtn = document.getElementById('t2-close-side');
+      const logEl = document.getElementById('t2-chat-log');
+      const inputEl = document.getElementById('t2-input');
+      const sendBtn = document.getElementById('t2-send-btn');
+      const stopBtn = document.getElementById('t2-stop-btn');
+      const statusBadge = document.getElementById('t2-status-badge');
+      const contextPill = document.getElementById('t2-context-pill');
+
+      if (mentorCfg.enabled) {
+        statusBadge.className = 'badge badge-success';
+        statusBadge.textContent = 'Gemini Edge + Toán kiểm chứng';
+      }
+
+      function cancelStream() {
+        if (activeStreamCtrl) {
+          activeStreamCtrl.abort();
+          activeStreamCtrl = null;
+        }
+        sendBtn.disabled = false;
+        stopBtn.hidden = true;
+      }
+
+      function persist() {
+        saveTutor2Store(user.id, store);
+      }
+
+      function renderInsights() {
+        const progress = getStudentProgress(user.id);
+        const thread = getActiveThread(store);
+        const topicObj = getTopicById(thread.activeTopic);
+        const errors = progress?.errorRecords || [];
+        const topErr = errors[0]?.type || 'Chưa ghi nhận lỗi';
+        const doneCount = (progress?.completedChapters || []).length;
+        const nextChap = Math.min(8, (progress?.unlockedChapter || 1));
+
+        document.getElementById('t2-insights').innerHTML = `
+          <div class="t2-insight-row"><span>Chủ đề đang trao đổi</span><strong>${escapeHtml(topicObj?.label || 'Chưa chọn')}</strong></div>
+          <div class="t2-insight-row"><span>Tiến độ giáo trình</span><strong>${doneCount}/8 chương</strong></div>
+          <div class="t2-insight-row"><span>Lỗi gần nhất (Error DNA)</span><strong>${escapeHtml(topErr)}</strong></div>
+          <div class="t2-insight-row"><span>Gợi ý ôn tiếp</span><a href="./student-dashboard.html#curriculum/${nextChap}">Mở Chương ${nextChap} →</a></div>`;
+
+        contextPill.textContent = topicObj
+          ? `Ngữ cảnh đang theo dõi: ${topicObj.label} (Chương ${topicObj.chapterId}) — bạn có thể hỏi nối tiếp mà không cần nhắc lại chủ đề.`
+          : 'Trợ giảng Xác suất Thống kê · Giải thích bản chất, giải 9 bước, Error Detector 6 nhóm & trực quan hóa.';
+      }
+
+      function renderSidebar() {
+        const active = getActiveThread(store);
+        const threadList = document.getElementById('t2-thread-list');
+        threadList.innerHTML = store.threads.map((t) => `
+          <li class="t2-thread-item ${t.id === active.id ? 'is-active' : ''}">
+            <button type="button" class="t2-thread-btn" data-thread-id="${escapeHtml(t.id)}">
+              <span>${escapeHtml(t.title)}</span>
+              <small>${t.messages.length} tin nhắn</small>
+            </button>
+            <button type="button" class="t2-del-btn" data-del-thread="${escapeHtml(t.id)}" aria-label="Xóa hội thoại">✕</button>
+          </li>`).join('');
+
+        const topicsEl = document.getElementById('t2-studied-topics');
+        topicsEl.innerHTML = store.studiedTopics.length
+          ? store.studiedTopics.map((tp) => `<button type="button" class="sc-chip t2-topic-chip" data-ask-topic="${escapeHtml(tp)}">${escapeHtml(tp)}</button>`).join('')
+          : '<span class="text-xs text-muted">Các chủ đề bạn hỏi sẽ tự lưu tại đây.</span>';
+
+        const savedEl = document.getElementById('t2-saved-list');
+        savedEl.innerHTML = store.savedQuestions.length
+          ? store.savedQuestions.map((s) => `
+            <li class="t2-saved-item">
+              <button type="button" class="t2-thread-btn" data-reuse-q="${escapeHtml(s.question)}">
+                <span>${escapeHtml(s.question)}</span>
+                <small>${escapeHtml(s.topic)} · ${escapeHtml(s.savedAt)}</small>
+              </button>
+            </li>`).join('')
+          : '<li class="text-xs text-muted">Bấm “Lưu câu hỏi” trên tin nhắn để ôn lại nhanh.</li>';
+
+        renderInsights();
+      }
+
+      function renderPracticeBlockHtml(practiceSet, msgIndex) {
+        if (!practiceSet?.items?.length) return '';
+        return `
+          <div class="t2-practice-wrap" data-practice-msg="${msgIndex}">
+            ${practiceSet.items.map((item, idx) => `
+              <article class="t2-practice-card" data-p-idx="${idx}">
+                <div class="flex justify-between items-center wrap gap-1 mb-1">
+                  <strong>Câu ${idx + 1}/${practiceSet.items.length} · ${escapeHtml(item.type)}</strong>
+                  <span class="badge badge-muted">${escapeHtml(item.level)}</span>
+                </div>
+                <div class="t2-p-prompt">${formatSafeMentorMarkdown(item.prompt)}</div>
+                <div class="t2-p-input-row mt-2">
+                  ${Array.isArray(item.options)
+                    ? `<div class="t2-p-options">${item.options.map((opt) => `
+                        <label class="t2-p-opt"><input type="radio" name="p-${msgIndex}-${idx}" value="${escapeHtml(opt)}" /> <span>${escapeHtml(opt)}</span></label>`).join('')}</div>`
+                    : `<input type="text" class="form-control t2-p-text" placeholder="Nhập đáp số của bạn..." aria-label="Đáp án câu ${idx + 1}" />`}
+                </div>
+                <div class="flex wrap gap-2 mt-2">
+                  <button type="button" class="btn btn-primary btn-sm" data-p-check="${msgIndex}:${idx}">Kiểm tra đáp án</button>
+                  <button type="button" class="btn btn-soft btn-sm" data-p-hint="${msgIndex}:${idx}">Gợi ý từng bước</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-p-sol="${msgIndex}:${idx}">Xem lời giải</button>
+                </div>
+                <div class="t2-p-feedback" hidden></div>
+                <div class="t2-p-hint-box" hidden>${formatSafeMentorMarkdown(`**Gợi ý:** ${item.hint}`)}</div>
+                <div class="t2-p-sol-box" hidden>${formatSafeMentorMarkdown(`**Lời giải chi tiết:** ${item.solution}`)}</div>
+              </article>`).join('')}
+          </div>`;
+      }
+
+      function renderMessages() {
+        const thread = getActiveThread(store);
+        if (!thread.messages.length) {
+          logEl.innerHTML = `
+            <div class="t2-welcome">
+              <h3>Chào ${escapeHtml(user.name)}! Mình là StatLens AI Tutor 2.0</h3>
+              <p>Mình giúp bạn **hiểu bản chất**, **giải bài tập theo 9 bước có kiểm chứng toán**, **phát hiện 6 nhóm lỗi sai (nối Error DNA)**, **sinh bài tập luyện theo cấp độ**, **vẽ biểu đồ minh họa ngay tại đây** và **lập kế hoạch ôn thi** từ tiến độ 8 chương của bạn.</p>
+              <p class="sv-hint mb-0">Chọn 1 nút thao tác nhanh phía trên hoặc gõ câu hỏi của bạn vào khung bên dưới để bắt đầu.</p>
+            </div>`;
+          return;
+        }
+
+        logEl.innerHTML = thread.messages.map((m, idx) => {
+          if (m.role === 'user') {
+            const isSaved = store.savedQuestions.some((s) => s.question === m.text);
+            return `
+              <div class="t2-msg-row is-user">
+                <div class="chat-user">
+                  <div>${escapeHtml(m.text)}</div>
+                  <div class="t2-user-tools">
+                    <button type="button" class="t2-save-btn" data-save-q="${escapeHtml(m.text)}" data-save-topic="${escapeHtml(m.topicLabel || '')}">${isSaved ? '★ Đã lưu' : '☆ Lưu câu hỏi'}</button>
+                  </div>
+                </div>
+              </div>`;
+          }
+
+          const sourcesHtml = m.sources?.length
+            ? `<div class="t2-sources"><span>Nguồn giáo trình:</span> ${m.sources.map((s) => `<a class="badge badge-primary" href="${escapeHtml(s.href)}">${escapeHtml(s.code)}: ${escapeHtml(s.title)}</a>`).join(' ')}</div>`
+            : '';
+
+          const visualHtml = m.visualSpec
+            ? `<div class="t2-visual-card">
+                <div class="flex justify-between items-center wrap gap-2 mb-1">
+                  <strong>${escapeHtml(m.visualSpec.title)}</strong>
+                  ${m.visualSpec.labHref ? `<a class="btn btn-soft btn-sm" href="${escapeHtml(m.visualSpec.labHref)}">${escapeHtml(m.visualSpec.labLabel || 'Mở mô phỏng →')}</a>` : ''}
+                </div>
+                <div class="t2-visual-svg-host" data-visual-idx="${idx}"></div>
+                <p class="sv-hint mt-1 mb-0">${escapeHtml(m.visualSpec.caption || '')}</p>
+              </div>`
+            : '';
+
+          const errSyncHtml = m.errorReport
+            ? `<div class="t2-err-bar">
+                <span class="badge badge-danger">Nhóm ${m.errorReport.category.code}: ${escapeHtml(m.errorReport.category.label)}</span>
+                <button type="button" class="btn btn-soft btn-sm" data-log-errordna="${idx}">Ghi vào hồ sơ Error DNA</button>
+                <a class="btn btn-secondary btn-sm" href="./student-dashboard.html#errordna">Xem Error DNA →</a>
+              </div>`
+            : '';
+
+          return `
+            <div class="t2-msg-row is-bot">
+              <article class="chat-bot t2-bot-card">
+                <div class="flex justify-between items-center wrap gap-1 mb-1">
+                  <strong>${escapeHtml(m.title || 'StatLens AI Tutor 2.0')}</strong>
+                  <span class="badge ${m.outOfScope ? 'badge-warning' : 'badge-violet'}">${escapeHtml(m.moduleLabel || 'AI Tutor 2.0')}</span>
+                </div>
+                <div class="t2-bot-body">${formatSafeMentorMarkdown(m.markdown || m.text || '')}</div>
+                ${visualHtml}
+                ${renderPracticeBlockHtml(m.practiceSet, idx)}
+                ${errSyncHtml}
+                ${sourcesHtml}
+                ${m.meta ? `<div class="tutor-stream-meta">${escapeHtml(m.meta)}</div>` : ''}
+              </article>
+            </div>`;
+        }).join('');
+
+        // Vẽ các biểu đồ SVG trực quan trực tiếp vào DOM
+        logEl.querySelectorAll('[data-visual-idx]').forEach((host) => {
+          const msg = thread.messages[Number(host.dataset.visualIdx)];
+          if (msg?.visualSpec) renderInlineVisualSvg(host, msg.visualSpec);
+        });
+
+        renderKatexIn(logEl);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      async function handleAsk(rawQuestion, modeHint = activeModeHint) {
+        const question = String(rawQuestion || '').trim();
+        if (!question) return;
+        cancelStream();
+
+        const thread = getActiveThread(store);
+        const progress = getStudentProgress(user.id);
+        const localRes = answerTutor2Turn({
+          question,
+          modeHint,
+          activeTopicId: thread.activeTopic,
+          db: getDBSync() || db,
+          progress
+        });
+
+        const topicObj = getTopicById(localRes.followUpTopic);
+        if (thread.messages.length === 0) {
+          thread.title = question.length > 42 ? `${question.slice(0, 42)}…` : question;
+        }
+        thread.activeTopic = localRes.followUpTopic || thread.activeTopic;
+        thread.updatedAt = new Date().toISOString();
+        if (topicObj) recordTopicStudied(store, topicObj.label);
+
+        thread.messages.push({
+          role: 'user',
+          text: question,
+          topicLabel: topicObj?.label || ''
+        });
+
+        // Với các module xác định cao (luyện tập tương tác, kế hoạch ôn thi, giải 9 bước có số liệu, bị khóa)
+        // hoặc khi chưa bật Gemini Edge → hiển thị ngay câu trả lời kiểm chứng cục bộ!
+        const shouldUseRemote = mentorCfg.enabled
+          && !localRes.blocked
+          && !['practice', 'advisor'].includes(localRes.moduleId);
+
+        if (!shouldUseRemote) {
+          thread.messages.push({
+            role: 'bot',
+            ...localRes,
+            meta: mentorCfg.enabled
+              ? 'Toán học & Giáo trình kiểm chứng (Deterministic Verified)'
+              : 'Local Verified · 8 Chương StatLens'
+          });
+          persist();
+          renderSidebar();
+          renderMessages();
+          activeModeHint = 'auto';
+          return;
+        }
+
+        // Chế độ Gemini Edge Streaming (kèm ngữ cảnh RAG đã truy xuất)
+        persist();
+        renderSidebar();
+        renderMessages();
+
+        const liveRow = document.createElement('div');
+        liveRow.className = 't2-msg-row is-bot';
+        liveRow.innerHTML = `<article class="chat-bot t2-bot-card is-streaming"><p class="tutor-live-status">Đang kết nối Gemini AI (Cloudflare Edge)...</p></article>`;
+        logEl.appendChild(liveRow);
+        const liveCard = liveRow.querySelector('.t2-bot-card');
+        logEl.scrollTop = logEl.scrollHeight;
+
+        const ac = new AbortController();
+        activeStreamCtrl = ac;
+        sendBtn.disabled = true;
+        stopBtn.hidden = false;
+
+        const ragContext = (localRes.sources || [])
+          .map((s) => `${s.code} (${s.title}): ${s.snippet || ''}`)
+          .join('\n')
+          .slice(0, 1100);
+
+        const payload = buildSafeRemotePayload({
+          question,
+          mode: localRes.moduleId === 'error' ? 'diagnose' : (localRes.moduleId === 'explain' ? 'deepen' : 'socratic'),
+          chapterId: topicObj?.chapterId || localRes.sources?.[0]?.chapterId || null,
+          lessonId: topicObj?.lessonId || '',
+          assessmentMode: 'practice',
+          history: thread.messages.slice(0, -1).map((m) => ({ role: m.role, text: m.markdown || m.text || '' })),
+          db: getDBSync() || db,
+          stream: true
+        });
+        if (ragContext) payload.contextSnippet = ragContext;
+
+        let latest = '';
+        let rafPending = false;
+        const flush = () => {
+          rafPending = false;
+          if (activeStreamCtrl !== ac || !liveCard.isConnected) return;
+          liveCard.textContent = latest;
+          logEl.scrollTop = logEl.scrollHeight;
+        };
+
+        const remote = await streamMentorResponse({
+          endpoint: mentorCfg.endpoint,
+          payload,
+          signal: ac.signal,
+          onDelta: (_d, full) => {
+            if (activeStreamCtrl !== ac) return;
+            latest = full;
+            if (!rafPending) {
+              rafPending = true;
+              requestAnimationFrame(flush);
+            }
+          },
+          localFallback: () => ({ text: localRes.markdown })
+        });
+
+        if (activeStreamCtrl !== ac) return;
+        activeStreamCtrl = null;
+        sendBtn.disabled = false;
+        stopBtn.hidden = true;
+        liveRow.remove();
+
+        if (remote.aborted) {
+          if (latest.trim()) {
+            thread.messages.push({ role: 'bot', ...localRes, markdown: latest, meta: 'Đã dừng giữa chừng' });
+          }
+        } else if (remote.source === 'gemini' && remote.text.trim()) {
+          thread.messages.push({
+            role: 'bot',
+            ...localRes,
+            markdown: remote.text,
+            meta: `Gemini AI · Cloudflare Edge${remote.cached ? ' · ⚡ Cache' : ''}${typeof remote.metrics?.ttftMs === 'number' ? ` · TTFT ${remote.metrics.ttftMs} ms` : ''}`
+          });
+        } else {
+          thread.messages.push({
+            role: 'bot',
+            ...localRes,
+            meta: `Local Verified (Tự động dự phòng: ${remote.fallbackReason || 'offline'})`
+          });
+        }
+
+        persist();
+        renderSidebar();
+        renderMessages();
+        activeModeHint = 'auto';
+      }
+
+      // Sự kiện nhập liệu & Quick Actions
+      document.getElementById('t2-input-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = inputEl.value.trim();
+        if (!q) return;
+        inputEl.value = '';
+        handleAsk(q);
+      });
+
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          document.getElementById('t2-input-form').requestSubmit();
+        }
+      });
+
+      document.getElementById('t2-clear-input').addEventListener('click', () => {
+        inputEl.value = '';
+        inputEl.focus();
+      });
+
+      stopBtn.addEventListener('click', cancelStream);
+
+      document.getElementById('t2-quick-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-quick]');
+        if (!btn) return;
+        activeModeHint = btn.dataset.quick;
+        handleAsk(btn.dataset.prompt, btn.dataset.quick);
+      });
+
+      // Sự kiện Sidebar: tạo mới, chuyển hội thoại, xóa, câu hỏi đã lưu, chủ đề đã học
+      const startNewChat = () => {
+        cancelStream();
+        createThread(store, 'Hội thoại mới');
+        persist();
+        renderSidebar();
+        renderMessages();
+        inputEl.focus();
+      };
+      document.getElementById('t2-new-chat').addEventListener('click', startNewChat);
+      document.getElementById('t2-header-new').addEventListener('click', startNewChat);
+      document.getElementById('t2-clear-all').addEventListener('click', () => {
+        if (!window.confirm('Xóa toàn bộ lịch sử hội thoại AI Tutor 2.0 của tài khoản này?')) return;
+        cancelStream();
+        clearAllThreads(store);
+        persist();
+        renderSidebar();
+        renderMessages();
+        showToast('Đã xóa sạch lịch sử hội thoại.', 'info');
+      });
+
+      sidebarEl.addEventListener('click', (e) => {
+        const openBtn = e.target.closest('[data-thread-id]');
+        if (openBtn) {
+          cancelStream();
+          store.activeThreadId = openBtn.dataset.threadId;
+          persist();
+          renderSidebar();
+          renderMessages();
+          sidebarEl.classList.remove('is-open');
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-thread]');
+        if (delBtn) {
+          cancelStream();
+          deleteThread(store, delBtn.dataset.delThread);
+          persist();
+          renderSidebar();
+          renderMessages();
+          return;
+        }
+        const reuseBtn = e.target.closest('[data-reuse-q]');
+        if (reuseBtn) {
+          sidebarEl.classList.remove('is-open');
+          handleAsk(reuseBtn.dataset.reuseQ, 'auto');
+          return;
+        }
+        const tpBtn = e.target.closest('[data-ask-topic]');
+        if (tpBtn) {
+          sidebarEl.classList.remove('is-open');
+          handleAsk(`Giải thích ngắn gọn bản chất về ${tpBtn.dataset.askTopic}`, 'explain');
+        }
+      });
+
+      // Sự kiện tương tác bên trong khung chat (chấm bài tập, gợi ý, lưu câu hỏi, ghi Error DNA)
+      logEl.addEventListener('click', (e) => {
+        const saveBtn = e.target.closest('[data-save-q]');
+        if (saveBtn) {
+          const saved = toggleSaveQuestion(store, saveBtn.dataset.saveQ, saveBtn.dataset.saveTopic);
+          persist();
+          renderSidebar();
+          saveBtn.textContent = saved ? '★ Đã lưu' : '☆ Lưu câu hỏi';
+          showToast(saved ? 'Đã lưu câu hỏi vào danh sách ôn tập!' : 'Đã bỏ lưu câu hỏi.', 'info');
+          return;
+        }
+
+        const errBtn = e.target.closest('[data-log-errordna]');
+        if (errBtn) {
+          const msg = getActiveThread(store).messages[Number(errBtn.dataset.logErrordna)];
+          if (msg?.errorReport) {
+            const p = getStudentProgress(user.id);
+            p.errorRecords = p.errorRecords || [];
+            p.errorRecords.unshift({
+              id: `err-t2-${Date.now()}`,
+              chapterId: msg.errorReport.chapterId || 1,
+              topic: 'AI Tutor 2.0 · Error Detector',
+              type: msg.errorReport.category.label,
+              misconceptionId: msg.errorReport.misconceptionId || '',
+              detail: msg.title || 'Lỗi phân tích từ AI Tutor 2.0',
+              timestamp: new Date().toLocaleString('vi-VN')
+            });
+            saveStudentProgress(user.id, p);
+            errBtn.disabled = true;
+            errBtn.textContent = '✓ Đã ghi vào Error DNA';
+            renderInsights();
+            showToast('Đã đồng bộ lỗi sai vào hồ sơ Error DNA của bạn!', 'success');
+          }
+          return;
+        }
+
+        const hintBtn = e.target.closest('[data-p-hint]');
+        if (hintBtn) {
+          const card = hintBtn.closest('.t2-practice-card');
+          const box = card?.querySelector('.t2-p-hint-box');
+          if (box) {
+            box.hidden = !box.hidden;
+            if (!box.hidden) renderKatexIn(box);
+          }
+          return;
+        }
+
+        const solBtn = e.target.closest('[data-p-sol]');
+        if (solBtn) {
+          const card = solBtn.closest('.t2-practice-card');
+          const box = card?.querySelector('.t2-p-sol-box');
+          if (box) {
+            box.hidden = !box.hidden;
+            if (!box.hidden) renderKatexIn(box);
+          }
+          return;
+        }
+
+        const checkBtn = e.target.closest('[data-p-check]');
+        if (checkBtn) {
+          const [msgIdx, itemIdx] = checkBtn.dataset.pCheck.split(':').map(Number);
+          const msg = getActiveThread(store).messages[msgIdx];
+          const item = msg?.practiceSet?.items?.[itemIdx];
+          const card = checkBtn.closest('.t2-practice-card');
+          const fbEl = card?.querySelector('.t2-p-feedback');
+          if (!item || !fbEl) return;
+
+          const selectedRadio = card.querySelector('input[type="radio"]:checked');
+          const textInput = card.querySelector('.t2-p-text');
+          const ans = selectedRadio ? selectedRadio.value : (textInput ? textInput.value : '');
+          const graded = gradePracticeItem(item, ans);
+          const streak = recordPracticeMistake(store, item.topicId, graded.ok);
+          persist();
+
+          let extra = '';
+          if (!graded.ok && streak >= 2) {
+            extra = ` **Đề xuất ôn nền tảng:** Bạn vừa sai ${streak} lần liên tiếp ở chủ đề này — nên mở lại [lý thuyết Chương ${item.chapterId || 1}](./student-dashboard.html#curriculum/${item.chapterId || 1}) trước khi làm tiếp nhé.`;
+          }
+          fbEl.hidden = false;
+          fbEl.className = `t2-p-feedback ${graded.ok ? 'is-ok' : 'is-wrong'}`;
+          fbEl.innerHTML = formatSafeMentorMarkdown(`${graded.ok ? '✓' : '✕'} ${graded.feedback}${extra}`);
+          renderKatexIn(fbEl);
+        }
+      });
+
+      // Responsive drawer trên mobile
+      const toggleSide = (open) => {
+        sidebarEl.classList.toggle('is-open', open);
+        openSideBtn?.setAttribute('aria-expanded', String(open));
+      };
+      openSideBtn?.addEventListener('click', () => toggleSide(!sidebarEl.classList.contains('is-open')));
+      closeSideBtn?.addEventListener('click', () => toggleSide(false));
+
+      renderSidebar();
+      renderMessages();
+    }
+  </script>
+</body>
+</html>

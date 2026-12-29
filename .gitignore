@@ -7,3 +7,9 @@ workers/mentor-proxy/node_modules/
 .superpowers/
 .DS_Store
 Thumbs.db
+
+# Skill cài trên máy, không đưa lên repo
+.agents/
+.claude/
+.lingma/
+skills-lock.json

@@ -227,16 +227,16 @@ const templates = [
     })
   },
   {
-    id: '2.3-F-c', level: 'F', context: 'trải đều một lít nước', structure: 'base-inverse', skills: ['height-as-prob', 'length-only', 'unsure'],
+    id: '2.3-F-c', level: 'F', context: 'mật độ đều của độ trễ', structure: 'base-inverse', skills: ['height-as-prob', 'length-only', 'unsure'],
     sample: { b: 4 },
     draw: drawFrom({ b: [2, 4, 5, 8, 10, 16, 20, 25] }),
     valid: ({ b }) => b >= 2,
     build: ({ b }) => ({
-      prompt: `Rót đều 1 lít nước vào một máng dài ${b} mét.`,
-      fig: F([['Lượng nước', '1 lít'], ['Chiều dài', `${b} m`], ['Mỗi mét', `=${n4(1 / b)} lít`]]),
-      steps: [numQ('rate', 'K', 'Mỗi mét máng chứa bao nhiêu lít?', 1 / b, '0 1 2', 'Chia đều cho chiều dài.',
-        [`1 lít trên ${b} mét.`, 'Ba ô từ trái sang phải.', 'Trải đều: lượng / chiều dài.', `1/${b} = ${n4(1 / b)}`, `${b} × ${n4(1 / b)} = 1.`, 'Mật độ đều cũng là “1 đơn vị xác suất” trải trên cả đoạn.'],
-        { tol: 0.0006, wrongs: [['length-only', b, `Trả lời ${b}`, 'Đó là chiều dài.'], ['height-as-prob', 1, 'Trả lời 1', 'Cả máng mới có 1 lít.']] })]
+      prompt: `Độ trễ phân phối đều trên một khoảng dài ${b} ms, tổng xác suất bằng 1.`,
+      fig: F([['Tổng xác suất', '1'], ['Độ dài khoảng', `${b} ms`], ['Mỗi ms', `=${n4(1 / b)}`]]),
+      steps: [numQ('rate', 'K', 'Mật độ xác suất trên mỗi ms là bao nhiêu?', 1 / b, '0 1 2', 'Chia đều cho chiều dài.',
+        [`Xác suất 1 trên ${b} ms.`, 'Ba ô từ trái sang phải.', 'Phân phối đều: xác suất / độ dài.', `1/${b} = ${n4(1 / b)}`, `${b} × ${n4(1 / b)} = 1.`, 'Mật độ không phải xác suất: phải nhân với độ dài đoạn.'],
+        { tol: 0.0006, wrongs: [['length-only', b, `Trả lời ${b}`, 'Đó là độ dài khoảng.'], ['height-as-prob', 1, 'Trả lời 1', 'Cả khoảng mới có xác suất 1.']] })]
     })
   }
 ];

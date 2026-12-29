@@ -191,7 +191,7 @@ export const ROLE_MENUS = {
     { id: 'calculator', label: 'Máy tính thống kê', shortLabel: 'Máy tính', href: 'student-stats-calculator.html', icon: 'calc', more: true, permission: ACTIONS.VIEW_STUDENT_TOOLS },
     { id: 'hypothesis', label: 'Kiểm định giả thuyết', shortLabel: 'Kiểm định', href: 'pages/student/student-hypothesis-test.html', icon: 'scale', more: true, permission: ACTIONS.VIEW_STUDENT_TOOLS },
     { section: 'Luyện tập & Sửa lỗi' },
-    { id: 'aitutor', label: 'AI Tutor (Demo)', shortLabel: 'AI Tutor', href: 'student-dashboard.html#aitutor', icon: 'chat', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
+    { id: 'tutor2', label: 'Trợ giảng AI 2.0', shortLabel: 'Trợ giảng AI', href: 'student-ai-tutor.html', icon: 'chat', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
     { id: 'errordna', label: 'Error DNA', shortLabel: 'Error DNA', href: 'student-dashboard.html#errordna', icon: 'dna', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
     { id: 'detective', label: 'Statistical Detective', shortLabel: 'Detective', href: 'student-dashboard.html#detective', icon: 'search', more: true, permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
     { id: 'quiz', label: 'Flashcard & Thi thử', shortLabel: 'Flashcard & Thi', href: 'student-dashboard.html#quiz', icon: 'cards', permission: ACTIONS.VIEW_STUDENT_DASHBOARD },
@@ -475,25 +475,6 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
     }
   });
 
-  // Nút Trợ giảng AI nổi (tải lười tutor-widget.js chỉ khi sinh viên bấm mở → 0KB lúc tải trang)
-  if (effectiveRole === 'student' && !user?._readOnly && !document.getElementById('floating-tutor-btn')) {
-    const floatBtn = document.createElement('button');
-    floatBtn.id = 'floating-tutor-btn';
-    floatBtn.type = 'button';
-    floatBtn.className = 'floating-tutor-btn';
-    floatBtn.setAttribute('aria-label', 'Mở Trợ giảng AI StatLens');
-    floatBtn.setAttribute('aria-expanded', 'false');
-    floatBtn.innerHTML = `${icon('chat', 18)}<span>Hỏi AI</span>`;
-    floatBtn.addEventListener('click', async () => {
-      try {
-        const mod = await import('./modules/student/tutor-widget.js');
-        mod.toggleFloatingTutor({ user, triggerButton: floatBtn });
-      } catch {
-        showToast('Không mở được khung Trợ giảng AI.', 'danger');
-      }
-    });
-    document.body.appendChild(floatBtn);
-  }
 }
 
 const PUBLIC_LINKS = [
@@ -606,3 +587,10 @@ export function renderKatexIn(container = document) {
     }
   });
 }
+
+// Thẻ khác đổi sang hồ sơ sinh viên khác: tải lại để thẻ này không ghi nhầm hồ sơ.
+globalThis.addEventListener?.('storage', (e) => {
+  if (e.key !== 'statlens_auth_v2' || !e.oldValue || !e.newValue) return;
+  const [a, b] = [e.oldValue, e.newValue].map((v) => { try { return JSON.parse(v); } catch { return null; } });
+  if (a?.role === 'student' && b?.role === 'student' && a.id !== b.id) location.reload();
+});

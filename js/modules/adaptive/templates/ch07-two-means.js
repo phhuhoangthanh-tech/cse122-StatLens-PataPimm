@@ -121,7 +121,7 @@ const templates = [
         prompt: `${DATA}Hai nhóm độc lập khác cỡ mẫu và độ tản: nhóm 1 (n₁ = ${n1}, s₁ = ${s1}), nhóm 2 (n₂ = ${n2}, s₂ = ${s2}). Không có căn cứ σ₁ = σ₂.`,
         fig: T(['Phương pháp', 'SE hiệu hai trung bình'], [['Welch (an toàn mặc định)', `=${num(seW, 4)}`], ['Pooled (giả định σ₁ = σ₂)', `=${num(seP, 4)}`]]),
         steps: [
-          numQ('se', 'K', 'Tính sai số chuẩn Welch √(s₁²/n₁ + s₂²/n₂) (lựa chọn đúng chuẩn).', seW, 'r0', 'Không gộp s_p khi phương sai khác xa nhau.',
+          numQ('se', 'K', 'Tính sai số chuẩn Welch √(s₁²/n₁ + s₂²/n₂).', seW, 'r0', 'Không gộp s_p khi phương sai khác xa nhau.',
             [`s₁=${s1}, n₁=${n1}, s₂=${s2}, n₂=${n2}.`, 'Hàng Welch.', `√(${s1 * s1}/${n1} + ${s2 * s2}/${n2}).`, `${num(seW, 4)}.`, 'Khác với SE pooled = ' + num(seP, 4) + '.'],
             { tol: 1e-3, wrongs: [['welch-vs-pooled', seP, 'Dùng SE pooled gộp phương sai', `Nhóm nhỏ ít tản còn nhóm lớn rất tản làm SE pooled = ${num(seP, 4)} bị lệch! Dùng Welch.`]] }),
           pickQ('why', 'C', 'Tại sao không dùng luôn pooled t cho mọi bài hai nhóm độc lập?', [
@@ -238,7 +238,7 @@ const templates = [
     build: ({ se, diff, minPrac }) => {
       const t = diff / se;
       return {
-        prompt: `${DATA}So sánh điểm hài lòng thang 10 của hai giao diện trên 2 nhóm độc lập lớn: hiệu trung bình = ${num(diff, 1)}, SE = ${num(se, 1)}, giả định muốn thay đổi giao diện nếu hơn tối thiểu ${num(minPrac, 1)} điểm.`,
+        prompt: `${DATA}So sánh điểm hài lòng thang 10 của hai giao diện trên 2 nhóm độc lập lớn: hiệu trung bình = ${num(diff, 1)}, SE = ${num(se, 1)}, nhóm chỉ thay giao diện nếu điểm trung bình hơn ít nhất ${num(minPrac, 1)} điểm.`,
         fig: F([['Hiệu quan sát', `${num(diff, 1)} điểm`], ['SE Welch', `${num(se, 1)} điểm`], ['t = Δ/SE', `=${num(t, 2)}`], ['Ngưỡng thay giao diện', `${num(minPrac, 1)} điểm`]]),
         steps: [
           numQ('t', 'K', 'Tính thống kê t Welch.', t, '2', 't = hiệu / SE.',

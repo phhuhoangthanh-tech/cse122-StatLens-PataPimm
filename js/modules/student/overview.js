@@ -4,7 +4,7 @@
 import { getStudentProgress, getNotificationsForUser, getLensEvidenceSummary, getDrafts, getDBSync, submitStudentLivePrediction } from '../../api.js';
 import { escapeHtml, icon, showToast } from '../../main.js';
 import { chapterStatus, checkedInToday, errorSummary, errorHeadline, nextMoves } from './progress.js';
-import { getMicroLesson } from '../curriculum/registry.js';
+import { getMicroLesson, getChapterMicroLessons } from '../curriculum/registry.js';
 import { reviewHref, dueReviews } from '../curriculum/review.js';
 
 function buildTasks(progress, db, next) {
@@ -37,7 +37,7 @@ export function renderOverview(root, { user, db }) {
   const p = getStudentProgress(user.id);
   const chapters = db.chapters || [];
   const due = dueReviews(p);
-  const moves = nextMoves(p, { find: getMicroLesson, due, drafts: getDrafts(user.id), chapters, reviewHref });
+  const moves = nextMoves(p, { find: getMicroLesson, due, drafts: getDrafts(user.id), chapters, reviewHref, firstOf: (id) => getChapterMicroLessons(id)[0] });
   const { primary, secondary, next } = moves;
   const reachable = chapters.filter((c) => chapterStatus(p, c).state !== 'locked');
   const passed = chapters.filter((c) => p.completedChapters.includes(c.id));
@@ -67,9 +67,9 @@ export function renderOverview(root, { user, db }) {
     <nav class="sv-sheet ov-paths" aria-label="Chọn lối đi">
       <strong>Bạn muốn làm gì?</strong>
       <a class="btn btn-soft" href="#curriculum/intro">Học từ số 0</a>
-      <a class="btn btn-soft" href="#curriculum/1/lens/ch01-sample-space/L">Bắt đầu Chương 1</a>
+      <a class="btn btn-soft" href="#curriculum/1/lens/ch01-sample-space/L">Theo trường: Chương 1</a>
       <a class="btn btn-soft" href="#quiz">Ôn thi</a>
-      <a class="btn btn-soft" href="#detective">Xem tình huống ứng dụng</a>
+      <a class="btn btn-soft" href="#detective">Ứng dụng AI</a>
       ${[primary, secondary].filter((m) => m && (m.kind === 'draft' || m.kind === 'last')).slice(0, 1).map((m) => `<a class="btn btn-soft" href="${escapeHtml(m.href)}">Tiếp tục bài dang dở</a>`).join('')}
     </nav>
 

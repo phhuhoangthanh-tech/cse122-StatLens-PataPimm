@@ -7,7 +7,7 @@
  */
 import { buildLessonContextSnippet } from './tutor-context.js';
 
-const DEFAULT_TIMEOUT_MS = 12000;
+const DEFAULT_TIMEOUT_MS = 20000;
 const preconnectedOrigins = new Set();
 
 /**
@@ -69,7 +69,8 @@ export function buildSafeRemotePayload({
   assessmentMode = 'practice',
   history = [],
   db = null,
-  stream = true
+  stream = true,
+  live = ''
 } = {}) {
   const ctx = buildLessonContextSnippet({ chapterId, lessonId, misconceptionId, db });
   const cleanHistory = Array.isArray(history)
@@ -89,7 +90,7 @@ export function buildSafeRemotePayload({
     lessonId: ctx.lessonId,
     misconceptionId: ctx.misconceptionId,
     assessmentMode: assessmentMode === 'independent' ? 'independent' : 'practice',
-    contextSnippet: ctx.snippet,
+    contextSnippet: [String(live).slice(0, 400), ctx.snippet].filter(Boolean).join('\n').slice(0, 1200),
     history: cleanHistory,
     stream: Boolean(stream)
   };

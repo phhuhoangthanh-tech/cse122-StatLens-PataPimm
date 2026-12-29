@@ -48,7 +48,7 @@ export const CH01_TO_CH04 = {
           checkIntro: 'Thí nghiệm này: tung đồng xu cân đối (N = ngửa, S = sấp). Ra S thì tung xu lần nữa, được SS hoặc SN. Ra N thì gieo xúc xắc, được N1 đến N6 (N5 nghĩa là ngửa rồi gieo ra mặt 5).',
           check: {
             id: 'e11-check',
-            prompt: 'Quan sát từ cây xác suất: vì sao công thức cổ điển |A|/|Ω| = 2/8 không dùng được cho biến cố {N5, N6}?',
+            prompt: 'Tung một đồng xu cân đối: ra Sấp thì tung thêm một đồng xu, ra Ngửa thì gieo một xúc xắc cân đối 6 mặt. Cây có 8 kết quả: SS, SN và N1 đến N6. Vì sao công thức cổ điển |A|/|Ω| = 2/8 không dùng được cho biến cố {N5, N6}?',
             options: [
               { id: 'e11-1', label: 'Vì các điểm mẫu có trọng số khác nhau (SS, SN là 1/4 còn N1..N6 là 1/12)', isCorrect: true },
               { id: 'e11-2', label: 'Vì 8 là số chẵn nên không chia hết cho 6', isCorrect: false, why: 'Số chẵn hay lẻ không quyết định gì. Công thức đếm hỏng vì tám lá nặng khác nhau.' },
@@ -104,7 +104,7 @@ export const CH01_TO_CH04 = {
           },
           guidedCheck: {
             id: 'n11-guided',
-            prompt: 'Bài cùng làm (We do): Trong phép thử đồng xu–xúc xắc trên, tính xác suất biến cố C = “ra nhánh Ngửa và mặt xúc xắc là số chẵn {N2, N4, N6}”.',
+            prompt: 'Bài cùng làm (We do): Tung một đồng xu cân đối: ra Sấp thì tung thêm một đồng xu, ra Ngửa thì gieo một xúc xắc cân đối 6 mặt. Tính xác suất biến cố C = “ra nhánh Ngửa và mặt xúc xắc là số chẵn {N2, N4, N6}”.',
             neutralHints: ['Xác định mỗi lá N2, N4, N6 có trọng số bao nhiêu?', 'Cộng trọng số của đúng 3 lá thuộc C.'],
             options: [
               { id: 'n11-1', label: '3 × (1/12) = 1/4 (25%)', isCorrect: true },
@@ -171,8 +171,8 @@ export const CH01_TO_CH04 = {
             id: 'e12-check',
             prompt: 'Lớp 60 bạn, 30 ở CLB AI, 25 ở CLB Web, 12 ở cả hai. Bao nhiêu bạn ở ĐÚNG MỘT câu lạc bộ?',
             options: [
-              { id: 'e12-1', label: '18 + 13 = 31 bạn', isCorrect: true },
-              { id: 'e12-2', label: '30 + 25 − 12 = 43 bạn', isCorrect: false, why: '43 là số bạn ở ít nhất một CLB, vẫn gồm 12 bạn ở cả hai. Đúng một thì bỏ 12 bạn đó: 43 − 12 = 31.' },
+              { id: 'e12-1', label: '31 bạn', isCorrect: true },
+              { id: 'e12-2', label: '43 bạn', isCorrect: false, why: '43 là số bạn ở ít nhất một CLB, vẫn gồm 12 bạn ở cả hai. Đúng một thì bỏ 12 bạn đó: 43 − 12 = 31.' },
               { id: 'e12-3', label: '12 bạn', isCorrect: false, why: '12 là phần chung. Câu hỏi lấy hai phần nằm ngoài phần chung.' }
             ],
             explanation: 'Chỉ AI = 30 − 12 = 18; chỉ Web = 25 − 12 = 13; đúng một CLB = 31 bạn.'
@@ -272,7 +272,7 @@ export const CH01_TO_CH04 = {
             prompt: 'Khi chia 5 sinh viên vào 3 nhóm CÓ NHÃN (Nhóm A: 2 người, Nhóm B: 2 người, Nhóm C: 1 người), số cách phân hoạch bằng:',
             options: [
               { id: 'e13-1', label: '5! / (2! · 2! · 1!) = 30 cách', isCorrect: true },
-              { id: 'e13-2', label: '5! = 120 cách', isCorrect: false, misconceptionId: 'counting-order' },
+              { id: 'e13-2', label: '5! = 120 cách', isCorrect: false, misconceptionId: 'counting-order', why: '5! đếm cả thứ tự xếp bên trong từng nhóm. Đổi chỗ hai người trong cùng một nhóm không tạo cách chia mới, nên phải chia tiếp cho 2! × 2! × 1!.' },
               { id: 'e13-3', label: 'C(5, 2) + C(5, 2) + C(5, 1) = 25 cách', isCorrect: false, why: 'Các nhóm được chọn lần lượt nên nhân chứ không cộng, và người đã chọn không còn để chọn lại: C(5,2)·C(3,2)·C(1,1) = 30.' }
             ],
             explanation: 'Công thức phân hoạch vào các ngăn có nhãn: n! / (n₁! n₂! … nᵣ!) = 120 / (2×2×1) = 30.'
@@ -315,7 +315,7 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Mỗi vị trí có mấy lựa chọn độc lập? Có cho phép lặp không?'],
             options: [
               { id: 'n13-1', label: '10⁴ = 10.000 mã', isCorrect: true },
-              { id: 'n13-2', label: 'A(10, 4) = 5.040 mã', isCorrect: false, misconceptionId: 'counting-replacement' },
+              { id: 'n13-2', label: 'A(10, 4) = 5.040 mã', isCorrect: false, misconceptionId: 'counting-replacement', why: 'A(10, 4) là trường hợp bốn chữ số phải khác nhau. Đề cho phép lặp, nên vị trí nào cũng có đủ 10 cách chọn.' },
               { id: 'n13-3', label: 'C(10, 4) = 210 mã', isCorrect: false, misconceptionId: 'counting-order', why: '210 là số nhóm 4 chữ số khác nhau, không xét thứ tự. Mã 0123 và 3210 là hai mã khác nhau, và chữ số được lặp.' }
             ],
             explanation: 'Có thứ tự và có lặp: mỗi trong 4 vị trí có 10 cách chọn ⇒ 10⁴ = 10.000.'
@@ -380,10 +380,10 @@ export const CH01_TO_CH04 = {
           intro: 'Chạy mô phỏng 60, 600 và 6.000 lượt tung xúc xắc lệch (có seed) để thấy tần suất thực nghiệm dao động quanh giá trị lý thuyết 4/9 nhưng không bao giờ đảm bảo bằng khít ở mọi mẫu hữu hạn.',
           check: {
             id: 'e14-check',
-            prompt: 'Sau khi quan sát mô phỏng 60 lần vs 6.000 lần, phát biểu nào đúng về tần suất thực nghiệm?',
+            prompt: 'Xúc xắc lệch có trọng số 1, 2, 1, 2, 1, 2 cho các mặt 1–6, nên P(mặt nhỏ hơn 4) = 4/9. Sau khi mô phỏng 60 lần và 6.000 lần, phát biểu nào đúng về tần suất thực nghiệm?',
             options: [
               { id: 'e14-1', label: 'Tần suất thực nghiệm là ước lượng ngẫu nhiên từ mẫu; khi số lượt tăng lớn, sai lệch so với 4/9 thường giảm nhưng vẫn có biến thiên mẫu', isCorrect: true },
-              { id: 'e14-2', label: 'Tung đúng 90 lần chắc chắn ra đúng 40 lần nhỏ hơn 4', isCorrect: false, misconceptionId: 'sample-vs-model', why: '40 chỉ là số lần trung bình. Mỗi đợt 90 lần tung ra một số khác nhau quanh đó.' },
+              { id: 'e14-2', label: 'Tung 90 lần thì chắc chắn có đúng 40 lần ra mặt nhỏ hơn 4', isCorrect: false, misconceptionId: 'sample-vs-model', why: '40 chỉ là số lần trung bình. Mỗi đợt 90 lần tung ra một số khác nhau quanh đó.' },
               { id: 'e14-3', label: 'Tần suất thực nghiệm luôn chính xác hơn mô hình lý thuyết', isCorrect: false, misconceptionId: 'sample-vs-model', why: 'Tần suất đổi theo từng mẫu và dao động quanh xác suất của mô hình. Nó là ước lượng, không phải số đúng hơn.' }
             ],
             explanation: 'Xác suất lý thuyết là tính chất của mô hình; tần suất quan sát là kết quả mẫu hữu hạn có dao động ngẫu nhiên.'
@@ -415,7 +415,7 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Cộng trọng số 3 mặt chẵn rồi chia cho tổng trọng số 9.'],
             options: [
               { id: 'n14-1', label: '6/9 = 2/3 (≈ 66,67%)', isCorrect: true },
-              { id: 'n14-2', label: '3/6 = 1/2 (50%)', isCorrect: false, misconceptionId: 'equiprobability-bias' },
+              { id: 'n14-2', label: '3/6 = 1/2 (50%)', isCorrect: false, misconceptionId: 'equiprobability-bias', why: 'Chia 3 mặt chẵn cho 6 mặt chỉ đúng khi các mặt đồng khả năng. Ở đây mặt chẵn có trọng số 2, mặt lẻ có trọng số 1, nên phải chia tổng trọng số chẵn cho tổng trọng số.' },
               { id: 'n14-3', label: '2/9 (≈ 22,22%)', isCorrect: false, why: '2/9 là xác suất của một mặt chẵn. Cần cộng cả ba mặt 2, 4, 6.' }
             ],
             explanation: '(2 + 2 + 2) / 9 = 6/9 = 2/3.'
@@ -483,7 +483,7 @@ export const CH01_TO_CH04 = {
             prompt: 'Nếu biết P(A) = 0,70 và P(B) = 0,60 nhưng CHƯA biết P(A∩B), khẳng định nào đúng?',
             options: [
               { id: 'e15-1', label: 'A và B không thể xung khắc vì 0,7 + 0,6 = 1,3 > 1; phần giao phải ít nhất 0,30', isCorrect: true },
-              { id: 'e15-2', label: 'P(A ∪ B) = 1,30', isCorrect: false, misconceptionId: 'union-double-count' },
+              { id: 'e15-2', label: 'P(A ∪ B) = 1,30', isCorrect: false, misconceptionId: 'union-double-count', why: 'Xác suất không thể lớn hơn 1. Cộng thẳng 0,70 + 0,60 đã tính phần A∩B hai lần.' },
               { id: 'e15-3', label: 'P(A ∩ B) chắc chắn bằng 0,42', isCorrect: false, why: '0,7 × 0,6 = 0,42 chỉ đúng khi A và B độc lập. Đề chưa cho điều đó.' }
             ],
             explanation: 'Vì P(A ∪ B) ≤ 1 ⇒ P(A ∩ B) = P(A) + P(B) − P(A ∪ B) ≥ 0,7 + 0,6 − 1 = 0,30.'
@@ -832,7 +832,7 @@ export const CH01_TO_CH04 = {
         solve: {
           caseQuestion: {
             id: 's18-case', variantId: 'v1',
-            prompt: 'Trong bài cùng làm ở trên (Dây 1: 70%, lỗi 1%; Dây 2: 30%, lỗi 4%; P(lỗi) = 1,9%), nếu nhặt ra 1 sản phẩm bị lỗi, xác suất nó đến từ Dây 2 bằng:',
+            prompt: 'Nhà máy có 2 dây chuyền: Dây 1 làm 70% sản phẩm (lỗi 1%), Dây 2 làm 30% (lỗi 4%), nên tỷ lệ lỗi chung là 1,9%. Nếu nhặt ra 1 sản phẩm bị lỗi, xác suất nó đến từ Dây 2 bằng:',
             neutralHints: ['Lấy phần đóng góp của Dây 2 (0,012) chia cho tổng lỗi (0,019).'],
             options: [
               { id: 's18-1', label: '0,012 / 0,019 ≈ 63,16%', isCorrect: true },
@@ -916,9 +916,21 @@ export const CH01_TO_CH04 = {
         },
         {
           id: 'cp1-q6', variantId: 'v1', objectiveId: 'ch1.probability-model', isTransfer: true, kind: 'numeric',
-          prompt: 'Tự tính số: Một vòng quay có 4 vùng với trọng số 1 : 2 : 3 : 4. Tính xác suất mũi tên dừng ở vùng thứ 2 hoặc vùng thứ 3:',
+          prompt: 'Tự tính số: Một vòng quay có 4 vùng đánh số 1 đến 4, trọng số lần lượt 1, 2, 3, 4; xác suất dừng ở mỗi vùng tỷ lệ với trọng số của vùng đó. Tính xác suất mũi tên dừng ở vùng thứ 2 hoặc vùng thứ 3:',
           answer: 0.5, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'equiprobability-bias',
           explanation: 'Tổng trọng số = 1 + 2 + 3 + 4 = 10 ⇒ P(vùng 2 hoặc 3) = (2 + 3)/10 = 0,5 (50%).'
+        },
+        {
+          id: 'cp1-q7', variantId: 'v1', objectiveId: 'ch1.sample-space', isTransfer: true, kind: 'numeric',
+          prompt: 'Dữ liệu giả lập: kiểm một linh kiện tối đa 2 lần, dừng ngay khi đạt; mỗi lần đạt với xác suất 0,8, hai lần độc lập. Tính xác suất linh kiện được đạt:',
+          answer: 0.96, tolerance: 0.002, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'equiprobability-bias',
+          explanation: 'Các lá: đạt lần 1 = 0,8; hỏng rồi đạt = 0,2 × 0,8 = 0,16; hỏng cả hai = 0,04. P(đạt) = 0,8 + 0,16 = 0,96, không phải 2/3.'
+        },
+        {
+          id: 'cp1-q8', variantId: 'v1', objectiveId: 'ch1.addition', isTransfer: true, kind: 'numeric',
+          prompt: 'Dữ liệu giả lập: một đơn giao trễ với xác suất 0,15, bị hủy với xác suất 0,05, vừa trễ vừa hủy 0,02. Tính xác suất đơn gặp ít nhất một trong hai:',
+          answer: 0.18, tolerance: 0.002, placeholder: 'Nhập số thập phân, phân số hoặc %', misconceptionId: 'union-double-count',
+          explanation: '0,15 + 0,05 − 0,02 = 0,18. Phần 0,02 nằm trong cả hai nên chỉ tính một lần.'
         }
       ]
     },
@@ -1299,7 +1311,7 @@ export const CH01_TO_CH04 = {
           intro: 'Quan sát bảng 2×2 phân phối đồng thời, tổng hàng (phân phối biên p_X) và tổng cột (phân phối biên p_Y).',
           check: {
             id: 'e24-check',
-            prompt: 'Từ bảng đồng thời trên, xác suất P(X + Y ≥ 1) bằng bao nhiêu?',
+            prompt: 'X và Y nhận 0 hoặc 1, với p₀₀ = 0,4; p₀₁ = 0,1; p₁₀ = 0,2; p₁₁ = 0,3. Xác suất P(X + Y ≥ 1) bằng bao nhiêu?',
             options: [
               { id: 'e24-1', label: '0,1 + 0,2 + 0,3 = 0,60 (= 1 − p₀₀)', isCorrect: true },
               { id: 'e24-2', label: '0,30', isCorrect: false, why: '0,30 chỉ là ô (1,1). Biến cố X + Y ≥ 1 gồm ba ô.' },
@@ -1398,7 +1410,7 @@ export const CH01_TO_CH04 = {
           intro: 'So sánh trực tiếp từng ô p_{XY} với tích p_X·p_Y trên bảng 2×2; chỉ cần 1 ô lệch nhau là hai BNN không độc lập.',
           check: {
             id: 'e25-check',
-            prompt: 'Với cùng hai biên P(X=1) = 0,5 và P(Y=1) = 0,4, giá trị ô p₁₁ phải bằng bao nhiêu để X và Y độc lập?',
+            prompt: 'X và Y là hai biến chỉ nhận 0 hoặc 1. Cho P(X=1) = 0,5 và P(Y=1) = 0,4; ô p₁₁ = P(X=1, Y=1) phải bằng bao nhiêu để X và Y độc lập?',
             options: [
               { id: 'e25-1', label: '0,5 × 0,4 = 0,20 (và mọi ô khác đều bằng tích biên)', isCorrect: true },
               { id: 'e25-2', label: '0,30', isCorrect: false, why: '0,30 là ô đang có trong bảng, lớn hơn tích hai biên 0,20, nên hai biến phụ thuộc.' },
@@ -1489,17 +1501,17 @@ export const CH01_TO_CH04 = {
         },
         {
           id: 'cp2-q2', variantId: 'v1', objectiveId: 'ch2.continuous-pdf', isTransfer: true,
-          prompt: 'Cho f(x) = 2x trên [0, 1]. Khẳng định nào đúng?',
+          prompt: 'Biến ngẫu nhiên liên tục X có hàm mật độ f(x) = 2x trên [0, 1] (bằng 0 ngoài đoạn này). Khẳng định nào đúng?',
           options: [
             { id: 'cp2-2a', label: 'P(X = 0,5) = 0 và P(X ≤ 0,5) = 0,25', isCorrect: true },
-            { id: 'cp2-2b', label: 'P(X = 0,5) = 1,0 vì f(0,5) = 1', isCorrect: false, misconceptionId: 'pmf-vs-pdf' },
-            { id: 'cp2-2c', label: 'f(x) không hợp lệ vì f(1) = 2 > 1', isCorrect: false, misconceptionId: 'pmf-vs-pdf' }
+            { id: 'cp2-2b', label: 'P(X = 0,5) = 1,0 vì f(0,5) = 1', isCorrect: false, misconceptionId: 'pmf-vs-pdf', why: 'f(0,5) = 1 là mật độ, không phải xác suất. Với biến liên tục, xác suất tại đúng một điểm bằng 0.' },
+            { id: 'cp2-2c', label: 'f(x) không hợp lệ vì f(1) = 2 > 1', isCorrect: false, misconceptionId: 'pmf-vs-pdf', why: 'Mật độ được phép lớn hơn 1. Điều kiện cần là f(x) ≥ 0 và diện tích toàn phần bằng 1.' }
           ],
           explanation: 'BNN liên tục có P(X=0,5)=0 và F(0,5) = 0,5² = 0,25.'
         },
         {
           id: 'cp2-q3', variantId: 'v1', objectiveId: 'ch2.joint-marginal', isTransfer: true, kind: 'numeric',
-          prompt: 'Tự tính số: Bảng đồng thời (X,Y) ∈ {0,1}² có p₀₀=0,25; p₀₁=0,15; p₁₀=0,35; p₁₁=k. Tính P(Y = 1):',
+          prompt: 'Tự tính số: X và Y nhận 0 hoặc 1, pᵢⱼ = P(X = i, Y = j). Bảng đồng thời có p₀₀=0,25; p₀₁=0,15; p₁₀=0,35; p₁₁=k. Tính P(Y = 1):',
           answer: 0.4, tolerance: 0.005, placeholder: 'Nhập số thập phân, phân số hoặc %',
           explanation: 'k = 1 − (0,25+0,15+0,35) = 0,25 ⇒ P(Y=1) = p₀₁ + p₁₁ = 0,15 + 0,25 = 0,40.'
         },
@@ -1524,8 +1536,8 @@ export const CH01_TO_CH04 = {
           prompt: 'Kiểm tra đủ dữ kiện: Một bộ lọc có Recall = 90% và tỷ lệ nền spam π = 5%, nhưng CHƯA biết tỷ lệ báo nhầm FPR. Ta có tính được Precision P(spam | báo) không?',
           options: [
             { id: 'cp2-6a', label: 'Không đủ dữ kiện: thiếu FPR nên không tính được mẫu số tổng số cảnh báo P(báo)', isCorrect: true },
-            { id: 'cp2-6b', label: 'Có, bằng 90% × 5% = 4,5%', isCorrect: false, misconceptionId: 'bayes-inversion' },
-            { id: 'cp2-6c', label: 'Có, bằng đúng Recall 90%', isCorrect: false, misconceptionId: 'bayes-inversion' }
+            { id: 'cp2-6b', label: 'Có, bằng 90% × 5% = 4,5%', isCorrect: false, misconceptionId: 'bayes-inversion', why: '90% × 5% = 4,5% chỉ là phần thư vừa là spam vừa bị báo. Muốn có Precision phải chia cho toàn bộ thư bị báo, gồm cả thư thường bị báo nhầm.' },
+            { id: 'cp2-6c', label: 'Có, bằng đúng Recall 90%', isCorrect: false, misconceptionId: 'bayes-inversion', why: 'Recall là P(báo | spam), còn Precision là P(spam | báo). Hai xác suất này có mẫu số khác nhau.' }
           ],
           explanation: 'Mẫu số P(báo) = TPR·π + FPR·(1−π) bắt buộc cần biết FPR.'
         }
@@ -1588,7 +1600,7 @@ export const CH01_TO_CH04 = {
           intro: 'Quan sát hai phân bố có cùng điểm cân bằng E = 5 nhưng khoảng dao động rất khác nhau.',
           check: {
             id: 'e31-check',
-            prompt: 'Nếu đổi xác suất của X thành P(X=2) = 0,8 và P(X=8) = 0,2 thì E(X) dịch chuyển về:',
+            prompt: 'Thời gian xử lý X chỉ nhận 2 giây hoặc 8 giây. Nếu P(X=2) = 0,8 và P(X=8) = 0,2 thì E(X) bằng:',
             options: [
               { id: 'e31-1', label: '2×0,8 + 8×0,2 = 3,2 giây', isCorrect: true },
               { id: 'e31-2', label: '(2 + 8)/2 = 5,0 giây', isCorrect: false, misconceptionId: 'equiprobability-bias', why: 'Trung bình cộng (2 + 8)/2 chỉ đúng khi hai giá trị cùng xác suất 0,5; ở đây 2 giây chiếm tới 80%.' },
@@ -1976,8 +1988,8 @@ export const CH01_TO_CH04 = {
           prompt: 'Phát biểu nào SAI về hệ số tương quan ρ?',
           options: [
             { id: 'cp3-2a', label: 'Nếu ρ(X,Y) = 0 thì X và Y chắc chắn độc lập với nhau', isCorrect: true },
-            { id: 'cp3-2b', label: '−1 ≤ ρ(X,Y) ≤ 1', isCorrect: false, misconceptionId: 'extrapolation-causation' },
-            { id: 'cp3-2c', label: 'Đổi đơn vị dương aX + b không làm đổi ρ', isCorrect: false, misconceptionId: 'wrong-df-n' }
+            { id: 'cp3-2b', label: '−1 ≤ ρ(X,Y) ≤ 1', isCorrect: false, misconceptionId: 'extrapolation-causation', why: 'Phát biểu này đúng với mọi cặp biến có ρ xác định, nên không phải phát biểu sai mà đề hỏi.' },
+            { id: 'cp3-2c', label: 'Đổi đơn vị dương aX + b không làm đổi ρ', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'Phát biểu này đúng: đổi đơn vị với hệ số dương không làm đổi ρ. Đề đang hỏi phát biểu SAI.' }
           ],
           explanation: 'ρ = 0 chỉ nói không tương quan tuyến tính, không chứng minh độc lập.'
         },
@@ -2004,8 +2016,8 @@ export const CH01_TO_CH04 = {
           prompt: 'Kiểm tra đủ dữ kiện: Biết Var(X) = 4 và Var(Y) = 9 nhưng KHÔNG biết X, Y có độc lập không và chưa biết Cov(X,Y). Có tính được chính xác Var(X + Y) không?',
           options: [
             { id: 'cp3-6a', label: 'Không đủ dữ kiện: thiếu 2·Cov(X,Y) trong công thức Var(X+Y) = Var(X)+Var(Y)+2Cov(X,Y)', isCorrect: true },
-            { id: 'cp3-6b', label: 'Có, luôn bằng 4 + 9 = 13', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent' },
-            { id: 'cp3-6c', label: 'Có, luôn bằng (2 + 3)² = 25', isCorrect: false, misconceptionId: 'sampling-vs-data-spread' }
+            { id: 'cp3-6b', label: 'Có, luôn bằng 4 + 9 = 13', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent', why: '4 + 9 chỉ đúng khi Cov(X, Y) = 0. Đề không cho biết hai biến có độc lập hay không.' },
+            { id: 'cp3-6c', label: 'Có, luôn bằng (2 + 3)² = 25', isCorrect: false, misconceptionId: 'sampling-vs-data-spread', why: '(2 + 3)² chỉ đúng khi hai biến tương quan bằng 1. Đề không cho Cov(X, Y) nên chưa tính được.' }
           ],
           explanation: 'Phương sai tổng chỉ cộng trực tiếp khi Cov(X,Y) = 0 (ví dụ khi độc lập).'
         }
@@ -2073,8 +2085,8 @@ export const CH01_TO_CH04 = {
             prompt: 'Trong X ~ B(10; 0,25), kỳ vọng E(X) và phương sai Var(X) lần lượt bằng:',
             options: [
               { id: 'e41-1', label: 'E(X) = 2,5 và Var(X) = 1,875', isCorrect: true },
-              { id: 'e41-2', label: 'E(X) = 2,5 và Var(X) = 2,5', isCorrect: false, misconceptionId: 'wrong-df-n' },
-              { id: 'e41-3', label: 'E(X) = 5,0 và Var(X) = 2,5', isCorrect: false, misconceptionId: 'equiprobability-bias' }
+              { id: 'e41-2', label: 'E(X) = 2,5 và Var(X) = 2,5', isCorrect: false, misconceptionId: 'wrong-df-n', why: 'np = 2,5 là kỳ vọng. Phương sai nhị thức còn nhân thêm (1 − p): 10 × 0,25 × 0,75 = 1,875.' },
+              { id: 'e41-3', label: 'E(X) = 5,0 và Var(X) = 2,5', isCorrect: false, misconceptionId: 'equiprobability-bias', why: 'E(X) = np = 10 × 0,25 = 2,5. Con số 5 ứng với p = 0,5, không phải p của đề.' }
             ],
             explanation: 'E(X) = np = 2,5; Var(X) = np(1−p) = 10×0,25×0,75 = 1,875.'
           }
@@ -2103,8 +2115,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['C(4,2) = 6 và (0,5)⁴ = 1/16.'],
             options: [
               { id: 'n41-1', label: '6/16 = 0,375 (37,5%)', isCorrect: true },
-              { id: 'n41-2', label: '1/16 = 0,0625', isCorrect: false, misconceptionId: 'counting-order' },
-              { id: 'n41-3', label: '0,50', isCorrect: false, misconceptionId: 'equiprobability-bias' }
+              { id: 'n41-2', label: '1/16 = 0,0625', isCorrect: false, misconceptionId: 'counting-order', why: '1/16 là xác suất của đúng một dãy cụ thể. Có C(4, 2) = 6 dãy cho đúng 2 lần thành công.' },
+              { id: 'n41-3', label: '0,50', isCorrect: false, misconceptionId: 'equiprobability-bias', why: 'Hai trên bốn lần là trường hợp hay gặp nhất nhưng không chiếm một nửa: các giá trị 0, 1, 3, 4 vẫn có xác suất dương.' }
             ],
             explanation: 'C(4,2)·(0,5)⁴ = 6/16 = 0,375.'
           }
@@ -2168,7 +2180,7 @@ export const CH01_TO_CH04 = {
           intro: 'Thay đổi N, K, n trên công cụ Siêu bội bên dưới để đối chiếu trực tiếp P(X=k) giữa Siêu bội (không hoàn lại) và Nhị thức (có hoàn lại).',
           check: {
             id: 'e42-check',
-            prompt: 'Với N = 12, K = 3, n = 4, giá trị lớn nhất mà X (số gói rách rút được) có thể nhận là:',
+            prompt: 'Thùng có N = 12 gói hàng, trong đó K = 3 gói rách; lấy n = 4 gói, không hoàn lại. Giá trị lớn nhất mà X (số gói rách lấy được) có thể nhận là:',
             options: [
               { id: 'e42-1', label: 'min(n, K) = 3 (không thể rút được 4 gói rách khi thùng chỉ có 3 gói rách)', isCorrect: true },
               { id: 'e42-2', label: '4 (bằng cỡ mẫu n)', isCorrect: false, misconceptionId: 'counting-order', why: 'Trong cả lô chỉ có K = 3 gói rách nên dù rút 4 gói cũng không thể lấy ra quá 3 gói rách.' },
@@ -2406,8 +2418,8 @@ export const CH01_TO_CH04 = {
             neutralHints: ['Biến đếm rời rạc, n = 15 cố định, độc lập, p = 0,5.'],
             options: [
               { id: 'n44-1', label: 'Nhị thức B(15; 0,5)', isCorrect: true },
-              { id: 'n44-2', label: 'Siêu bội', isCorrect: false, misconceptionId: 'use-z-unknown-sigma' },
-              { id: 'n44-3', label: 'Chuẩn chính xác', isCorrect: false, misconceptionId: 'sample-vs-model' }
+              { id: 'n44-2', label: 'Siêu bội', isCorrect: false, misconceptionId: 'use-z-unknown-sigma', why: 'Siêu bội dùng khi rút không hoàn lại từ một tập hữu hạn. Tung đồng xu các lần độc lập với p không đổi.' },
+              { id: 'n44-3', label: 'Chuẩn chính xác', isCorrect: false, misconceptionId: 'sample-vs-model', why: 'Số lần ngửa là số nguyên nên phân phối chính xác là rời rạc. Chuẩn chỉ là xấp xỉ.' }
             ],
             explanation: 'Thỏa đủ 4 điều kiện BINS ⇒ B(15; 0,5).'
           }
@@ -2488,8 +2500,8 @@ export const CH01_TO_CH04 = {
           prompt: 'Chọn phương pháp: Một máy chủ gặp sự cố mất điện chung khiến 50 request gửi cùng lúc đều thất bại đồng loạt. Có áp dụng được phân phối Nhị thức B(50, p) không?',
           options: [
             { id: 'cp4-5a', label: 'Không: vi phạm giả định độc lập giữa các phép thử vì chung sự cố mất điện', isCorrect: true },
-            { id: 'cp4-5b', label: 'Có, vì mỗi request chỉ có 2 kết quả thành công/thất bại', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent' },
-            { id: 'cp4-5c', label: 'Có, chỉ cần đổi sang Siêu bội', isCorrect: false, misconceptionId: 'sample-vs-model' }
+            { id: 'cp4-5b', label: 'Có, vì mỗi request chỉ có 2 kết quả thành công/thất bại', isCorrect: false, misconceptionId: 'mutually-exclusive-vs-independent', why: 'Hai kết quả mỗi phép thử chưa đủ. Sự cố điện chung làm 50 request cùng hỏng, nên chúng không độc lập.' },
+            { id: 'cp4-5c', label: 'Có, chỉ cần đổi sang Siêu bội', isCorrect: false, misconceptionId: 'sample-vs-model', why: 'Siêu bội mô tả rút không hoàn lại, không mô tả một nguyên nhân chung làm mọi request cùng hỏng.' }
           ],
           explanation: 'Nhị thức đòi hỏi các phép thử phải độc lập và cùng xác suất p.'
         },

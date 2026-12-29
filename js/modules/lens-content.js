@@ -94,7 +94,7 @@ export const MISCONCEPTIONS = {
     tutorTopicId: 'bayes',
     chapterId: 2,
     lessonId: 'ch02-ai-spam-bayes',
-    diagnosis: 'Bạn đang lấy độ nhạy P(cảnh báo | spam) làm xác suất P(spam | cảnh báo), bỏ qua tỷ lệ nền (base rate) và lượng báo nhầm từ thư thường.',
+    diagnosis: 'Bạn đang đảo chiều điều kiện, lấy P(B | A) làm P(A | B). Hãy xác định nhóm đã biết trước rồi mới chọn mẫu số, và tính cả tỷ lệ nền.',
     hints: [
       'Khái niệm: P(cảnh báo | spam) chỉ xét riêng nhóm thư rác, còn câu hỏi đang xét nhóm “tất cả email bị AI cảnh báo”.',
       'Dữ kiện: Trong 1.000 email (10% spam, TPR 90%, FPR 5%), có 90 spam bị bắt và 45 thư thường bị báo nhầm → tổng 135 email bị cảnh báo.',
@@ -124,7 +124,7 @@ export const MISCONCEPTIONS = {
     tutorTopicId: 'z-score',
     chapterId: 4,
     lessonId: 'ch04-coffee-normal',
-    diagnosis: 'Đường cong chuẩn là mô hình xác suất xấp xỉ, còn 15/16 = 93,75% là tỷ lệ quan sát thực tế trên 16 gói cân thử.',
+    diagnosis: 'Tỷ lệ đếm được trong mẫu và con số của một mô hình xác suất là hai thứ khác nhau. Mô hình chỉ xấp xỉ khi giả định của nó đúng.',
     hints: [
       'Khái niệm: Mẫu hữu hạn (n = 16) cho ta tỷ lệ quan sát cụ thể; mô hình chuẩn N(μ, σ²) cho xác suất lý thuyết.',
       'Dữ kiện: Trong 16 gói ds-quality có 15 gói nhẹ hơn 250g (93,75%), còn mô hình chuẩn khớp theo x̄ và s cho ~95%.',
@@ -154,7 +154,7 @@ export const MISCONCEPTIONS = {
     tutorTopicId: 'z-hay-t',
     chapterId: 6,
     lessonId: 'ch06-coffee-ci',
-    diagnosis: 'Đề bài không cho độ lệch chuẩn tổng thể σ mà chỉ có s tính từ n = 16 quan sát, nên cần dùng phân phối Student t (df = n − 1 = 15) thay vì Z.',
+    diagnosis: 'Kiểm lại phân phối đang dùng: chưa biết σ mà chỉ có s từ mẫu thì suy luận cho trung bình dùng Student t; suy luận cho tỷ lệ dùng công thức riêng của tỷ lệ.',
     hints: [
       'Khái niệm: Kiểm tra trong đề xem ta có sẵn σ của cả dây chuyền hay đang phải ước lượng bằng s từ mẫu.',
       'Dữ kiện: Với n = 16 gói cà phê, σ chưa biết nên phải dùng s ≈ 0,831 g; việc ước lượng thêm s làm tăng bất định ở hai đuôi.',
@@ -169,7 +169,7 @@ export const MISCONCEPTIONS = {
     tutorTopicId: 'phuong-sai-mau',
     chapterId: 6,
     lessonId: 'ch06-coffee-ci',
-    diagnosis: 'Khi ước lượng phương sai mẫu s² từ x̄, ta mất 1 bậc tự do vì tổng (xᵢ − x̄) = 0, nên phân phối Student t có df = n − 1.',
+    diagnosis: 'Kiểm lại cỡ mẫu, mẫu số hoặc bậc tự do: nó phụ thuộc số quan sát và số tham số đã phải ước lượng từ chính dữ liệu.',
     hints: [
       'Khái niệm: Bậc tự do bằng số quan sát độc lập trừ số tham số trung gian đã ước lượng từ mẫu.',
       'Dữ kiện: Mẫu có n = 16 gói và ta đã dùng 1 tham số là trung bình mẫu x̄.',
@@ -190,7 +190,7 @@ export const MISCONCEPTIONS = {
       'Tần suất lặp: Nếu lặp lại quy trình lấy mẫu 16 gói và dựng khoảng CI 95% rất nhiều lần, khoảng 95% số khoảng thu được sẽ chứa μ.',
       'Kết luận: Dùng cách diễn đạt về độ tin cậy của phương pháp ước lượng, không nói “95% xác suất μ nằm trong khoảng này”.'
     ],
-    nextAction: 'Hỏi LENS Mentor chủ đề “Khoảng tin cậy 95% nghĩa là gì?” và làm câu chuyển giao Chương 6.'
+    nextAction: 'Hỏi AI về chủ đề “Khoảng tin cậy 95% nghĩa là gì?” và làm câu chuyển giao Chương 6.'
   },
   'misread-pvalue': {
     id: 'misread-pvalue',
@@ -199,7 +199,7 @@ export const MISCONCEPTIONS = {
     tutorTopicId: 'p-value',
     chapterId: 7,
     lessonId: 'ch07-coffee-hypothesis',
-    diagnosis: 'p-value là P(thấy mẫu cực đoan ít nhất như hiện tại | H₀ đúng), không phải P(H₀ đúng | dữ liệu); kiểm định kết luận về trung bình μ chứ không phải từng gói đơn lẻ.',
+    diagnosis: 'p-value là P(thấy dữ liệu cực đoan ít nhất như hiện tại | H₀ đúng), không phải P(H₀ đúng | dữ liệu). Kết luận nói về tham số của tổng thể, không về từng cá thể.',
     hints: [
       'Khái niệm: Hãy kiểm tra chiều điều kiện: p-value luôn được tính trong giả định H₀ đang đúng.',
       'Đối tượng kiểm định: H₀ nói về trung bình tổng thể μ = 250 g, không khẳng định 100% số gói đều dưới 250 g.',
@@ -310,7 +310,7 @@ export const MISCONCEPTIONS = {
       'Nếu còn: mỗi vị trí vẫn có n lựa chọn, dãy có thứ tự có n^k cách.',
       'Được lặp nhưng không xét thứ tự (chỉ đếm mỗi loại lấy mấy): C(n+k−1,k).'
     ],
-    nextAction: 'Mở bài 1.3, Mẫu 2: so mã được lặp với mã các chữ số khác nhau.'
+    nextAction: 'Mở bài 1.3, “Thử trường hợp khác”: so mã được lặp với mã các chữ số khác nhau.'
   },
   'counting-partition-label': {
     id: 'counting-partition-label',
@@ -325,7 +325,7 @@ export const MISCONCEPTIONS = {
       'Nếu không khác, chia thêm cho số hoán vị của các nhóm cùng cỡ.',
       'Chia 6 người thành 3 nhóm 2: có tên 90 cách, không tên 90/3! = 15 cách.'
     ],
-    nextAction: 'Mở bài 1.3, phần Đào sâu: bảng quyết định và phân hoạch.'
+    nextAction: 'Mở bài 1.3, phần “Vì sao công thức đúng?”: bảng quyết định và phân hoạch.'
   },
   'counting-overlap': {
     id: 'counting-overlap',
@@ -854,7 +854,7 @@ export const LENS_LESSONS = {
       caseQuestion: {
         id: 'lens-ch7-case',
         objectiveId: 'ch7-interpret-pvalue',
-        prompt: 'Với ds-quality (n = 16, μ₀ = 250, H₁: μ < 250, α = 0,05), ta tính được t ≈ −6,61 và p-value < 0,0001. Kết luận nào ĐÚNG?',
+        prompt: 'Kiểm tra khối lượng 16 gói cà phê: H₀: μ ≥ 250 g, H₁: μ < 250 g (μ là khối lượng trung bình mọi gói của dây chuyền), α = 0,05. Mẫu cho t ≈ −6,61 và p-value < 0,0001. Kết luận nào ĐÚNG?',
         options: [
           { id: 'c7-1', label: 'Bác bỏ H₀ ở mức α = 0,05: có bằng chứng thống kê mạnh rằng trung bình khối lượng thấp hơn 250 g; cần kiểm tra máy và lấy mẫu xác nhận.', isCorrect: true },
           { id: 'c7-2', label: 'Xác suất để máy đóng đúng 250 g là nhỏ hơn 0,01%, và mọi gói cà phê đều bị thiếu.', isCorrect: false, misconceptionId: 'misread-pvalue' },

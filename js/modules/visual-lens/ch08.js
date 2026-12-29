@@ -64,14 +64,14 @@ const scatter = {
   lab: {
     same: ['x0', 'dy8', 'view'],
     good: (r, p) => p.x0 !== 0,
-    say: (r, p, before) => ({
-      did: before ? `Đổi điều khiển: b ${num(before.r.fit.b, 3)} → ${num(r.fit.b, 3)}, r ${num(before.r.rCorr, 3)} → ${num(r.rCorr, 3)}, ŷ(${p.x0}) = ${num(r.prediction, 2)}.` : `Miền quan sát [10; 80]; OLS b = ${num(r.fit.b, 3)}, r = ${num(r.rCorr, 3)}, ŷ(${p.x0}) = ${num(r.prediction, 2)}.`,
+    say: (r, p, before, key) => ({
+      did: before && key === 'x0' ? `x₀ ${num(before.p.x0)} → ${num(p.x0)}: ŷ(x₀) từ ${num(before.r.prediction, 2)} thành ${num(r.prediction, 2)}; đường OLS giữ nguyên.` : before ? `Đường OLS: b ${num(before.r.fit.b, 3)} → ${num(r.fit.b, 3)}, r ${num(before.r.rCorr, 3)} → ${num(r.rCorr, 3)}, ŷ(${num(p.x0)}) = ${num(r.prediction, 2)}.` : `Miền quan sát [10; 80]; OLS b = ${num(r.fit.b, 3)}, r = ${num(r.rCorr, 3)}, ŷ(${p.x0}) = ${num(r.prediction, 2)}.`,
       why: r.extrapolation ? 'x₀ nằm ngoài [10; 80] nên là ngoại suy không có dữ liệu bảo chứng.' : 'Nội suy trong miền [10; 80] nhưng vẫn cần xem dạng phân tán (thẳng hay cong).',
       mean: 'Quan hệ dạng cong hoặc điểm đòn bẩy x = 80 kéo đường OLS và r; tương quan không chứng minh nhân quả.'
     }),
     track: (r, p) => [['Hệ số góc b', num(r.fit.b, 3)], ['Tương quan r', num(r.rCorr, 4)], ['Dự đoán ŷ(x₀)', `${num(r.prediction, 2)} phút`], ['Vùng dự đoán', r.extrapolation ? 'Ngoại suy (nguy cơ)' : 'Nội suy [10; 80]']],
-    task: (r, p) => `Với đường OLS ŷ = ${num(r.fit.a, 4)} + ${num(r.fit.b, 4)}x (r = ${num(r.rCorr, 4)}), tính ŷ tại x₀ = ${p.x0} và xác định nội suy hay ngoại suy.`,
-    solve: (r, p) => [`Thay x₀ = ${p.x0} vào đường OLS: ${num(r.fit.a, 4)} + ${num(r.fit.b, 4)} × ${p.x0} = ${num(r.prediction, 3)}.`, `So x₀ = ${p.x0} với [10; 80] → ${r.extrapolation ? 'Ngoại suy' : 'Nội suy'}.`]
+    task: (r, p) => `Với đường OLS ŷ = ${num(r.fit.a, 4)} + ${num(r.fit.b, 4)}x (r = ${num(r.rCorr, 4)}), tính ŷ tại x₀ = ${num(p.x0)} và xác định nội suy hay ngoại suy.`,
+    solve: (r, p) => [`Thay x₀ = ${num(p.x0)} vào đường OLS: ${num(r.fit.a, 4)} + ${num(r.fit.b, 4)} × ${num(p.x0)} = ${num(r.prediction, 3)}.`, `So x₀ = ${num(p.x0)} với [10; 80] → ${r.extrapolation ? 'Ngoại suy' : 'Nội suy'}.`]
   }
 };
 
@@ -133,11 +133,11 @@ const diagnostics = {
   lab: {
     same: ['set'],
     say: (r, p) => ({
-      did: `Bộ ${p.set}: R² = ${num(r.r2, 4)}, SSE = ${num(r.sse, 4)}, s² = ${num(r.s2, 4)}.`,
+      did: `Bộ ${SETS[p.set].label}: R² = ${num(r.r2, 4)}, SSE = ${num(r.sse, 4)}, s² = ${num(r.s2, 4)}.`,
       why: p.set === 'funnel' ? 'Phần dư loe rộng hình phễu khi x tăng: vi phạm đồng phương sai.' : p.set === 'curve' ? 'Phần dư cong hình chữ U dù vẫn khớp đường OLS.' : p.set === 'outlier' ? 'Một điểm ngoại lai lệch hẳn phần dư và kéo đường OLS.' : 'Phần dư tản đều hai phía trục 0, không lộ mẫu hình có cấu trúc.',
       mean: 'Luôn soi đồ thị phần dư trước khi tin R².'
     }),
-    track: (r, p) => [['Bộ dữ liệu', p.set], ['R²', num(r.r2, 4)], ['SSE', num(r.sse, 4)], ['s² = SSE/(n−2)', num(r.s2, 4)]],
+    track: (r, p) => [['Bộ dữ liệu', SETS[p.set].label], ['R²', num(r.r2, 4)], ['SSE', num(r.sse, 4)], ['s² = SSE/(n−2)', num(r.s2, 4)]],
     task: (r, p) => `Từ bộ ${SETS[p.set].label} và đường OLS ŷ = ${num(r.fit.a, 3)} + ${num(r.fit.b, 3)}x (ȳ = ${num(r.fit.my, 3)}), tính SSE, R² và s².`,
     solve: (r) => [`SSE = Σ(y − ŷ)² = ${num(r.sse, 4)}; SST = Σ(y − ȳ)² = ${num(r.sst, 4)}.`, `R² = 1 − SSE/SST = ${num(r.r2, 4)}; s² = SSE/(n − 2) = ${num(r.s2, 4)}.`]
   }
@@ -244,12 +244,12 @@ const predictionIntervals = {
   lab: {
     same: ['x0', 'level', 'target'],
     say: (r) => ({
-      did: `Tại x₀ = ${r.x0} (mức ${Math.round(Number(r.level) * 100)}%): nửa rộng PI = ${num(r.piHalf, 3)} > CI = ${num(r.ciHalf, 3)}.`,
+      did: `Tại x₀ = ${num(r.x0)} (mức ${Math.round(Number(r.level) * 100)}%): nửa rộng PI = ${num(r.piHalf, 3)} > CI = ${num(r.ciHalf, 3)}.`,
       why: 'Khoảng dự đoán PI mang hệ số √(1 + h) cho nhiễu cá thể s > 0, còn CI chỉ mang √h.',
       mean: 'Càng xa x̄ = 2,5 cả hai dải càng loe; báo một quan sát mới dùng PI, báo trung bình tổng thể dùng CI.'
     }),
     track: (r) => [['ŷ₀', num(r.y, 3)], ['CI nửa rộng (√h)', num(r.ciHalf, 4)], ['PI nửa rộng (√(1+h))', num(r.piHalf, 4)], ['Miền [1; 4]', r.extrapolation ? 'Ngoại suy' : 'Nội suy']],
-    task: (r, p) => `Tại x₀ = ${p.x0} với đường ŷ = ${num(r.fit.a, 3)} + ${num(r.fit.b, 3)}x, tính giá trị dự đoán điểm ŷ₀ và chọn khoảng rộng hơn giữa CI và PI.`,
+    task: (r, p) => `Tại x₀ = ${num(p.x0)} với đường ŷ = ${num(r.fit.a, 3)} + ${num(r.fit.b, 3)}x, tính giá trị dự đoán điểm ŷ₀ và chọn khoảng rộng hơn giữa CI và PI.`,
     solve: (r, p) => [`ŷ₀ = ${num(r.fit.a, 3)} + ${num(r.fit.b, 3)}×${p.x0} = ${num(r.y, 3)}.`, `Vì s = ${num(r.s, 3)} > 0 nên √(1 + h) > √h ⇒ PI luôn rộng hơn CI.`]
   }
 };

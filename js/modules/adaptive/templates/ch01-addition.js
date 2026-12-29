@@ -220,32 +220,32 @@ const templates = [
     })
   },
   {
-    id: '1.5-F-b', level: 'F', context: 'giỏ trái cây', structure: 'base-disjoint', skills: ['needless-subtract', 'complement-miss', 'independence-assumed'],
+    id: '1.5-F-b', level: 'F', context: 'phiếu hỗ trợ', structure: 'base-disjoint', skills: ['needless-subtract', 'complement-miss', 'independence-assumed'],
     sample: { a: 8, b: 5, c: 12 },
     draw: drawFrom({ a: span(4, 14), b: span(3, 12), c: span(6, 20) }),
     valid: ({ a, b, c }) => a !== b && a + b !== c && apart([(a + b) / (a + b + c), a / (a + b + c), c / (a + b + c), a * b / (a + b + c) ** 2], 0.02),
     build: ({ a, b, c }) => {
       const n = a + b + c;
       return {
-        prompt: `Giỏ có ${a} quả táo, ${b} quả cam, ${c} quả lê. Lấy ngẫu nhiên một quả.`,
-        fig: C([['Táo', a, 'a'], ['Cam', b, 'c'], ['Lê', c, 'd']], 'quả'),
-        steps: [numQ('either', 'K', 'Xác suất lấy được táo hoặc cam?', (a + b) / n, '0 1', 'Một quả có thể vừa là táo vừa là cam không?',
-          [`${a} táo, ${b} cam trong ${n} quả.`, 'Hai nhóm ô đầu.', 'Hai nhóm rời nhau thì cộng.', `(${a} + ${b})/${n} = ${pc((a + b) / n)}`, `Đối của “lê”: 1 − ${c}/${n}.`, 'Không có phần chung thì không có gì để trừ.'],
-          { pct: true, wrongs: [['needless-subtract', a / n, 'Chỉ tính táo', 'Cam cũng thỏa.'], ['independence-assumed', a * b / n ** 2, 'Nhân hai xác suất', '“Hoặc” với hai nhóm rời nhau thì cộng.'], ['complement-miss', c / n, 'Tính lê', 'Lê không thuộc biến cố.']] })]
+        prompt: `Có ${a} phiếu lỗi mạng, ${b} phiếu lỗi đăng nhập và ${c} phiếu lỗi thanh toán, mỗi phiếu đúng một loại. Lấy ngẫu nhiên một phiếu.`,
+        fig: C([['Mạng', a, 'a'], ['Đăng nhập', b, 'c'], ['Thanh toán', c, 'd']], 'phiếu'),
+        steps: [numQ('either', 'K', 'Xác suất phiếu đó là lỗi mạng hoặc lỗi đăng nhập?', (a + b) / n, '0 1', 'Một phiếu có thể thuộc cả hai loại không?',
+          [`${a} phiếu mạng, ${b} phiếu đăng nhập trong ${n} phiếu.`, 'Hai nhóm ô đầu.', 'Hai nhóm rời nhau thì cộng.', `(${a} + ${b})/${n} = ${pc((a + b) / n)}`, `Đối của “thanh toán”: 1 − ${c}/${n}.`, 'Không có phần chung thì không có gì để trừ.'],
+          { pct: true, wrongs: [['needless-subtract', a / n, 'Chỉ tính lỗi mạng', 'Lỗi đăng nhập cũng thỏa.'], ['independence-assumed', a * b / n ** 2, 'Nhân hai xác suất', '“Hoặc” với hai nhóm rời nhau thì cộng.'], ['complement-miss', c / n, 'Tính lê', 'Lê không thuộc biến cố.']] })]
       };
     }
   },
   {
-    id: '1.5-F-c', level: 'F', context: 'danh sách trực nhật', structure: 'base-overlap', skills: ['double-count', 'at-least-one', 'unsure'],
+    id: '1.5-F-c', level: 'F', context: 'phân công dự án', structure: 'base-overlap', skills: ['double-count', 'at-least-one', 'unsure'],
     sample: { a: 9, b: 7, c: 3 },
     draw: drawFrom({ a: span(7, 16), b: span(6, 14), c: span(2, 6) }),
     valid: ({ a, b, c }) => c < Math.min(a, b) - 1 && a + b - c > 9 && apart([a + b - c, a + b, c, a + b - 2 * c, a, b], 0.5),
     build: ({ a, b, c }) => ({
-      prompt: `${a} bạn quét lớp, ${b} bạn lau bảng, trong đó ${c} bạn làm cả hai việc.`,
-      fig: C([['Chỉ quét', a - c, 'a'], ['Cả hai', c, 'c'], ['Chỉ lau', b - c, 'b']], 'bạn'),
-      steps: [numQ('people', 'K', 'Có tất cả bao nhiêu bạn trực nhật?', a + b - c, '0 1 2', 'Đếm người, không đếm việc.',
-        [`${a} bạn, ${b} bạn, chung ${c}.`, 'Mỗi ô là một bạn.', 'Cộng rồi trừ phần đếm trùng.', `${a} + ${b} − ${c} = ${a + b - c}`, `Đếm ô: ${a - c} + ${c} + ${b - c}.`, 'Trừ một lần vì phần chung bị cộng dư một lần.'],
-        { unit: 'bạn', wrongs: [['double-count', a + b, 'Cộng hai việc', 'Bạn làm hai việc bị đếm hai lần.'], ['at-least-one', c, 'Lấy bạn làm cả hai', 'Câu hỏi là mọi bạn trực nhật.']] })]
+      prompt: `Trong một dự án, ${a} sinh viên nhận việc viết mã, ${b} nhận việc kiểm thử, trong đó ${c} sinh viên nhận cả hai.`,
+      fig: C([['Chỉ viết mã', a - c, 'a'], ['Cả hai', c, 'c'], ['Chỉ kiểm thử', b - c, 'b']], 'người'),
+      steps: [numQ('people', 'K', 'Có tất cả bao nhiêu sinh viên được phân công?', a + b - c, '0 1 2', 'Đếm người, không đếm việc.',
+        [`${a} người, ${b} người, chung ${c}.`, 'Mỗi ô là một người.', 'Cộng rồi trừ phần đếm trùng.', `${a} + ${b} − ${c} = ${a + b - c}`, `Đếm ô: ${a - c} + ${c} + ${b - c}.`, 'Trừ một lần vì phần chung bị cộng dư một lần.'],
+        { unit: 'người', wrongs: [['double-count', a + b, 'Cộng hai việc', 'Người làm hai việc bị đếm hai lần.'], ['at-least-one', c, 'Lấy người làm cả hai', 'Câu hỏi là mọi người được phân công.']] })]
     })
   }
 ];

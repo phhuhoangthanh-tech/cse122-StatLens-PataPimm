@@ -100,7 +100,7 @@ export function errorHeadline(s) {
  * Việc nên làm ngay: một việc chính, một lối phụ. Thứ tự: người mới → ôn đến hạn → bản nháp → bài mở gần nhất → chương kế.
  * `find(lessonId)` trả bài học; `due` là hàng đợi ôn; `drafts` là bản nháp chưa nộp.
  */
-export function nextMoves(progress, { find, due = [], drafts = {}, chapters = [], reviewHref }) {
+export function nextMoves(progress, { find, due = [], drafts = {}, chapters = [], reviewHref, firstOf }) {
   const lens = progress.lens || {};
   const byTime = (key) => (a, b) => String(b[key]).localeCompare(String(a[key]));
   const review = due.map((s) => [s, s.lesson || find(s.lessonId)]).find(([, l]) => l && l.chapterId <= progress.unlockedChapter);
@@ -109,13 +109,15 @@ export function nextMoves(progress, { find, due = [], drafts = {}, chapters = []
   const next = nextChapter(progress, chapters);
   const newcomer = !last && !due.length && !(lens.attempts || []).length && !(progress.completedExercises || []).length && !progress.completedChapters.length;
   const name = (l) => `Bài ${l.code}: ${l.title}`;
+  // "Vào Chương N" là bắt đầu chương: mở bước L của bài đầu; lượt dở đã có nút "Tiếp tục" riêng.
+  const start = next && firstOf?.(next.id);
   const moves = [
     newcomer && { kind: 'start', title: 'Bắt đầu từ con số 0 (CH00)', reason: 'Bạn chưa học bài nào. Mười bài nền ngắn giúp bạn đọc phân số, phần trăm, bảng và ký hiệu trước khi vào Chương 1.', href: '#curriculum/intro', cta: 'Vào bài nền' },
     review && { kind: 'review', title: name(review[1]), reason: review[0].needsRepair ? 'Lần gần nhất bạn còn sai ở bài này. Làm một đề mới để kiểm tra lại.' : `Bài này đến hạn ôn từ ${String(review[0].nextDueDate).split('-').reverse().join('/')}.`, href: reviewHref(review[1], lens), cta: 'Ôn bằng đề mới' },
     draft && { kind: 'draft', title: find(draft.lessonId) ? name(find(draft.lessonId)) : `${draft.lessonId.startsWith('project-') ? 'Dự án' : 'Checkpoint'} chương ${draft.chapterId}`, reason: 'Bạn có lời giải đang viết dở, chưa nộp.', href: draft.href, cta: 'Tiếp tục bản nháp' },
     // Lối phụ phải dẫn tới bài khác, không lặp lại bài đang cần ôn.
     last && last.lessonId !== review?.[1].id && last.lessonId !== draft?.lessonId && { kind: 'last', title: name(find(last.lessonId)), reason: `Bài bạn mở gần nhất, đang ở bước ${last.step}.`, href: `#curriculum/${find(last.lessonId).chapterId}/lens/${last.lessonId}/${last.step}`, cta: 'Mở lại bài gần nhất' },
-    next && { kind: 'chapter', title: `Chương ${next.id}: ${next.title}`, reason: 'Chương đang học, chưa đạt ngưỡng ôn thi.', href: `#curriculum/${next.id}/lens`, cta: `Vào Chương ${next.id}` },
+    next && { kind: 'chapter', title: `Chương ${next.id}: ${next.title}`, reason: 'Chương đang học, chưa đạt ngưỡng ôn thi.', href: `#curriculum/${next.id}/lens${start ? `/${start.id}/L` : ''}`, cta: `Vào Chương ${next.id}` },
     !next && { kind: 'exam', title: 'Thi thử toàn giáo trình', reason: 'Bạn đã đạt ngưỡng ôn thi của mọi chương. Kiểm tra xem còn nhớ bao nhiêu.', href: '#quiz', cta: 'Vào thi thử' }
   ].filter(Boolean);
   return { primary: moves[0], secondary: moves[1] || null, next };

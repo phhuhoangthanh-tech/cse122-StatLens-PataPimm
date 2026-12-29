@@ -66,11 +66,13 @@ const DRAW = {
     const rootY = (y(0) + y(leaves.length - 1)) / 2;
     // Bề rộng theo nhãn lá dài nhất (kể cả kết quả còn che) để chữ không bị cắt và hình không nhảy cỡ khi hiện số.
     const longest = Math.max(...leaves.map(({ kid: [label, p, result] }) => `${label}  ${p}${result ? ` → ${String(result).replace(/^=/, '')}` : ''}`.length));
-    return svg(Math.max(480, Math.ceil(322 + longest * 7.8)), H, `Sơ đồ cây: ${branches.map(([l, p]) => `${l} ${p}`).join(', ')}`,
+    // Nhánh cấp hai bắt đầu sau nhãn cấp một dài nhất, để đường nối không đè lên chữ.
+    const fork = Math.max(250, Math.ceil(126 + Math.max(...branches.map(([l, p]) => `${l} (${p})`.length)) * 8.6));
+    return svg(Math.max(480, Math.ceil(fork + 72 + longest * 7.8)), H, `Sơ đồ cây: ${branches.map(([l, p]) => `${l} ${p}`).join(', ')}`,
       branches.map(([label, p], i) => `<g data-k="${i}" class="${mark(ctx, String(i))}">
         <line x1="8" y1="${rootY}" x2="110" y2="${mid(i)}" class="vl-axis"/>${txt(114, mid(i) - 6, `${label} (${p})`, 'start')}</g>`).join('')
       + leaves.map(({ kid: [label, p, result], i, j }, n) => `<g data-k="${i}.${j}" class="${mark(ctx, `${i}.${j}`)}">
-        <line x1="250" y1="${mid(i)}" x2="310" y2="${y(n)}" class="vl-axis"/>${txt(316, y(n) + 4, `${label}  ${p}${result ? ` → ${cell(ctx, result, `${i}.${j}`)}` : ''}`, 'start', 'vl-val')}</g>`).join(''));
+        <line x1="${fork}" y1="${mid(i)}" x2="${fork + 60}" y2="${y(n)}" class="vl-axis"/>${txt(fork + 66, y(n) + 4, `${label}  ${p}${result ? ` → ${cell(ctx, result, `${i}.${j}`)}` : ''}`, 'start', 'vl-val')}</g>`).join(''));
   },
 
   D: ([, kind, params, label], ctx) => {
@@ -231,7 +233,7 @@ export function mountExample(host, ex, { onStepChange = () => {}, onRegionSelect
             <button type="button" class="btn btn-secondary btn-sm" data-move="-1">Bước trước</button>
             <button type="button" class="btn btn-primary btn-sm" data-move="1">Bước tiếp</button></div>` : ''}
           <div data-slot></div>
-          ${ex.deep ? `<details class="worked-box mt-3"><summary><strong>Đào sâu: điều kiện và giới hạn</strong></summary><p class="mt-2 mb-0">${esc(ex.deep)}</p></details>` : ''}
+          ${ex.deep ? `<details class="worked-box mt-3"><summary><strong>Vì sao công thức đúng? Điều kiện và giới hạn</strong></summary><p class="mt-2 mb-0">${esc(ex.deep)}</p></details>` : ''}
         </div>
         <div class="ex-right">
           <button type="button" class="btn btn-soft btn-sm ex-expand" data-expand aria-expanded="false">Mở rộng hình</button>

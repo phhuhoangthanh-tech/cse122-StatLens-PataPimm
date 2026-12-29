@@ -43,7 +43,7 @@ const templates = [
     draw: drawFrom({ k: [1, 2, 3] }),
     valid: () => true,
     build: ({ k }) => ({
-      prompt: `${DATA}X nhận {−${k}; 0; +${k}} đều xác suất 1/3, và Y = X² nhận {${k * k}; 0; ${k * k}}. Tính được Cov(X, Y) = 0 nên r = 0.`,
+      prompt: `${DATA}X nhận {−${k}; 0; +${k}} đều xác suất 1/3, và Y = X² nhận {${k * k}; 0; ${k * k}}. Tính từ ba cặp giá trị này được hệ số tương quan r = 0.`,
       fig: T(['Điểm', 'X', 'Y = X²', 'X·Y'], [['1', -k, k * k, -k * k * k], ['2', 0, 0, 0], ['3', k, k * k, k * k * k]]),
       steps: [
         pickQ('indep', 'C', 'r = 0 có nghĩa là X và Y độc lập không?', [
@@ -52,7 +52,7 @@ const templates = [
           ['Có: vì tổng X·Y bằng 0', 'cov-vs-r', 'Nhánh trái âm và nhánh phải dương triệt tiêu nhau.']
         ], 'r0 r2', 'Nhìn cột Y = X²: biết X có biết chắc Y không?',
         ['Biết X là biết chắc Y = X².', 'Hàng 1 và hàng 3.', 'r = 0 chỉ nói không có quan hệ tuyến tính.', 'Hai nhánh đối xứng làm độ dốc trung bình bằng 0.', 'Độc lập ⇒ r = 0, nhưng r = 0 ⇏ độc lập.', 'Luôn vẽ biểu đồ phân tán trước khi kết luận.']),
-        numQ('cov', 'K', 'Hiệp phương sai Cov(X, Y) trong bảng trên bằng bao nhiêu?', 0, 'c3', 'Vì E(X) = 0 nên Cov(X, Y) = E(XY).',
+        numQ('cov', 'K', 'Hiệp phương sai Cov(X, Y) = E(XY) − E(X)E(Y) của X và Y ở đề bài bằng bao nhiêu?', 0, 'c3', 'Vì E(X) = 0 nên Cov(X, Y) = E(XY).',
           [`E(X) = 0; tổng X·Y = −${k * k * k} + 0 + ${k * k * k} = 0.`, 'Cột X·Y.', 'Cov = E(XY) − E(X)E(Y).', '0 − 0 = 0', 'Khớp với r = 0.', 'r = 0 chỉ phủ định quan hệ đường thẳng, không phủ định quan hệ cong.'],
           { wrongs: [['cov-vs-r', k * k, 'Lấy giá trị Y', 'Phải lấy trung bình của X·Y.']] })
       ]
@@ -78,7 +78,7 @@ const templates = [
           { tol: 0.002, wrongs: [['cov-vs-r', r / 100, 'Giữ nguyên r', 'Cần bình phương r.']] }),
         pickQ('sign', 'C', `Dấu dương của r = +0,${r} nói lên điều gì?`, [
           ['Tháng nào doanh số kem cao hơn trung bình thì số ca đi bơi cũng có xu hướng cao hơn trung bình', null, 'Đúng: đó là toàn bộ ý nghĩa của tương quan tuyến tính dương.'],
-          ['Cứ bán thêm 1 que kem thì thêm 0,85 người đi bơi', 'cov-vs-r', 'r không phải hệ số góc hồi quy.'],
+          [`Cứ bán thêm 1 que kem thì thêm 0,${r} người đi bơi`, 'cov-vs-r', 'r không phải hệ số góc hồi quy.'],
           ['Không có mối liên hệ nào', 'r-zero-independent', 'Có đồng biến tuyến tính mạnh, chỉ chưa kết luận nhân quả.']
         ], '0 2', 'Phân biệt đồng biến với nhân quả.',
         ['r > 0 chỉ mô tả xu hướng cùng tăng.', 'Ô đầu và ô cuối.', 'Không gán hệ số góc hay nhân quả cho r.', 'r là số không đơn vị trong [−1; 1].', 'Để biết độ dốc cần hệ số hồi quy b₁.', 'Diễn giải đúng giúp tránh tin giả.', 'Tương quan cao là điểm khởi đầu để đặt giả thuyết, không phải bằng chứng nhân quả.'])

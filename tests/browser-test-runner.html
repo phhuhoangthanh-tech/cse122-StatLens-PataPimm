@@ -59,7 +59,8 @@
       hashStringToSeed, buildMisconceptionHeatmap, heatmapCellLevel,
       generateVariantExam, gradeVariantExam,
       theoreticalMontyHall, simulateMontyHall, theoreticalBirthdayMatch, simulateBirthdayParadox,
-      simulateExpectedExamDistribution, analyzeStudentEarlyWarnings, generateSyntheticClass
+      simulateExpectedExamDistribution, analyzeStudentEarlyWarnings, generateSyntheticClass,
+      computeCompositeScore, summarizeClassScores
     } from '../js/modules/analytics-math.js';
     import {
       diagnoseDataHealth, applyDoctorFixes, buildDemoCorruptions
@@ -74,6 +75,8 @@
       parseSseChunkBuffer, buildSafeRemotePayload, streamMentorResponse, isValidMentorEndpoint
     } from '../js/modules/student/tutor-remote.js';
     import { adminUpdateMentorConfig, adminUndoAuditLog, ensureDB, getDBSync } from '../js/api.js';
+    import { answerTutor2Turn, gradePracticeItem } from '../js/modules/student/tutor2-engine.js';
+    import { loadTutor2Store, saveTutor2Store, createThread, toggleSaveQuestion } from '../js/modules/student/tutor2-store.js';
 
     const assert = {
       ok(cond, msg = 'Assertion failed') { if (!cond) throw new Error(msg); },
@@ -553,6 +556,102 @@
             assert.equal(latestLog?.undoable, true);
             adminUndoAuditLog(latestLog.id, admin);
             assert.equal(getDBSync()?.systemConfig?.mentor?.endpoint || '', beforeCfg.endpoint || '');
+          }
+        },
+        {
+          suite: 'Giảng viên · Biểu đồ',
+          name: 'Thống kê điểm theo lớp tính đúng điểm quá trình 20/40/40, TB từng lớp, tỷ lệ đạt & phổ 5 khoảng',
+          fn() {
+            const classes = [{ id: '23CT1', name: '23CT1' }, { id: '23CT2', name: '23CT2' }];
+            const students = [
+              { id: 's1', className: '23CT1', attendanceScore: 10, assignmentScore: 8, quizScore: 8 },
+              { id: 's2', className: '23CT1', attendanceScore: 6, assignmentScore: 4, quizScore: 4 },
+              { id: 's3', className: '23CT2', attendanceScore: 9, assignmentScore: 9, quizScore: 9 }
+            ];
+            assert.near(computeCompositeScore(students[0]), 8.4, 1e-9);
+            const res = summarizeClassScores(classes, students);
+            assert.near(res.byClass[0].attendance.mean, 8.0, 1e-9);
+            assert.near(res.byClass[0].composite.mean, 6.4, 1e-9);
+            assert.equal(res.byClass[0].passCount, 1);
+            assert.equal(res.byClass[1].composite.sd, null);
+            assert.equal(res.overall.passCount, 2);
+            assert.equal(res.bins.reduce((s, b) => s + b.count, 0), 3);
+            assert.equal(res.bins.find((b) => b.id === 'excellent').count, 1);
+          }
+        },
+        {
+          suite: 'AI Tutor 2.0 · M1/M2',
+          name: 'TEST 1–3: Giải thích có điều kiện, phân biệt Student t vs Z & giải 9 bước Nhị thức B(10,0.3)',
+          fn() {
+            const t1 = answerTutor2Turn({ question: 'Xác suất có điều kiện là gì?', db });
+            assert.equal(t1.moduleId, 'explain');
+            assert.ok(t1.markdown.includes('P(A \\mid B)') && t1.sources.length >= 1);
+
+            const t2 = answerTutor2Turn({ question: 'Tại sao bài này lại sử dụng phân phối Student t thay vì Z?', db });
+            assert.ok(t2.markdown.includes('Student $t$') && t2.markdown.includes('n - 1') && Boolean(t2.visualSpec));
+
+            const t3 = answerTutor2Turn({ question: 'Cho X ~ B(10, 0.3), tính xác suất P(X = 3)', db });
+            assert.equal(t3.moduleId, 'solve');
+            assert.ok(t3.markdown.includes('Bước 1') && t3.markdown.includes('Bước 9') && t3.markdown.includes('0.2668'));
+            assert.equal(t3.visualSpec?.kind, 'binomial');
+
+            const miss = answerTutor2Turn({ question: 'Giải bài phân phối chuẩn có mu = 100, x = 115', db });
+            assert.ok(miss.markdown.includes('còn thiếu'));
+          }
+        },
+        {
+          suite: 'AI Tutor 2.0 · M3/M4',
+          name: 'TEST 4–5: Error Detector phân loại 6 nhóm lỗi & sinh đúng 5 bài tập Nhị thức tự chấm được',
+          fn() {
+            const t4 = answerTutor2Turn({ question: 'Em sử dụng công thức Z để giải bài này khi chưa biết sigma', db });
+            assert.equal(t4.moduleId, 'error');
+            assert.equal(t4.errorReport?.category.code, 3);
+            assert.equal(t4.errorReport?.misconceptionId, 'use-z-unknown-sigma');
+
+            const t5 = answerTutor2Turn({ question: 'Tạo 5 bài tập về phân phối nhị thức', db });
+            assert.equal(t5.moduleId, 'practice');
+            assert.equal(t5.practiceSet?.count, 5);
+            t5.practiceSet.items.forEach((it) => {
+              assert.equal(gradePracticeItem(it, it.expected).ok, true);
+            });
+          }
+        },
+        {
+          suite: 'AI Tutor 2.0 · M5/M7',
+          name: 'TEST 6–7: Nhớ ngữ cảnh nối tiếp (Phân phối chuẩn -> độ lệch chuẩn) & cảnh báo câu hỏi ngoài giáo trình',
+          fn() {
+            const turn1 = answerTutor2Turn({ question: 'Phân phối chuẩn là gì?', db });
+            assert.equal(turn1.followUpTopic, 'normal');
+            const turn2 = answerTutor2Turn({ question: 'Vậy độ lệch chuẩn có ý nghĩa gì?', activeTopicId: turn1.followUpTopic, db });
+            assert.ok(turn2.markdown.includes('Phân phối Chuẩn') && turn2.markdown.includes('hình chuông'));
+
+            const t7 = answerTutor2Turn({ question: 'Thuật toán Blockchain và deep learning hoạt động thế nào?', activeTopicId: 'normal', db });
+            assert.equal(t7.outOfScope, true);
+            assert.equal(t7.sources.length, 0);
+            assert.ok(t7.markdown.includes('không nằm trong 8 chương'));
+          }
+        },
+        {
+          suite: 'AI Tutor 2.0 · M8/Store',
+          name: 'Cố vấn lập kế hoạch ôn thi 7 ngày theo tiến độ thật & kho hội thoại tách riêng theo userId',
+          fn() {
+            const plan = answerTutor2Turn({
+              question: 'Em còn 7 ngày nữa thi môn Xác suất Thống kê, nên ôn tập như thế nào?',
+              db,
+              progress: { completedChapters: [1, 2], errorRecords: [{ chapterId: 6, type: 'Dùng Z thay vì t' }] }
+            });
+            assert.equal(plan.moduleId, 'advisor');
+            assert.ok(plan.markdown.includes('Ngày 1') && plan.markdown.includes('Ngày 7'));
+
+            const mem = new Map();
+            const fake = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+            const s1 = loadTutor2Store('sv-01', fake);
+            createThread(s1, 'Bayes');
+            toggleSaveQuestion(s1, 'Bayes là gì?', 'Bayes');
+            saveTutor2Store('sv-01', s1, fake);
+            const s2 = loadTutor2Store('sv-02', fake);
+            assert.equal(s2.threads.length, 0);
+            assert.equal(s2.savedQuestions.length, 0);
           }
         }
       ];

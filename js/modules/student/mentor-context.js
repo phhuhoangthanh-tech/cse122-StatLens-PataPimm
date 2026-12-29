@@ -24,6 +24,7 @@ const PATTERN = {
   transfer: /tinh huong (moi|khac)|vi du (moi|khac)|du lieu moi|chuyen giao/,
   formula: /cong thuc nao|dung cong thuc (gi|nao)|cho (toi|em|minh)( xin)? cong thuc/,
   fix: /(hay|toi|em|minh) sai|sai (cho|o) (nao|dau)|sua loi|loi cua (toi|em|minh)/,
+  why: /ket qua nay|con so nay|(vi sao|tai sao).*(ket qua|con so|so nay)/,
   figure: /(?<!mo )\bhinh\b|so do|do thi|bieu do|nhin vao|dang hien|dang mo|tren man/,
   selection: /chon .*(thay|sao|dung|vay)|dang chon|(toi|em|minh) chon|van (thay|to)/
 };
@@ -128,6 +129,8 @@ export function contextReply(text, lesson, context = {}, { hintCount = 0, indepe
       feedback: `Nhìn vào đâu: ${lesson.anchor.guide[0]}.`
     };
   }
+  // “Vì sao ra kết quả này?” phải trả lời theo trạng thái đang xem, không theo số của đề gốc.
+  if (PATTERN.why.test(text) && context.experiment?.open) return readingReply(lesson, context);
   const extra = EXTRA[lesson.code];
   if (extra?.[0].test(text)) {
     return { mode: 'context-selection', nextQuestion: extra[1], feedback: `Đang xét: ${givenOf(lesson, context)}`, detail: rows(context.experiment?.rows) };

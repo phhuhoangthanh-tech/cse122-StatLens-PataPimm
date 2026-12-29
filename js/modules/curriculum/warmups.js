@@ -5,99 +5,107 @@
 import { gradePrecheck } from './foundation.js';
 import { starterLadder } from './starters.js';
 
-const dots = (items, label) => `<div class="fd-grid" style="--fd-cols:5" role="img" aria-label="${label}">${items.map(([text, cls]) => `<i class="${cls}">${text}</i>`).join('')}</div>`;
-const bag = (hot) => dots(Array.from({ length: 5 }, (_, i) => [`${i < 3 ? 'Đ' : 'X'}${i + 1}`, hot(i) ? 'a' : 'b']), 'Túi có bi 1, 2, 3 màu đỏ và bi 4, 5 màu xanh');
-// 10 bạn: 0–3 đeo kính (0–2 là nữ).
-const glasses = (show) => dots(Array.from({ length: 10 }, (_, i) => [`${[0, 1, 2, 5, 6].includes(i) ? 'Nữ' : 'Nam'}${i < 4 ? '<br>kính' : ''}`, show(i)]), '10 bạn, 4 bạn đeo kính, trong đó 3 nữ');
-// 10 thư: 4 thư bị gắn cờ (3 spam, 1 thư thường), 6 thư ngoài nhóm.
-const mails = (show) => dots(Array.from({ length: 10 }, (_, i) => [`${i < 4 ? '⚑' : ''}${i < 3 ? '✕' : ''}`, show(i)]), '10 thư, 4 thư bị gắn cờ, trong đó 3 thư spam');
+
+const SHOP = 'Cửa hàng giả lập có 1.000 đơn: 700 đơn trả trước (10% bị hủy), 300 đơn trả khi nhận hàng (25% bị hủy). Chọn ngẫu nhiên một đơn, mọi đơn có cơ hội như nhau.';
+const CLUB = 'Lớp 60 sinh viên: 30 bạn ở CLB AI, 25 bạn ở CLB Web, 12 bạn ở cả hai.';
+const SURVEY = 'Khảo sát 90 sinh viên: 40 bạn học tiếng Anh, 30 bạn học tiếng Nhật, 14 bạn học cả hai.';
+
+const MAIL = 'Hộp thư giả lập có 300 thư, 60 thư là thư rác. Bộ lọc gắn cờ 50 thư, trong đó 45 thư là rác; 15 thư rác còn lại không bị gắn cờ.';
 
 export const LADDERS = {
-  bag: {
-    title: 'Làm quen: túi 3 bi đỏ, 2 bi xanh',
+  club: {
+    title: 'Làm quen: đọc báo cáo tham gia câu lạc bộ',
     steps: [
-      { ask: 'Nhắm mắt rút 1 viên. Bạn có thể lấy được màu nào?', fig: bag(() => false), simpler: 'Nhìn từng viên: Đ là đỏ, X là xanh. Có chữ nào khác không?',
-        options: [['Chỉ màu đỏ', false, 'Trong túi vẫn có 2 viên xanh, nên có thể rút trúng.'], ['Đỏ hoặc xanh', true, 'Đúng. Đó là hai màu có thể xảy ra.'], ['Đỏ, xanh hoặc vàng', false, 'Trong túi không có bi vàng.']] },
-      { ask: 'Rút thử vài lần (rút xong trả bi lại túi), rồi bấm “Đã thử”.', draw: true, fig: bag(() => false), simpler: 'Cứ bấm “Rút 1 viên” năm sáu lần và xem viên nào ra.',
-        options: [['Đã thử', true, 'Mỗi viên đều có thể ra, lần sau không nhớ lần trước.']] },
-      { ask: 'Đếm từng viên theo số 1–5: có mấy viên đỏ? (nhập số)', fig: bag(() => false), answer: '3', simpler: 'Đếm các ô ghi Đ: Đ1, Đ2, …', why: 'Đ1, Đ2, Đ3: ba viên đỏ trong năm viên.' },
-      { ask: 'Có hai màu thì khả năng lấy bi đỏ có phải 50% không?', fig: bag((i) => i < 3), simpler: 'Năm viên được rút đều như nhau. Bao nhiêu viên trong 5 viên là đỏ?',
-        options: [['Có, vì có 2 màu', false, 'Hai màu nhưng số viên khác nhau: 3 đỏ, 2 xanh. Ta rút viên, không rút màu.'], ['Không, là 3/5 = 60%', true, 'Đúng. Năm viên đồng khả năng, 3 viên đỏ: 3/5 = 60%.'], ['Không, là 3/2', false, '3/2 so đỏ với xanh và lớn hơn 1. Mẫu số phải là cả 5 viên.']] }
+      { ask: `${CLUB} Lớp trưởng báo: “55 bạn tham gia ít nhất một câu lạc bộ”. Nhận xét nào đúng?`, simpler: 'Một bạn ở cả hai câu lạc bộ nằm trong mấy danh sách?',
+        options: [['Đúng, vì 30 + 25 = 55', false, '55 là số lượt có tên trong hai danh sách: 12 bạn ở cả hai bị tính hai lần.'], ['Sai: 55 tính 12 bạn chung hai lần; chỉ có 43 người khác nhau', true, '18 chỉ AI + 12 cả hai + 13 chỉ Web = 43 người. Còn 31 là số bạn ở đúng một câu lạc bộ, 17 bạn không ở câu lạc bộ nào.'], ['Sai: chỉ 12 bạn tham gia ít nhất một câu lạc bộ', false, '12 là số bạn ở cả hai. “Ít nhất một” gồm cả bạn chỉ ở một câu lạc bộ.']] },
+      { ask: 'Hai phương án đăng ký cho một lớp 60 sinh viên, phương án nào cũng có 30 bạn ở CLB AI và 25 bạn ở CLB Web. Phương án I có 12 bạn ở cả hai, phương án II có 20 bạn ở cả hai. Phương án nào tiếp cận nhiều sinh viên khác nhau hơn?', simpler: 'Phần chung càng lớn thì càng nhiều người bị tính trùng.',
+        options: [['Phương án I, nhiều hơn 8 bạn', true, 'I: 30 + 25 − 12 = 43 người. II: 30 + 25 − 20 = 35 người. Chênh 8.'], ['Phương án II, nhiều hơn 8 bạn', false, 'Phần chung lớn hơn nghĩa là trùng nhiều hơn, nên số người khác nhau ít đi.'], ['Bằng nhau, đều 55 bạn', false, '55 là số lượt đăng ký, chưa trừ những bạn có tên ở cả hai.']] },
+      { ask: `${CLUB} Một thông báo gọi “17 bạn không tham gia câu lạc bộ nào” là “nhóm không ở cả hai cùng lúc”. Cách gọi đó có đúng không?`, simpler: 'Bạn chỉ ở CLB AI có ở cả hai cùng lúc không?',
+        options: [['Đúng, hai cách nói cùng một nhóm', false, 'Bạn chỉ ở một câu lạc bộ cũng “không ở cả hai cùng lúc”.'], ['Sai: không ở cả hai cùng lúc gồm 48 bạn, rộng hơn 17 bạn', true, '60 − 43 = 17 bạn không ở đâu; 60 − 12 = 48 bạn không ở cả hai. Chênh 31 bạn ở đúng một câu lạc bộ.']] }
     ],
-    end: 'Tập các viên có thể rút {1, 2, 3, 4, 5} gọi là <strong>không gian mẫu</strong>. Biến cố “đỏ” là nhóm {1, 2, 3}.'
+    end: `${CLUB} Ký hiệu: cả hai là <strong>A∩B</strong> (12), ít nhất một là <strong>A∪B</strong> (43), không nơi nào là <strong>(A∪B)ᶜ</strong> (17), không cả hai là <strong>(A∩B)ᶜ</strong> (48).`
+  },
+  friends: {
+    title: 'Sửa lỗi: phân biệt “ít nhất một” và “đúng một”',
+    steps: [
+      { ask: `${SURVEY} Cách nào đếm đúng số bạn học ít nhất một trong hai thứ tiếng?`, simpler: '14 bạn học cả hai đã nằm trong cả 40 lẫn 30.',
+        options: [['40 + 30 − 14 = 56', true, 'Mỗi người được đếm đúng một lần.'], ['40 + 30 = 70', false, '14 bạn học cả hai bị đếm hai lần.'], ['40 + 30 + 14 = 84', false, 'Cách này đếm 14 bạn chung ba lần.']] },
+      { ask: `${SURVEY} Một báo cáo ghi “40 bạn chỉ học tiếng Anh”. Sai ở đâu?`, simpler: '40 bạn học tiếng Anh gồm những ai?',
+        options: [['40 gồm cả 14 bạn học cả hai; chỉ học tiếng Anh là 26', true, '40 − 14 = 26 chỉ Anh, 16 chỉ Nhật; đúng một thứ tiếng là 42 bạn.'], ['Phải lấy 40 + 14 = 54', false, '14 bạn chung đã nằm trong 40, không cộng thêm.'], ['Không sai', false, '“Chỉ học tiếng Anh” loại những bạn học cả tiếng Nhật.']] }
+    ],
+    end: 'Ít nhất một = chỉ Anh + chỉ Nhật + cả hai. Đúng một = chỉ Anh + chỉ Nhật.'
+  },
+  outcomes: {
+    title: 'Làm quen: một đơn hàng có thể rơi vào trường hợp nào?',
+    steps: [
+      { ask: 'Cửa hàng giả lập có 1.000 đơn trong tháng: 700 đơn thanh toán trước, 300 đơn thanh toán khi nhận hàng. Mỗi đơn có đúng một hình thức thanh toán và một trạng thái cuối tháng (hủy hoặc không hủy). Chọn ngẫu nhiên một đơn và ghi cả hai thông tin. Cần phân biệt những kết quả nào để mỗi đơn thuộc đúng một nhóm?', simpler: 'Ghi hai thuộc tính cùng lúc: hình thức thanh toán trước, rồi trạng thái.',
+        options: [['Hai kết quả: trả trước, trả khi nhận', false, 'Cách này bỏ mất trạng thái hủy hay không.'], ['Hai kết quả: hủy, không hủy', false, 'Cách này bỏ mất hình thức thanh toán.'], ['Bốn kết quả: mỗi hình thức ghép với mỗi trạng thái', true, 'Trả trước–hủy, trả trước–không hủy, khi nhận–hủy, khi nhận–không hủy. Tập bốn kết quả này là không gian mẫu.'], ['Tôi chưa biết', false, 'Không sao. Đọc lại: mỗi đơn có hai thông tin, mỗi thông tin hai khả năng.']] }
+    ],
+    end: 'Tập mọi kết quả có thể ghi được gọi là <strong>không gian mẫu</strong>. Một nhóm kết quả, ví dụ mọi đơn bị hủy, là một <strong>biến cố</strong>.'
   },
   orders: {
-    title: 'Đếm trước đã: 1.000 đơn hàng',
+    title: 'Đọc cây đơn hàng trước khi thử',
     steps: [
-      { ask: '700 đơn thanh toán trước, 10% trong đó bị hủy. Là mấy đơn?', answer: '70', simpler: '10% của 100 là 10. Vậy 10% của 700 là 7 lần như thế.', why: '10% của 700 = 70 đơn.' },
-      { ask: '300 đơn thanh toán khi nhận hàng, 25% bị hủy. Là mấy đơn?', answer: '75', simpler: '25% là một phần tư. Chia 300 thành 4 phần bằng nhau.', why: '300 : 4 = 75 đơn. Nhóm nhỏ hơn mà lại hủy nhiều đơn hơn (75 > 70).' },
-      { ask: 'Trong cả 1.000 đơn, có bao nhiêu phần trăm bị hủy? (nhập số)', answer: '14.5', simpler: 'Cộng 70 với 75, rồi xem 145 đơn trên 1.000 đơn là bao nhiêu trên 100.', why: '145/1.000 = 14,5%.' }
+      { ask: `${SHOP} Cây có 4 lá (hình thức thanh toán × hủy hoặc không). Bốn lá có cùng xác suất 25% không?`, simpler: 'So số đơn đi vào từng lá.',
+        options: [['Có, vì cây có 4 lá', false, 'Số lá không quyết định xác suất; số đơn rơi vào mỗi lá mới quyết định.'], ['Không, vì mỗi lá nhận một số đơn khác nhau', true, 'Bốn lá là 7%, 63%, 7,5% và 22,5%, tổng 100%.'], ['Không thể biết vì đơn được chọn ngẫu nhiên', false, 'Từng lượt chọn thì chưa biết, nhưng xác suất mỗi lá tính được từ dữ liệu.']] },
+      { ask: `${SHOP} Một báo cáo viết: “Nhóm trả khi nhận có tỷ lệ hủy cao hơn, nên chắc chắn góp nhiều đơn hủy hơn.” Lý lẽ này thế nào?`, simpler: 'Thử nghĩ nếu nhóm trả khi nhận chỉ còn rất ít đơn.',
+        options: [['Đúng: tỷ lệ cao hơn thì luôn nhiều đơn hủy hơn', false, 'Nếu trả trước chiếm 900 đơn, khi nhận 100 đơn thì đơn hủy là 90 và 25: kết luận đảo ngược.'], ['Chưa đủ: số đơn hủy còn phụ thuộc nhóm đó có bao nhiêu đơn', true, 'Hiện tại là 75 so với 70. Nhưng nếu trả trước chiếm 90% thì là 25 so với 90.'], ['Sai: nhóm đông hơn luôn góp nhiều đơn hủy hơn', false, 'Hiện tại nhóm trả trước đông hơn mà chỉ có 70 đơn hủy, ít hơn 75.']] }
     ],
-    end: 'Giờ thử đổi tỷ trọng đơn trả trước ở thí nghiệm bên dưới: tỷ lệ hủy của mỗi nhóm giữ nguyên, chỉ số đơn mỗi nhóm đổi.'
-  },
-  glasses: {
-    title: 'Bước làm quen: chọn đúng nhóm rồi mới chia',
-    steps: [
-      { ask: 'Lớp 10 bạn, 4 bạn đeo kính, trong đó 3 nữ. Chọn một bạn trong số đeo kính. Ta cần quan tâm đến bao nhiêu người?', fig: glasses(() => ''), simpler: 'Đề đã biết bạn được chọn đeo kính. Ai không đeo kính thì không thể được chọn.',
-        options: [['10 người', false, 'Bạn không đeo kính không thể là bạn được chọn.'], ['4 người', true, 'Đúng: chỉ còn 4 bạn đeo kính.'], ['3 người', false, '3 là số nữ trong nhóm, tức phần cần đếm, chưa phải cả nhóm đang xét.']] },
-      { ask: 'Trong 4 bạn đang tô, mấy bạn là nữ? (nhập số)', fig: glasses((i) => (i < 4 ? 'a' : 'off')), answer: '3', simpler: 'Chỉ đếm ký hiệu ♀ trong các ô được tô.', why: '3 bạn nữ trong nhóm đeo kính.' },
-      { ask: 'Vậy khả năng bạn được chọn là nữ? (dạng a/b hoặc %)', fig: glasses((i) => (i < 3 ? 'a' : i === 3 ? 'b' : 'off')), answer: '3/4', simpler: 'Số nữ trong nhóm chia cho số người trong nhóm.', why: '3/4 = 75%.' },
-      { ask: 'Con số 75% nói điều gì?', fig: glasses((i) => (i < 3 ? 'a' : i === 3 ? 'b' : 'off')), simpler: 'Mẫu số là 4 người nào?',
-        options: [['Trong các bạn đeo kính, 75% là nữ', true, 'Đúng: “trong các bạn đeo kính” chính là nhóm đang xét.'], ['Trong các bạn nữ, 75% đeo kính', false, 'Cả lớp có 5 nữ, chỉ 3 bạn đeo kính: đó là 3/5, một câu hỏi khác.'], ['Cả lớp có 75% là nữ', false, 'Cả lớp 10 người có 5 nữ, tức 50%.']] }
-    ],
-    end: 'Người ta viết <strong>P(nữ ∣ đeo kính) = 3/4</strong>: sau dấu gạch đứng là nhóm đang xét.'
+    end: 'Giờ thử đổi tỷ trọng đơn trả trước ở thí nghiệm bên dưới: tỷ lệ hủy của mỗi nhóm giữ nguyên, số đơn mỗi nhóm đổi.'
   },
   inbox: {
-    title: 'Áp dụng: 300 email, bộ lọc gắn cờ 50 thư',
+    title: 'Làm quen: đã biết điều gì thì mẫu số đổi ra sao?',
     steps: [
-      { ask: '50 thư bị gắn cờ, trong đó 45 là spam; ngoài nhóm gắn cờ còn 15 spam. Biết một thư ĐÃ bị gắn cờ, khả năng nó là spam: mẫu số là bao nhiêu?', simpler: '“Biết thư đã bị gắn cờ” nghĩa là chỉ nhìn các thư bị gắn cờ.',
-        options: [['50', true, 'Đúng: chỉ xét 50 thư bị gắn cờ.'], ['300', false, 'Ta thu nhỏ đề xuống 10 thư để đếm bằng mắt.'], ['60', false, '60 là tổng số spam (45 + 15), dùng khi đề hỏi “biết thư là spam”.']],
-        fallbackOn: '300',
-        fallback: [
-          { ask: '10 thư: có mấy thư bị gắn cờ ⚑? (nhập số)', fig: mails(() => ''), answer: '4', simpler: 'Đếm các ô có ⚑.', why: '4 thư bị gắn cờ.' },
-          { ask: 'Trong 4 thư đó, mấy thư là spam ✕? (nhập số)', fig: mails((i) => (i < 4 ? 'a' : 'off')), answer: '3', simpler: 'Chỉ đếm ✕ trong các ô được tô.', why: '3 thư spam, 1 thư thường.' },
-          { ask: 'Khả năng thư bị gắn cờ là spam? (dạng a/b)', fig: mails((i) => (i < 3 ? 'a' : i === 3 ? 'b' : 'off')), answer: '3/4', simpler: 'Số spam trong nhóm chia số thư trong nhóm.', why: '3/4 = 75%. Sáu thư ngoài nhóm không tham gia phép chia.' }
-        ] },
-      { ask: 'Quay lại 300 email: tỷ lệ spam trong các thư bị gắn cờ? (dạng a/b hoặc %)', answer: '45/50', simpler: 'Làm đúng như với 10 thư: đếm nhóm gắn cờ, đếm spam trong nhóm, rồi chia.', why: '45/50 = 90%.' },
-      { ask: 'Vì sao không cộng thêm 15 spam ngoài nhóm vào tử số?', simpler: '15 thư đó có bị gắn cờ không?',
-        options: [['Vì chúng không bị gắn cờ, nên không thuộc nhóm đang xét', true, 'Đúng: cả tử và mẫu đều nằm trong nhóm gắn cờ.'], ['Vì 15 là số nhỏ', false, 'Lớn hay nhỏ không quyết định; thuộc nhóm đang xét hay không mới quyết định.'], ['Vì chúng không phải spam', false, 'Chúng là spam, chỉ là bộ lọc không gắn cờ.']] }
+      { ask: `${MAIL} Một thư ĐÃ bị gắn cờ. Muốn biết xác suất nó là thư rác, nhóm nào là mẫu số?`, simpler: '“Đã bị gắn cờ” thu hẹp nhóm đang xét.',
+        options: [['50 thư bị gắn cờ', true, 'Chỉ xét 50 thư bị gắn cờ: P(rác | gắn cờ) = 45/50 = 90%.'], ['Cả 300 thư trong hộp', false, '45/300 là xác suất một thư bất kỳ vừa bị gắn cờ vừa là rác.'], ['60 thư rác', false, '45/60 trả lời câu ngược: trong thư rác, bao nhiêu bị gắn cờ.']] },
+      { ask: `${MAIL} Một báo cáo viết: “Bộ lọc bắt được 75% thư rác, nên thư bị gắn cờ có 75% là rác”. Sai ở đâu?`, simpler: 'Hai tỷ lệ này có cùng mẫu số không?',
+        options: [['Đổi chỗ điều kiện: hai tỷ lệ khác mẫu số', true, '45/60 = 75% thư rác bị bắt, còn 45/50 = 90% thư bị gắn cờ là rác.'], ['Không sai: hai tỷ lệ cùng là 45 thư', false, 'Cùng tử số 45 nhưng mẫu số là 60 thư rác và 50 thư bị gắn cờ.'], ['Phải cộng 15 thư rác lọt vào tử số', false, '15 thư đó không bị gắn cờ nên không thuộc nhóm đang xét.']] }
     ],
-    end: 'Đến bước S bạn sẽ tự làm trên đề mới, không có gợi ý này.'
+    end: `Ký hiệu: <strong>P(rác ∣ gắn cờ)</strong>, sau dấu gạch đứng là nhóm đã biết. Đến bước S bạn sẽ tự làm trên đề mới.`
   }
 };
 
 export const LESSON_LADDERS = {
-  'ch01-sample-space': { L: ['bag'], E: ['orders'] },
-  'ch01-conditional': { L: ['glasses', 'inbox'] }
+  'ch01-sample-space': { L: ['outcomes'], E: ['orders'] },
+  'ch01-event-algebra': { L: ['club'] },
+  'ch01-conditional': { L: ['inbox'] }
 };
 
 /** true đúng, false sai, null là trống/sai định dạng. */
 export const gradeStep = (step, input) => (step.answer !== undefined ? gradePrecheck(input, step.answer) : step.options[input][1]);
 
 /** HOF: dựng một thang; `queue` thay đổi khi cần chèn các bước nhỏ rồi mới đi tiếp. */
-export function mountLadder(host, ladder) {
+export function mountLadder(host, ladder, onDone = () => {}) {
   let queue = ladder.steps;
-  let at = 0;
+  const saveKey = `statlens-ladder:${ladder.title}:${globalThis.location?.hash.split('/')[3] || ''}`;
+  const doneKey = `${saveKey}:done`;
+  let at = globalThis.localStorage?.getItem(doneKey) ? queue.length
+    : Math.min(Number(globalThis.localStorage?.getItem(saveKey)) || 0, queue.length - 1);
   host.innerHTML = `<section class="fd-pre fd-ladder"><h3>${ladder.title}</h3><div data-body></div></section>`;
   const body = host.querySelector('[data-body]');
 
   const paint = (focus) => {
     const step = queue[at];
     if (!step) {
+      globalThis.localStorage?.setItem(doneKey, '1');
       body.innerHTML = `<p class="ok" tabindex="-1">✓ Xong phần làm quen.</p><p>${ladder.end}</p><button type="button" class="btn btn-soft" data-again>Làm lại từ đầu</button>`;
-      body.querySelector('[data-again]').addEventListener('click', () => { queue = ladder.steps; at = 0; paint(true); });
+      body.querySelector('[data-again]').addEventListener('click', () => { globalThis.localStorage?.removeItem(saveKey); globalThis.localStorage?.removeItem(doneKey); queue = ladder.steps; at = 0; paint(true); });
       if (focus) body.querySelector('p').focus({ preventScroll: true });
+      onDone();
       return;
     }
     body.innerHTML = `
       <p class="sv-hint">Câu ${at + 1}/${queue.length}</p>
       <p tabindex="-1" data-ask><strong>${step.ask}</strong></p>
       ${step.fig || ''}
+      ${step.items ? `<div class="fd-items" role="group" aria-label="Chạm vào từng mục để đánh dấu và đếm">${step.items.map((label) => `<button type="button" class="fd-item" aria-pressed="false">${label}</button>`).join('')}</div><p class="sv-hint" data-marked aria-live="polite">Đã đánh dấu 0.</p>` : ''}
       ${step.draw ? '<button type="button" class="btn btn-secondary" data-draw>Rút 1 viên (trả lại túi)</button><p data-drawn aria-live="polite"></p>' : ''}
       ${step.answer !== undefined
     ? '<form class="flex wrap gap-2"><input class="form-control" aria-label="Câu trả lời" autocomplete="off"><button class="btn btn-primary">Kiểm tra</button></form>'
     : `<div class="choices">${step.options.map(([label], i) => `<button type="button" class="choice" data-opt="${i}">${label}</button>`).join('')}</div>`}
-      <button type="button" class="btn btn-soft mt-2" data-help>Tôi chưa hiểu, giải thích đơn giản hơn</button>
+      <button type="button" class="btn btn-soft mt-2" data-help>Giải thích đơn giản hơn</button>
+      <button type="button" class="btn btn-soft mt-2" data-retry>Thử lại</button>
+      <button type="button" class="btn btn-soft mt-2" data-rest>Lưu và nghỉ</button>
       <div class="exercise-fb" data-fb aria-live="polite"></div>`;
     const fb = body.querySelector('[data-fb]');
     const go = () => { at += 1; paint(true); };
@@ -105,6 +113,11 @@ export function mountLadder(host, ladder) {
       fb.innerHTML = `<p><strong class="ok">Đúng.</strong> ${why}</p><button type="button" class="btn btn-primary" data-go>Tiếp</button>`;
       fb.querySelector('[data-go]').addEventListener('click', go);
     };
+    body.querySelector('[data-retry]').addEventListener('click', () => paint(true));
+    body.querySelector('[data-rest]').addEventListener('click', () => {
+      globalThis.localStorage?.setItem(saveKey, String(Math.min(at, ladder.steps.length - 1)));
+      globalThis.location.hash = 'dashboard';
+    });
     body.querySelector('[data-help]').addEventListener('click', () => { fb.innerHTML = `<p>${step.simpler}</p>`; });
     body.querySelector('form')?.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -120,12 +133,16 @@ export function mountLadder(host, ladder) {
       if (ok) return offerNext(why);
       fb.innerHTML = `<p><strong class="bad">Chưa đúng.</strong> ${why}</p>`;
       if (step.fallbackOn === label) {
-        fb.insertAdjacentHTML('beforeend', '<button type="button" class="btn btn-primary" data-small>Thử với 10 thư</button>');
+        fb.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn-primary" data-small>${step.fallbackLabel || 'Thử với 10 thư'}</button>`);
         fb.querySelector('[data-small]').addEventListener('click', () => {
           queue = [...queue.slice(0, at), ...step.fallback, ...queue.slice(at + 1)];
           paint(true);
         });
       }
+    }));
+    body.querySelectorAll('.fd-item').forEach((b) => b.addEventListener('click', () => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+      body.querySelector('[data-marked]').textContent = `Đã đánh dấu ${body.querySelectorAll('.fd-item[aria-pressed="true"]').length}.`;
     }));
     let draws = 0;
     body.querySelector('[data-draw]')?.addEventListener('click', () => {
@@ -138,8 +155,31 @@ export function mountLadder(host, ladder) {
   paint(false);
 }
 
-export function mountLessonLadders(host, lessonId, stage) {
+export function mountLessonLadders(host, lessonId, stage, rest = null) {
   const own = LESSON_LADDERS[lessonId]?.[stage]?.map((key) => LADDERS[key]);
   const ladders = own || (stage === 'L' && !LESSON_LADDERS[lessonId] ? [starterLadder(lessonId)].filter(Boolean) : []);
-  ladders.forEach((ladder) => mountLadder(host.appendChild(host.ownerDocument.createElement('div')), ladder));
+  const slot = () => host.appendChild(host.ownerDocument.createElement('div'));
+  // Ba bài mẫu: mỗi lúc một nhiệm vụ. Phần còn lại (`rest`) chờ làm xong hoặc chủ động bỏ qua.
+  if (!own || !rest) return ladders.forEach((ladder) => mountLadder(slot(), ladder));
+  const skip = host.ownerDocument.createElement('button');
+  skip.type = 'button';
+  skip.className = 'btn btn-soft';
+  skip.textContent = 'Bỏ qua phần làm quen (không ghi thành tích)';
+  let next = 0;
+  let open = false;
+  rest.hidden = true;
+  const advance = () => {
+    if (next < ladders.length) return mountLadder(slot(), ladders[next++], advance);
+    open = true;
+    rest.hidden = false;
+    skip.remove();
+    return undefined;
+  };
+  skip.addEventListener('click', () => {
+    while (next < ladders.length) mountLadder(slot(), ladders[next++]);
+    if (!open) advance();
+  });
+  advance();
+  if (!open) host.after(skip);
+  return undefined;
 }
