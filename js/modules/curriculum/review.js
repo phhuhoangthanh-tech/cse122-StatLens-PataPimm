@@ -103,7 +103,7 @@ function generated(lesson, params, n) {
   const changed = c.in.map((s) => `${s.label}: ${vi(params[s.key])}`).join('; ');
   return [{
     id: `rv-${lesson.code}`, variantId: `m${n + 1}`, level: 'S2', kind: 'constructed', isTransfer: true, params,
-    prompt: `Dữ liệu giả lập. Bối cảnh cũ: ${c.s} Nay dữ kiện đổi thành: ${changed}. Phần không nhắc tới giữ nguyên. Tính lại từ đầu với dữ kiện mới.${tableText(lesson.code, params, out)}`,
+    prompt: `Dữ liệu giả lập. Tình huống: ${c.s} Đề ôn này dùng bộ dữ kiện sau, thay cho số tương ứng trong tình huống: ${changed}. Dữ kiện không có trong bộ này thì lấy theo tình huống. Tính lại từ đầu.${tableText(lesson.code, params, out)}`,
     fields: [
       ...asked.map((k, i) => ({ id: `rvK${i}`, dim: 'K', label: out[k][0], answer: out[k][1], tolerance: Math.max(0.0015, Math.abs(out[k][1]) * 0.002), misconceptionId: '' })),
       ...reading.fields

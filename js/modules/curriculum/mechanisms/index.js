@@ -8,7 +8,7 @@ import part2 from './ch3-5.js';
 import part3 from './ch6-8.js';
 
 export const MECHANISMS = { ...part1, ...part2, ...part3 };
-export const STAGES = ['Ban đầu', 'Biến đổi', 'Nối với công thức', 'Phá điều kiện'];
+export const STAGES = ['Ban đầu', 'Biến đổi', 'Nối với công thức', 'Đổi điều kiện'];
 const UNSURE = 'Tôi chưa biết';
 
 export const stageText = (m, at, x) => (typeof m.stages[at] === 'function' ? m.stages[at](x) : m.stages[at]);
@@ -56,7 +56,7 @@ export function mountMechanism(host, lesson, { storage = globalThis.sessionStora
   };
   host.querySelectorAll('[data-stage]').forEach((b) => b.addEventListener('click', () => {
     at = Number(b.dataset.stage);
-    storage?.setItem(key, String(at));
+    try { storage?.setItem(key, String(at)); } catch { /* bộ nhớ đầy: chỉ mất phần ghi nhớ giao diện */ }
     draw();
   }));
   host.querySelectorAll('input[type="radio"]').forEach((r) => r.addEventListener('change', draw));

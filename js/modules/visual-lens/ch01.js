@@ -102,7 +102,7 @@ export const EVENT_SCENES = [
 /** Lời giải bằng chữ cho từng biểu thức, tính từ dữ kiện của đề. */
 const expressionLine = (expr, { scene: s, counts: c, size }) => ({
   and: `Chỉ đếm phần chung: ${c.ab} ${s.who}.`,
-  or: `${s.a} + ${s.b} − ${c.ab} = ${size} ${s.who}. Trừ ${c.ab} vì các ${s.who} ${s.act} cả hai đã được đếm hai lần.`,
+  or: c.ab === 0 ? `Hai nhóm không có ${s.who} chung nên cộng ${s.a} và ${s.b} được ${size}.` : `${s.a} + ${s.b} − ${c.ab} = ${size} ${s.who}. Trừ ${c.ab} vì các ${s.who} ${s.act} cả hai đã được đếm hai lần.`,
   aonly: `${s.a} − ${c.ab} = ${size} ${s.who}. Bỏ phần chung ra khỏi A.`,
   bonly: `${s.b} − ${c.ab} = ${size} ${s.who}. Bỏ phần chung ra khỏi B.`,
   xor: `${c.a} + ${c.b} = ${size} ${s.who}. Phần chung không được tính.`,
@@ -116,12 +116,13 @@ const eventAlgebra = {
   title: '“Hoặc”, “chỉ một”, “không cả hai” khác nhau thế nào?',
   intro: 'A và B chia toàn bộ thành bốn miền rời nhau. Đổi số phần tử ở cả hai, đổi biểu thức, rồi xem miền nào được tính.',
   controls: [
-    range('joint', 'Số phần tử ở cả hai nhóm (t)', 0, 25, 1, 12),
+    { ...range('joint', 'Số phần tử ở cả hai nhóm (t)', 0, 35, 1, 12), bounds: ({ scene = 0 }) => { const s = EVENT_SCENES[scene]; return [Math.max(0, s.a + s.b - s.N), Math.min(s.a, s.b)]; } },
     select('expr', 'Biểu thức', Object.entries(EXPRESSIONS).map(([k, v]) => [k, v.text]), 'and'),
     hidden('scene', EVENT_SCENES.map((_, i) => [i]))
   ],
   model: ({ joint, expr, scene = 0 }) => {
     const s = EVENT_SCENES[scene];
+    sizeGuard(joint >= Math.max(0, s.a + s.b - s.N) && joint <= Math.min(s.a, s.b), `Phần chung phải từ ${Math.max(0, s.a + s.b - s.N)} đến ${Math.min(s.a, s.b)}.`);
     const counts = { ab: joint, a: s.a - joint, b: s.b - joint, none: s.N - s.a - s.b + joint };
     return { scene: s, counts, set: EXPRESSIONS[expr].set, size: sum(EXPRESSIONS[expr].set.map((k) => counts[k])) };
   },
@@ -166,6 +167,7 @@ const eventAlgebra = {
   observe: 'So “không cái nào” với “không cả hai cùng lúc”: khác nhau ở những miền nào?',
   lab: {
     views: [['venn', 'Sơ đồ Venn'], ['grid', 'Lưới ô'], ['table', 'Bảng 2×2']],
+    current: ['joint', 'scene'],
     good: (r, { joint }) => joint > 0,
     part: (id, r) => `${r.counts[id]} ${r.scene.who}`,
     task: ({ scene: s, counts }, p) => `${s.N} ${s.unit}: A = ${s.A} (${s.a}), B = ${s.B} (${s.b}), thuộc cả hai: ${counts.ab}. Đang xét: ${EXPRESSIONS[p.expr].text}.`,
@@ -231,8 +233,8 @@ const counting = {
     const formula = { 'seq-no': 'n!/(n−k)!', 'set-no': 'n!/(k!(n−k)!)', 'seq-yes': 'nᵏ', 'set-yes': 'C(n+k−1, k)' }[`${order}-${repeat}`];
     return { count: COUNTERS[`${order}-${repeat}`](n, k), list: listSelections(n, k, order, repeat === 'yes'), ordered: permutations(n, Math.min(k, n)), formula };
   },
-  view: (r, { k, order, repeat }, shown) => {
-    if (!shown) return `<div class="vl-chips" aria-label="Vài cách chọn đầu tiên">${r.list.slice(0, 3).map((s) => `<span class="vl-token">${s}</span>`).join('')}<span class="vl-token">…</span></div>${note('Chỉ hiện ba cách đầu để bạn hiểu kiểu liệt kê; hãy tự đếm.')}`;
+  view: (r, { n, k, order, repeat }, shown) => {
+    if (!shown) return `${note(order === 'circle' ? `Đề: xếp ${n} người quanh bàn tròn; hai cách chỉ khác nhau do quay bàn được tính là một.` : `Đề: chọn ${k} chỗ từ một nhóm người khác nhau, ${ORDER_TEXT[order]}, ${repeat === 'yes' ? 'được chọn lại' : 'không chọn lại'}.`)}<div class="vl-chips" aria-label="Vài cách chọn đầu tiên">${r.list.slice(0, 3).map((s) => `<span class="vl-token">${s}</span>`).join('')}<span class="vl-token">…</span></div>${note('Chỉ hiện ba cách đầu để bạn hiểu kiểu liệt kê; hãy tự đếm.')}`;
     // Phân vai: gom các dãy cùng thành viên để thấy một nhóm sinh ra bao nhiêu dãy.
     const groups = order === 'seq' && k > 1 ? [...groupsOf(r.list)] : null;
     const shownGroups = groups?.slice(0, 12);

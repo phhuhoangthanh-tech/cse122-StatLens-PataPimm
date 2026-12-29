@@ -238,29 +238,29 @@ const templates = [
     })
   },
   {
-    id: '1.7-F-b', level: 'F', context: 'hộp kẹo vơi dần', structure: 'base-recount', skills: ['replacement', 'unsure', 'memory'],
+    id: '1.7-F-b', level: 'F', context: 'lô linh kiện vơi dần', structure: 'base-recount', skills: ['replacement', 'unsure', 'memory'],
     sample: { n: 12, d: 5 },
     draw: drawFrom({ n: span(8, 20), d: span(3, 12) }),
     valid: ({ n, d }) => d < n - 1 && apart([(d - 1) / (n - 1), d / n, (d - 1) / n, d / (n - 1)], 0.012),
     build: ({ n, d }) => ({
-      prompt: `Hộp có ${n} viên kẹo, ${d} viên vị dâu. Bạn đã ăn một viên vị dâu.`,
-      fig: C([['Đã ăn', 1, 'd'], ['Dâu còn lại', d - 1, 'a'], ['Vị khác', n - d, 'c']], 'viên'),
-      steps: [numQ('now', 'K', 'Bây giờ lấy ngẫu nhiên một viên, xác suất trúng vị dâu?', (d - 1) / (n - 1), '1 2', 'Đếm lại những viên đang còn.',
-        [`Còn ${n - 1} viên, ${d - 1} viên dâu.`, 'Bỏ ô “Đã ăn”.', 'Đếm lại cả tử và mẫu.', `${d - 1}/${n - 1} = ${pc((d - 1) / (n - 1))}`, 'Dâu còn lại cộng vị khác bằng tổng còn lại.', 'Không trả lại thì xác suất đổi sau mỗi lần lấy.'],
-        { pct: true, wrongs: [['replacement', d / n, 'Dùng số lúc đầu', 'Hộp đã khác.'], ['replacement', (d - 1) / n, 'Chỉ giảm số viên dâu', 'Tổng số viên cũng giảm.']] })]
+      prompt: `Lô có ${n} linh kiện, trong đó ${d} chiếc lỗi. Đã lấy ra một chiếc lỗi và không trả lại.`,
+      fig: C([['Đã lấy', 1, 'd'], ['Lỗi còn lại', d - 1, 'a'], ['Đạt', n - d, 'c']], 'chiếc'),
+      steps: [numQ('now', 'K', 'Bây giờ lấy ngẫu nhiên một viên, xác suất trúng chiếc lỗi?', (d - 1) / (n - 1), '1 2', 'Đếm lại những chiếc đang còn.',
+        [`Còn ${n - 1} chiếc, ${d - 1} chiếc lỗi.`, 'Bỏ ô “Đã lấy”.', 'Đếm lại cả tử và mẫu.', `${d - 1}/${n - 1} = ${pc((d - 1) / (n - 1))}`, 'Số lỗi còn lại cộng số đạt bằng tổng còn lại.', 'Không trả lại thì xác suất đổi sau mỗi lần lấy.'],
+        { pct: true, wrongs: [['replacement', d / n, 'Dùng số lúc đầu', 'Lô đã khác.'], ['replacement', (d - 1) / n, 'Chỉ giảm số chiếc lỗi', 'Tổng số chiếc cũng giảm.']] })]
     })
   },
   {
-    id: '1.7-F-c', level: 'F', context: 'tô màu ô vuông', structure: 'base-area', skills: ['add-for-and', 'unsure', 'at-least-one'],
+    id: '1.7-F-c', level: 'F', context: 'lưới 100 phiên', structure: 'base-area', skills: ['add-for-and', 'unsure', 'at-least-one'],
     sample: { a: 3, b: 4 },
     draw: drawFrom({ a: span(1, 9), b: span(1, 9) }),
     valid: ({ a, b }) => a !== b && apart([a * b / 100, (a + b) / 10, a / 10, b / 10], 0.015),
     build: ({ a, b }) => ({
-      prompt: `Hình vuông chia 10 hàng, 10 cột. Tô ${a} hàng đầu màu vàng, rồi ${b} cột đầu màu xanh.`,
+      prompt: `Lưới 10 × 10 biểu diễn 100 phiên dùng ứng dụng: ${a} hàng đầu là phiên trên điện thoại, ${b} cột đầu là phiên bật thông báo.`,
       fig: T(['', ...span(1, 10).map(String)], span(1, 10).map((i) => [`H${i}`, ...span(1, 10).map((j) => (i <= a && j <= b ? '◆' : i <= a || j <= b ? '◇' : '·'))])),
-      steps: [numQ('area', 'K', 'Phần có cả hai màu chiếm bao nhiêu phần trăm hình vuông?', a * b / 100, span(0, a - 1).flatMap((i) => span(1, b).map((j) => `${i}.${j}`)).join(' '), 'Đếm ô ở góc trên bên trái.',
+      steps: [numQ('area', 'K', 'Phiên vừa trên điện thoại vừa bật thông báo chiếm bao nhiêu phần trăm?', a * b / 100, span(0, a - 1).flatMap((i) => span(1, b).map((j) => `${i}.${j}`)).join(' '), 'Đếm ô ở góc trên bên trái.',
         [`${a} hàng, ${b} cột.`, 'Góc trên bên trái.', 'Diện tích chữ nhật = rộng × cao.', `${a} × ${b} = ${a * b} ô trong 100, tức ${a * b}%`, `Nhỏ hơn cả ${a * 10}% và ${b * 10}%.`, `Đây là ${a * 10}% × ${b * 10}%, đúng quy tắc nhân.`],
-        { pct: true, wrongs: [['add-for-and', (a + b) / 10, 'Cộng hai phần', 'Chỗ có cả hai màu là phần chồng lên nhau.'], ['at-least-one', (10 * a + 10 * b - a * b) / 100, 'Đếm mọi ô có màu', 'Chỉ đếm ô có cả hai màu.']] })]
+        { pct: true, wrongs: [['add-for-and', (a + b) / 10, 'Cộng hai phần', 'Phiên có cả hai đặc điểm là phần chồng lên nhau.'], ['at-least-one', (10 * a + 10 * b - a * b) / 100, 'Lấy cả phiên có ít nhất một đặc điểm', 'Chỉ lấy phiên có cả hai đặc điểm.']] })]
     })
   }
 ];

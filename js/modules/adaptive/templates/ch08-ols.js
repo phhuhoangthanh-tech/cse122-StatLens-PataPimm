@@ -66,7 +66,7 @@ const templates = [
       const trialB = 2; const trialA = f.my - trialB * f.mx; // cũng đi qua (xbar, ybar) nên sum(e) = 0!
       const trialSse = pts.reduce((acc, [x, y]) => acc + (y - trialA - trialB * x) ** 2, 0);
       return {
-        prompt: `${DATA}Trên 4 điểm (1; ${2 + s}), (2; ${4 + s}), (3; ${4 + s}), (4; ${6 + s}), thử đường ŷ = ${trialA} + 2x (cũng đi qua tâm (2,5; ${4 + s}) nên tổng phần dư Σeᵢ = 0) vs đường OLS (SSE = ${num(f.sse, 2)}).`,
+        prompt: `${DATA}Trên 4 điểm (1; ${2 + s}), (2; ${4 + s}), (3; ${4 + s}), (4; ${6 + s}), thử đường ŷ = ${trialA} + 2x (cũng đi qua tâm (2,5; ${4 + s}) nên tổng phần dư Σeᵢ = 0) và so với đường OLS (SSE = ${num(f.sse, 2)}).`,
         fig: P(pts, [[trialA, trialB, `Thử: ŷ = ${trialA} + 2x`], [f.a, f.b, `OLS: ŷ = ${f.a} + 1,2x`]], { x: 'x', y: 'y' }),
         steps: [
           numQ('sse', 'K', `Tính tổng bình phương phần dư SSE của đường thử ŷ = ${trialA} + 2x.`, trialSse, 'l0 q0', 'Tính từng eᵢ = yᵢ − ŷᵢ rồi bình phương cộng lại.',

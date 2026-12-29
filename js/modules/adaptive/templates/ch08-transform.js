@@ -42,7 +42,7 @@ const templates = [
     draw: drawFrom({ zeroCount: [1, 2], yPos: [3.3, 5.4] }),
     valid: () => true,
     build: ({ zeroCount, yPos = 3.3 }) => ({
-      prompt: `${DATA}Dữ liệu tăng nhanh gồm x = 0, 1, 2, 3, 4 nhưng có ${zeroCount} quan sát bị đo y = 0 giây (một điểm dương ví dụ y = ${num(yPos, 1)}). Bạn định gõ hàm ln(y) chạy hồi quy tự động.`,
+      prompt: `${DATA}Thời gian chạy y (giây) được đo tại x = 0, 1, 2, 3, 4 và tăng nhanh theo x. Trong đó ${zeroCount} quan sát ghi y = 0 giây, các quan sát còn lại dương (ví dụ y = ${num(yPos, 1)} giây). Bạn định lấy ln(y) rồi chạy hồi quy tự động.`,
       fig: T(['x', 'y (giây)', 'ln y'], [['0', '0', 'Lỗi: ln(0) vô định (−∞)'], ['1', num(yPos, 1), `=${num(Math.log(yPos), 3)}`], ['2', '8,5', num(Math.log(8.5), 3)]]),
       steps: [
         numQ('lny', 'K', `Với điểm hợp lệ y = ${num(yPos, 1)} > 0, giá trị ln(y) bằng bao nhiêu?`, Math.log(yPos), 'r1', 'Tính logarit tự nhiên ln(y).', [`y = ${num(yPos, 1)} > 0.`, 'Hàng x = 1.', 'Tính ln(y).', `ln(${num(yPos, 1)}) = ${num(Math.log(yPos), 3)}.`, 'Lấy được ln nhờ y dương; còn y = 0 xét bước sau!'], { tol: 1e-2, wrongs: [['log-nonpositive', 0, 'Trả về 0', 'ln(1) mới bằng 0.']] }),

@@ -34,3 +34,11 @@ Ghi số người trả lời đúng trước/sau kèm nguyên văn lời giải
 - **Chỉ số năng lực:** Hiểu khái niệm, Chọn phương pháp & điều kiện (Z/t, df, base rate), Tính chính xác, Diễn giải & giới hạn, Vận dụng chuyển giao, Lưu giữ sau 7 ngày.
 - **Chỉ số phụ:** Mức độ tham gia (engagement) tách riêng, không đánh đồng với kết quả học.
 - **Bảo mật dữ liệu:** Dùng mã ẩn danh (`ANON-xxx`), xuất CSV an toàn từ Error DNA (`exportAnonymizedPilotCSV`), không thu PII, lưu tối đa đến hết kỳ báo cáo và xóa theo yêu cầu người tham gia.
+
+## 4. Bổ sung theo V12.1 đợt 12 (chưa chạy)
+
+- Cỡ mẫu nhắm tới **20–30 sinh viên**; báo cỡ mẫu thực, không làm tròn lên.
+- Hai nhóm cùng thời lượng; cân bằng đầu vào bằng điểm pretest; dùng hai đề tương đương, đổi chéo thứ tự.
+- Đo: trước, sau, ngày 7, một bài chuyển giao làm độc lập, mức hỗ trợ đã dùng, điểm bỏ cuộc, phản hồi nguyên văn.
+- Ghi mọi can thiệp ôn xen giữa hai lần đo và dữ liệu thiếu. Ô chưa đo để trống, không điền số ước đoán.
+- Phiếu quan sát 5–10 người: `docs/qa/V12_1_PHIEU_QUAN_SAT.md`.

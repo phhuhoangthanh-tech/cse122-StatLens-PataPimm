@@ -236,7 +236,7 @@ function ensureProgressSeeded(db) {
       seeded[sid] = hydrateSeedProgress(demoMap[sid], db?.chapters || []);
     }
   });
-  localStorage.setItem(PROGRESS_KEY, JSON.stringify(seeded));
+  saveProgressMap(seeded);
   return seeded;
 }
 
@@ -511,6 +511,10 @@ export async function resetDemoData(actorUser = null) {
   localStorage.removeItem(DB_KEY);
   localStorage.removeItem(PROGRESS_KEY);
   localStorage.removeItem('statlens_drafts_v1');
+  // Hội thoại Hỏi AI cũng là dữ liệu người học đã nhập.
+  Array.from({ length: localStorage.length || 0 }, (_, i) => localStorage.key(i))
+    .filter((key) => key.startsWith('statlens_chat:'))
+    .forEach((key) => localStorage.removeItem(key));
   memorySeedCache = null;
   const seed = await fetchSeedJson();
   const { db } = migrateDB(seed);
@@ -1122,6 +1126,8 @@ export function recordLensAttempt({
   reasoning = null,
   /** Mã lỗi của Adaptive Solve; trống khi chưa đủ căn cứ. */
   errorCode = '',
+  /** Lượt làm ở mốc nhớ lại, tách khỏi tự giải, gợi ý và chuyển giao. */
+  recall = false,
   /** Đúng nhưng chưa tạm đạt: ghi lượt làm, chưa đưa vào lịch nhớ lại. */
   holdSchedule = false,
   /** Trạng thái Adaptive Solve của bài, ghi cùng một lần với lượt làm để không lệch nhau. */
@@ -1172,6 +1178,7 @@ export function recordLensAttempt({
     exposureBeforeSubmit,
     wasIndependent: independent,
     isTransfer: Boolean(isTransfer),
+    ...(recall ? { delayedRecall: true } : {}),
     ...(rubric ? { rubric } : {}),
     ...(errorCode ? { errorCode: String(errorCode) } : {}),
     // Lời giải thích tự do chưa được ai chấm: lưu riêng, không tham gia tính độc lập hay mastery.
@@ -2357,7 +2364,13 @@ export function getCurrentUser() {
   }
 }
 
+/* Nháp phiên chưa tách theo hồ sơ: xóa khi đổi người để hồ sơ mới không thấy lựa chọn của hồ sơ trước. */
+const SHARED_DRAFTS = /^statlens_(anchor:|repair:|pre_return$)/;
+
 export function setCurrentUser(user) {
+  if (globalThis.sessionStorage && getCurrentUser()?.id !== user?.id) {
+    Object.keys(sessionStorage).filter((k) => SHARED_DRAFTS.test(k)).forEach((k) => sessionStorage.removeItem(k));
+  }
   localStorage.setItem(AUTH_KEY, JSON.stringify(user));
 }
 
@@ -2413,8 +2426,9 @@ export async function startNewLearner() {
 /** Kết quả bài nền: đúng một lần thì giữ, `helped` ghi lại có chọn sai hoặc “chưa biết” trước đó. */
 export function recordFoundation(lessonId, { ok, helped }, studentId) {
   const sid = resolveTargetStudentId(studentId);
-  getStudentProgress(sid);
+  const current = getStudentProgress(sid);
   const map = getProgressMap();
+  map[sid] = map[sid] || current; // bộ nhớ đầy: hồ sơ vừa khởi tạo chưa nằm trong kho
   const before = map[sid].foundation?.[lessonId];
   map[sid].foundation = { ...map[sid].foundation, [lessonId]: before?.ok ? before : { ok, helped } };
   return saveProgressMap(map);

@@ -19,7 +19,7 @@ export const QUIZ_CH3_4 = {
       say: 'Chỉ khi hai mức có cùng trọng số 50%–50% thì E(chi phí) mới bằng trung bình cộng (0,5 + 2)/2 = 1,25.'
     },
     pick: {
-      ask: 'Chọn hai phần đóng góp cộng lại thành E(chi phí) mỗi request (tính theo phần trăm của tổng 100 đơn vị × 0,01).',
+      ask: 'Chọn hai phần đóng góp cộng lại thành E(chi phí) mỗi request. Số ghi trên mỗi phần tính bằng phần trăm đơn vị chi phí: 35 nghĩa là 0,35 đơn vị.',
       total: 100,
       unit: 'phần trăm đơn vị (× 0,01)',
       right: [0, 1],
@@ -46,7 +46,7 @@ export const QUIZ_CH3_4 = {
     }
   },
   '3.3': {
-    ask: 'Đổi hệ số a từ 2 sang −2 (giữ b = 3 và Cov = 2). E(Y), Var(Y) và Var(X + Z) đổi ra sao?',
+    ask: 'Xét thêm chi phí Z của một service khác, với Var(Z) = 9 và Cov(X, Z) = 2. Đổi hệ số a trong Y = aX + b từ 2 sang −2 (giữ b = 3). E(Y), Var(Y) và Var(X + Z) đổi ra sao?',
     options: [
       ['E(Y) giảm xuống âm, còn Var(Y) và Var(X + Z) giữ nguyên', '-00'],
       ['Cả E(Y) và Var(Y) cùng đổi sang dấu âm', '--0'],
@@ -93,7 +93,7 @@ export const QUIZ_CH3_4 = {
       say: 'Khi p = 0, mọi khối lượng dồn vào k = 0 (P(X = 0) = 1, E = 0, Var = 0): trường hợp biên suy biến.'
     },
     pick: {
-      ask: 'Với n = 5, p = 0,1 (hoặc n đang xem), chọn hai biến cố bù nhau cộng lại đúng bằng 100%.',
+      ask: 'X là số request lỗi. Với số request và xác suất lỗi đang đặt trên thanh trượt, chọn hai biến cố bù nhau, cộng lại đúng 100%.',
       total: 100,
       unit: '%',
       right: [0, 1],
@@ -139,7 +139,7 @@ export const QUIZ_CH3_4 = {
     }
   },
   '4.4': {
-    ask: 'Tăng khoảng thời gian t từ 1 phút lên 2 phút (giữ tốc độ λ = 3/phút). P(N(t) = 0), P(T > t) và số request kỳ vọng λt đổi ra sao?',
+    ask: 'Gọi N(t) là số request đến trong t phút và T là số phút chờ tới request đầu tiên. Tăng t từ 1 phút lên 2 phút (giữ tốc độ λ = 3/phút). P(N(t) = 0), P(T > t) và số request kỳ vọng λt đổi ra sao?',
     options: [
       ['P(N(t) = 0) và P(T > t) cùng giảm, còn kỳ vọng λt tăng gấp đôi', '--+-'],
       ['P(N(t) = 0) tăng vì thời gian dài hơn', '+++.'],

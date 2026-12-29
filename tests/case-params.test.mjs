@@ -101,3 +101,8 @@ test('42 case: ít nhất 3 bộ tham số mỗi bài khớp công thức viết
   assert.deepEqual(bad, []);
   assert.ok(compared > 500, `mới so ${compared} giá trị`);
 });
+
+test('cây 1.1 ghi số đơn từ 1.000: 700/300 rồi 70/630 và 75/225', () => {
+  const fig = JSON.stringify(CASES['1.1'].run({ w: 70, a: 10, b: 25 }).fig);
+  ['700', '300', '70', '630', '75', '225'].forEach((n) => assert.ok(fig.includes(`${n} đơn`), n));
+});

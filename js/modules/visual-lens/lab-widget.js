@@ -67,13 +67,18 @@ export function createLabWidget(host, spec, { initial, draft, onChange = noop, o
   const remember = (params) => { const key = taskKey(spec, params); if (!seen.includes(key)) seen = [...seen, key].slice(-200); };
   const save = () => onDraft({ mode, view, params: { ...explore.params }, check: task, seen, score, note });
 
+  /** Chụp đúng một bộ dữ kiện thành đề; dữ kiện đã xem lời giải thì tính là có hỗ trợ. */
+  const taskFrom = (params) => { task = { params: { ...params }, responses: {}, done: false, aided: seen.includes(taskKey(spec, params)) }; };
+  const answering = () => Boolean(task && !task.done && Object.values(task.responses).some((v) => v.length));
   /** Đề mới luôn khác mọi đề đã xem lời giải, kể cả đã xem ở Khám phá. */
   const newTask = () => { task = { params: drawTask(spec, rng, seen), responses: {}, done: false, aided: false }; };
 
+  const bounded = (c, params) => { if (!c.bounds) return c; const [min, max] = c.bounds(params); return { ...c, min, max }; };
   const controls = () => {
     const params = now();
-    find('[data-controls]').innerHTML = `${spec.controls.filter((c) => c.type !== 'hidden').map((c) => controlHtml(c, params[c.key], uid)).join('')}
-      <button type="button" class="btn btn-secondary btn-sm" data-reset>${mode === 'explore' ? 'Đặt lại' : 'Đổi đề khác'}</button>`;
+    find('[data-controls]').innerHTML = `${spec.controls.filter((c) => c.type !== 'hidden').map((c) => controlHtml(bounded(c, params), params[c.key], uid)).join('')}
+      <button type="button" class="btn btn-secondary btn-sm" data-reset>${mode === 'explore' ? 'Đặt lại' : 'Đổi đề khác'}</button>${mode === 'check' && lab.current
+  ? '<button type="button" class="btn btn-secondary btn-sm" data-current>Làm bài với dữ kiện hiện tại</button><button type="button" class="btn btn-secondary btn-sm" data-original>Quay về dữ kiện ban đầu</button>' : ''}`;
     syncControls();
   };
   /** Mô hình có thể tự kẹp tham số (đổi bối cảnh): cập nhật ô điều khiển mà không dựng lại, để giữ focus. */
@@ -82,6 +87,7 @@ export function createLabWidget(host, spec, { initial, draft, onChange = noop, o
     spec.controls.filter((c) => c.when).forEach((c) => { find(`#${uid}-${c.key}`).closest('.vl-ctl').hidden = !c.when(params); });
     all('[data-ctl]').forEach((el) => { if (el.value !== String(params[el.dataset.ctl])) el.value = params[el.dataset.ctl]; });
     all('[data-out]').forEach((el) => { el.textContent = num(params[el.dataset.out]); });
+    spec.controls.filter((c) => c.bounds).forEach((c) => { const el = find(`#${uid}-${c.key}`); if (el) [el.min, el.max] = c.bounds(params); });
     all('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(params[b.dataset.pick].includes(b.dataset.value))));
   };
 
@@ -184,8 +190,11 @@ export function createLabWidget(host, spec, { initial, draft, onChange = noop, o
   }
 
   function enter(next) {
+    const from = mode;
     mode = next;
-    if (mode === 'check' && (!task || (!task.done && seen.includes(taskKey(spec, task.params))))) newTask();
+    // Đang trả lời dở thì giữ bản chụp đề cũ; không chấm bằng dữ kiện khác.
+    if (mode === 'check' && lab.current && from === 'explore' && !answering()) taskFrom(explore.params);
+    else if (mode === 'check' && (!task || (!lab.current && !task.done && seen.includes(taskKey(spec, task.params))))) newTask();
     root.dataset.mode = mode;
     all('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
     controls();
@@ -269,6 +278,8 @@ export function createLabWidget(host, spec, { initial, draft, onChange = noop, o
     set: (b) => togglePick(b.dataset.set, b.dataset.value),
     check,
     fresh: () => { newTask(); enter('check'); find('[data-side] :is(button, input, select)')?.focus(); },
+    current: () => { taskFrom(explore.params); enter('check'); },
+    original: () => { const first = defaultParams(spec); taskFrom({ ...task.params, ...Object.fromEntries(lab.current.map((k) => [k, first[k]])) }); enter('check'); },
     reset: () => {
       if (mode === 'check') { newTask(); enter('check'); return; }
       explore = { params: defaultParams(spec), before: null, key: '' };

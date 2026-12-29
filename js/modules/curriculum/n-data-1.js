@@ -14,7 +14,7 @@ export default {
     g: [R([['S', '1/2', [['SS', '1/2'], ['SN', '1/2']]], ['N', '1/2', [['N1', '1/6'], ['N2', '1/6'], ['N3', '1/6'], ['N4', '1/6'], ['N5', '1/6'], ['N6', '1/6']]]]), 'Đọc xác suất ghi trên từng nhánh và từng lá.']
   },
   '1.2': {
-    c: ['Trong 60 sinh viên: 30 vào CLB AI, 25 vào CLB Web, 10 vào cả hai. Gửi thông báo cho ai? (dữ liệu giả lập)',
+    c: ['Trong 60 sinh viên: 30 vào CLB AI, 25 vào CLB Web, 10 vào cả hai. Cần gửi một thông báo cho mọi sinh viên thuộc ít nhất một CLB, mỗi người đúng một lần. Danh sách nhận có bao nhiêu người? (dữ liệu giả lập)',
       T(['', 'Web', 'không Web', 'Tổng'], [['AI', '10', '=20', '30'], ['không AI', '=15', '=15', '30'], ['Tổng', '25', '35', '60']]),
       [['Giao AI ∩ Web là một ô: 10 người.', '0.1'], ['Điền các miền còn lại từ các tổng: chỉ AI 30 − 10 = 20, chỉ Web 25 − 10 = 15, không CLB nào 15.', '0.2 1.1 1.2 0.3 2.1'], ['Hợp AI ∪ Web = 10 + 20 + 15 = 45; phần bù của hợp là ô 15.', '0.1 0.2 1.1'], ['Chỉ một CLB = 35. “Không đồng thời cả hai” = 60 − 10 = 50, khác “không CLB nào” = 15.', '0.2 1.1 1.2']],
       'OR bao gồm cả giao, XOR thì không. De Morgan: phần bù của hợp bằng giao hai phần bù. Chọn đều một sinh viên thì xác suất là số người chia 60.'],
@@ -113,7 +113,7 @@ export default {
     g: [D('tri', [], 'f = 8xy'), 'Miền 0 < y < x < 1; giữ x cố định xem y chạy tới đâu.']
   },
   '2.5': {
-    c: ['Vẫn bảng request ở bài 2.4. Đã biết request chậm (Y = 1) thì phân phối lỗi đổi ra sao?',
+    c: ['100 request: X = 1 nếu lỗi, Y = 1 nếu chậm. Số đếm (X,Y): (0,0) 40; (0,1) 10; (1,0) 20; (1,1) 30. Đã biết một request bị chậm (Y = 1) thì phân phối lỗi đổi ra sao?',
       T(['', 'Y = 0', 'Y = 1', 'X | Y = 1'], [['X = 0', '0,4', '0,1', '=0,25'], ['X = 1', '0,2', '0,3', '=0,75'], ['Tổng', '0,6', '0,4', '=1']]),
       [['Giữ riêng cột Y = 1.', 'c2'], ['Tổng cột là 0,4, đây là mẫu số mới.', '2.2'], ['Chia cả cột cho 0,4: (0,25; 0,75).', 'c3'], ['Khác biên (0,5; 0,5), và 0,3 ≠ 0,5 × 0,4 nên không độc lập.', '1.2 1.3']],
       'Tổng cột bằng 0 thì phân phối điều kiện không xác định. Biết chậm không chứng minh nguyên nhân gây lỗi.'],

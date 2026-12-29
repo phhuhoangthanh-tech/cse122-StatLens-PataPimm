@@ -18,14 +18,14 @@ export default {
   '1.1': {
     title: 'Vì sao không đếm lá mà phải cộng trọng số?',
     ask: ['Nếu coi bốn lá đồng khả năng, P(hủy) sẽ thành bao nhiêu?', '0,5, cao hơn hẳn giá trị thật', 'Vẫn 0,145', '0,25'],
-    stages: ['200 đơn chia theo nhánh thứ nhất: 140 đơn trả trước, 60 đơn trả khi nhận. Hai nhánh đã không bằng nhau.', 'Trong từng nhánh mới tách đơn hủy: 10% của 140 là 14, 25% của 60 là 15.', 'Biến cố “hủy” gồm hai vùng: 14 + 15 = 29 ô trên 200, tức 0,07 + 0,075 = 0,145. Nhân dọc nhánh chính là lấy phần của một phần.', 'Phá điều kiện: coi bốn lá đồng khả năng thì mỗi lá có 50 đơn, và P(hủy) = 100/200 = 0,5. Đếm lá chỉ đúng khi các lá có trọng số bằng nhau.'],
-    guide: ['So diện tích hai vùng hủy, không so số lá', 'Mỗi lá chiếm một số ô khác nhau', 'Cộng trọng số các lá thuộc biến cố'],
+    stages: ['Mỗi ô đại diện 5 đơn (200 ô = 1.000 đơn). Nhánh thứ nhất: 140 ô là 700 đơn trả trước, 60 ô là 300 đơn trả khi nhận.', 'Trong từng nhánh mới tách đơn hủy: 14 ô (70 đơn) là 10% của trả trước, 15 ô (75 đơn) là 25% của trả khi nhận.', 'Biến cố “hủy” gồm hai vùng: 14 + 15 = 29 ô, tức 145 đơn trên 1.000 = 0,07 + 0,075 = 0,145. Nhân dọc nhánh chính là lấy phần của một phần.', 'Đổi điều kiện (giả định, không phải dữ liệu gốc): bốn nhóm bằng nhau, mỗi vùng 50 ô = 250 đơn. Hai vùng hủy chiếm 100/200 = 0,5. Lúc này điều kiện đếm lá được thỏa mãn.'],
+    guide: ['So diện tích hai vùng hủy, không so số lá', 'So số ô của bốn vùng ở từng bước', 'Cộng trọng số các lá thuộc biến cố'],
     view: (at) => cells([
       [g('Trả trước', 140, 'a', 'O'), g('Trả khi nhận', 60, 'b', 'C')],
-      [g('Trả trước, hủy', 14, 'c', 'H'), g('Trả trước, giữ', 126, 'a', 'O'), g('Khi nhận, hủy', 15, 'c', 'H'), g('Khi nhận, giữ', 45, 'b', 'C')],
-      [g('Trả trước, hủy', 14, 'c', 'H'), g('Trả trước, giữ', 126, 'a', 'O', true), g('Khi nhận, hủy', 15, 'c', 'H'), g('Khi nhận, giữ', 45, 'b', 'C', true)],
-      [g('Trả trước, hủy', 50, 'c', 'H'), g('Trả trước, giữ', 50, 'a', 'O', true), g('Khi nhận, hủy', 50, 'c', 'H'), g('Khi nhận, giữ', 50, 'b', 'C', true)]
-    ][at], { label: '200 đơn hàng', unit: 'đơn' })
+      [g('Trả trước, hủy', 14, 'c', 'H'), g('Trả trước, không hủy', 126, 'a', 'O'), g('Khi nhận, hủy', 15, 'c', 'H'), g('Khi nhận, không hủy', 45, 'b', 'C')],
+      [g('Trả trước, hủy', 14, 'c', 'H'), g('Trả trước, không hủy', 126, 'a', 'O', true), g('Khi nhận, hủy', 15, 'c', 'H'), g('Khi nhận, không hủy', 45, 'b', 'C', true)],
+      [g('Trả trước, hủy', 50, 'c', 'H'), g('Trả trước, không hủy', 50, 'a', 'O', true), g('Khi nhận, hủy', 50, 'c', 'H'), g('Khi nhận, không hủy', 50, 'b', 'C', true)]
+    ][at], { label: at === 3 ? 'Giả định bốn nhóm bằng nhau, 1 ô = 5 đơn' : '1.000 đơn hàng, 1 ô = 5 đơn', unit: 'ô' })
   },
   '1.2': {
     title: 'Vì sao hợp không phải là tổng hai số đếm?',

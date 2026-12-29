@@ -215,29 +215,29 @@ const templates = [
     }
   },
   {
-    id: '1.3-F-a', level: 'F', context: 'phối quần áo', structure: 'base-product', skills: ['add-not-multiply', 'count-replacement', 'unsure'],
+    id: '1.3-F-a', level: 'F', context: 'cấu hình kiểm thử', structure: 'base-product', skills: ['add-not-multiply', 'count-replacement', 'unsure'],
     sample: { a: 4, b: 6 },
     draw: drawFrom({ a: span(3, 7), b: span(4, 9) }),
     valid: ({ a, b }) => a < b,
     build: ({ a, b }) => ({
-      prompt: `Bạn có ${a} áo và ${b} quần. Một bộ gồm một áo và một quần.`,
-      fig: T(['', ...span(1, b).map((j) => `Q${j}`)], span(1, a).map((i) => [`Áo ${i}`, ...span(1, b).map(() => '•')])),
-      steps: [numQ('sets', 'K', 'Phối được bao nhiêu bộ khác nhau?', a * b, span(0, a - 1).map((i) => `r${i}`).join(' '), 'Mỗi áo đi với mọi quần.',
-        [`${a} áo, ${b} quần.`, 'Mỗi dấu chấm là một bộ.', 'Chọn áo xong mới chọn quần: nhân.', `${a} × ${b} = ${a * b}`, 'Đếm một hàng rồi nhân số hàng.', 'Chọn nối tiếp thì nhân; chọn một trong hai loại thì mới cộng.'],
-        { unit: 'bộ', wrongs: [['add-not-multiply', a + b, `Cộng ${a} + ${b}`, 'Đó là số món đồ, không phải số bộ.']] })]
+      prompt: `Cần kiểm thử ứng dụng trên ${a} loại thiết bị và ${b} phiên bản hệ điều hành. Một cấu hình gồm một thiết bị và một phiên bản.`,
+      fig: T(['', ...span(1, b).map((j) => `P${j}`)], span(1, a).map((i) => [`Máy ${i}`, ...span(1, b).map(() => '•')])),
+      steps: [numQ('sets', 'K', 'Có bao nhiêu cấu hình khác nhau?', a * b, span(0, a - 1).map((i) => `r${i}`).join(' '), 'Mỗi thiết bị đi với mọi phiên bản.',
+        [`${a} thiết bị, ${b} phiên bản.`, 'Mỗi dấu chấm là một cấu hình.', 'Chọn thiết bị rồi mới chọn phiên bản: nhân.', `${a} × ${b} = ${a * b}`, 'Đếm một hàng rồi nhân số hàng.', 'Chọn nối tiếp thì nhân; chọn một trong hai loại thì mới cộng.'],
+        { unit: 'cấu hình', wrongs: [['add-not-multiply', a + b, `Cộng ${a} + ${b}`, 'Đó là số thiết bị cộng số phiên bản, không phải số cấu hình.']] })]
     })
   },
   {
-    id: '1.3-F-b', level: 'F', context: 'xếp hàng mua vé', structure: 'base-factorial', skills: ['count-replacement', 'count-order', 'add-not-multiply'],
+    id: '1.3-F-b', level: 'F', context: 'thứ tự chạy tác vụ', structure: 'base-factorial', skills: ['count-replacement', 'count-order', 'add-not-multiply'],
     sample: { n: 4 },
     draw: drawFrom({ n: [3, 4, 5, 6] }),
     valid: ({ n }) => n >= 3,
     build: ({ n }) => ({
-      prompt: `${n} bạn đứng thành một hàng dọc.`,
-      fig: F([...span(1, n).map((i) => [`Chỗ ${i}`, `còn ${n - i + 1} bạn để chọn`]), ['Số cách xếp', `=${falling(n, n)}`]]),
-      steps: [numQ('line', 'K', 'Có bao nhiêu cách xếp hàng?', falling(n, n), span(0, n).join(' '), 'Bạn đã đứng rồi thì không chọn lại.',
-        [`${n} chỗ, ${n} bạn.`, 'Số lựa chọn giảm dần từng chỗ.', 'Nhân số lựa chọn ở mỗi chỗ.', `${chain(n, n)} = ${falling(n, n)}`, 'Thừa số cuối là 1.', `Tích này viết gọn là ${n}!.`],
-        { unit: 'cách', wrongs: [['count-replacement', n ** n, 'Giữ nguyên số lựa chọn', 'Một bạn không đứng hai chỗ.'], ['add-not-multiply', n * (n + 1) / 2, 'Cộng các lựa chọn', 'Các chỗ nối tiếp nhau thì nhân.']] })]
+      prompt: `Có ${n} tác vụ khác nhau phải chạy lần lượt, mỗi tác vụ đúng một lần.`,
+      fig: F([...span(1, n).map((i) => [`Lượt ${i}`, `còn ${n - i + 1} tác vụ để chọn`]), ['Số thứ tự chạy', `=${falling(n, n)}`]]),
+      steps: [numQ('line', 'K', 'Có bao nhiêu thứ tự chạy khác nhau?', falling(n, n), span(0, n).join(' '), 'Tác vụ đã chạy thì không chọn lại.',
+        [`${n} lượt, ${n} tác vụ.`, 'Số lựa chọn giảm dần từng lượt.', 'Nhân số lựa chọn ở mỗi lượt.', `${chain(n, n)} = ${falling(n, n)}`, 'Thừa số cuối là 1.', `Tích này viết gọn là ${n}!.`],
+        { unit: 'thứ tự', wrongs: [['count-replacement', n ** n, 'Giữ nguyên số lựa chọn', 'Một tác vụ không chạy hai lần.'], ['add-not-multiply', n * (n + 1) / 2, 'Cộng các lựa chọn', 'Các lượt nối tiếp nhau thì nhân.']] })]
     })
   },
   {

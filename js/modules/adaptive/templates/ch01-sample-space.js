@@ -252,16 +252,16 @@ const templates = [
     })
   },
   {
-    id: '1.1-F-c', level: 'F', context: 'chuyền bóng', structure: 'base-list', skills: ['stop-rule', 'missing-leaf', 'path-add'],
+    id: '1.1-F-c', level: 'F', context: 'gửi lại yêu cầu', structure: 'base-list', skills: ['stop-rule', 'missing-leaf', 'path-add'],
     sample: { n: 4 },
     draw: drawFrom({ n: span(3, 9) }),
     valid: ({ n }) => n >= 3,
     build: ({ n }) => ({
-      prompt: `${DATA}Một bạn ném bóng vào rổ, vào thì dừng, tối đa ${n} lần.`,
-      fig: F([['Lần 1', 'vào: dừng; trượt: ném tiếp'], [`Lần 2 đến ${n - 1}`, 'vào: dừng; trượt: ném tiếp'], [`Lần ${n}`, 'vào hoặc trượt đều dừng']]),
-      steps: [numQ('size', 'K', 'Có bao nhiêu kết quả cuối khác nhau?', n + 1, '0 1 2', 'Kể theo lần ném vào đầu tiên, rồi thêm trường hợp không vào.',
-        [`Vào ở lần 1, 2, …, ${n}, hoặc không vào lần nào.`, 'Mỗi ô có một cách dừng; ô cuối có hai.', 'Đã dừng thì không tách tiếp.', `${n} + 1 = ${n + 1}`, 'Mỗi lượt chơi khớp đúng một kết quả.', 'Quy tắc dừng làm Ω nhỏ đi nhiều.'],
-        { unit: 'kết quả', wrongs: [['missing-leaf', n, 'Quên trường hợp trượt hết', 'Trượt cả lượt cũng là một kết quả.'], ['stop-rule', 2 ** n, 'Tính 2 lũy thừa số lần', 'Vào rồi thì không ném nữa.']] })]
+      prompt: `${DATA}Ứng dụng gửi một yêu cầu tới máy chủ: thành công thì dừng, thất bại thì gửi lại, tối đa ${n} lần gửi.`,
+      fig: F([['Lần 1', 'thành công: dừng; thất bại: gửi lại'], [`Lần 2 đến ${n - 1}`, 'thành công: dừng; thất bại: gửi lại'], [`Lần ${n}`, 'thành công hay thất bại đều dừng']]),
+      steps: [numQ('size', 'K', 'Có bao nhiêu kết quả cuối khác nhau?', n + 1, '0 1 2', 'Kể theo lần gửi thành công đầu tiên, rồi thêm trường hợp không lần nào thành công.',
+        [`Thành công ở lần 1, 2, …, ${n}, hoặc không lần nào.`, 'Mỗi ô có một cách dừng; ô cuối có hai.', 'Đã dừng thì không tách tiếp.', `${n} + 1 = ${n + 1}`, 'Mỗi phiên gửi khớp đúng một kết quả.', 'Quy tắc dừng làm Ω nhỏ đi nhiều.'],
+        { unit: 'kết quả', wrongs: [['missing-leaf', n, 'Quên trường hợp thất bại hết', 'Thất bại mọi lần cũng là một kết quả.'], ['stop-rule', 2 ** n, 'Tính 2 lũy thừa số lần', 'Thành công rồi thì không gửi nữa.']] })]
     })
   }
 ];

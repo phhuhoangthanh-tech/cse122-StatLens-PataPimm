@@ -60,7 +60,7 @@ const templates = [
         steps: [
           numQ('se', 'K', 'Tính SE = s/√n khi n = ' + n + '.', se, '-2:0', 'n lớn kéo √n lên cao làm SE rất nhỏ.',
             [`s = ${num(s, 1)}, n = ${n}.`, 'Trục chuẩn hóa t.', `SE = ${num(s, 1)}/√${n}.`, `=${num(se, 4)} g.`, 'SE càng nhỏ thì chênh lệch nhỏ càng cho |t| lớn.'],
-            { unit: 'g', tol: 1e-4, wrongs: [['wrong-se-sqrt-n', s, 'Không chia √n', 'Trung bình 400 gói dao động nhỏ hơn rất nhiều so với s từng gói.'], ['wrong-se-sqrt-n', s / n, 'Chia cho n', 'Chia √n mới đúng độ lệch chuẩn trung bình.']] }),
+            { unit: 'g', tol: 1e-4, wrongs: [['wrong-se-sqrt-n', s, 'Không chia √n', `Trung bình ${n} gói dao động nhỏ hơn rất nhiều so với s từng gói.`], ['wrong-se-sqrt-n', s / n, 'Chia cho n', 'Chia √n mới đúng độ lệch chuẩn trung bình.']] }),
           numQ('t', 'K', 'Thống kê t bằng bao nhiêu?', t, ':-2', 'Chia hiệu x̄ − 250 cho SE vừa tính.',
             [`x̄ − μ₀ = −${num(diff, 2)}, SE = ${num(se, 4)}.`, 'Vị trí trên đuôi trái.', `t = −${num(diff, 2)}/${num(se, 4)}.`, `=${num(t, 2)}.`, '|t| > 2 khiến p-value rất nhỏ.'],
             { tol: 1e-2, wrongs: [['wrong-se-sqrt-n', (xbar - mu0) / s, 'Chia cho s', 'Quên chia SE nên đánh giá thấp |t|.']] }),
@@ -158,7 +158,7 @@ const templates = [
     build: ({ s, n }) => {
       const se = s / Math.sqrt(n); const mu0 = 250; const xbar = mu0 - 2 * se; const df = n - 1;
       return {
-        prompt: `${DATA}Cân ${n} sản phẩm chuẩn 250 g thu được x̄ = ${num(xbar, 2)} g, s = ${s} g (t = −2,0). So sánh sai số chuẩn và đánh giá hành động vận hành.`,
+        prompt: `${DATA}Cân ${n} sản phẩm chuẩn 250 g thu được x̄ = ${num(xbar, 2)} g, s = ${s} g (t = −2,0). Nhóm vận hành cần quyết định có chỉnh máy đóng gói hay không.`,
         fig: T(['Mốc', 'Giá trị'], [['μ₀', '250 g'], ['x̄', `${num(xbar, 2)} g`], ['SE = s/√n', `=${num(se, 3)} g`], ['Độ lệch x̄ − μ₀', `=${num(xbar - mu0, 2)} g`]]),
         steps: [
           numQ('se', 'K', 'Tính SE = s/√n (g).', se, 'r2', 'Chia s cho √n.',

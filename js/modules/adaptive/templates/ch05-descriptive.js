@@ -197,7 +197,7 @@ const templates = [
     draw: drawFrom({ m: [2, 3], med: [1.5, 2.5], s2: [0.5, 0.8] }),
     valid: () => true,
     build: ({ m, med, s2 }) => ({
-      prompt: `${DATA}Đo bằng giây (s), mẫu có x̄ = ${num(m)} s, trung vị = ${num(med)} s và phương sai mẫu s² = ${num(s2)} s². Đổi toàn bộ dữ liệu sang mili-giây (1 s = 10 lần 100 ms, xét hệ số nhân k = 10 để đổi sang đơn vị 0,1 s).`,
+      prompt: `${DATA}Đo bằng giây (s), mẫu có x̄ = ${num(m)} s, trung vị = ${num(med)} s và phương sai mẫu s² = ${num(s2)} s². Đổi toàn bộ dữ liệu sang đơn vị 0,1 giây (1 s = 10 đơn vị, tức nhân mọi số đo với k = 10).`,
       fig: T(['Thống kê', 'Đơn vị gốc (s)', 'Nhân hệ số k = 10'], [['Trung bình x̄', num(m), `=${num(m * 10)}`], ['Trung vị', num(med), `=${num(med * 10)}`], ['Phương sai mẫu s²', num(s2), `=${num(s2 * 100)}`]]),
       steps: [
         numQ('newmed', 'K', 'Khi nhân mọi số đo với k = 10, trung vị mới bằng bao nhiêu?', med * 10, 'r1', 'Phép nhân dương bảo toàn thứ tự nên trung vị nhân đúng k = 10.',

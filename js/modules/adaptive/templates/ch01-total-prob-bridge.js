@@ -221,16 +221,16 @@ const templates = [
     }
   },
   {
-    id: '1.8-F-a', level: 'F', context: 'trộn hai rổ cam', structure: 'base-weighted', skills: ['unweighted', 'path-add', 'unsure'],
+    id: '1.8-F-a', level: 'F', context: 'gộp hai lô hàng', structure: 'base-weighted', skills: ['unweighted', 'path-add', 'unsure'],
     sample: { a: 30, b: 10, x: 6, y: 5 },
     draw: drawFrom({ a: span(20, 60, 10), b: span(10, 30, 10), x: span(2, 14), y: span(2, 9) }),
     valid: ({ a, b, x, y }) => a !== b && x < a && y < b && apart([(x + y) / (a + b), (x / a + y / b) / 2, x / a + y / b, x / a, y / b], 0.015),
     build: ({ a, b, x, y }) => ({
-      prompt: `${DATA}Rổ to có ${a} quả cam, ${x} quả hỏng. Rổ nhỏ có ${b} quả, ${y} quả hỏng. Đổ chung hai rổ.`,
-      fig: T(['', 'Hỏng', 'Tổng'], [['Rổ to', x, a], ['Rổ nhỏ', y, b]]),
-      steps: [numQ('mix', 'K', 'Tỷ lệ cam hỏng sau khi đổ chung?', (x + y) / (a + b), 'c1 c2', 'Đếm lại sau khi trộn.',
-        [`${x} + ${y} quả hỏng, ${a} + ${b} quả.`, 'Cộng từng cột.', 'Cộng tử với tử, tổng với tổng.', `${x + y}/${a + b} = ${pc((x + y) / (a + b))}`, 'Nằm giữa hai tỷ lệ riêng.', 'Rổ to nặng hơn trong kết quả chung.'],
-        { pct: true, wrongs: [['unweighted', (x / a + y / b) / 2, 'Lấy trung bình hai tỷ lệ', 'Hai rổ không cùng cỡ.'], ['path-add', x / a + y / b, 'Cộng hai tỷ lệ', 'Hai tỷ lệ có mẫu số khác nhau.']] })]
+      prompt: `${DATA}Lô lớn có ${a} linh kiện, ${x} chiếc lỗi. Lô nhỏ có ${b} linh kiện, ${y} chiếc lỗi. Gộp hai lô lại.`,
+      fig: T(['', 'Lỗi', 'Tổng'], [['Lô lớn', x, a], ['Lô nhỏ', y, b]]),
+      steps: [numQ('mix', 'K', 'Tỷ lệ linh kiện lỗi sau khi gộp?', (x + y) / (a + b), 'c1 c2', 'Tính lại trên lô đã gộp.',
+        [`${x} + ${y} chiếc lỗi, ${a} + ${b} chiếc.`, 'Cộng từng cột.', 'Cộng tử với tử, tổng với tổng.', `${x + y}/${a + b} = ${pc((x + y) / (a + b))}`, 'Nằm giữa hai tỷ lệ riêng.', 'Lô lớn nặng hơn trong kết quả chung.'],
+        { pct: true, wrongs: [['unweighted', (x / a + y / b) / 2, 'Lấy trung bình hai tỷ lệ', 'Hai lô không cùng cỡ.'], ['path-add', x / a + y / b, 'Cộng hai tỷ lệ', 'Hai tỷ lệ có mẫu số khác nhau.']] })]
     })
   },
   {

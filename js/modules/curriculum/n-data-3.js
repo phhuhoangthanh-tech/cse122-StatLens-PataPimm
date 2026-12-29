@@ -113,7 +113,7 @@ export default {
     g: [P([[1, 2], [2, 3], [3, 6]]), 'Ba điểm; tính trung bình trước.']
   },
   '8.3': {
-    c: ['Đường ŷ = 1 + 1,2x vừa khớp cho R² bao nhiêu, và đã đủ tin chưa? (dữ liệu giả lập)',
+    c: ['Bốn điểm (x, y): (1,2), (2,4), (3,4), (4,6). Đường khớp ŷ = 1 + 1,2x cho R² bao nhiêu, và đã đủ tin chưa? (dữ liệu giả lập)',
       T(['Phần', 'Giá trị'], [['SST', '8'], ['SSE', '=0,8'], ['SSR', '=7,2'], ['R²', '=0,9']]),
       [['Tổng biến thiên của y: SST = 8.', 'r0'], ['Phần còn lại sau khi khớp: SSE = 0,8.', 'r1'], ['R² = 1 − 0,8/8 = 0,9.', 'r2 r3'], ['s² = 0,8/2 = 0,4. Vẫn phải xem hình phần dư.', 'r1']],
       'R² không phải độ chính xác hay xác suất. y không đổi thì R² không xác định; trên dữ liệu mới R² có thể âm.'],
@@ -140,7 +140,7 @@ export default {
     g: [T(['n', 'b', 's', 'Sxx'], [['12', '2,0', '3,0', '36']]), 'SE(b) dùng s và Sxx.']
   },
   '8.6': {
-    c: ['Với đường vừa khớp, tại x₀ = 2,5: trung bình của mọi tác vụ và thời gian của một tác vụ mới nằm đâu? (dữ liệu giả lập)',
+    c: ['Bốn tác vụ (đầu vào, giây): (1,2), (2,4), (3,4), (4,6), đường khớp ŷ = 1 + 1,2x. Tại x₀ = 2,5: trung bình của mọi tác vụ và thời gian của một tác vụ mới nằm đâu? (dữ liệu giả lập)',
       P(fit, [[1, 1.2, 'ŷ = 1 + 1,2x']], { x: 'đầu vào', y: 'giây', band: { t: 4.303, s: Math.sqrt(0.4), n: 4, xbar: 2.5, sxx: 5 } }),
       [['ŷ₀ = 4 s tại x₀ = 2,5.', 'l0'], ['CI cho trung bình: 4 ± 1,36 s.', 'ci'], ['PI cho một tác vụ mới: 4 ± 3,04 s.', 'pi'], ['PI thêm nhiễu của chính tác vụ đó nên luôn rộng hơn.', 'ci pi']],
       'Cả hai dải hẹp nhất tại x̄. Ra ngoài miền dữ liệu thì không còn bảo đảm.'],
