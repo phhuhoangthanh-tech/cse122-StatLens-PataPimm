@@ -65,29 +65,29 @@
           </div>
         </section>
 
-        <section class="sv-sheet" aria-labelledby="gv-editor-title">
+        <section class="sv-sheet" aria-labelledby="gv-score-chart-title">
           <div class="sv-sheet-head">
             <div>
-              <h2 id="gv-editor-title">Soạn &amp; Xuất bản bài giảng</h2>
-              <p class="sv-hint">Cập nhật lý thuyết và ví dụ trực tiếp lên giáo trình 8 chương.</p>
+              <h2 id="gv-score-chart-title">Biểu đồ thống kê điểm theo lớp</h2>
+              <p class="sv-hint" id="gv-chart-subtitle">So sánh điểm trung bình Chuyên cần, Bài tập và Quiz giữa các lớp phụ trách.</p>
             </div>
-            <a href="./pages/teacher/teacher-materials.html" class="btn btn-soft btn-sm">Quản lý PDF / Video</a>
+            <a href="./pages/teacher/teacher-class-analysis.html" class="btn btn-soft btn-sm">Phân tích chi tiết →</a>
           </div>
-          <form id="lesson-editor-form">
-            <div class="form-group">
-              <label class="form-label" for="le-chap">Chọn chương cần cập nhật</label>
-              <select id="le-chap" class="form-control"></select>
+
+          <div class="gv-chart-tabs" role="tablist" aria-label="Chế độ biểu đồ điểm">
+            <button type="button" class="sc-chip is-active" role="tab" id="tab-chart-compare" aria-selected="true" data-chart-mode="compare">So sánh TB các lớp</button>
+            <button type="button" class="sc-chip" role="tab" id="tab-chart-hist" aria-selected="false" data-chart-mode="histogram">Phổ điểm quá trình</button>
+          </div>
+
+          <div id="gv-score-chart-host" class="gv-score-chart-wrap" aria-live="polite">
+            <div class="state-box is-loading is-compact" role="status">
+              <span class="state-spinner" aria-hidden="true"></span>
+              <span>Đang vẽ biểu đồ điểm các lớp...</span>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="le-theory">Nội dung lý thuyết</label>
-              <textarea id="le-theory" class="form-control" rows="4" required></textarea>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="le-example">Ví dụ thực tế minh họa</label>
-              <textarea id="le-example" class="form-control" rows="3" required></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary btn-sm">Lưu &amp; Xuất bản lên Giáo trình</button>
-          </form>
+          </div>
+
+          <div id="gv-score-chart-legend" class="gv-chart-legend" aria-label="Chú giải biểu đồ"></div>
+          <dl class="facts mt-3 mb-0" id="gv-score-summary"></dl>
         </section>
       </div>
 
@@ -114,10 +114,11 @@
 
   <script type="module">
     import {
-      ACTIONS, requirePermission, ensureDB, updateChapterContent,
+      ACTIONS, requirePermission, ensureDB,
       getAllStudentProgress, filterClassesForLecturer, filterStudentsForLecturer
     } from './js/api.js';
     import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from './js/main.js';
+    import { summarizeClassScores } from './js/modules/analytics-math.js';
 
     const user = requirePermission(ACTIONS.VIEW_TEACHER_SPACE);
     if (user) {
@@ -130,10 +131,225 @@
 
       let db = null;
       const classFilter = document.getElementById('gv-class-filter');
+      const chartHost = document.getElementById('gv-score-chart-host');
+      const chartLegend = document.getElementById('gv-score-chart-legend');
+      const chartSummary = document.getElementById('gv-score-summary');
+      const chartSubtitle = document.getElementById('gv-chart-subtitle');
       let ownedClasses = [];
       let ownedStudents = [];
+      let chartMode = 'compare';
 
-      function renderStudentsTable() {
+      const SERIES_META = [
+        { key: 'attendance', label: 'Chuyên cần (CC)', short: 'CC', symbol: '●', color: '#0F766E', fill: '#0F766E' },
+        { key: 'assignment', label: 'Bài tập (BT)', short: 'BT', symbol: '■', color: '#2563EB', fill: 'url(#pat-bt-stripe)' },
+        { key: 'quiz', label: 'Quiz', short: 'Quiz', symbol: '▲', color: '#D97706', fill: 'url(#pat-qz-dots)' }
+      ];
+
+      function fmtNum(v, digits = 2) {
+        return typeof v === 'number' && Number.isFinite(v) ? v.toFixed(digits) : '—';
+      }
+
+      function renderCompareBarSvg(byClass) {
+        const W = 540;
+        const H = 250;
+        const pad = { top: 24, right: 18, bottom: 42, left: 36 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+        const yOf = (score) => pad.top + plotH * (1 - Math.max(0, Math.min(10, score)) / 10);
+
+        const yTicks = [0, 2, 4, 6, 8, 10];
+        const gridHtml = yTicks.map((t) => {
+          const y = yOf(t);
+          return `
+            <line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="currentColor" stroke-opacity="0.14" stroke-width="1" />
+            <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="currentColor" fill-opacity="0.65" font-family="var(--font-mono, monospace)">${t}</text>`;
+        }).join('');
+
+        // Đường tham chiếu 5.0 (đạt) và 8.0 (giỏi)
+        const ref5 = yOf(5);
+        const ref8 = yOf(8);
+        const refHtml = `
+          <line x1="${pad.left}" y1="${ref5}" x2="${W - pad.right}" y2="${ref5}" stroke="#DC2626" stroke-opacity="0.5" stroke-dasharray="4 4" stroke-width="1.2" />
+          <text x="${W - pad.right}" y="${ref5 - 4}" text-anchor="end" font-size="10" fill="#DC2626" font-weight="600">Đạt 5.0</text>
+          <line x1="${pad.left}" y1="${ref8}" x2="${W - pad.right}" y2="${ref8}" stroke="#0F766E" stroke-opacity="0.45" stroke-dasharray="4 4" stroke-width="1.1" />
+          <text x="${W - pad.right}" y="${ref8 - 4}" text-anchor="end" font-size="10" fill="#0F766E" font-weight="600">Giỏi 8.0</text>`;
+
+        const groupCount = byClass.length;
+        const groupSlot = plotW / Math.max(1, groupCount);
+        const barW = Math.min(34, Math.max(14, (groupSlot * 0.68) / 3));
+        const barGap = Math.max(4, Math.min(8, barW * 0.25));
+        const groupWidth = barW * 3 + barGap * 2;
+
+        const groupsHtml = byClass.map((cls, gi) => {
+          const gx = pad.left + gi * groupSlot + (groupSlot - groupWidth) / 2;
+          const bars = SERIES_META.map((s, si) => {
+            const stat = cls[s.key];
+            const val = stat ? stat.mean : 0;
+            const x = gx + si * (barW + barGap);
+            const y = stat ? yOf(val) : yOf(0);
+            const h = Math.max(0, yOf(0) - y);
+            const tip = stat
+              ? `${cls.classId} · ${s.label}: TB ${stat.mean.toFixed(2)}, Trung vị ${stat.median.toFixed(2)}, s = ${stat.sd !== null ? stat.sd.toFixed(2) : '—'} (n=${stat.count})`
+              : `${cls.classId} · ${s.label}: Chưa có dữ liệu`;
+            return `
+              <g>
+                <title>${escapeHtml(tip)}</title>
+                <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${s.fill}" stroke="${s.color}" stroke-width="1.3" />
+                ${stat ? `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor" font-family="var(--font-mono, monospace)">${val.toFixed(1)}</text>` : ''}
+              </g>`;
+          }).join('');
+
+          const centerX = gx + groupWidth / 2;
+          return `
+            <g>
+              ${bars}
+              <text x="${centerX.toFixed(1)}" y="${H - 22}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${escapeHtml(cls.classId)}</text>
+              <text x="${centerX.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity="0.68">${cls.studentCount} SV · Đạt ${Math.round(cls.passRate * 100)}%</text>
+            </g>`;
+        }).join('');
+
+        const ariaSummary = byClass.map((c) => `${c.classId}: CC ${fmtNum(c.attendance?.mean, 1)}, BT ${fmtNum(c.assignment?.mean, 1)}, Quiz ${fmtNum(c.quiz?.mean, 1)}`).join('; ');
+
+        return `
+          <svg class="gv-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ cột nhóm so sánh điểm trung bình theo lớp: ${escapeHtml(ariaSummary)}">
+            <defs>
+              <pattern id="pat-bt-stripe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="6" height="6" fill="#2563EB" fill-opacity="0.82" />
+                <line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2" />
+              </pattern>
+              <pattern id="pat-qz-dots" width="6" height="6" patternUnits="userSpaceOnUse">
+                <rect width="6" height="6" fill="#D97706" fill-opacity="0.82" />
+                <circle cx="3" cy="3" r="1.2" fill="#FFFFFF" fill-opacity="0.55" />
+              </pattern>
+            </defs>
+            ${gridHtml}
+            ${refHtml}
+            <line x1="${pad.left}" y1="${yOf(0)}" x2="${W - pad.right}" y2="${yOf(0)}" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" />
+            ${groupsHtml}
+          </svg>`;
+      }
+
+      function renderHistogramSvg(bins) {
+        const W = 540;
+        const H = 250;
+        const pad = { top: 26, right: 16, bottom: 44, left: 36 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+        const maxCount = Math.max(1, ...bins.map((b) => b.count));
+        const yStep = Math.max(1, Math.ceil(maxCount / 4));
+        const yMax = yStep * 4;
+        const yOf = (c) => pad.top + plotH * (1 - c / yMax);
+
+        const binColors = [
+          { color: '#DC2626', fill: 'url(#pat-hist-weak)' },
+          { color: '#D97706', fill: 'url(#pat-hist-below)' },
+          { color: '#2563EB', fill: '#2563EB' },
+          { color: '#0F766E', fill: 'url(#pat-hist-good)' },
+          { color: '#7C3AED', fill: '#7C3AED' }
+        ];
+
+        const gridHtml = [0, 1, 2, 3, 4].map((k) => {
+          const val = k * yStep;
+          const y = yOf(val);
+          return `
+            <line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="currentColor" stroke-opacity="0.14" stroke-width="1" />
+            <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="currentColor" fill-opacity="0.65" font-family="var(--font-mono, monospace)">${val}</text>`;
+        }).join('');
+
+        const slot = plotW / bins.length;
+        const barW = Math.min(64, slot * 0.66);
+
+        const barsHtml = bins.map((b, i) => {
+          const x = pad.left + i * slot + (slot - barW) / 2;
+          const y = yOf(b.count);
+          const h = Math.max(0, yOf(0) - y);
+          const style = binColors[i] || binColors[2];
+          return `
+            <g>
+              <title>${escapeHtml(`${b.label}: ${b.count} sinh viên (${b.pct.toFixed(1)}%)`)}</title>
+              <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="${style.fill}" fill-opacity="0.88" stroke="${style.color}" stroke-width="1.3" />
+              <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" font-family="var(--font-mono, monospace)">${b.count} SV</text>
+              <text x="${(x + barW / 2).toFixed(1)}" y="${H - 22}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${b.symbol} ${escapeHtml(b.shortLabel)}</text>
+              <text x="${(x + barW / 2).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity="0.68">${b.pct.toFixed(0)}%</text>
+            </g>`;
+        }).join('');
+
+        const ariaSummary = bins.map((b) => `${b.label}: ${b.count} SV (${b.pct.toFixed(0)}%)`).join('; ');
+
+        return `
+          <svg class="gv-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ phổ điểm quá trình: ${escapeHtml(ariaSummary)}">
+            <defs>
+              <pattern id="pat-hist-weak" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="6" height="6" fill="#DC2626" fill-opacity="0.82" />
+                <line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2" />
+              </pattern>
+              <pattern id="pat-hist-below" width="6" height="6" patternUnits="userSpaceOnUse">
+                <rect width="6" height="6" fill="#D97706" fill-opacity="0.82" />
+                <circle cx="3" cy="3" r="1.2" fill="#FFFFFF" fill-opacity="0.55" />
+              </pattern>
+              <pattern id="pat-hist-good" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                <rect width="6" height="6" fill="#0F766E" fill-opacity="0.86" />
+                <line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-opacity="0.38" stroke-width="1.6" />
+              </pattern>
+            </defs>
+            ${gridHtml}
+            <line x1="${pad.left}" y1="${yOf(0)}" x2="${W - pad.right}" y2="${yOf(0)}" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" />
+            ${barsHtml}
+          </svg>`;
+      }
+
+      function renderScoreChart() {
+        const selected = classFilter.value;
+        const targetClasses = selected === 'all'
+          ? ownedClasses
+          : ownedClasses.filter((c) => c.id === selected);
+        const targetStudents = selected === 'all'
+          ? ownedStudents
+          : ownedStudents.filter((sv) => sv.className === selected);
+
+        if (!targetClasses.length || !targetStudents.length) {
+          chartHost.innerHTML = stateBoxHtml('empty', 'Chưa có dữ liệu điểm sinh viên trong lớp được chọn để vẽ biểu đồ.');
+          chartLegend.innerHTML = '';
+          chartSummary.innerHTML = '';
+          return;
+        }
+
+        const stats = summarizeClassScores(targetClasses, targetStudents);
+        if (!stats.overall.gradedCount) {
+          chartHost.innerHTML = stateBoxHtml('empty', 'Các sinh viên trong lớp được chọn chưa có điểm thành phần.');
+          chartLegend.innerHTML = '';
+          chartSummary.innerHTML = '';
+          return;
+        }
+
+        if (chartMode === 'histogram') {
+          chartSubtitle.textContent = selected === 'all'
+            ? `Phân bố điểm quá trình (0.2·CC + 0.4·BT + 0.4·Quiz) của toàn bộ ${stats.overall.gradedCount} sinh viên phụ trách.`
+            : `Phân bố điểm quá trình (0.2·CC + 0.4·BT + 0.4·Quiz) của lớp ${selected} (${stats.overall.gradedCount} SV).`;
+          chartHost.innerHTML = renderHistogramSvg(stats.bins);
+          chartLegend.innerHTML = stats.bins.map((b) => `
+            <span class="gv-legend-item"><span>${b.symbol}</span><span>${escapeHtml(b.label)}</span></span>`).join('');
+        } else {
+          chartSubtitle.textContent = selected === 'all'
+            ? `So sánh điểm trung bình CC, BT và Quiz giữa ${targetClasses.length} lớp phụ trách (di chuột lên cột để xem Trung vị & Độ lệch chuẩn).`
+            : `Điểm trung bình các thành phần CC, BT và Quiz của lớp ${selected} (${stats.overall.gradedCount} SV).`;
+          chartHost.innerHTML = renderCompareBarSvg(stats.byClass);
+          chartLegend.innerHTML = SERIES_META.map((s) => `
+            <span class="gv-legend-item">
+              <span class="gv-legend-swatch" style="background:${s.color};"></span>
+              <span>${s.symbol} ${escapeHtml(s.label)}</span>
+            </span>`).join('');
+        }
+
+        const ov = stats.overall;
+        chartSummary.innerHTML = `
+          <div><dt>Quá trình TB (x̄)</dt><dd class="font-mono">${fmtNum(ov.composite?.mean)}</dd></div>
+          <div><dt>Trung vị (Med)</dt><dd class="font-mono">${fmtNum(ov.composite?.median)}</dd></div>
+          <div><dt>Độ lệch chuẩn (s)</dt><dd class="font-mono">${fmtNum(ov.composite?.sd)}</dd></div>
+          <div><dt>Tỷ lệ đạt (≥ 5.0)</dt><dd class="font-mono">${ov.passCount}/${ov.gradedCount} (${Math.round(ov.passRate * 100)}%)</dd></div>`;
+      }
+
+      function renderStudentsAndChart() {
         const selected = classFilter.value;
         const rows = selected === 'all'
           ? ownedStudents
@@ -151,6 +367,8 @@
             </tr>
           `).join('')
           : '<tr><td colspan="6" class="text-center text-muted">Không có sinh viên nào trong lớp được chọn.</td></tr>';
+
+        renderScoreChart();
       }
 
       try {
@@ -215,44 +433,25 @@
             ? 'Chưa ghi nhận lỗi Error DNA nào trong các lớp bạn phụ trách.'
             : 'Chưa có lớp phụ trách để thống kê điểm nghẽn kiến thức.');
 
-        renderStudentsTable();
+        renderStudentsAndChart();
       } catch (err) {
         document.getElementById('gv-top-errors').innerHTML = stateBoxHtml('error', err.message || 'Không tải được dữ liệu giảng dạy.');
+        chartHost.innerHTML = stateBoxHtml('error', 'Không tải được biểu đồ thống kê điểm.');
         showToast('Lỗi tải dữ liệu giảng viên.', 'danger');
       }
 
-      classFilter.addEventListener('change', renderStudentsTable);
+      classFilter.addEventListener('change', renderStudentsAndChart);
 
-      const chapSel = document.getElementById('le-chap');
-      (db?.chapters || []).forEach((c) => {
-        const opt = document.createElement('option');
-        opt.value = c.id;
-        opt.textContent = `${c.code}: ${c.title}`;
-        chapSel.appendChild(opt);
-      });
-
-      function loadChapterIntoEditor() {
-        const ch = (db?.chapters || []).find((c) => c.id === parseInt(chapSel.value, 10));
-        if (ch) {
-          document.getElementById('le-theory').value = ch.theory;
-          document.getElementById('le-example').value = ch.example;
-        }
-      }
-      chapSel.addEventListener('change', loadChapterIntoEditor);
-      loadChapterIntoEditor();
-
-      document.getElementById('lesson-editor-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const cid = parseInt(chapSel.value, 10);
-        try {
-          const ch = updateChapterContent(cid, {
-            theory: document.getElementById('le-theory').value.trim(),
-            example: document.getElementById('le-example').value.trim()
-          }, `${user.code || user.name}`, user);
-          if (ch) showToast(`Đã lưu & xuất bản nội dung ${ch.code}!`, 'success');
-        } catch (err) {
-          showToast(err.message || 'Không có quyền xuất bản nội dung.', 'danger');
-        }
+      document.querySelectorAll('[data-chart-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          chartMode = btn.dataset.chartMode;
+          document.querySelectorAll('[data-chart-mode]').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          renderScoreChart();
+        });
       });
     }
   </script>

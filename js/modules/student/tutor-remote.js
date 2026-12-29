@@ -7,7 +7,7 @@
  */
 import { buildLessonContextSnippet } from './tutor-context.js';
 
-const DEFAULT_TIMEOUT_MS = 12000;
+const DEFAULT_TIMEOUT_MS = 20000;
 const preconnectedOrigins = new Set();
 
 /**

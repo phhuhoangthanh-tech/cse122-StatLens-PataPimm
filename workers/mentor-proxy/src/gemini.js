@@ -6,11 +6,13 @@
 export const GEMINI_INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1/interactions';
 
 export class UpstreamGeminiError extends Error {
-  constructor(status, code, message) {
+  constructor(status, code, message, upstreamStatus = null, upstreamDetail = '') {
     super(message);
     this.name = 'UpstreamGeminiError';
     this.status = status;
     this.code = code;
+    this.upstreamStatus = upstreamStatus;
+    this.upstreamDetail = upstreamDetail;
   }
 }
 
@@ -89,26 +91,48 @@ export function parseGeminiSseBuffer(buffer) {
   return { events, rest };
 }
 
-function mapUpstreamFailure(status) {
+function mapUpstreamFailure(status, detail = '') {
+  const safeDetail = String(detail || '').replace(/AIza[0-9A-Za-z_-]+|AQ\.[0-9A-Za-z._-]+/g, '[REDACTED]').slice(0, 240);
   if (status === 429) {
     return new UpstreamGeminiError(
       502,
       'UPSTREAM_QUOTA',
-      'Hệ thống AI đang tạm hết hạn mức lượt hỏi. StatLens sẽ chuyển sang chế độ Offline.'
+      'Hệ thống AI đang tạm hết hạn mức lượt hỏi. StatLens sẽ chuyển sang chế độ Offline.',
+      status,
+      safeDetail
     );
   }
-  if (status === 401 || status === 403) {
+  if (status === 401 || status === 403 || /API_KEY_INVALID|API key not valid/i.test(safeDetail)) {
     return new UpstreamGeminiError(
       502,
       'UPSTREAM_AUTH',
-      'Kết nối tới dịch vụ AI tạm thời không khả dụng.'
+      'Kết nối tới dịch vụ AI tạm thời không khả dụng.',
+      status,
+      safeDetail
     );
   }
   return new UpstreamGeminiError(
     502,
     'UPSTREAM_ERROR',
-    'Dịch vụ AI đang phản hồi chậm hoặc gặp sự cố tạm thời.'
+    'Dịch vụ AI đang phản hồi chậm hoặc gặp sự cố tạm thời.',
+    status,
+    safeDetail
   );
+}
+
+async function readUpstreamErrorDetail(res) {
+  try {
+    const text = await res.text();
+    try {
+      const j = JSON.parse(text);
+      const err = j?.error || j;
+      return `${err?.status || err?.code || ''}: ${err?.message || text}`.trim();
+    } catch {
+      return text;
+    }
+  } catch {
+    return '';
+  }
 }
 
 function buildTimeoutController(timeoutMs) {
@@ -135,7 +159,7 @@ export async function callGeminiJson({
       body: JSON.stringify({ ...payload, stream: false }),
       signal: controller.signal
     });
-    if (!res.ok) throw mapUpstreamFailure(res.status);
+    if (!res.ok) throw mapUpstreamFailure(res.status, await readUpstreamErrorDetail(res));
     const json = await res.json();
     return {
       text: extractInteractionText(json),
@@ -183,10 +207,8 @@ export async function createGeminiSseStream({
 
   if (!res.ok || !res.body) {
     clear();
-    try {
-      await res.body?.cancel();
-    } catch { /* ignore */ }
-    throw mapUpstreamFailure(res.status || 502);
+    const detail = !res.ok ? await readUpstreamErrorDetail(res) : 'empty_body';
+    throw mapUpstreamFailure(res.status || 502, detail);
   }
 
   const encoder = new TextEncoder();
