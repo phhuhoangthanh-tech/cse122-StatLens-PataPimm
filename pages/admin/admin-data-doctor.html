@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bác sĩ dữ liệu (A3) — StatLens</title>
+  <title>Kiểm tra dữ liệu (A3) — StatLens</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/images/icons/logo-bell-curve.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/responsive.css" />
   <link rel="stylesheet" href="../../css/student.css" />
+  <script>try{var t=localStorage.getItem('statlens_theme_v1');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');}catch{}</script>
 </head>
 <body>
   <div id="app-shell">
@@ -18,8 +19,8 @@
       <section class="sv-sheet mb-4" aria-labelledby="doc-head-title">
         <div class="sv-sheet-head">
           <div>
-            <h2 id="doc-head-title">A3. Bác sĩ dữ liệu — Chẩn đoán &amp; Sửa chữa an toàn</h2>
-            <p class="sv-hint">Phát hiện lớp không có giảng viên, mã định danh trùng, tiến độ mồ côi, dữ liệu điểm/vai trò hỏng và lệch sĩ số. Quy trình bắt buộc: <strong>Quét → Chọn → Xem trước thay đổi → Áp dụng</strong> (có thể hoàn tác toàn bộ tại Cỗ máy thời gian A2).</p>
+            <h2 id="doc-head-title">A3. Kiểm tra dữ liệu — Chẩn đoán &amp; Sửa chữa an toàn</h2>
+            <p class="sv-hint">Phát hiện lớp không có giảng viên, mã định danh trùng, tiến độ mồ côi, dữ liệu điểm/vai trò hỏng và lệch sĩ số. Quy trình bắt buộc: <strong>Quét → Chọn → Xem trước thay đổi → Áp dụng</strong> (có thể hoàn tác toàn bộ tại Lịch sử &amp; Khôi phục dữ liệu A2).</p>
           </div>
           <div class="flex wrap gap-2">
             <button type="button" id="btn-rescan" class="btn btn-primary btn-sm">Quét toàn bộ dữ liệu</button>
@@ -59,7 +60,7 @@
         <div class="sv-sheet-head">
           <div>
             <h2 id="doc-preview-title">Bước 2: Xem trước kế hoạch sửa chữa (Chưa ghi dữ liệu)</h2>
-            <p class="sv-hint">Kiểm tra kỹ giá trị Trước → Sau. Sau khi áp dụng, bạn vẫn có thể hoàn tác 1 bước trong <strong>Cỗ máy thời gian (A2)</strong>.</p>
+            <p class="sv-hint">Kiểm tra kỹ giá trị Trước → Sau. Sau khi áp dụng, bạn vẫn có thể hoàn tác 1 bước trong <strong>Lịch sử &amp; Khôi phục dữ liệu (A2)</strong>.</p>
           </div>
           <div class="flex wrap gap-2">
             <button type="button" id="btn-cancel-preview" class="btn btn-secondary btn-sm">Đóng xem trước</button>
@@ -86,7 +87,7 @@
       renderAppShell({
         role: 'admin',
         activeId: 'doctor',
-        title: 'Bác sĩ dữ liệu (A3)',
+        title: 'Kiểm tra dữ liệu (A3)',
         subtitle: 'Quét lỗi toàn vẹn dữ liệu, xem trước thay đổi và sửa chữa có hoàn tác'
       });
 
@@ -175,7 +176,7 @@
         runScan();
       } catch {
         issuesWrap.innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu để quét.');
-        showToast('Lỗi tải dữ liệu Bác sĩ dữ liệu.', 'danger');
+        showToast('Không thể tải dữ liệu kiểm tra.', 'danger');
       }
 
       document.getElementById('btn-rescan').addEventListener('click', () => {
@@ -238,7 +239,7 @@
           appliedBanner.hidden = false;
           appliedBanner.innerHTML = `
             <strong>✓ Đã sửa thành công ${res.applied.length} lỗi dữ liệu!</strong>
-            Toàn bộ bản chụp trước/sau đã được lưu vào <a href="./admin-audit-logs.html"><strong>Cỗ máy thời gian (A2)</strong></a> — bạn có thể hoàn tác thao tác này bất kỳ lúc nào.
+            Toàn bộ bản chụp trước/sau đã được lưu vào <a href="./admin-audit-logs.html"><strong>Lịch sử &amp; Khôi phục dữ liệu (A2)</strong></a> — bạn có thể hoàn tác thao tác này bất kỳ lúc nào.
           `;
           showToast(`Đã áp dụng ${res.applied.length} bản sửa chữa dữ liệu!`, 'success');
         } catch (err) {

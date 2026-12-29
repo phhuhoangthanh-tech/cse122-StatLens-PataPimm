@@ -33,6 +33,58 @@
   --role-pill-ink: #5B21B6;
 }
 
+/* Dark mode overrides for role shells (prevent light vars from overriding :root[data-theme="dark"]) */
+:root[data-theme="dark"] .app-shell.is-student,
+:root[data-theme="dark"] .app-shell.is-lecturer,
+:root[data-theme="dark"] .app-shell.is-admin {
+  --topnav-bg: #101A2C;
+  --role-pill-bg: #172B4D;
+  --role-pill-ink: #BFDBFE;
+}
+:root[data-theme="dark"] .app-shell.is-lecturer {
+  --primary: #5EEAD4;
+  --primary-hover: #99F6E4;
+  --primary-soft: rgba(20, 184, 166, 0.18);
+  --topnav-bg: #0F1E24;
+  --role-pill-bg: #103234;
+  --role-pill-ink: #99F6E4;
+}
+:root[data-theme="dark"] .app-shell.is-admin {
+  --primary: #C4B5FD;
+  --primary-hover: #DDD6FE;
+  --primary-soft: rgba(139, 92, 246, 0.2);
+  --topnav-bg: #161329;
+  --role-pill-bg: #2E1F54;
+  --role-pill-ink: #DDD6FE;
+}
+:root[data-theme="dark"] .app-shell.is-admin .btn-primary,
+:root[data-theme="dark"] .app-shell.is-admin .student-topnav .nav-item.active,
+:root[data-theme="dark"] .app-shell.is-admin .avatar {
+  background: #7C3AED;
+  border-color: #7C3AED;
+  color: #FFFFFF;
+}
+:root[data-theme="dark"] .app-shell.is-admin .btn-primary:hover:not(:disabled) {
+  background: #6D28D9;
+  border-color: #6D28D9;
+}
+:root[data-theme="dark"] .app-shell.is-lecturer .btn-primary,
+:root[data-theme="dark"] .app-shell.is-lecturer .student-topnav .nav-item.active,
+:root[data-theme="dark"] .app-shell.is-lecturer .avatar {
+  background: #0F766E;
+  border-color: #0F766E;
+  color: #FFFFFF;
+}
+:root[data-theme="dark"] .app-shell.is-lecturer .btn-primary:hover:not(:disabled) {
+  background: #115E59;
+  border-color: #115E59;
+}
+:root[data-theme="dark"] .impersonation-banner {
+  background: #2B2110;
+  border-bottom-color: #D97706;
+  color: #FDE68A;
+}
+
 .is-student .app-main,
 .is-lecturer .app-main,
 .is-admin .app-main {
@@ -129,13 +181,10 @@
 .is-student .header-title,
 .is-lecturer .header-title,
 .is-admin .header-title { font-size: 1.02rem; line-height: 1.28; }
-@media (max-width: 480px) {
-  .is-student .header-title,
-  .is-lecturer .header-title,
-  .is-admin .header-title { white-space: normal; font-size: .9rem; }
-  .is-student .header-crumb, .is-student .student-head-sep,
-  .is-lecturer .header-crumb, .is-lecturer .student-head-sep,
-  .is-admin .header-crumb, .is-admin .student-head-sep { display: none; }
+@media (max-width: 520px) {
+  .is-student .header-titles, .is-student .student-head-sep,
+  .is-lecturer .header-titles, .is-lecturer .student-head-sep,
+  .is-admin .header-titles, .is-admin .student-head-sep { display: none; }
 }
 .is-student .mobile-menu-btn,
 .is-lecturer .mobile-menu-btn,
@@ -177,8 +226,24 @@
   width: 1px;
   height: 20px;
   margin: 0 0.25rem;
-  background: #D5DCE8;
+  background: var(--border);
   flex-shrink: 0;
+}
+
+/* Keep the 7 standardized Admin tabs on one horizontal row with smooth scroll on narrow desktops */
+@media (min-width: 961px) {
+  .app-shell.is-admin .student-topnav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    gap: 0.2rem;
+  }
+  .app-shell.is-admin .student-topnav .nav-item {
+    padding: 0.36rem 0.56rem;
+    font-size: 0.81rem;
+    gap: 0.32rem;
+    flex-shrink: 0;
+  }
 }
 
 .student-topnav .nav-item {

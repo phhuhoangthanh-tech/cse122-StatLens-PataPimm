@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/responsive.css" />
   <link rel="stylesheet" href="./css/student.css" />
+  <script>try{var t=localStorage.getItem('statlens_theme_v1');document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');}catch{}</script>
 </head>
 <body>
   <div id="app-shell">
@@ -21,12 +22,12 @@
           <h2 id="ad-hero-title">Sức khỏe vận hành StatLens</h2>
           <div class="ov-facts" id="ad-hero-facts"></div>
           <div class="flex wrap gap-2">
-            <a href="./pages/admin/admin-user-management.html" class="btn btn-primary">A1 · Tài khoản &amp; Lớp</a>
-            <a href="./pages/admin/admin-audit-logs.html" class="btn btn-secondary">A2 · Cỗ máy thời gian</a>
-            <a href="./pages/admin/admin-data-doctor.html" class="btn btn-soft">A3 · Bác sĩ dữ liệu</a>
-            <a href="./pages/admin/admin-rbac-sandbox.html" class="btn btn-soft">A4 · Sân thử RBAC</a>
-            <a href="./pages/admin/admin-distribution-config.html" class="btn btn-soft">A5 · Cấu hình &amp; Công tắc</a>
-            <a href="./pages/admin/admin-synthetic-data.html" class="btn btn-soft">A6 · Dữ liệu giả</a>
+            <a href="./pages/admin/admin-user-management.html" class="btn btn-primary">A1 · Quản lý người dùng &amp; Lớp học</a>
+            <a href="./pages/admin/admin-audit-logs.html" class="btn btn-secondary">A2 · Lịch sử &amp; Khôi phục dữ liệu</a>
+            <a href="./pages/admin/admin-data-doctor.html" class="btn btn-soft">A3 · Kiểm tra dữ liệu</a>
+            <a href="./pages/admin/admin-rbac-sandbox.html" class="btn btn-soft">A4 · Kiểm tra phân quyền</a>
+            <a href="./pages/admin/admin-distribution-config.html" class="btn btn-soft">A5 · Cấu hình hệ thống</a>
+            <a href="./pages/admin/admin-synthetic-data.html" class="btn btn-soft">A6 · Quản lý dữ liệu mẫu</a>
           </div>
         </section>
 
@@ -96,7 +97,7 @@
       renderAppShell({
         role: 'admin',
         activeId: 'dashboard',
-        title: 'Tổng quan vận hành',
+        title: 'Tổng quan hệ thống',
         subtitle: `Phiên GitHub Demo: ${user.githubHandle || 'statlens-admin-demo'}`
       });
 
