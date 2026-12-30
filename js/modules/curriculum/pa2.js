@@ -314,5 +314,77 @@ export const PA2 = {
         ['Chưa biết, cho xem giải thích', 'Bỏ lại: xác suất không lỗi là 0,8³ = 0,512. Không bỏ lại: C(16,3)/C(20,3) ≈ 0,491.']
       ]
     }
+  },
+  '5.1': {
+    q: 'Lấy thêm lượt ban ngày có giúp ta biết tỷ lệ lỗi của ca tối không?',
+    data: 'Một ngày (giả lập): 700 lượt ban ngày lỗi 2%, 300 lượt ca tối lỗi 5%. Mẫu kiểm tra lấy 500 lượt, chỉ từ ban ngày.',
+    read: 'So hàng ước lượng với hàng tỷ lệ lỗi thật sau mỗi thay đổi.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Mẫu đang chỉ lấy ban ngày. Thêm thật nhiều lượt ban ngày thì độ lệch so với cả ngày có hết không?',
+      options: [
+        ['Không, ca tối vẫn không có cơ hội vào mẫu', 'Đúng. Ước lượng vẫn quanh 2%, trong khi cả ngày là 2,9%. Đó là sai lệch bao phủ.'],
+        ['Có, mẫu đủ lớn thì tự đại diện cho cả ngày', 'Chưa đúng. Cỡ mẫu lớn làm ước lượng ổn định hơn, nhưng ổn định quanh tỷ lệ của ban ngày.'],
+        ['Chưa biết, cho xem giải thích', 'Lấy thêm chỉ giảm dao động. Muốn hết lệch phải lấy cả hai ca, với giả định mẫu trong mỗi ca đại diện cho ca đó.']
+      ]
+    }
+  },
+  '5.2': {
+    q: 'Mức lương cao nhất tăng thì trung bình và trung vị đổi ra sao?',
+    data: 'Ba mức lương (triệu đồng, giả lập): 5, 6 và 7.',
+    read: 'Trung vị là số đứng giữa; trung bình chia đều tổng cho ba người.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Khi một mức lương tăng rất cao, vì sao trung bình thay đổi mạnh hơn trung vị trong mẫu này?',
+      options: [
+        ['Trung bình cộng mọi giá trị, trung vị chỉ xét vị trí giữa', 'Đúng. Lương cao nhất từ 7 lên 70: trung bình từ 6 lên 27, trung vị vẫn 6.'],
+        ['Vì trung vị bỏ hẳn giá trị cao nhất khỏi dữ liệu', 'Chưa đúng. Giá trị đó vẫn được đếm để xác định vị trí giữa; độ lớn của nó không làm số đứng giữa đổi.'],
+        ['Chưa biết, cho xem giải thích', 'Tổng tăng 63 triệu chia cho 3 làm trung bình tăng 21. Số đứng giữa vẫn là 6.']
+      ]
+    }
+  },
+  '5.3': {
+    same: true,
+    q: 'Đổi cỡ mỗi mẫu thì trung bình đợt dao động ra sao?',
+    data: 'Tổng thể (giả lập) có trung bình 60 ms, độ lệch chuẩn 12 ms. Mỗi đợt lấy 16 quan sát độc lập rồi tính trung bình.',
+    read: 'n là số quan sát trong một đợt, không phải số đợt.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Tăng số quan sát trong mỗi mẫu khác gì với lặp lại thí nghiệm nhiều lần hơn?',
+      options: [
+        ['Tăng n làm trung bình đợt co lại; lặp thêm chỉ cho thấy rõ hình phân phối', 'Đúng. SE = σ/√n chỉ phụ thuộc n. Số đợt không xuất hiện trong công thức.'],
+        ['Giống nhau, vì đều là thu thêm số liệu', 'Chưa đúng. 1.000 đợt cỡ 16 vẫn có SE 3 ms; một đợt cỡ 64 có SE 1,5 ms.'],
+        ['Chưa biết, cho xem giải thích', 'Từ n = 16 lên 64 (gấp 4), SE giảm một nửa: 3 ms còn 1,5 ms. Lặp nhiều đợt hơn không đổi SE.']
+      ]
+    }
+  },
+  '5.4': {
+    q: 'Đổi chiều hiệu hoặc đổi cỡ nhóm thì hiệu và sai số chuẩn đổi ra sao?',
+    data: 'Hai nhóm độc lập (giả lập): A có 16 quan sát, trung bình 8, độ lệch chuẩn 4; B có 9 quan sát, trung bình 6, độ lệch chuẩn 3.',
+    read: 'So hàng hiệu trung bình với hàng SE sau mỗi thay đổi.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Đổi từ nhóm A trừ B sang B trừ A thì hiệu và sai số chuẩn thay đổi thế nào?',
+      options: [
+        ['Hiệu đổi dấu, sai số chuẩn giữ nguyên', 'Đúng. 8 − 6 = 2 thành −2; phương sai hai phần vẫn cộng với nhau nên SE không đổi.'],
+        ['Cả hiệu lẫn sai số chuẩn đều đổi dấu', 'Chưa đúng. Sai số chuẩn là độ phân tán, không âm; phương sai của hai nhóm được cộng theo cả hai chiều.'],
+        ['Chưa biết, cho xem giải thích', 'Hiệu thành −2. SE = √(16/16 + 9/9) ≈ 1,41 không phụ thuộc chiều trừ.']
+      ]
+    }
+  },
+  '5.5': {
+    same: true,
+    q: 'Biết hay không biết trung bình thật thì số bậc tự do khác nhau ra sao?',
+    data: '10 phép đo độc lập từ tổng thể giả định chuẩn. Độ lệch được tính quanh trung bình của chính mẫu.',
+    read: 'Đọc hàng bậc tự do khi bật hoặc tắt “biết trung bình thật”.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Khi dùng trung bình mẫu làm tâm, vì sao biết các độ lệch còn lại thì suy ra được độ lệch cuối?',
+      options: [
+        ['Vì tổng các độ lệch quanh trung bình mẫu luôn bằng 0', 'Đúng. Chín độ lệch đã biết quyết định độ lệch thứ 10, nên còn 9 bậc tự do.'],
+        ['Vì các phép đo phụ thuộc lẫn nhau', 'Chưa đúng. Các phép đo vẫn độc lập; ràng buộc đến từ việc trung bình được tính từ chính chúng.'],
+        ['Chưa biết, cho xem giải thích', 'Tổng các độ lệch quanh trung bình mẫu bằng 0. Nếu dùng trung bình thật thì không có ràng buộc đó: còn đủ 10 bậc.']
+      ]
+    }
   }
 };
