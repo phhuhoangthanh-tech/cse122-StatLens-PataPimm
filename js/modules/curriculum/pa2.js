@@ -121,5 +121,76 @@ export const PA2 = {
         ['Chưa biết, cho xem giải thích', 'Xưởng lỗi 2% làm nhiều hơn nên kéo tỷ lệ chung về gần 2%: được 3,2%. Chỉ khi hai xưởng làm ngang nhau mới là 3,5%.']
       ]
     }
+  },
+  '2.1': {
+    same: true,
+    q: 'Một email đã bị gắn cờ thì khả năng nó thật sự là thư rác là bao nhiêu?',
+    data: '10.000 email (giả lập), 1% là thư rác. Bộ lọc gắn cờ đúng 90% thư rác và gắn nhầm 5% thư thường.',
+    read: 'Xác định nhóm đang xét trước: mọi email bị gắn cờ, hay mọi thư rác.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Trong các email bị gắn cờ, bao nhiêu là thư rác thật? Vì sao mẫu số khác khi hỏi bộ lọc bắt được bao nhiêu thư rác?',
+      options: [
+        ['Một bên chia cho thư bị gắn cờ, một bên chia cho thư rác', 'Đúng. 90/585 ≈ 15,38% thư bị gắn cờ là rác, còn 90/100 = 90% thư rác bị bắt.'],
+        ['Cả hai đều là 90% vì cùng 90 thư rác bị bắt', 'Chưa đúng. Cùng tử số 90 nhưng mẫu số khác: 585 thư bị gắn cờ và 100 thư rác.'],
+        ['Chưa biết, cho xem giải thích', 'Có 90 thư rác trong 585 thư bị gắn cờ (≈ 15,38%). Câu “bắt được bao nhiêu” xét 100 thư rác (90%).']
+      ]
+    }
+  },
+  '2.2': {
+    q: 'Đổi xác suất thành công thì xác suất đúng một lần thành công đổi ra sao?',
+    data: 'Gửi một yêu cầu hai lần độc lập, mỗi lần thành công với xác suất 50% (giả lập). X là số lần thành công: 0, 1 hoặc 2.',
+    read: 'Mỗi cột gom các chuỗi có cùng số lần thành công.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Với hai lượt độc lập cùng xác suất thành công 50%, vì sao đúng một lần thành công dễ xảy ra hơn hai lần?',
+      options: [
+        ['Vì có hai thứ tự cho đúng một lần', 'Đúng. “Được rồi trượt” và “trượt rồi được” mỗi chuỗi 0,25, cộng thành 0,5; hai lần thành công chỉ có một chuỗi.'],
+        ['Vì X có ba giá trị nên mỗi giá trị 1/3', 'Chưa đúng. Ba giá trị không đồng khả năng: 0,25, 0,5 và 0,25.'],
+        ['Chưa biết, cho xem giải thích', 'Bốn chuỗi đều 0,25. X = 1 gom hai chuỗi nên được 0,5; X = 2 chỉ có một chuỗi.']
+      ]
+    }
+  },
+  '2.3': {
+    q: 'Dịch khoảng chờ trên trục thì xác suất có đổi không?',
+    data: 'Thời gian chờ phân phối đều từ 0 đến 10 phút (giả lập). Xét khoảng bắt đầu ở phút 2, dài 3 phút; phần quá phút 10 bị cắt.',
+    read: 'Xác suất là diện tích phần tô, không phải độ cao của đường mật độ.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Trên đoạn từ 0 đến 10 có mật độ đều, hai khoảng dài bằng nhau có xác suất khác nhau khi dịch chuyển trong đoạn không?',
+      options: [
+        ['Không, khi cả khoảng còn nằm trong đoạn', 'Đúng. Độ cao mật độ như nhau nên cùng độ dài cho cùng diện tích.'],
+        ['Có, khoảng càng gần phút 10 càng dễ xảy ra', 'Chưa đúng. Mật độ đều là 0,1 ở mọi điểm; chỉ độ dài phần nằm trong đoạn quyết định diện tích.'],
+        ['Chưa biết, cho xem giải thích', 'Diện tích = 0,1 × độ dài phần nằm trong [0, 10]. Dịch mà không vượt biên thì độ dài giữ nguyên.']
+      ]
+    }
+  },
+  '2.4': {
+    q: 'Giữ nguyên các tổng thì ô “điện thoại và mua” còn đổi được không?',
+    data: '100 khách (giả lập): 30 dùng điện thoại, 70 dùng máy tính bàn; 40 người mua, trong đó 10 người dùng điện thoại.',
+    read: 'Đọc một ô là số khách có đủ cả hai đặc điểm; tổng hàng và cột nằm ở lề.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Khi giữ nguyên tổng hàng và cột, ô mua bằng điện thoại có thể đổi không?',
+      options: [
+        ['Có, và ba ô còn lại đổi theo', 'Đúng. Tổng giữ nguyên nhưng bốn ô chia lại được, nên chỉ biết các tổng chưa đủ để biết ô chung.'],
+        ['Không, các tổng đã cố định mọi ô', 'Chưa đúng. Thử tăng ô này một người: hai ô cạnh giảm một và ô chéo tăng một, mọi tổng vẫn như cũ.'],
+        ['Chưa biết, cho xem giải thích', 'Bảng 2×2 còn một ô tự do khi đã biết các tổng. Chọn ô đó thì ba ô kia được xác định.']
+      ]
+    }
+  },
+  '2.5': {
+    q: 'Đổi số người mua trên máy tính bàn thì tỷ lệ mua của nhóm điện thoại đổi ra sao?',
+    data: '30 khách dùng điện thoại, 10 người mua; 70 khách dùng máy tính bàn, 30 người mua (giả lập).',
+    read: 'Khi đã biết khách dùng điện thoại, chỉ nhìn hàng điện thoại.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Nếu chỉ số người mua trên máy tính bàn thay đổi, tỷ lệ mua trong nhóm điện thoại có đổi không?',
+      options: [
+        ['Không, hàng điện thoại giữ nguyên', 'Đúng. Vẫn là 10/30, dù xác suất mua chung thay đổi.'],
+        ['Có, vì tổng số người mua đổi', 'Chưa đúng. Mẫu số ở đây là 30 khách điện thoại, không phải cả 100 khách.'],
+        ['Chưa biết, cho xem giải thích', 'Xác suất mua khi biết dùng điện thoại = 10/30. Hàng máy tính bàn không nằm trong phép chia này.']
+      ]
+    }
   }
 };
