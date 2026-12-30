@@ -36,7 +36,7 @@ export function mountAnchorLab(host, lesson, { saved, storage = globalThis.sessi
             <select class="form-control" data-predict><option value="">— Chọn —</option><option>tăng</option><option>giảm</option><option>giữ nguyên</option><option>tôi chưa biết</option></select></label>
           <p class="sv-hint" data-verdict aria-live="polite"></p>
           ${c.in.map((s) => `<label class="lab-row"><span>${escapeHtml(s.label)}: <output data-out="${s.key}"></output></span>
-            <input type="range" data-param="${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" value="${params[s.key]}"></label>`).join('')}
+            <input type="range" data-param="${s.key}" aria-label="${escapeHtml(s.label)}" min="${s.min}" max="${s.max}" step="${s.step}" value="${params[s.key]}"></label>`).join('')}
           <button type="button" class="btn btn-secondary btn-sm" data-reset>Đặt lại dữ kiện gốc</button>
           <fieldset class="lab-changed mt-2"><legend>So với dữ kiện gốc, đại lượng nào đã đổi?</legend>
             ${base.map(([label], i) => `<label class="lens-radio"><input type="checkbox" data-changed="${i}"> ${escapeHtml(label)}</label>`).join('')}</fieldset>

@@ -51,3 +51,22 @@ test('ký hiệu được giải nghĩa và không nhận nhầm ký hiệu nằ
   assert.deepEqual(names('SE(x̄) = 3'), ['E(X)', 'x̄', 'SE'].filter((s) => s !== 'E(X)'));
   assert.equal(glossaryHtml('không có ký hiệu'), '');
 });
+
+test('lưu kịch bản ở hai tab không ghi đè nhau; ô tỷ trọng ngoài thanh chính nằm trong mục mở rộng', async () => {
+  const { mountLab } = await import('../js/modules/curriculum/e-lab.js');
+  const { MICRO_LESSONS_BY_ID } = await import('../js/modules/curriculum/registry.js');
+  const data = new Map();
+  const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+  const open = (name) => {
+    const host = { innerHTML: '', querySelector: (q) => (q === '[data-name]' ? { value: name } : null), querySelectorAll: () => [] };
+    mountLab(host, MICRO_LESSONS_BY_ID['ch01-sample-space'], { user: { id: 'u' }, storage });
+    return host;
+  };
+  const button = { disabled: false, matches: () => false, hasAttribute: () => false, getAttributeNames: () => ['data-save'], getAttribute: () => '', dataset: {} };
+  const first = open('tab 1');
+  const second = open('tab 2');
+  second.onclick({ target: { closest: () => button } });
+  first.onclick({ target: { closest: () => button } });
+  assert.deepEqual(JSON.parse(data.get('statlens_wl:u:ch01-sample-space')).saves.map((s) => s.name), ['tab 2', 'tab 1']);
+  assert.match(first.innerHTML, /data-extra>[\s\S]*data-num="a"/);
+});

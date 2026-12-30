@@ -147,7 +147,7 @@ const treeFig = (p, r, chosen, ratio, recorded) => {
   const show = (v, parent) => (ratio ? `${parent ? `${fmt((v / parent) * 100)}% của nhánh` : 'nhánh rỗng, không có tỷ lệ'} · ${fmt(v / 10)}% chung` : `${fmt(v)} đơn`);
   const parents = [10 * p.x, 10 * p.x, 1000 - 10 * p.x, 1000 - 10 * p.x];
   const names = ['Trả trước · hủy', 'Trả trước · không hủy', 'Khi nhận · hủy', 'Khi nhận · không hủy'];
-  return `<p class="sv-hint mb-1">${recorded ? 'Đang xem số đã ghi nhận trong tháng.' : 'Đang xem số dự kiến theo mô hình, không phải đơn đã ghi nhận.'}</p><p class="mb-1"><strong>1.000 đơn</strong> → Trả trước ${fmt(p.x)}% hoặc Trả khi nhận ${fmt(100 - p.x)}%</p>
+  return `<p class="sv-hint mb-1">${recorded ? `${fmt(r.y)} đơn đã hủy trong dữ liệu giả lập.` : 'Đang xem số dự kiến: trung bình theo mô hình qua nhiều đợt, không phải đơn đã ghi nhận.'}</p><p class="mb-1"><strong>1.000 đơn</strong> → Trả trước ${fmt(p.x)}% hoặc Trả khi nhận ${fmt(100 - p.x)}%</p>
     <div class="choices" role="group" aria-label="Bấm các lá thuộc biến cố hủy">${names.map((n, i) => `<button type="button" class="choice" data-leaf="${i}" aria-pressed="${chosen.includes(i)}">${chosen.includes(i) ? '● ' : '○ '}${n}: ${esc(show(r.leaves[i], parents[i]))}</button>`).join('')}</div>`;
 };
 
@@ -225,6 +225,8 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
   const activeSpec = () => (state.ext && rootSpec.ext ? rootSpec.ext : rootSpec);
   let message = '';
   const save = () => { try { storage?.setItem(key, JSON.stringify(state)); } catch { message = 'Bộ nhớ trình duyệt đầy: chưa lưu được.'; } };
+  /* Tab khác có thể vừa lưu kịch bản: lấy danh sách mới nhất trước mỗi thao tác để không ghi đè. */
+  const syncSaves = () => { try { const other = JSON.parse(storage?.getItem(key) || 'null'); if (Array.isArray(other?.saves)) state.saves = other.saves; } catch { /* bản lưu hỏng: giữ danh sách đang có */ } };
   let renders = 0;
   let engine = null;
   const initEngine = (startParams) => {
@@ -265,6 +267,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
   const list = (p) => activeSpec().controls.map((k) => `${k.label}: ${shown(k.k, p[k.k])}`).join('; ');
   const changed = () => { const b = baseOf(); return activeSpec().controls.filter((k) => !near(state.params[k.k], b[k.k])); };
 
+  const lockBox = (key, label = 'Giữ nguyên giá trị này') => `<label class="lens-radio"><input type="checkbox" data-lock="${key}"${state.locks[key] ? ' checked' : ''}> ${label}</label>`;
   const inputs = (keys, lockable) => keys.map((k) => {
     const id = `wl-${lesson.id}-${k.k}`;
     const v = state.params[k.k];
@@ -278,7 +281,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
           <input type="range" style="flex:1 1 120px;min-width:0" data-range="${k.k}" min="${k.min}" max="${k.max}" step="${step}" value="${v}" aria-label="${esc(k.label)}"${off}>
           <button type="button" class="btn btn-soft btn-sm" data-nudge="${k.k}" data-v="1" aria-label="Tăng ${esc(k.label)}"${off}>+</button>
           <input id="${id}" class="form-control" style="width:6.5em" inputmode="decimal" data-num="${k.k}" value="${esc(String(v).replace('.', ','))}"${off}></span>`;
-    return `<div class="mb-3"><label for="${id}" style="display:block">${esc(k.label)}${k.unit ? ` (${esc(k.unit)})` : ''}${isGoalLock ? ' <span class="sv-hint">(giữ nguyên ở mức gốc trong Thử thách)</span>' : ''}</label>${body}${lockable ? `<label class="lens-radio"><input type="checkbox" data-lock="${k.k}"${locked ? ' checked' : ''}> Giữ nguyên giá trị này</label>` : ''}</div>`;
+    return `<div class="mb-3"><label for="${id}" style="display:block">${esc(k.label)}${k.unit ? ` (${esc(k.unit)})` : ''}${isGoalLock ? ' <span class="sv-hint">(giữ nguyên ở mức gốc trong Thử thách)</span>' : ''}</label>${body}${lockable ? lockBox(k.k) : ''}</div>`;
   }).join('');
 
   const result = () => activeSpec().calc(state.params);
@@ -401,13 +404,28 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     const sp = activeSpec(); const b = baseOf();
     const r = result();
     const pins = ['A', 'B'].filter((id) => state.pins[id]);
-    return `${presetsHtml()}<div class="s-cols"><div>${inputs(sp.controls, true)}
-        ${changed().length > 1 ? `<p class="sv-hint" role="status">Đang đổi ${changed().length} biến cùng lúc: khó quy kết thay đổi cho riêng biến nào.</p>` : ''}
-        <button type="button" class="btn btn-soft btn-sm" data-reset>Đặt lại dữ kiện gốc</button>
-        <button type="button" class="btn btn-secondary btn-sm" data-pin="A">Lưu tình huống 1</button> <button type="button" class="btn btn-secondary btn-sm" data-pin="B">Lưu tình huống 2</button>
-        ${pins.length ? '<button type="button" class="btn btn-soft btn-sm" data-unpin>Bỏ tình huống đã lưu</button>' : ''}</div>
-      <div>${view(r, true)}${r.err ? '' : `${unitButton()}${sweepFig(sp, state.params, undefined, state.unit && sp.alt)}`}</div></div>
-    ${pins.length ? `<div class="table-wrap"><table class="data-table" data-compare><thead><tr><th scope="col">Tình huống</th><th scope="col">Đầu vào</th><th scope="col">${esc(sp.y)}</th></tr></thead><tbody>${pins.map((id) => { const out = sp.calc(state.pins[id]); return `<tr><th scope="row">${id === 'A' ? 1 : 2}</th><td>${esc(list(state.pins[id]))}</td><td>${out.err ? esc(out.err) : fmt(out.y)}</td></tr>`; }).join('')}</tbody></table></div>` : ''}
+    /* shortcut: chỉ bật theo cờ từng bài (pa.tidy); bài chưa bật giữ nguyên bố cục cũ. */
+    const tidy = Boolean(pa?.tidy) && !state.ext;
+    const main = tidy ? sp.controls.filter((k) => k.k === sp.predict[0]) : sp.controls;
+    const changedNote = changed().length > 1 ? `<p class="sv-hint" role="status">Đang đổi ${changed().length} biến cùng lúc: khó quy kết thay đổi cho riêng biến nào.</p>` : '';
+    const reset = '<button type="button" class="btn btn-soft btn-sm" data-reset>Đặt lại dữ kiện gốc</button>';
+    const pinButtons = `<button type="button" class="btn btn-secondary btn-sm" data-pin="A">Lưu tình huống 1</button> <button type="button" class="btn btn-secondary btn-sm" data-pin="B">Lưu tình huống 2</button>
+        ${pins.length ? '<button type="button" class="btn btn-soft btn-sm" data-unpin>Bỏ tình huống đã lưu</button>' : ''}`;
+    /* Ở E không vẽ sẵn mốc của bài luyện nâng cao: mục tiêu chỉ nêu ở S. */
+    const shownSpec = tidy ? { ...sp, line: undefined, alt: sp.alt && { ...sp.alt, line: undefined } } : sp;
+    const unit = tidy && sp.alt ? `<button type="button" class="btn btn-soft btn-sm" data-unit aria-pressed="${state.unit}">${state.unit ? 'Trục y: số đơn' : 'Trục y: tỷ lệ %'}</button>` : unitButton();
+    const graph = r.err ? '' : `${unit}${sweepFig(shownSpec, state.params, undefined, state.unit && shownSpec.alt)}`;
+    const compare = pins.length ? `<div class="table-wrap"><table class="data-table" data-compare><thead><tr><th scope="col">Tình huống</th><th scope="col">Đầu vào</th><th scope="col">${esc(sp.y)}</th></tr></thead><tbody>${pins.map((id) => { const out = sp.calc(state.pins[id]); return `<tr><th scope="row">${id === 'A' ? 1 : 2}</th><td>${esc(list(state.pins[id]))}</td><td>${out.err ? esc(out.err) : fmt(out.y)}</td></tr>`; }).join('')}</tbody></table></div>` : '';
+    const body = tidy
+      ? `<div class="s-cols"><div>${inputs(main)}${changedNote}${reset}</div><div>${view(r, true)}</div></div>
+    <details class="worked-box mt-3" data-extra><summary><strong>Mở rộng: thông số phụ, lưu tình huống, đồ thị dự kiến</strong></summary>
+      <div class="s-cols mt-2"><div>${inputs(sp.controls.filter((k) => !main.includes(k)), true)}${main.map((k) => lockBox(k.k, `Giữ nguyên “${esc(k.label)}”`)).join('')}${pinButtons}</div><div>${graph}</div></div>${compare}</details>`
+      : `<div class="s-cols"><div>${inputs(sp.controls, true)}${changedNote}
+        ${reset}
+        ${pinButtons}</div>
+      <div>${view(r, true)}${graph}</div></div>
+    ${compare}`;
+    return `${presetsHtml()}${body}
     ${pa ? '<details class="worked-box mt-3" data-more><summary><strong>Mô phỏng và nhật ký kịch bản</strong></summary>' : ''}${simHtml()}
     <h5 class="mt-3">Nhật ký thí nghiệm (chỉ lưu trên máy này)</h5>
     <div class="flex wrap gap-2"><label>Tên bản lưu <input class="form-control" data-name maxlength="60" placeholder="Ví dụ: mốc 90%"></label>
@@ -621,6 +639,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     if (pa && part === 'explore' && JSON.stringify(state.params) !== before) onObservation({ params: state.params, observation: list(state.params), checks: 1 });
   };
   host.onclick = (e) => {
+    syncSaves();
     const el = e.target.closest(selector);
     if (!el || el.disabled || el.matches('input')) return;
     const name = el.getAttributeNames().find((a) => actions[a]);
@@ -633,6 +652,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     draw(focus);
   };
   host.onchange = (e) => {
+    syncSaves();
     const t = e.target;
     message = '';
     const before = JSON.stringify(state.params);
@@ -646,6 +666,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     draw(t.matches('[data-num]') ? `[data-num="${t.dataset.num}"]` : t.matches('[data-range]') ? `[data-range="${t.dataset.range}"]` : '');
   };
   host.oninput = (e) => {
+    syncSaves();
     if (e.target.matches('[data-note]')) { state.note = e.target.value; save(); }
     if (e.target.matches('[data-totalin]')) { state.total = e.target.value; state.totalMsg = ''; }
   };

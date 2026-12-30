@@ -41,7 +41,7 @@ export function mountQuizLab(host, lesson, quiz, { saved, storage = globalThis.s
           <div class="lab-verdict" data-verdict aria-live="polite"></div>
           <div data-tools>
             ${c.in.map((s) => `<label class="lab-row"><span>${escapeHtml(s.label)}: <output data-out="${s.key}"></output></span>
-              <input type="range" data-param="${s.key}" min="${s.min}" max="${s.max}" step="${s.step}"></label>`).join('')}
+              <input type="range" data-param="${s.key}" aria-label="${escapeHtml(s.label)}" min="${s.min}" max="${s.max}" step="${s.step}"></label>`).join('')}
             <div class="lab-buttons">
               <button type="button" class="btn btn-secondary btn-sm" data-go="reset">Đặt lại dữ kiện gốc</button>
               <button type="button" class="btn btn-secondary btn-sm" data-go="test">Thử tình huống dự đoán</button>

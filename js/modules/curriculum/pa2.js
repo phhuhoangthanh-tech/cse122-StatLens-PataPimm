@@ -7,6 +7,7 @@ const fmt = (v) => v.toLocaleString('vi-VN', { maximumFractionDigits: 4 });
 export const PA2 = {
   '1.1': {
     same: true,
+    tidy: true, /* E mặc định chỉ một thanh chính; thông số phụ, lưu tình huống, đồ thị nằm trong mục mở rộng */
     q: 'Bốn nhóm đơn hàng có cùng cơ hội được chọn không?',
     data: 'Cửa hàng có 1.000 đơn (giả lập): 700 trả trước, trong đó 70 đơn hủy; 300 trả khi nhận, trong đó 75 đơn hủy.',
     read: 'Đi từ gốc đến cuối một nhánh để biết cách trả tiền và tình trạng hủy.',

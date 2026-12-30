@@ -11,7 +11,7 @@ const GLOSSARY = [
   ['CDF, F(x)', 'Hàm phân phối tích lũy F(x) = P(X ≤ x), từ 0 đến 1. Ví dụ F(1) = P(X ≤ 1).', /CDF|F\(/],
   ['f(x)', 'Hàm mật độ của biến liên tục: xác suất là diện tích dưới f, không phải chiều cao f.', /(?<![A-Za-z])f\(/],
   ['E(X)', 'Kỳ vọng: trung bình dài hạn, cùng đơn vị với X. Ví dụ nhận 100 nghìn đồng với xác suất 0,3 thì E(X) = 30 nghìn đồng.', /(?<![A-Za-z])E\(/],
-  ['Var', 'Phương sai: trung bình bình phương độ lệch quanh kỳ vọng; đơn vị là bình phương đơn vị gốc (ms²).', /Var/],
+  ['Var', 'Phương sai: trung bình bình phương độ lệch quanh kỳ vọng; đơn vị là bình phương đơn vị gốc (ms²).', /Var(?![A-Za-zÀ-ỹ])/],
   ['Cov', 'Hiệp phương sai: hai biến cùng lệch cùng chiều (dương) hay ngược chiều (âm).', /Cov/],
   ['ρ, r', 'Hệ số tương quan tuyến tính, không có đơn vị, nằm từ −1 đến 1 (r tính từ mẫu).', /ρ|hệ số tương quan/i],
   ['λ', 'Số sự kiện trung bình trong một đơn vị thời gian. Ví dụ λ = 3 request mỗi phút.', /λ/],
