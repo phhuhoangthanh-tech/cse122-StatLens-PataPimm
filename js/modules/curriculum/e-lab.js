@@ -329,7 +329,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
       : hookState.pick === 'unknown' ? 'Ở bước L bạn đã chọn “Tôi chưa biết” (không cần chọn lại).'
         : chosen ? `Ở bước L bạn đã dự đoán: “${chosen.label}” (${chosen.ok ? 'khớp với dữ kiện gốc' : 'cần đối chiếu lại mẫu số/điều kiện'}).` : '';
     return `<div class="worked-box mb-2" data-e1>
-      <p class="mb-1"><strong>E1 · Kiểm chứng câu hỏi từ bước L.</strong> ${esc(hook.s)}</p>
+      <p class="mb-1"><strong>${pa ? '' : 'E1 · '}Kiểm chứng câu hỏi từ bước L.</strong> ${esc(hook.s)}</p>
       <p class="mb-1"><strong>${esc(hook.ask)}</strong></p>
       ${pickSummary ? `<p class="mb-1">${esc(pickSummary)}</p>` : `<button type="button" class="btn btn-soft btn-sm" data-e1-toggle="${state.e1Open ? 0 : 1}" aria-expanded="${Boolean(state.e1Open)}">${state.e1Open ? 'Ẩn kiểm chứng bước L' : 'Kiểm chứng câu hỏi bước L trên dữ kiện gốc'}</button>`}
       ${openE1 ? `<p class="mt-1 mb-0" role="status">${esc(verifyNote)}${chosen && !chosen.ok ? ` <em>Lưu ý lựa chọn ở L:</em> ${esc(chosen.hint)}` : ''}</p>` : ''}
@@ -463,9 +463,11 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     const onTarget = Object.entries({ ...baseOf(), [k]: v }).every(([key2, val]) => near(state.params[key2], val));
     const verdict = !state.guess || !onTarget ? '' : state.guess === 'x' ? `Kết quả thật: ${said[truth]}.` : `Bạn đoán ${said[state.guess]}; thí nghiệm cho thấy ${said[truth]}${state.guess === truth ? ' (khớp)' : ' (khác dự đoán)'}.`;
     const check = state.ext ? null : pa.check;
-    return `${state.ext ? `<p>${esc(sp.q)}</p>` : `<p class="mb-1"><strong>${esc(pa.q)}</strong></p><p class="mb-1" data-e-case>${esc(pa.data)}</p><p class="mb-2">${esc(pa.read)}</p>`}
+    /* Bước L hỏi tình huống khác: đối chiếu câu đó trước, rồi mới sang dữ liệu của thí nghiệm. */
+    const before = !state.ext && !pa.same && e1Html();
+    return `${before ? `<details class="mb-2" data-pa2-l${state.e1Open ? ' open' : ''}><summary>Đối chiếu câu đã hỏi ở bước L (tình huống khác)</summary>${before}</details>` : ''}${state.ext ? `<p>${esc(sp.q)}</p>` : `<p class="mb-1"><strong>${esc(pa.q)}</strong></p><p class="mb-1" data-e-case>${esc(pa.data)}</p><p class="mb-2">${esc(pa.read)}</p>`}
       ${free()}
-      ${!state.ext && !r.err && changed().length ? `<p role="status" data-delta><strong>${esc(pa.delta(r.y, b.y))}</strong> <span class="sv-hint">${esc(pa.note)}</span></p>` : ''}
+      ${!state.ext && !r.err && changed().length ? `<p role="status" data-delta><strong>${esc(pa.delta ? pa.delta(r.y, b.y) : `So với dữ liệu gốc, ${sp.y}: ${r.y === b.y ? 'không đổi' : `${r.y > b.y ? 'tăng' : 'giảm'} từ ${fmt(b.y)} thành ${fmt(r.y)}`}.`)}</strong>${pa.note ? ` <span class="sv-hint">${esc(pa.note)}</span>` : ''}</p>` : ''}
       ${check ? `<div class="worked-box mt-3" data-pa2-check><p class="sv-hint mb-1">Tự kiểm (tùy chọn, không tính điểm). ${esc(check.at)}</p><p class="mb-1"><strong>${esc(check.q)}</strong></p>
         <div class="vl-chips">${check.options.map(([name], i) => `<button type="button" class="sc-chip${state.pa2 === i ? ' is-active' : ''}" data-pa2="${i}" aria-pressed="${state.pa2 === i}">${esc(name)}</button>`).join('')}</div>
         ${check.options[state.pa2] ? `<p class="mt-1 mb-0" role="status">${esc(check.options[state.pa2][1])}</p>` : ''}</div>` : ''}
@@ -509,7 +511,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
       ${state.ext ? extBanner() : ''}
       <p class="sv-hint">Dữ liệu giả lập, không tính điểm.${stale ? ` ${esc(stale)}` : ''}</p>
       <p class="form-error" data-msg role="alert"${message ? '' : ' hidden'}>${esc(message)}</p>
-      ${part === 'goal' ? `${state.ext ? '' : `<p class="mb-1">${esc(pa.goalData)}</p>`}${goal()}` : unified()}
+      ${part === 'goal' ? `${state.ext ? '' : `<p class="mb-1">${esc(pa.goalData || pa.data)}</p>`}${goal()}` : unified()}
       ${!state.ext ? extBanner() : ''}
       ${part === 'goal' ? '' : `${glossaryHtml()}${lesson.code === '1.1' && !state.ext ? `<details class="worked-box mt-3" data-leafbox><summary><strong>Chọn các lá tạo biến cố “đơn bị hủy”</strong></summary>${leafHtml()}</details>${coinHtml()}` : ''}`}
     </section>`;

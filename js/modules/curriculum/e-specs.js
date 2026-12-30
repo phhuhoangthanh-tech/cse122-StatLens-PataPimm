@@ -89,7 +89,7 @@ export const E_SPECS = {
     q: '100 yêu cầu (giả lập): 30 yêu cầu bị chậm, 20 yêu cầu sai dữ liệu, 8 yêu cầu bị cả hai. Chọn đều một yêu cầu. Xác suất nó gặp ít nhất một trong hai lỗi là bao nhiêu?',
     controls: [c('j', 'Số yêu cầu bị cả hai lỗi', 8, 0, 20)],
     calc: ({ j }) => ({ y: (50 - j) / 100, rows: [['Chỉ chậm', 30 - j], ['Chỉ sai', 20 - j], ['Cả hai', j], ['P(ít nhất một lỗi)', (50 - j) / 100], ['P(không lỗi)', (50 + j) / 100]], venn: [30 - j, 20 - j, j, 50 + j], names: ['Chậm', 'Sai'] }),
-    y: 'P(ít nhất một lỗi)', sweep: 'j', holds: 'Hai biên 30 và 20 trên 100.', predict: ['j', 0],
+    y: 'P(ít nhất một lỗi)', sweep: 'j', holds: 'Hai tổng 30 và 20 trên 100.', predict: ['j', 0],
     goal: { k: 'j', ask: 'Muốn P(ít nhất một lỗi) = 0,42 thì số ca giao bằng bao nhiêu?', ok: (r) => Math.abs(r.y - 0.42) < 1e-9 },
     errs: [['Cộng hai biên', { j: 20 }, 'Giao 20: hợp chỉ 0,30, không phải 0,50.'], ['Tưởng luôn phải trừ', { j: 0 }, 'Xung khắc thì cộng thẳng.']],
     sim: (r) => r.y, rule: 'Biến cố đối: P(không lỗi) = 1 − P(ít nhất một).'
@@ -108,7 +108,7 @@ export const E_SPECS = {
     q: '100 người dùng (giả lập): 50 người dùng điện thoại, 40 người đã mua, 20 người vừa dùng điện thoại vừa mua. Biết một người dùng điện thoại có làm xác suất người đó đã mua thay đổi không?',
     controls: [c('j', 'Vừa điện thoại vừa mua', 20, 0, 40)],
     calc: ({ j }) => ({ y: j / 50, rows: [['P(mua | điện thoại)', j / 50], ['P(mua)', 0.4], ['P(điện thoại và mua)', j / 100], ['P(ĐT) × P(mua)', 0.2], ['Độc lập?', j === 20 ? 'Có' : 'Không'], ['Xung khắc?', j === 0 ? 'Có' : 'Không']], venn: [50 - j, 40 - j, j, 10 + j], names: ['Điện thoại', 'Mua'] }),
-    y: 'P(mua | điện thoại)', sweep: 'j', holds: 'Hai biên 50 và 40 trên 100.', predict: ['j', 30],
+    y: 'P(mua | điện thoại)', sweep: 'j', holds: 'Hai tổng 50 và 40 trên 100.', predict: ['j', 30],
     goal: { k: 'j', ask: 'Bao nhiêu người vừa dùng điện thoại vừa mua thì hai việc này độc lập?', ok: (r) => Math.abs(r.y - 0.4) < 1e-9 },
     errs: [['Nhầm độc lập với xung khắc', { j: 0 }, 'Xung khắc: biết dùng điện thoại thì chắc chắn không mua, tức phụ thuộc.'], ['Tưởng giao lớn là độc lập', { j: 40 }, 'Giao 40: P(mua | ĐT) = 0,8, khác 0,4.']],
     sim: (r) => r.y, rule: 'Độc lập khi P(mua | ĐT) = P(mua).'
