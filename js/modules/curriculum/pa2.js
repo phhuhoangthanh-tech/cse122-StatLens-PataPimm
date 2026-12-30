@@ -192,5 +192,61 @@ export const PA2 = {
         ['Chưa biết, cho xem giải thích', 'Xác suất mua khi biết dùng điện thoại = 10/30. Hàng máy tính bàn không nằm trong phép chia này.']
       ]
     }
+  },
+  '3.1': {
+    q: 'Đổi xác suất nhận thưởng thì trung bình mỗi lượt đổi ra sao?',
+    data: 'Mỗi lượt nhận 100 nghìn đồng với xác suất 30%, còn lại nhận 0 đồng (giả lập).',
+    read: 'Mỗi cột là một giá trị nhận được; điểm cân bằng là kỳ vọng.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Vì sao kỳ vọng 30 nghìn không có nghĩa mỗi lượt nhận đúng 30 nghìn?',
+      options: [
+        ['Mỗi lượt chỉ nhận 0 hoặc 100; 30 là mức trung bình dài hạn', 'Đúng. 0,3 × 100 + 0,7 × 0 = 30 nghìn, tính trên rất nhiều lượt.'],
+        ['Vì 30 nghìn là giá trị hay gặp nhất', 'Chưa đúng. Giá trị hay gặp nhất là 0 đồng (70% số lượt); 30 còn không phải giá trị có thể nhận.'],
+        ['Chưa biết, cho xem giải thích', 'Kỳ vọng là tổng giá trị nhân xác suất: 100 × 0,3 = 30. Từng lượt vẫn chỉ ra 0 hoặc 100.']
+      ]
+    }
+  },
+  '3.2': {
+    q: 'Các số đo cách xa trung bình hơn thì phương sai đổi ra sao?',
+    data: 'Ba lần đo độ trễ (giả lập): 98, 100, 102 ms, đối xứng quanh 100 ms.',
+    read: 'Trung bình nằm ở giữa; độ lệch là khoảng cách từ mỗi điểm tới đó.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Hai bộ số cùng trung bình: vì sao bộ xa trung bình hơn có phương sai lớn hơn?',
+      options: [
+        ['Phương sai trung bình hóa bình phương khoảng lệch', 'Đúng. Lệch xa hơn thì bình phương lớn hơn; trung bình giống nhau không che được độ phân tán.'],
+        ['Vì tổng các độ lệch của bộ đó lớn hơn', 'Chưa đúng. Tổng các độ lệch có dấu quanh trung bình luôn bằng 0; phải bình phương rồi mới cộng.'],
+        ['Chưa biết, cho xem giải thích', 'Bình phương từng độ lệch 2, 0, 2 được tổng 8 ms²; chia n − 1 = 2 được 4 ms². Lệch càng xa, tổng này càng lớn.']
+      ]
+    }
+  },
+  '3.3': {
+    q: 'Đổi phí cố định hay hệ số nhân thì độ phân tán của hóa đơn đổi ra sao?',
+    data: 'Phí X có trung bình 10, phương sai 4. Hóa đơn Y = 2X + 3, trong đó 3 là phí cố định (giả lập).',
+    read: 'So hàng E(Y) với hàng Var(Y) sau mỗi lần đổi a hoặc b.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Đổi Y = 2X + 3 thành Y = 2X + 10 thì độ phân tán có đổi không?',
+      options: [
+        ['Không, chỉ dời tâm', 'Đúng. Mọi hóa đơn cùng tăng 7 nên khoảng cách giữa chúng giữ nguyên: Var(Y) vẫn 16.'],
+        ['Có, vì hóa đơn trung bình tăng thêm 7', 'Chưa đúng. Trung bình tăng nhưng mọi giá trị dời cùng nhau, nên độ phân tán không đổi.'],
+        ['Chưa biết, cho xem giải thích', 'Var(aX + b) = a² Var(X). Số b không xuất hiện ở vế phải; chỉ hệ số a làm đổi phân tán.']
+      ]
+    }
+  },
+  '3.4': {
+    q: 'Kéo điểm thì hệ số tương quan r đổi ra sao?',
+    data: 'Ba điểm (x; y) giả lập: (−1; 1), (0; 0) và (1; 3).',
+    read: 'r đo mức các điểm nằm sát một đường thẳng, không đo mọi kiểu liên hệ.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Ba điểm (−1; 1), (0; 0), (1; 1) nằm trên một đường cong. r bằng 0 có nghĩa là không có quan hệ không?',
+      options: [
+        ['Không, chỉ là không có xu hướng theo đường thẳng', 'Đúng. y = x² ở ba điểm này là quan hệ rõ ràng nhưng r = 0.'],
+        ['Có, r bằng 0 thì hai đại lượng độc lập', 'Chưa đúng. Ở đây biết x là biết y, nên chúng không độc lập dù r = 0.'],
+        ['Chưa biết, cho xem giải thích', 'Hai phía x âm và x dương cho tích lệch trái dấu, triệt tiêu nhau nên r = 0. Quan hệ cong vẫn còn đó.']
+      ]
+    }
   }
 };
