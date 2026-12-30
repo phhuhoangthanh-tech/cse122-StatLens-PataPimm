@@ -26,7 +26,7 @@ export const SELF_SPECS_2 = {
             ['coverBoth', 'Khung lấy mẫu phải bao phủ cả hai tầng (ca ngày và ca tối), chọn ngẫu nhiên trong từng ca'],
             ['weightStrata', 'Gộp tỷ lệ toàn trường theo trọng số quy mô từng tầng: W₁·p̂₁ + W₂·p̂₂'],
             ['moreOneShift', 'Chỉ cần khảo sát thật nhiều người ở riêng ca ngày (tăng n lên 5.000) là tự hết thiên lệch bao phủ'],
-            ['equalHalf', 'Lấy trung bình cộng giản đơn (p̂₁ + p̂₂)/2 bất kể hai ca đông ít khác nhau']
+            ['equalHalf', 'Lấy trung bình cộng giản đơn (p̂₁ + p̂₂)/2']
           ],
           needPieces: ['coverBoth', 'weightStrata'],
           calcAsk: 'Ước lượng tỷ lệ ủng hộ mở thư viện tối của TOÀN TRƯỜNG là bao nhiêu? (Thập phân hoặc %, dung sai ±0,001):',
@@ -43,7 +43,7 @@ export const SELF_SPECS_2 = {
     errors: [
       {
         title: 'Tình huống A · Tăng cỡ mẫu n trong một ca để chữa thiên lệch thiếu bao phủ',
-        problem: 'Trường có 70% sinh viên ca sáng (tỷ lệ cần xe buýt đêm 10%) và 30% sinh viên ca tối (tỷ lệ cần xe buýt đêm 70% → toàn trường thật sự là 28%). Nhóm khảo sát chỉ đứng phát phiếu vào buổi sáng; bị góp ý thiếu ca tối, nhóm tăng số phiếu buổi sáng từ 100 lên 2.000 phiếu và khẳng định sai số đã gần bằng 0.',
+        problem: 'Trường có 70% sinh viên ca sáng (tỷ lệ cần xe buýt đêm 10%) và 30% sinh viên ca tối (tỷ lệ cần xe buýt đêm 70%). Nhóm khảo sát chỉ đứng phát phiếu vào buổi sáng; bị góp ý thiếu ca tối, nhóm tăng số phiếu buổi sáng từ 100 lên 2.000 phiếu và khẳng định sai số đã gần bằng 0.',
         steps: [
           'Bước 1: Khi n tăng từ 100 lên 2.000 phiếu, sai số chuẩn SE giảm đi √20 ≈ 4,47 lần.',
           'Bước 2: Vì SE rất nhỏ nên kết quả mẫu (≈ 10%) hội tụ chính xác về tỷ lệ toàn trường.',
@@ -419,7 +419,7 @@ export const SELF_SPECS_2 = {
         ], seed);
         const ans = d.estMean ? d.n - 1 : d.n;
         return {
-          story: `Rút mẫu ngẫu nhiên độc lập gồm n = ${d.n} quan sát từ phân phối chuẩn N(μ, σ²). Ta lập thống kê tổng bình phương chuẩn hóa bằng cách ${d.estMean ? 'thay tâm bằng TRUNG BÌNH MẪU X̄ vừa ước lượng từ chính n quan sát đó: (n − 1)S² / σ² = Σ((Xᵢ − X̄)/σ)²' : 'đối chiếu trực tiếp với TÂM TỔNG THỂ μ₀ ĐÃ BIẾT TRƯỚC: Σ((Xᵢ − μ₀)/σ)²'}.`,
+          story: `Rút mẫu ngẫu nhiên độc lập gồm n = ${d.n} quan sát từ phân phối chuẩn N(μ, σ²). Ta lập thống kê tổng bình phương chuẩn hóa bằng cách ${d.estMean ? 'thay tâm bằng TRUNG BÌNH MẪU X̄ vừa ước lượng từ chính n quan sát đó: Σ((Xᵢ − X̄)/σ)²' : 'đối chiếu trực tiếp với TÂM TỔNG THỂ μ₀ ĐÃ BIẾT TRƯỚC: Σ((Xᵢ − μ₀)/σ)²'}.`,
           buildAsk: 'Chọn đúng các điều kiện và cơ chế xác định bậc tự do df:',
           pieces: [
             ['normIndep', 'Các quan sát X₁, …, Xₙ phải độc lập và có phân phối Chuẩn'],
@@ -624,7 +624,7 @@ export const SELF_SPECS_2 = {
           buildAsk: `Chọn đúng cấu trúc và cách giải nghĩa khoảng tin cậy ${d.level}% cho trung bình tổng thể μ:`,
           pieces: [
             ['useTDist', `Chưa biết σ tổng thể nên dùng phân phối t với df = n − 1 = ${d.n - 1} và SE = s / √n = ${se} g`],
-            ['interpMethod', `Diễn giải đúng: nếu lặp lại quy trình lấy mẫu rất nhiều lần, khoảng ${d.level}% số khoảng lập ra sẽ phủ đúng hằng số μ`],
+            ['interpMethod', `Nếu lặp lại quy trình lấy mẫu rất nhiều lần, khoảng ${d.level}% số khoảng lập ra sẽ phủ đúng hằng số μ`],
             ['interpIndiv', `Hiểu thành ${d.level}% các gói sản phẩm riêng lẻ trong kho có khối lượng nằm trong khoảng này`],
             ['exact100', `Bắt buộc cứ lấy đúng 100 mẫu thì phải có chính xác không sai một khoảng nào là ${d.level} khoảng chứa μ`]
           ],
@@ -1029,8 +1029,8 @@ export const SELF_SPECS_2 = {
           buildAsk: 'Chọn các nguyên tắc đúng trong quy trình suy luận kiểm định giả thuyết:',
           pieces: [
             ['preAlpha', 'Ngưỡng α (trần xác suất sai lầm loại I khi H₀ đúng) phải ấn định TRƯỚC khi nhìn p-value'],
-            ['pDef', 'p-value là xác suất gặp dữ liệu lệch ít nhất bằng mẫu vừa thấy NẾU giả định H₀ đúng — KHÔNG phải xác suất H₀ đúng'],
-            ['notProveH0', 'Khi p > α, ta “chưa đủ bằng chứng bác bỏ H₀”, tuyệt đối không kết luận “đã chứng minh H₀ chắc chắn đúng”'],
+            ['pDef', 'p-value là xác suất gặp dữ liệu lệch ít nhất bằng mẫu vừa thấy NẾU giả định H₀ đúng'],
+            ['notProveH0', 'Khi p > α, kết luận là “chưa đủ bằng chứng bác bỏ H₀”'],
             ['pIsProbH0', `p = ${d.pval} nghĩa là H₀ có ${(d.pval * 100).toFixed(1)}% khả năng là đúng`]
           ],
           needPieces: ['preAlpha', 'pDef', 'notProveH0'],
@@ -1133,7 +1133,7 @@ export const SELF_SPECS_2 = {
           pieces: [
             ['leftTail', `Câu hỏi nghi ngờ “thiếu cân” xác định trước H₁: μ < ${d.mu0} g (kiểm định một phía đuôi trái)`],
             ['tStatRule', `Chưa biết σ nên dùng thống kê t = (x̄ − μ₀) / (s / √n) với df = ${d.n - 1}, cùng đơn vị g ở tử và mẫu`],
-            ['peekDataTail', 'Đợi xem x̄ lớn hay nhỏ hơn μ₀ rồi mới quay lại chọn dấu cho H₁ để p-value nhỏ đi'],
+            ['peekDataTail', 'Đợi xem x̄ lớn hay nhỏ hơn μ₀ rồi mới chọn dấu cho H₁'],
             ['divideByS', 'Tính t = (x̄ − μ₀) / s không cần chia cho √n']
           ],
           needPieces: ['leftTail', 'tStatRule'],
@@ -1258,7 +1258,7 @@ export const SELF_SPECS_2 = {
     errors: [
       {
         title: 'Tình huống A · Coi hai lần đo trước–sau trên cùng người/máy là hai mẫu độc lập',
-        problem: 'Bốn vận động viên có thời gian chạy (giây) Trước tập [60, 80, 100, 120] và Sau tập trên đúng 4 người đó theo thứ tự là [55, 75, 95, 115] (ai cũng nhanh hơn đúng 5 giây!). Một bạn dùng kiểm định 2 mẫu độc lập với s₁² = 666,7; s₂² = 666,7 → SE_độc_lập = √(666,7/4 + 666,7/4) ≈ 18,26 → t = 5 / 18,26 = 0,27 và kết luận “tập luyện hoàn toàn không có hiệu quả”.',
+        problem: 'Bốn vận động viên có thời gian chạy (giây) Trước tập [60, 80, 100, 120] và Sau tập trên đúng 4 người đó theo thứ tự là [55, 75, 95, 115]. Một bạn dùng kiểm định 2 mẫu độc lập với s₁² = 666,7; s₂² = 666,7 → SE_độc_lập = √(666,7/4 + 666,7/4) ≈ 18,26 → t = 0,27 và kết luận “tập luyện hoàn toàn không có hiệu quả”.',
         steps: [
           'Bước 1: Tính x̄₁ = 90, x̄₂ = 85, s₁² = 666,67, s₂² = 666,67.',
           'Bước 2: Áp công thức hai mẫu độc lập SE = √(s₁²/4 + s₂²/4) ≈ 18,26 giây.',
@@ -1452,8 +1452,8 @@ export const SELF_SPECS_2 = {
           ],
           needPieces: ['twoScales', 'twoSes', 'statVsPrac'],
           calcAsk: d.askRel
-            ? 'Mức tăng TƯƠNG ĐỐI so với bản A ((p̂_B − p̂_A) / p̂_A × 100) là bao nhiêu %? (Nhập con số theo đơn vị %, ví dụ 30 cho 30%):'
-            : 'Mức tăng TUYỆT ĐỐI (p̂_B − p̂_A) tính theo đơn vị ĐIỂM PHẦN TRĂM là bao nhiêu điểm phần trăm? (Ví dụ từ 10% lên 13% thì nhập 3):',
+            ? 'Mức tăng TƯƠNG ĐỐI so với bản A ((p̂_B − p̂_A) / p̂_A × 100) là bao nhiêu %? (Nhập con số theo đơn vị %, không nhập ký hiệu %):'
+            : 'Mức tăng TUYỆT ĐỐI (p̂_B − p̂_A) tính theo đơn vị ĐIỂM PHẦN TRĂM là bao nhiêu điểm phần trăm? (Nhập số điểm phần trăm, không nhập ký hiệu %):',
           answer: ans, tol: 0.01, pct: false, unit: d.askRel ? '% tương đối' : 'điểm %',
           wrongs: [
             [d.askRel ? diffPts : relPct, 'pct_vs_pct_points', d.askRel ? `Đó là số điểm phần trăm (${diffPts}), còn mức tăng tương đối phải chia cho nền p̂_A = ${(pA * 100).toFixed(1)}%!` : `Đó là mức tăng tương đối (${relPct}%), còn hiệu tuyệt đối chỉ là ${diffPts} điểm phần trăm!`]
@@ -1478,7 +1478,7 @@ export const SELF_SPECS_2 = {
           'Tính sai (13 − 10)/10 = 30%',
           'Lẽ ra mức tăng tương đối phải là (13 − 10)/13 ≈ 23,08%'
         ],
-        fixAsk: 'Hiệu tuyệt đối thực sự giữa Bản B (13%) và Bản A (10%) là bao nhiêu ĐIỂM PHẦN TRĂM? (Nhập số, ví dụ 3):',
+        fixAsk: 'Hiệu tuyệt đối thực sự giữa Bản B (13%) và Bản A (10%) là bao nhiêu ĐIỂM PHẦN TRĂM? (Nhập số điểm phần trăm, không nhập ký hiệu %):',
         fixAnswer: 3, tol: 0.001, pct: false, unit: 'điểm %', errorCode: 'pct_vs_pct_points',
         explain: '13% − 10% = 3 điểm phần trăm (tương đương +30 lượt mua trên mỗi 1.000 khách, tức tăng tương đối 30% so với 100 lượt của A).'
       },
@@ -1548,7 +1548,7 @@ export const SELF_SPECS_2 = {
             ['descTrend', `Mô tả trực tiếp từ hình: X và Y có mối liên hệ đồng biến gần tuyến tính (r = ${d.r} > 0)`],
             ['altConfound', `Nêu ít nhất một cách giải thích cạnh tranh qua biến gây nhiễu thứ ba Z (${d.z}) cùng đẩy cả X lẫn Y tăng`],
             ['checkOutlier', 'Kiểm tra trên trục xem có điểm ngoại lệ đơn lẻ nào đang kéo lệch hệ số r hay không'],
-            ['claimCause', `Kết luận ngay rằng chủ động tăng ${d.x} sẽ trực tiếp làm tăng ${d.y}`]
+            ['claimCause', `Kết luận rằng chủ động tăng ${d.x} sẽ trực tiếp làm tăng ${d.y}`]
           ],
           needPieces: ['descTrend', 'altConfound', 'checkOutlier'],
           calcAsk: 'Trên dữ liệu quan sát chưa ngẫu nhiên hóa này, có bao nhiêu kết luận NHÂN QUẢ trực tiếp “X gây ra Y” được phép khẳng định chắc chắn chỉ từ con số r? (Nhập số nguyên):',
@@ -1587,7 +1587,7 @@ export const SELF_SPECS_2 = {
       },
       {
         title: 'Tình huống B · Tin vào hệ số r cao do một điểm ngoại lệ cực đoan tạo ra',
-        problem: 'Chín điểm dữ liệu nằm rải hoàn toàn không tương quan trong ô [1..3] × [1..3] (r = 0), nhưng điểm thứ 10 bị gõ nhầm đơn vị thành (100; 100) kéo r của cả 10 điểm vọt lên 0,99. Người phân tích không vẽ hình mà báo cáo “mối liên hệ tuyến tính hoàn hảo trên toàn miền”.',
+        problem: 'Chín điểm dữ liệu là mọi cặp (x; y) với x và y nhận các giá trị 1, 2, 3, nhưng điểm thứ 10 bị gõ nhầm đơn vị thành (100; 100) kéo r của cả 10 điểm vọt lên 0,99. Người phân tích không vẽ hình mà báo cáo “mối liên hệ tuyến tính hoàn hảo trên toàn miền”.',
         steps: [
           'Bước 1: Chạy lệnh cor(X, Y) trên 10 dòng được r = 0,99.',
           'Bước 2: Không cần vẽ biểu đồ phân tán vì r = 0,99 đã sát 1.',
@@ -1979,7 +1979,7 @@ export const SELF_SPECS_2 = {
       },
       {
         title: 'Tình huống B · Dùng sai bậc tự do df = n thay vì n − 2 trong hồi quy tuyến tính đơn',
-        problem: 'Khớp đường thẳng ŷ = b₀ + b₁x trên n = 10 cặp quan sát (X, Y). Để tra hệ số tới hạn t*, một bạn lấy bậc tự do df = 10 thay vì df = n − 2 = 8.',
+        problem: 'Khớp đường thẳng ŷ = b₀ + b₁x trên n = 10 cặp quan sát (X, Y). Để tra hệ số tới hạn t*, một bạn lấy bậc tự do df = 10.',
         steps: [
           'Bước 1: Mẫu có n = 10 điểm dữ liệu (xᵢ; yᵢ).',
           'Bước 2: Tra phân phối Student với bậc tự do df = 10.',
@@ -2070,7 +2070,7 @@ export const SELF_SPECS_2 = {
     errors: [
       {
         title: 'Tình huống A · Dùng dải ước lượng trung bình cho một cá nhân mới',
-        problem: 'Trên mô hình ŷ = 2,2 + 0,6x (n = 5, df = 3, t*₉₅% = 3,182, s² = 0,8), tại x₀ = 3 giờ học có ŷ = 4,0 điểm, SE_mean = 0,40 (dải trung bình 4,0 ± 1,273) và SE_pred = √(0,8 + 0,16) ≈ 0,9798 (dải cá nhân 4,0 ± 3,118). Một cố vấn nói với một sinh viên mới học 3 giờ: “95% chắc chắn điểm cá nhân của riêng em sẽ nằm trong khoảng hẹp [2,73; 5,27]”.',
+        problem: 'Trên mô hình ŷ = 2,2 + 0,6x (n = 5, df = 3, t*₉₅% = 3,182, s² = 0,8), tại x₀ = 3 giờ học có ŷ = 4,0 điểm, SE_mean = 0,40 (dải trung bình 4,0 ± 1,273). Một cố vấn nói với một sinh viên mới học 3 giờ: “95% chắc chắn điểm cá nhân của riêng em sẽ nằm trong khoảng hẹp [2,73; 5,27]”.',
         steps: [
           'Bước 1: Tại x₀ = 3, tính ŷ = 2,2 + 0,6×3 = 4,0 và SE_mean = 0,40.',
           'Bước 2: Nhân t* = 3,182 × 0,40 = 1,273 → lập khoảng [2,727; 5,273].',

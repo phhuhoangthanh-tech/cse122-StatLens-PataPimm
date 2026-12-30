@@ -32,6 +32,9 @@ const spec = (s) => s;
 export const E_SPECS = {
   '1.1': spec({
     q: 'Cửa hàng có 1.000 đơn (giả lập): 700 đơn trả trước, trong đó 70 đơn bị hủy; 300 đơn trả khi nhận, trong đó 75 đơn bị hủy. Chọn đều một mã đơn. Bốn nhóm (hình thức thanh toán, hủy hay không) có cùng cơ hội 25% không? Khi bạn đổi số, đó là dự kiến theo mô hình, không phải đơn đã ghi nhận.',
+    /* Chế độ hướng dẫn: E1 đã nêu đề gốc ngay trên, chỉ thêm phần mới rồi hỏi. */
+    bridge: 'Nay cuối tháng đã ghi nhận thêm: 70 đơn bị hủy trong nhóm trả trước và 75 đơn bị hủy trong nhóm trả khi nhận. Chọn đều một mã đơn: bốn nhóm (cách trả, hủy hay không) có cùng cơ hội 25% không?',
+    bridgeAnswer: 'Không. Mỗi mã đơn có cùng cơ hội 1/1.000, nhưng bốn nhóm có 70, 630, 75 và 225 đơn nên xác suất là 7%, 63%, 7,5% và 22,5%. Cùng 70 đơn ấy: 70/700 = 10% trong nhóm trả trước, còn 70/1.000 = 7% trên toàn cửa hàng.',
     controls: [c('x', 'Tỷ trọng đơn trả trước', 70, 0, 100, 1, '%'), c('a', 'Tỷ lệ hủy khi trả trước', 10, 0, 100, 5, '%'), c('b', 'Tỷ lệ hủy khi trả khi nhận', 25, 0, 100, 5, '%')],
     calc: ({ x, a, b }) => {
       const pre = 10 * x; const cod = 1000 - pre;
@@ -53,7 +56,8 @@ export const E_SPECS = {
     sim: (r) => r.y / 1000,
     rule: 'Mô hình giữ cố định tỷ lệ hủy trong từng nhóm; không suy ra rằng ép khách trả trước sẽ làm giảm hủy.'
   }),
-  '1.2': spec({ sameAsL: true,
+  '1.2': spec({
+    bridge: 'Giữ nguyên hai danh sách 30 và 25 bạn, chỉ thử đổi số bạn ở cả hai. Số bạn ở ít nhất một CLB đổi thế nào?',
     q: 'Lớp 60 sinh viên (giả lập): 30 bạn ở CLB AI, 25 bạn ở CLB Web, 12 bạn ở cả hai. Có bao nhiêu bạn ở ít nhất một CLB, và con số đó đổi thế nào khi số bạn ở cả hai thay đổi?',
     controls: [c('j', 'Số bạn ở cả hai CLB', 12, 0, 25)],
     calc: ({ j }) => ({ y: 55 - j, rows: [['Chỉ AI', 30 - j], ['Chỉ Web', 25 - j], ['Cả hai', j], ['Hợp AI ∪ Web', 55 - j], ['Ngoài cả hai', 5 + j]], venn: [30 - j, 25 - j, j, 5 + j], names: ['AI', 'Web'] }),
@@ -63,6 +67,7 @@ export const E_SPECS = {
     sim: (r) => r.y / 60, rule: 'Cộng–trừ đúng với mọi j hợp lệ 0 ≤ j ≤ 25.'
   }),
   '1.3': spec({
+    bridge: 'Giờ đếm số phương án. Không phân vai (A) lập được bao nhiêu nhóm, và phân vai (B) thì con số đó đổi thế nào?',
     q: 'Đội có 8 người, chọn 3 người khác nhau và không phân vai. Có phân vai thì đổi chỗ hai người tạo ra phương án mới; không phân vai thì không. Có bao nhiêu phương án?',
     controls: [c('n', 'Số người trong đội', 8, 5, 12), c('k', 'Số người được chọn', 3, 1, 5), pick('roles', 'Có phân vai', YES)],
     calc: ({ n, k, roles }) => ({ y: comb(n, k) * (roles ? fact(k) : 1), rows: [['Số nhóm C(n, k)', comb(n, k)], ['Số cách xếp một nhóm k!', fact(k)], ['Số phương án phân vai', comb(n, k) * fact(k)]], bars: [['Nhóm (không vai)', comb(n, k)], ['Phân vai', comb(n, k) * fact(k)]] }),
@@ -90,6 +95,7 @@ export const E_SPECS = {
     sim: (r) => r.y, rule: 'Biến cố đối: P(không lỗi) = 1 − P(ít nhất một).'
   }),
   '1.6': spec({
+    bridge: 'Giờ áp dụng cách chọn mẫu số vào bộ lọc email (giả lập). Bị gắn cờ: 45 thư rác và 5 thư thường. Không bị gắn cờ: 15 thư rác và 135 thư thường. Nếu chỉ đổi số thư thường không bị gắn cờ, tỷ lệ thư rác trong nhóm bị gắn cờ thay đổi thế nào?',
     q: 'Giờ áp dụng cách chọn mẫu số vào bộ lọc email (giả lập). Bị gắn cờ: 45 thư rác và 5 thư thường. Không bị gắn cờ: 15 thư rác và 135 thư thường. Nếu chỉ đổi số thư thường không bị gắn cờ, tỷ lệ thư rác trong nhóm bị gắn cờ thay đổi thế nào?',
     controls: [c('u', 'Thư rác không bị gắn cờ', 15, 0, 100, 5), c('v', 'Thư thường không bị gắn cờ', 135, 0, 300, 5)],
     calc: ({ u, v }) => ({ y: 45 / 50, rows: [['P(rác | có cờ)', 0.9], ['P(có cờ | rác)', 45 / (45 + u)], ['Tổng thư', 50 + u + v], ['P(rác)', (45 + u) / (50 + u + v)]], bars: [['Rác có cờ', 45], ['Thường có cờ', 5], ['Rác không cờ', u], ['Thường không cờ', v]] }),
@@ -117,6 +123,7 @@ export const E_SPECS = {
     sim: (r) => r.y / 100, rule: 'Hai xưởng rời nhau và phủ hết sản phẩm.'
   }),
   '2.1': spec({
+    bridge: 'Giờ kiểm bằng số. Một email đã bị gắn cờ: khả năng nó thật sự là thư rác đổi thế nào khi tỷ lệ thư rác trong toàn bộ email thay đổi?',
     q: 'Bộ lọc giả lập chạy trên 10.000 email, trong đó 1% là thư rác. Bộ lọc gắn cờ đúng 90% thư rác (độ nhạy) và gắn nhầm 5% thư thường. Một email đã bị gắn cờ. Xác suất nó thật sự là thư rác là bao nhiêu?',
     controls: [c('p', 'Tỷ lệ thư rác (tỷ lệ nền)', 1, 0, 50, 1, '%'), c('tpr', 'Độ nhạy TPR (bắt đúng thư rác)', 90, 0, 100, 5, '%'), c('fpr', 'Tỷ lệ báo nhầm FPR (gắn cờ thư thường)', 5, 0, 50, 1, '%')],
     presets: [['1% rác (gốc)', { p: 1 }], ['5% rác', { p: 5 }], ['10% rác', { p: 10 }], ['20% rác', { p: 20 }], ['50% rác', { p: 50 }]],
@@ -140,8 +147,8 @@ export const E_SPECS = {
         bars: [['Rác · gắn cờ (TP)', tp], ['Thường · gắn nhầm (FP)', fp], ['Rác · bỏ sót (FN)', fn]]
       };
     },
-    y: 'P(rác | gắn cờ)', sweep: 'p', holds: '10.000 email, TPR = 90%, FPR = 5%.', predict: ['p', 10], line: 0.5,
-    goal: { k: 'p', ask: 'Giữ TPR = 90%, FPR = 5%. Tỷ lệ nền thư rác NHỎ NHẤT (bước 1%) để số thư rác bị gắn cờ nhiều hơn thư thường bị gắn nhầm (P > 50%)?', ok: (r) => r.y > 0.5, best: 'min' },
+    y: 'P(rác | gắn cờ)', sweep: 'p', holds: '10.000 email, bắt đúng 90% thư rác, gắn nhầm 5% thư thường.', predict: ['p', 10], line: 0.5,
+    goal: { k: 'p', ask: 'Giữ tỷ lệ bắt đúng thư rác 90% và tỷ lệ gắn nhầm thư thường 5%. Tỷ lệ nền thư rác NHỎ NHẤT (bước 1%) để số thư rác bị gắn cờ nhiều hơn thư thường bị gắn nhầm (P > 50%)?', ok: (r) => r.y > 0.5, best: 'min' },
     errs: [
       ['Đảo điều kiện (chọn 90%)', { p: 1 }, '90/100 = 90% là P(gắn cờ | rác). Giữ nguyên tử số 90 nhưng đổi mẫu số sang 585 thư bị gắn cờ: 90/585 ≈ 15,38%.'],
       ['Nhầm với 1 − FPR (chọn 95%)', { p: 1 }, '95% là tỷ lệ thư thường KHÔNG bị gắn cờ (9.405/9.900), không trả lời câu hỏi về 585 thư đã bị gắn cờ.'],
@@ -153,7 +160,7 @@ export const E_SPECS = {
       title: '1.000 giao dịch gian lận (chuyển giao)',
       reason: 'Áp dụng cùng quy tắc Bayes sang bối cảnh phát hiện gian lận tài chính.',
       same: 'Giữ nguyên cấu trúc bảng bốn ô và công thức TP / (TP + FP).',
-      q: '1.000 giao dịch giả lập có g giao dịch gian lận. Máy bắt được t% gian lận; cứ 11 giao dịch thường thì báo nhầm 1. Đã thấy cảnh báo, khả năng gian lận thật?',
+      q: 'Trong 1.000 giao dịch giả lập có một số giao dịch gian lận. Máy bắt được một phần trong số đó và báo nhầm 1 trên mỗi 11 giao dịch thường. Đã thấy cảnh báo, khả năng giao dịch đó gian lận thật là bao nhiêu? Số giao dịch gian lận và tỷ lệ bắt được chỉnh ở bên dưới.',
       controls: [c('g', 'Số giao dịch gian lận', 10, 0, 500), c('t', 'Độ nhạy', 90, 0, 100, 5, '%')],
       calc: ({ g, t }) => {
         const tp = (g * t) / 100; const fp = (1000 - g) / 11;
@@ -189,7 +196,7 @@ export const E_SPECS = {
     controls: [c('m', 'Ô mobile – mua', 10, 0, 30)],
     calc: ({ m }) => ({ y: m / 100, rows: [['Mobile · mua', m], ['Mobile · không mua', 30 - m], ['Desktop · mua', 40 - m], ['Desktop · không mua', 30 + m], ['P(mobile) × P(mua)', 0.12], ['Độc lập?', m === 12 ? 'Có' : 'Không']], bars: [['Mobile · mua', m], ['Mobile · không', 30 - m], ['Desktop · mua', 40 - m], ['Desktop · không', 30 + m]] }),
     y: 'P(mobile và mua)', sweep: 'm', holds: 'Tổng hàng 30/70 và cột mua 40.', predict: ['m', 12],
-    goal: { k: 'm', ask: 'Chọn ô mobile – mua để thiết bị và việc mua độc lập.', ok: (r, p) => p.m === 12 },
+    goal: { k: 'm', ask: 'Chọn số người dùng điện thoại và mua để thiết bị và việc mua độc lập.', ok: (r, p) => p.m === 12 },
     errs: [['Tưởng biết hai lề là biết từng ô', { m: 0 }, 'Cùng lề, ô mobile – mua có thể là 0.'], ['Ô âm', { m: 30 }, 'Tối đa 30 vì cả hàng mobile chỉ có 30.']],
     rule: 'Ba ô còn lại do lề quyết định khi đã biết một ô.'
   }),
@@ -199,7 +206,7 @@ export const E_SPECS = {
     calc: ({ d, r }) => (r === 0 ? { err: 'Hàng mobile rỗng: không có điều kiện để chia, P(mua | mobile) không xác định.' }
       : { y: 10 / 30, rows: [['P(mua | mobile)', 10 / 30], ['P(mua) chung', (10 + d) / 100], ['P(mua | desktop)', d / 70]], bars: [['Mobile mua', 10], ['Mobile không', 20], ['Desktop mua', d], ['Desktop không', 70 - d]] }),
     y: 'P(mua | mobile)', sweep: 'd', holds: 'Hàng mobile 10 mua trên 30.', predict: ['d', 50],
-    goal: { k: 'd', ask: 'Đổi desktop để P(mua) chung bằng 0,5. P(mua | mobile) có đổi không?', ok: (r) => Math.abs(r.rows[1][1] - 0.5) < 1e-9 },
+    goal: { k: 'd', ask: 'Đổi số người mua trong nhóm máy tính bàn để xác suất mua chung bằng 0,5. Xác suất mua khi biết khách dùng điện thoại có đổi không?', ok: (r) => Math.abs(r.rows[1][1] - 0.5) < 1e-9 },
     errs: [['Tưởng xác suất chung đổi thì xác suất trong hàng đổi', { d: 70 }, 'Mẫu số của điều kiện chỉ là hàng mobile.'], ['Chia cho hàng rỗng', { r: 0 }, 'Không có khách mobile thì không có xác suất điều kiện.']],
     rule: 'Chỉ đúng khi hàng điều kiện không rỗng.'
   }),
@@ -213,6 +220,7 @@ export const E_SPECS = {
     sim: (r) => r.y / 100, rule: 'Kỳ vọng là trung bình có trọng số.'
   }),
   '3.2': spec({
+    bridge: 'Giờ tính độ phân tán bằng con số: phương sai của ba lần đo đổi thế nào khi các điểm đo cách xa trung bình hơn?',
     q: 'Ba lần đo độ trễ (ms) đối xứng quanh 100: 98, 100, 102. Độ lệch mỗi bên đang là 2 ms. So hai cách tính phương sai: chia n = 3 (mô tả ba số này) và chia n − 1 = 2 (ước lượng từ mẫu).',
     controls: [c('d', 'Độ lệch đối xứng quanh 100 ms', 2, 0, 30, 2, 'ms')],
     presets: [['Bộ A: 98, 100, 102 ms (gốc)', { d: 2 }], ['Bộ B: 80, 100, 120 ms', { d: 20 }]],
@@ -231,7 +239,7 @@ export const E_SPECS = {
       };
     },
     y: 'Phương sai mẫu hiệu chỉnh s² (ms²)', sweep: 'd', holds: 'Tâm 100 ms, số điểm n = 3 và đơn vị ms.', predict: ['d', 20],
-    goal: { k: 'd', ask: 'Chọn độ lệch mỗi bên quanh 100 ms để thu được bộ B (80, 100, 120 ms) có phương sai mẫu hiệu chỉnh s² = 400 ms².', ok: (r) => Math.abs(r.y - 400) < 1e-9 },
+    goal: { k: 'd', ask: 'Chọn độ lệch mỗi bên quanh 100 ms để phương sai mẫu hiệu chỉnh s² bằng 400 ms².', ok: (r) => Math.abs(r.y - 400) < 1e-9 },
     errs: [
       ['Nhầm đơn vị ms² với ms', { d: 20 }, 'Phương sai là 400 ms² (hoặc 800/3 ms² nếu chia n); độ lệch chuẩn mới có đơn vị ms (20 ms).'],
       ['Không dao động', { d: 0 }, 'Ba điểm đều bằng 100 ms: cả hai phương sai đều bằng 0 ms².']
@@ -251,6 +259,7 @@ export const E_SPECS = {
     })
   }),
   '3.3': spec({
+    bridge: 'Giờ thử với một dịch vụ khác: phí X có trung bình 10 và phương sai 4, hóa đơn Y = 2X + 3 (2 là hệ số nhân, 3 là phí cố định). Phương sai của Y đổi thế nào khi đổi từng số?',
     q: 'Phí X của một dịch vụ có trung bình 10 và phương sai 4. Hóa đơn tính Y = 2X + 3, trong đó 2 là hệ số nhân và 3 là phí cố định. Phương sai của hóa đơn Y là bao nhiêu?',
     controls: [c('a', 'Hệ số a', 2, -3, 3), c('b', 'Phí cố định b', 3, 0, 10)],
     calc: ({ a, b }) => ({ y: 4 * a * a, rows: [['E(Y)', 10 * a + b], ['Var(Y)', 4 * a * a], ['Độ lệch chuẩn Y', 2 * Math.abs(a)]], iv: [['X ± 1 độ lệch chuẩn', 8, 12], ['Y ± 1 độ lệch chuẩn', 10 * a + b - 2 * Math.abs(a), 10 * a + b + 2 * Math.abs(a)]] }),
@@ -278,6 +287,7 @@ export const E_SPECS = {
     sim: (r) => r.y, rule: 'Cần p không đổi và các lần độc lập.'
   }),
   '4.2': spec({
+    bridge: 'Giờ so hai cách rút: nếu bỏ chiếc đầu trở lại lô trước lần rút sau, xác suất lần hai lỗi đổi thế nào?',
     q: 'Lô có 20 linh kiện, trong đó 5 chiếc lỗi. Lần rút đầu đã ra một chiếc lỗi và chiếc đó không được bỏ lại. Xác suất lần rút thứ hai cũng ra chiếc lỗi là bao nhiêu?',
     controls: [pick('back', 'Hoàn lại linh kiện sau lần rút đầu', YES)],
     calc: ({ back }) => {
@@ -305,7 +315,7 @@ export const E_SPECS = {
       title: 'Biến thể lô nhỏ: 5 linh kiện có 2 lỗi (và mở rộng cỡ lô)',
       reason: 'Quan sát sự khác biệt lớn ở lô nhỏ (1/4 vs 2/5) và xu hướng hội tụ khi cỡ lô tăng.',
       same: 'Cùng cơ chế rút có/không hoàn lại.',
-      q: 'Lô L linh kiện có 40% lỗi (L = 5 thì có 2 lỗi). Đã rút được một cái lỗi. Cái thứ hai lỗi với xác suất nào?',
+      q: 'Một lô có 40% linh kiện lỗi (lô 5 chiếc thì có 2 chiếc lỗi). Đã rút được một chiếc lỗi. Xác suất chiếc thứ hai cũng lỗi là bao nhiêu? Cỡ lô và cách rút chỉnh ở bên dưới.',
       controls: [c('L', 'Cỡ lô', 5, 5, 100, 5), pick('back', 'Bỏ lại sau khi rút', YES)],
       calc: ({ L, back }) => { const K = 0.4 * L; const y = back ? 0.4 : (K - 1) / (L - 1); return { y, rows: [['P(lần hai lỗi | lần đầu lỗi)', y], ['P(cả hai lỗi)', 0.4 * y], ['Số lỗi trong lô', K]], bars: [['Lần đầu', 0.4], ['Lần hai', y]] }; },
       y: 'P(lần hai lỗi)', sweep: 'L', holds: 'Tỷ lệ lỗi ban đầu 40%.', predict: ['back', 1], line: 0.39,
@@ -351,6 +361,7 @@ export const E_SPECS = {
     rule: 'Trung vị chỉ phụ thuộc vị trí giữa.'
   }),
   '5.3': spec({
+    bridge: 'Giờ đo độ dao động đó bằng sai số chuẩn (SE): đổi số quan sát mỗi đợt thì sai số chuẩn đổi thế nào?',
     q: 'Thời gian phản hồi của tổng thể có trung bình 60 ms và độ lệch chuẩn 12 ms. Lấy các quan sát độc lập theo từng đợt 16 số rồi tính trung bình đợt. Trung bình đợt dao động bao nhiêu (sai số chuẩn)?',
     controls: [c('n', 'Cỡ mỗi mẫu n', 16, 4, 100, 4)],
     presets: [['n = 16 (gốc, SE = 3 ms)', { n: 16 }], ['n = 64 (SE = 1,5 ms)', { n: 64 }]],
@@ -394,6 +405,7 @@ export const E_SPECS = {
     rule: 'Công thức SE cần hai mẫu độc lập.'
   }),
   '5.5': spec({
+    bridge: 'Giờ thử đổi cỡ mẫu và cách lấy tâm: số độ lệch được tự do đổi thế nào nếu biết trước trung bình thật?',
     q: 'Mẫu 10 phép đo độc lập từ tổng thể phân phối chuẩn. Tính tổng bình phương độ lệch quanh trung bình mẫu thì còn bao nhiêu bậc tự do, và khác gì khi biết trước trung bình thật?',
     controls: [c('n', 'Cỡ mẫu', 10, 2, 40), pick('known', 'Biết trung bình thật μ', YES)],
     calc: ({ n, known }) => { const df = known ? n : n - 1; return { y: df, rows: [['Bậc tự do', df], ['Trung bình của χ²', df], ['Phương sai của χ²', 2 * df]], bars: [['Biết μ', n], ['Ước lượng μ', n - 1]] }; },
@@ -416,7 +428,8 @@ export const E_SPECS = {
     errs: [['Tưởng x̄ là μ', { seed: 3 }, 'x̄ đổi theo mẫu, μ đứng yên.'], ['Tưởng lần đo tiếp theo bằng x̄', { seed: 7 }, 'Dự đoán một lần đo khác ước lượng trung bình.']],
     rule: 'Ước lượng điểm là một số tính từ mẫu.'
   }),
-  '6.2': spec({ sameAsL: true,
+  '6.2': spec({
+    bridge: 'Giờ kiểm bằng số: giữ nguyên mẫu 16 gói và thử ba mức tin cậy 90%, 95%, 99%.',
     q: '16 gói cà phê độc lập từ tổng thể gần chuẩn: trung bình mẫu 250,5 g, độ lệch chuẩn mẫu 4 g, chưa biết độ lệch chuẩn thật. Khoảng tin cậy 95% cho trung bình dùng phân phối t với 15 bậc tự do. Đổi mức tin cậy thì độ rộng khoảng đổi thế nào?',
     controls: [pick('level', 'Mức tin cậy', ['90%', '95%', '99%'], 1)],
     calc: ({ level }) => { const t = [1.75305, 2.13145, 2.94671][level]; return { y: 2 * t, rows: [['SE = s/√16 (g)', 1], ['t tới hạn (df = 15)', t], ['Cận dưới (g)', 250.5 - t], ['Cận trên (g)', 250.5 + t], ['Độ rộng (g)', 2 * t]], iv: [['Khoảng tin cậy', 250.5 - t, 250.5 + t]] }; },
@@ -466,6 +479,7 @@ export const E_SPECS = {
     rule: 'Chưa bác bỏ không chứng minh H₀ đúng.'
   }),
   '7.2': spec({
+    bridge: 'Giờ cân thật 16 gói: trung bình 248 g, độ lệch chuẩn mẫu 4 g (sai số chuẩn 1 g). Kế hoạch đặt trước: kiểm định một phía, mức ý nghĩa 5%. Đổi trung bình mẫu thì thống kê t và quyết định đổi thế nào?',
     q: 'Gói hàng công bố 250 g. Cân 16 gói được trung bình 248 g, độ lệch chuẩn mẫu 4 g nên sai số chuẩn là 1 g. Kế hoạch đặt trước: kiểm định một phía (thiếu cân), mức ý nghĩa 5%. Thống kê t và quyết định là gì?',
     controls: [c('x', 'Trung bình mẫu', 248, 244, 256, 0.5, 'g'), pick('two', 'Đổi sang kế hoạch hai phía', YES)],
     calc: ({ x, two }) => { const t = x - 250; const rej = two ? Math.abs(t) >= 2.131 : t <= -1.753; return { y: t, rows: [['t', t], ['Tới hạn (df = 15)', two ? '±2,131' : '−1,753'], ['Quyết định', rej ? 'Bác bỏ H₀' : 'Chưa bác bỏ H₀']], iv: [['x̄ ± SE', x - 1, x + 1], ['Mốc H₀', 250, 250]] }; },
@@ -499,6 +513,7 @@ export const E_SPECS = {
     sim: () => 0.5, rule: 'Xấp xỉ chuẩn cần n·p₀ và n·(1−p₀) đủ lớn.'
   }),
   '7.5': spec({
+    bridge: 'Giờ đo độ bất định của hiệu B − A bằng sai số chuẩn: đổi số chuyển đổi hoặc cỡ mẫu thì khoảng tin cậy 95% đổi thế nào?',
     q: 'Thử nghiệm A/B chia ngẫu nhiên, mỗi bản 1.000 người: bản A có 100 người chuyển đổi (10%), bản B có 130 người (13%). Hiệu B − A dao động bao nhiêu? Phân biệt sai số chuẩn gộp (kiểm định) và không gộp (khoảng tin cậy).',
     controls: [c('kA', 'Số chuyển đổi A (trên 1.000)', 100, 0, 500, 10), c('kB', 'Số chuyển đổi B (trên 1.000)', 130, 0, 500, 10), c('n', 'Cỡ mẫu mỗi bản', 1000, 100, 5000, 100)],
     calc: ({ kA, kB, n }) => {
@@ -558,7 +573,7 @@ export const E_SPECS = {
     controls: [c('b1', 'Hệ số góc b₁', 2, 0, 4, 0.5), c('b0', 'Hệ số chặn b₀', 1, -2, 4, 0.5)],
     calc: ({ b1, b0 }) => { const pts = [[1, 3], [2, 5], [3, 7]]; const res = pts.map(([x, y]) => y - (b1 * x + b0)); return { y: sum(res.map((e) => e * e)), rows: [['Phần dư', res.join('; ')], ['SSE', sum(res.map((e) => e * e))]], pts, line: [b1, b0] }; },
     y: 'SSE', sweep: 'b1', holds: 'Ba điểm dữ liệu.', predict: ['b0', 2],
-    goal: { k: 'b1', ask: 'Giữ hệ số chặn bằng 1. Tìm hệ số góc cho tổng bình phương phần dư (SSE) nhỏ nhất.', ok: (r) => r.y < 1e-9 },
+    goal: { k: 'b1', ask: 'Giữ hệ số chặn bằng 1. Hệ số góc LỚN NHẤT để tổng bình phương phần dư (SSE) không vượt 14?', ok: (r) => r.y <= 14 + 1e-9, best: 'max' },
     errs: [['Chọn đường có tổng phần dư 0', { b1: 0, b0: 4 }, 'Tổng 3 nhưng SSE lớn; phải xét bình phương.'], ['Dịch đường không sao', { b0: 2 }, 'Dịch lên 1 cho SSE = 3.']],
     rule: 'OLS chọn đường có SSE nhỏ nhất.'
   }),
@@ -576,11 +591,12 @@ export const E_SPECS = {
     controls: [c('g', 'Hệ số tăng mỗi kỳ', 2, 0.5, 3, 0.1), c('v', 'Số ban đầu v0', 100, 0, 200, 50), pick('log', 'Vẽ thang log', YES)],
     calc: ({ g, v, log }) => { if (v <= 0) return { err: 'v0 = 0: ln 0 không xác định, không vẽ được trên thang log.' }; const list = [0, 1, 2, 3].map((i) => v * g ** i); return { y: Math.log(g), rows: [['Bốn giá trị', list.map((x) => Math.round(x * 100) / 100).join('; ')], ['Bước trên thang log', Math.log(g)]], bars: list.map((x, i) => [`Kỳ ${i}`, log ? Math.log(x) : x]) }; },
     y: 'Bước ln mỗi kỳ', sweep: 'g', holds: 'Cùng một hệ số ở mọi kỳ.', predict: ['g', 3],
-    goal: { k: 'g', ask: 'Chọn hệ số tăng mỗi kỳ để mỗi bước trên thang log bằng ln 2.', ok: (r) => Math.abs(r.y - Math.LN2) < 1e-9 },
+    goal: { k: 'g', ask: 'Chọn hệ số tăng mỗi kỳ để mỗi bước trên thang log bằng ln 1,5.', ok: (r) => Math.abs(r.y - Math.log(1.5)) < 1e-9 },
     errs: [['Tưởng tăng đều là cộng đều', { log: 1 }, 'Nhân đều thành cộng đều sau khi lấy log.'], ['Lấy log số 0', { v: 0 }, 'ln 0 không xác định.']],
     rule: 'Chỉ lấy log được số dương.'
   }),
   '8.5': spec({
+    bridge: 'Giờ giữ độ dốc 0,6 và df = 3 (t tới hạn 3,182), chỉ đổi sai số chuẩn (đang là 0,283): khoảng tin cậy 95% đổi thế nào?',
     q: 'Hệ số dốc ước lượng là 0,6 với sai số chuẩn 0,283, bậc tự do 3 (giá trị t tới hạn 3,182). Khoảng tin cậy 95% cho hệ số dốc có chứa 0 không?',
     controls: [c('e', 'Sai số chuẩn', 0.283, 0.05, 0.5, 0.001)],
     calc: ({ e }) => { const lo = 0.6 - 3.182 * e; const hi = 0.6 + 3.182 * e; return { y: lo, rows: [['t = b/SE', 0.6 / e], ['Cận dưới 95%', lo], ['Cận trên 95%', hi], ['Chứa 0?', lo <= 0 ? 'Có' : 'Không']], iv: [['Khoảng cho hệ số', lo, hi]] }; },
@@ -590,6 +606,7 @@ export const E_SPECS = {
     rule: 'Khớp với kiểm định hai phía 5% cùng mô hình.'
   }),
   '8.6': spec({
+    bridge: 'Giờ dùng đúng 5 điểm (1; 2), (2; 4), (3; 5), (4; 4), (5; 5) của đường ŷ = 2,2 + 0,6x, rồi dời điểm x₀: hai khoảng 95% rộng hẹp ra sao?',
     q: 'Đường hồi quy ŷ = 2,2 + 0,6x khớp từ 5 điểm (1; 2), (2; 4), (3; 5), (4; 4), (5; 5), mức tin cậy 95%. Tại x = 3, so khoảng cho trung bình với khoảng dự đoán một quan sát mới.',
     controls: [c('x', 'Điểm x₀', 3, 1, 8, 0.5)],
     presets: [['x₀ = 1 (ŷ = 2,8)', { x: 1 }], ['x₀ = 3 (tâm, ŷ = 4)', { x: 3 }], ['x₀ = 5 (ŷ = 5,2)', { x: 5 }], ['x₀ = 7 (ngoại suy)', { x: 7 }]],
@@ -610,7 +627,7 @@ export const E_SPECS = {
       };
     },
     y: 'Nửa rộng khoảng dự đoán cá nhân', sweep: 'x', holds: 'Mẫu gốc n = 5, x̄ = 3, Sxx = 10, s² = 0,8, df = 3, mức 95%.', predict: ['x', 5],
-    goal: { k: 'x', ask: 'Tại x₀ nào khoảng cho trung bình hẹp nhất?', ok: (r) => r.rows[1][1] <= 1.28 },
+    goal: { k: 'x', ask: 'x₀ LỚN NHẤT để nửa rộng khoảng cho trung bình không vượt 2?', ok: (r) => r.rows[1][1] <= 2, best: 'max' },
     errs: [['Coi hai khoảng như nhau', { x: 3 }, 'Khoảng cá nhân cộng thêm biến thiên s² của chính quan sát mới nên luôn rộng hơn khi s² > 0.'], ['Ngoại suy vô tư', { x: 8 }, 'Ngoài miền [1; 5], công thức vẫn cho số nhưng không còn bảo đảm tuyến tính.']],
     rule: 'Hai dải tính từ cùng một mẫu gốc và chỉ đáng tin trong miền dữ liệu [1; 5].'
   })

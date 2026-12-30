@@ -412,8 +412,8 @@ export const SELF_SPECS_1 = {
           pieces: [
             ['pA', 'Cộng xác suất biên P(A)'],
             ['pB', 'Cộng xác suất biên P(B)'],
-            ['subAB', 'Trừ đúng một lần xác suất giao P(A ∩ B) để khử đếm trùng'],
-            ['sub2AB', 'Trừ hai lần P(A ∩ B) để loại hết phiên bị cả hai lỗi']
+            ['subAB', 'Trừ xác suất giao P(A ∩ B) một lần'],
+            ['sub2AB', 'Trừ xác suất giao P(A ∩ B) hai lần']
           ],
           needPieces: ['pA', 'pB', 'subAB'],
           calcAsk: 'Xác suất chọn ngẫu nhiên 1 phiên gặp ÍT NHẤT MỘT lỗi là bao nhiêu? (Phân số, thập phân hoặc %, dung sai ±0,001):',
@@ -504,10 +504,10 @@ export const SELF_SPECS_1 = {
           story: `Trong ${d.n} phiên truy cập, hệ thống bật cảnh báo ở ${d.flag} phiên; kiểm tra lại thấy ${d.tp} phiên trong nhóm cảnh báo là tấn công thật. Ngoài ra ở ${d.n - d.flag} phiên không cảnh báo vẫn còn lọt ${d.missed} phiên tấn công thật.`,
           buildAsk: 'Để tính P(Tấn công thật | Có cảnh báo), chọn đúng tử số và mẫu số tham chiếu:',
           pieces: [
-            ['numJoint', `Tử số: số phiên vừa có cảnh báo vừa là tấn công thật (${d.tp})`],
-            ['denFlag', `Mẫu số tham chiếu: toàn bộ nhóm đã biết “Có cảnh báo” (${d.flag})`],
-            ['denTotal', `Mẫu số: toàn bộ ${d.n} phiên truy cập`],
-            ['denReal', `Mẫu số: tổng tất cả phiên tấn công thật (${d.tp + d.missed})`]
+            ['numJoint', `Số phiên vừa có cảnh báo vừa là tấn công thật (${d.tp})`],
+            ['denFlag', `Số phiên có cảnh báo (${d.flag})`],
+            ['denTotal', `Số phiên truy cập (${d.n})`],
+            ['denReal', `Số phiên tấn công thật (${d.tp + d.missed})`]
           ],
           needPieces: ['numJoint', 'denFlag'],
           calcAsk: 'Tính P(Tấn công thật | Có cảnh báo) (phân số, thập phân hoặc %, dung sai ±0,001):',
@@ -1070,7 +1070,7 @@ export const SELF_SPECS_1 = {
           pieces: [
             ['rowSum', 'Tổng các ô chung trên cùng một hàng phải bằng xác suất biên của hàng đó: P(X=0,Y=0) + P(X=0,Y=1) = P(X=0)'],
             ['nonNeg', 'Mọi ô chung khôi phục được phải không âm (≥ 0) và tổng cả 4 ô bằng 1'],
-            ['assumeIndep', 'Luôn lấy tích hai biên P(X=0)·P(Y=1) bất chấp ô đã biết trong bảng'],
+            ['assumeIndep', 'Lấy tích hai biên P(X=0)·P(Y=1) làm ô còn thiếu'],
             ['rowEqCell', 'Ô chung P(X=0, Y=1) bằng luôn tổng hàng P(X=0)']
           ],
           needPieces: ['rowSum', 'nonNeg'],
@@ -1169,7 +1169,7 @@ export const SELF_SPECS_1 = {
           buildAsk: `Chọn các bước bắt buộc để dựng phân phối có điều kiện của Y khi đã biết khách thuộc nhóm “${d.name}”:`,
           pieces: [
             ['lockRow', `Khóa riêng hàng “${d.name}” và tính tổng biên của hàng đó P(${d.name}) > 0`],
-            ['normRow', 'Chia từng ô trong hàng cho tổng của CHÍNH HÀNG ĐÓ để các xác suất mới cộng lại bằng 1'],
+            ['normRow', 'Chia từng ô trong hàng cho tổng của chính hàng đó'],
             ['keepJoint', 'Giữ nguyên các số của hàng làm phân phối có điều kiện (chia cho tổng cả bảng = 1)'],
             ['zeroRow', 'Chia bình thường ngay cả khi tổng hàng bằng 0']
           ],
@@ -1276,7 +1276,7 @@ export const SELF_SPECS_1 = {
           pieces: [
             ['weightSum', 'Nhân mỗi mức thu với xác suất tương ứng rồi cộng lại, sau đó trừ chi phí mỗi lượt'],
             ['keepUnit', 'Giữ đúng đơn vị nghìn đồng và hiểu đây là trung bình dài hạn qua rất nhiều lượt, không phải số tiền nhận được trong 1 lượt'],
-            ['simpleMid', 'Lấy trung bình cộng của hai mức thu (thắng + thua)/2 không cần nhân xác suất'],
+            ['simpleMid', 'Lấy trung bình cộng của hai mức thu: (thắng + thua)/2'],
             ['certainOne', 'Khẳng định ngay ở lượt gửi đầu tiên chắc chắn thu ròng đúng bằng con số E[X]']
           ],
           needPieces: ['weightSum', 'keepUnit'],
@@ -1855,10 +1855,10 @@ export const SELF_SPECS_1 = {
         const z = (d.x - d.mu) / d.sd;
         const ans = d.upper ? 1 - phi(z) : phi(z);
         return {
-          story: `Đại lượng X tuân theo phân phối chuẩn N(μ = ${d.mu}, σ² = ${d.sd * d.sd}) — lưu ý phương sai là ${d.sd * d.sd} nên độ lệch chuẩn σ = ${d.sd} > 0. Cần tính xác suất miền đuôi ${d.upper ? `P(X > ${d.x})` : `P(X < ${d.x})`}.`,
+          story: `Đại lượng X tuân theo phân phối chuẩn N(μ = ${d.mu}, σ² = ${d.sd * d.sd}), trong đó ${d.mu} là trung bình và ${d.sd * d.sd} là phương sai. Cần tính xác suất miền đuôi ${d.upper ? `P(X > ${d.x})` : `P(X < ${d.x})`}.`,
           buildAsk: 'Chọn đúng các bước chuẩn hóa và đọc diện tích đuôi trên đường cong Chuẩn:',
           pieces: [
-            ['useSd', `Lấy căn phương sai để dùng ĐỘ LỆCH CHUẨN σ = ${d.sd} (cùng đơn vị với X và μ) ở mẫu số của z = (x − μ)/σ`],
+            ['useSd', 'Lấy căn phương sai để được độ lệch chuẩn σ (cùng đơn vị với X và μ) rồi đặt ở mẫu số của z = (x − μ)/σ'],
             ['shadeTail', d.upper ? 'Miền X > x là đuôi BÊN PHẢI nên lấy 1 − Φ(z)' : 'Miền X < x là đuôi BÊN TRÁI nên lấy đúng Φ(z)'],
             ['useVar', `Chia trực tiếp (x − μ) cho phương sai σ² = ${d.sd * d.sd}`],
             ['swapTail', d.upper ? 'Đọc thẳng Φ(z) làm diện tích đuôi phải' : 'Lấy 1 − Φ(z) cho miền bên trái']
@@ -1960,7 +1960,7 @@ export const SELF_SPECS_1 = {
           pieces: [
             ['checkMech', d.replace ? 'Có hoàn lại ⇒ các lượt độc lập, p = M/N không đổi ⇒ dùng Nhị thức' : 'Không hoàn lại trên lô nhỏ ⇒ tỷ lệ đổi sau mỗi chiếc và n ≤ N ⇒ dùng Siêu bội'],
             ['domainCheck', 'Kiểm tra miền hợp lệ: nếu không hoàn lại thì số chiếc rút n không thể vượt cỡ lô N'],
-            ['wrongModel', d.replace ? 'Dùng Siêu bội C(N−M, n)/C(N, n) dù đã trả lại thiết bị sau mỗi lượt' : 'Áp cứng Nhị thức (1 − M/N)^n bỏ qua việc không hoàn lại trên lô nhỏ'],
+            ['wrongModel', d.replace ? 'Dùng Siêu bội C(N−M, n)/C(N, n) dù đã trả lại thiết bị sau mỗi lượt' : 'Dùng Nhị thức (1 − M/N)^n'],
             ['normalAuto', 'Mọi bài đếm thiết bị rời rạc n = 2 hoặc 3 đều thay ngay bằng phân phối Chuẩn liên tục']
           ],
           needPieces: ['checkMech', 'domainCheck'],

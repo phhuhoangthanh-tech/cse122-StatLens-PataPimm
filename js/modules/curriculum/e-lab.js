@@ -70,6 +70,16 @@ export function solveGoal(spec, step) {
   return { hits, best: !hits.length || !spec.goal.best ? null : spec.goal.best === 'min' ? hits[0] : hits.at(-1) };
 }
 
+/** Dữ kiện lúc vào thử thách: nếu mức gốc đã đạt sẵn thì đặt biến cần chỉnh ra mức không đạt, xa mức gốc nhất. */
+export function goalStart(spec, base = baseParams(spec)) {
+  const control = spec.controls.find((k) => k.k === spec.goal.k);
+  const { hits } = solveGoal(spec);
+  if (!hits.includes(base[control.k])) return base;
+  const misses = grid(control, control.step).filter((v) => !hits.includes(v) && !spec.calc({ ...base, [control.k]: v }).err);
+  const far = misses.reduce((a, v) => (Math.abs(v - base[control.k]) > Math.abs(a - base[control.k]) ? v : a), base[control.k]);
+  return { ...base, [control.k]: far };
+}
+
 /** n lượt độc lập cùng seed: chuỗi n lớn giữ nguyên phần đầu của chuỗi n nhỏ. */
 export function simulate(p, n, seed) {
   const rng = createSeededRng(seed);
@@ -131,11 +141,11 @@ const bell = ({ mu, s, cut }) => {
 };
 
 /** 1.1: cây bốn lá bấm được; nhãn nằm ngoài đường nối. */
-const treeFig = (p, r, chosen, ratio) => {
-  const show = (v, parent) => (ratio ? `${fmt(parent ? (v / parent) * 100 : 0)}% của nhánh · ${fmt(v / 10)}% chung` : `${fmt(v)} đơn kỳ vọng`);
+const treeFig = (p, r, chosen, ratio, recorded) => {
+  const show = (v, parent) => (ratio ? `${parent ? `${fmt((v / parent) * 100)}% của nhánh` : 'nhánh rỗng, không có tỷ lệ'} · ${fmt(v / 10)}% chung` : `${fmt(v)} đơn`);
   const parents = [10 * p.x, 10 * p.x, 1000 - 10 * p.x, 1000 - 10 * p.x];
   const names = ['Trả trước · hủy', 'Trả trước · không hủy', 'Khi nhận · hủy', 'Khi nhận · không hủy'];
-  return `<p class="mb-1"><strong>1.000 đơn</strong> → Trả trước ${fmt(p.x)}% hoặc Trả khi nhận ${fmt(100 - p.x)}%</p>
+  return `<p class="sv-hint mb-1">${recorded ? 'Đang xem số đã ghi nhận trong tháng.' : 'Đang xem số dự kiến theo mô hình, không phải đơn đã ghi nhận.'}</p><p class="mb-1"><strong>1.000 đơn</strong> → Trả trước ${fmt(p.x)}% hoặc Trả khi nhận ${fmt(100 - p.x)}%</p>
     <div class="choices" role="group" aria-label="Bấm các lá thuộc biến cố hủy">${names.map((n, i) => `<button type="button" class="choice" data-leaf="${i}" aria-pressed="${chosen.includes(i)}">${chosen.includes(i) ? '● ' : '○ '}${n}: ${esc(show(r.leaves[i], parents[i]))}</button>`).join('')}</div>`;
 };
 
@@ -264,7 +274,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
   }).join('');
 
   const result = () => activeSpec().calc(state.params);
-  const picture = (r) => (lesson.code === '1.1' && !state.ext ? `${treeFig(state.params, r, state.leaves, state.ratio)}<button type="button" class="btn btn-soft btn-sm mb-2" data-ratio aria-pressed="${state.ratio}">${state.ratio ? 'Xem theo số đơn' : 'Xem theo tỷ lệ'}</button>` : figure(activeSpec(), r));
+  const picture = (r) => (lesson.code === '1.1' && !state.ext ? `${treeFig(state.params, r, state.leaves, state.ratio, Object.entries(baseOf()).every(([k, v]) => near(state.params[k], v)))}<button type="button" class="btn btn-soft btn-sm mb-2" data-ratio aria-pressed="${state.ratio}">${state.ratio ? 'Xem theo số đơn' : 'Xem theo tỷ lệ'}</button>` : figure(activeSpec(), r));
   const view = (r, compare) => {
     const sp = activeSpec(); const b = baseOf();
     return (r.err ? `<p class="form-error" role="alert">${esc(r.err)}</p>` : `<p><strong>${esc(sp.y)}: ${fmt(r.y)}</strong>${compare ? ` (gốc ${fmt(sp.calc(b).y)})` : ''}</p>
@@ -291,12 +301,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     const chosen = hookState.pick ? opts.find((o) => o.id === hookState.pick) : null;
     const hasPick = Boolean(hookState.pick);
     const openE1 = hasPick || Boolean(state.e1Open);
-    const addedData = lesson.code === '1.1'
-      ? 'Ở bước L mới biết 1.000 đơn gồm 700 đơn trả trước và 300 đơn trả khi nhận. Nay cửa hàng cung cấp thêm hai tỷ lệ hủy: 10% ở nhóm trả trước và 25% ở nhóm trả khi nhận.'
-      : '';
-    const verifyNote = lesson.code === '1.1'
-      ? 'Kiểm chứng trên 1.000 đơn gốc: bốn lá lần lượt là 70, 630, 75, 225 đơn — tương ứng 7%, 63%, 7,5%, 22,5% (không cùng chiếm 25%). Cùng 70 đơn trả trước bị hủy cho 10% trong nhóm trả trước (70/700) nhưng chỉ 7% trên toàn cửa hàng (70/1.000).'
-      : lesson.code === '1.6'
+    const verifyNote = lesson.code === '1.6'
         ? 'Kiểm chứng: chỉ xét 40 + 40 = 80 ảnh nhận dạng sai, trong đó 40 ảnh thiếu sáng, nên xác suất là 40/80 = 50%. Đừng lẫn với 40/200 = 20% (tỷ lệ sai trong ảnh thiếu sáng, chiều ngược lại) và 40/1.000 = 4% (vừa thiếu sáng vừa sai, trên toàn bộ ảnh).'
         : lesson.code === '2.1'
         ? 'Kiểm chứng trên 10.000 email gốc (1% rác = 100 thư, bắt đúng 90% = 90 thư, gắn nhầm 5% trên 9.900 thư thường = 495 thư): có 90 thư rác trong 585 thư có cờ, tức 90/585 ≈ 15,38%. Chọn 90% là giữ tử 90 nhưng chia nhầm cho 100 thư rác (đảo điều kiện); chọn 95% là tỷ lệ không gắn nhầm trong thư thường.'
@@ -305,9 +310,8 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
       : hookState.pick === 'unknown' ? 'Ở bước L bạn đã chọn “Tôi chưa biết” (không cần chọn lại).'
         : chosen ? `Ở bước L bạn đã dự đoán: “${chosen.label}” (${chosen.ok ? 'khớp với dữ kiện gốc' : 'cần đối chiếu lại mẫu số/điều kiện'}).` : '';
     return `<div class="worked-box mb-2" data-e1>
-      <p class="mb-1"><strong>E1 · Kiểm chứng câu hỏi từ bước L.</strong> ${esc(rootSpec.sameAsL ? rootSpec.q : hook.s)}</p>
+      <p class="mb-1"><strong>E1 · Kiểm chứng câu hỏi từ bước L.</strong> ${esc(hook.s)}</p>
       <p class="mb-1"><strong>${esc(hook.ask)}</strong></p>
-      ${addedData ? `<p class="sv-hint mb-1">${esc(addedData)}</p>` : ''}
       ${pickSummary ? `<p class="mb-1">${esc(pickSummary)}</p>` : `<button type="button" class="btn btn-soft btn-sm" data-e1-toggle="${state.e1Open ? 0 : 1}" aria-expanded="${Boolean(state.e1Open)}">${state.e1Open ? 'Ẩn kiểm chứng bước L' : 'Kiểm chứng câu hỏi bước L trên dữ kiện gốc'}</button>`}
       ${openE1 ? `<p class="mt-1 mb-0" role="status">${esc(verifyNote)}${chosen && !chosen.ok ? ` <em>Lưu ý lựa chọn ở L:</em> ${esc(chosen.hint)}` : ''}</p>` : ''}
     </div>`;
@@ -321,7 +325,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     const r = result();
     const open = state.guess !== '';
     const verdict = !open ? '' : state.guess === 'x' ? `Chưa biết cũng được. Kết quả thật: ${said[truth]}.` : `Bạn đoán ${said[state.guess]}; thí nghiệm cho thấy ${said[truth]}${state.guess === truth ? ' (khớp)' : ' (khác dự đoán, hãy xem cột Chênh)'}.`;
-    return `${e1Html()}${!state.ext && !rootSpec.sameAsL && HOOKS[lesson.code] ? `<p data-e-case><strong>Thí nghiệm ở E2 dùng tình huống sau.</strong> ${esc(sp.q)}</p>` : ''}<fieldset class="lab-changed" data-e2><legend>E2 · Thay một biến — Dự đoán (không bắt buộc, có thể đổi số ngay): đổi “${esc(control(k).label)}” từ ${esc(shown(k, b[k]))} sang ${esc(shown(k, v))} thì ${esc(sp.y[0].toLowerCase() === sp.y[0] ? sp.y : `“${sp.y}”`)} sẽ thế nào?</legend>
+    return `${e1Html()}${!state.ext && HOOKS[lesson.code] ? (sp.bridge ? `<p data-e-case>${esc(sp.bridge)}</p>${sp.bridgeAnswer ? `<details class="mb-2" data-e-answer><summary>Đối chiếu bốn nhóm (nghĩ trước khi mở)</summary><p>${esc(sp.bridgeAnswer)}</p></details>` : ''}` : `<p data-e-case><strong>Thí nghiệm ở E2 dùng tình huống sau.</strong> ${esc(sp.q)}</p>`) : ''}<fieldset class="lab-changed" data-e2><legend>E2 · Thay một biến — Dự đoán (không bắt buộc, có thể đổi số ngay): đổi “${esc(control(k).label)}” từ ${esc(shown(k, b[k]))} sang ${esc(shown(k, v))} thì ${esc(sp.y[0].toLowerCase() === sp.y[0] ? sp.y : `“${sp.y}”`)} sẽ thế nào?</legend>
         ${[['up', 'Tăng'], ['down', 'Giảm'], ['same', 'Giữ nguyên'], ['x', 'Tôi chưa biết']].map(([id, name]) => `<button type="button" class="sc-chip${state.guess === id ? ' is-active' : ''}" data-guess="${id}" aria-pressed="${state.guess === id}">${name}</button>`).join('')}</fieldset>
       <p class="sv-hint">Giữ cố định: ${esc(sp.holds)}</p>
       ${open ? `<p role="status"><strong>${esc(verdict)}</strong></p>` : ''}
@@ -489,7 +493,8 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
       state.checked = false;
       if (v === 'goal') {
         const sp = activeSpec(); const b = baseOf();
-        const restore = Object.fromEntries(sp.controls.filter((k) => k.k !== sp.goal.k).map((k) => [k.k, b[k.k]]));
+        const start = goalStart(sp, b);
+        const restore = Object.fromEntries(sp.controls.filter((k) => k.k !== sp.goal.k || near(state.params[k.k], b[k.k])).map((k) => [k.k, start[k.k]]));
         if (Object.keys(restore).length) set(restore, { ignoreGoalLock: true, ignoreStepOverride: true });
       }
     },
@@ -526,7 +531,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
       if (next >= k.min && next <= k.max) set({ [k.k]: next });
     },
     'data-x': (v) => { const sp = activeSpec(); if (!state.locks[sp.sweep]) set({ [sp.sweep]: v }); },
-    'data-reset': () => { set(baseOf(), { ignoreGoalLock: true, ignoreStepOverride: true }); state.errAt = null; state.checked = false; },
+    'data-reset': () => { set(state.mode === 'goal' ? goalStart(activeSpec(), baseOf()) : baseOf(), { ignoreGoalLock: true, ignoreStepOverride: true }); state.errAt = null; state.checked = false; },
     'data-pin': (v) => { state.pins[v] = { ...state.params }; },
     'data-unpin': () => { state.pins = {}; },
     'data-step': (v) => { state.step = Number(v); state.checked = false; },

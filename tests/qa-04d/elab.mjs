@@ -68,7 +68,7 @@ for (const [id, lesson] of lessons) {
     await ready('.lens-nav-foot [data-next="E"]');
     await page.run(() => document.querySelector('.lens-nav-foot [data-next="E"]').click());
     const fromL = await ready('#deep-e-lab section');
-    check('J01', ok && fromL && s.text.includes(spec.q) && s.text.includes('Tôi chưa biết') && s.text.includes('Dữ kiện đang xem') && sound(s), `mở thẳng và từ L; ${s.broken}`);
+    check('J01', ok && fromL && s.text.includes(spec.bridge || spec.q) && s.text.includes('Tôi chưa biết') && s.text.includes('Dữ kiện đang xem') && sound(s), `mở thẳng và từ L; ${s.broken}`);
     await page.shot(L, `${out}/${code}-1366-goc.png`);
 
     // J02: đoán sai, đoán đúng, bỏ qua.
