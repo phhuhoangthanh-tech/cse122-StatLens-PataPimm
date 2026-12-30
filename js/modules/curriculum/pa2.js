@@ -386,5 +386,76 @@ export const PA2 = {
         ['Chưa biết, cho xem giải thích', 'Tổng các độ lệch quanh trung bình mẫu bằng 0. Nếu dùng trung bình thật thì không có ràng buộc đó: còn đủ 10 bậc.']
       ]
     }
+  },
+  '6.1': {
+    q: 'Lấy mẫu khác thì con số nào đổi, con số nào đứng yên?',
+    data: 'Mô phỏng thời gian xử lý (giả lập): trung bình thật 5 giây, độ lệch chuẩn 2 giây. Mẫu gốc gồm 2, 4, 6 giây.',
+    read: 'μ là trung bình thật; x̄ là trung bình của mẫu đang xem.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Nếu lấy mẫu mới từ cùng tổng thể, trung bình mẫu và trung bình tổng thể có cùng thay đổi không?',
+      options: [
+        ['Không, chỉ trung bình mẫu đổi', 'Đúng. μ = 5 là tham số cố định; x̄ tính từ mẫu nên mỗi mẫu có thể cho một giá trị.'],
+        ['Có, vì cả hai đều là trung bình', 'Chưa đúng. Đổi mẫu không đổi tổng thể: μ vẫn 5, chỉ x̄ đổi.'],
+        ['Chưa biết, cho xem giải thích', 'Mẫu 2, 4, 6 cho x̄ = 4 còn μ vẫn 5. x̄ ước lượng μ, không phải lời đoán chắc chắn cho lần đo tiếp theo.']
+      ]
+    }
+  },
+  '6.2': {
+    same: true,
+    q: 'Đổi mức tin cậy thì độ rộng khoảng đổi ra sao?',
+    data: '16 gói cà phê (giả lập) từ tổng thể gần chuẩn: trung bình mẫu 250,5 g, độ lệch chuẩn mẫu 4 g. Chưa biết độ lệch chuẩn thật nên dùng t với 15 bậc tự do.',
+    read: 'Khoảng này nói về trung bình thật của mọi gói, không phải từng gói.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Với cùng một mẫu, tại sao muốn mức tin cậy cao hơn thường cần khoảng rộng hơn?',
+      options: [
+        ['Muốn phương pháp bắt trúng μ thường hơn thì phải chừa rộng hơn', 'Đúng. Giá trị t tới hạn lớn hơn trong khi x̄ và s giữ nguyên, nên khoảng rộng ra.'],
+        ['Vì mức tin cậy cao làm dữ liệu phân tán hơn', 'Chưa đúng. Mẫu không đổi: s vẫn 4 g. Chỉ hệ số t tới hạn đổi.'],
+        ['Chưa biết, cho xem giải thích', 'Độ rộng = 2 × t × SE. SE = 1 g giữ nguyên; mức tin cậy cao hơn cần t lớn hơn.']
+      ]
+    }
+  },
+  '6.3': {
+    q: 'Tỷ lệ mẫu giữ nguyên mà cỡ mẫu tăng thì sai số chuẩn đổi ra sao?',
+    data: '100 quan sát độc lập (giả lập) có 40 thành công. Khoảng tin cậy 95% lập theo phương pháp Wilson.',
+    read: 'So hàng SE ước lượng với hai cận của khoảng.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Giữ tỷ lệ mẫu 40%, tăng số quan sát từ 100 lên 400 làm sai số chuẩn thay đổi thế nào?',
+      options: [
+        ['Giảm còn một nửa', 'Đúng. SE = √(0,4 × 0,6 / n): n gấp 4 thì SE chia 2.'],
+        ['Giảm còn một phần tư', 'Chưa đúng. n nằm dưới dấu căn nên gấp 4 chỉ làm SE giảm một nửa.'],
+        ['Chưa biết, cho xem giải thích', 'SE từ khoảng 0,049 còn khoảng 0,0245 vì √4 = 2.']
+      ]
+    }
+  },
+  '6.4': {
+    q: 'Đổi chiều phép trừ thì khoảng của hiệu đổi ra sao?',
+    data: 'Khoảng tin cậy cho hiệu thời gian “cũ − mới” từ 1 đến 3 giây (giả lập).',
+    read: 'Mốc 0 trên trục nghĩa là hai phiên bản không chênh nhau.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Đảo thứ tự hai nhóm thì khoảng ước lượng đổi ra sao? Kết luận về việc chứa 0 có đổi không?',
+      options: [
+        ['Thành [−3; −1], vẫn không chứa 0', 'Đúng. Hai cận đổi dấu và đổi chỗ; khoảng đối xứng qua 0 nên kết luận chứa 0 giữ nguyên.'],
+        ['Thành [−1; −3], và nay chứa 0', 'Chưa đúng. Cận dưới phải nhỏ hơn cận trên: [−3; −1]. Khoảng này vẫn nằm hẳn một phía của 0.'],
+        ['Chưa biết, cho xem giải thích', 'Lấy đối của [1; 3] được [−3; −1]. Chiều trừ chỉ đổi dấu, không đổi việc 0 nằm trong hay ngoài.']
+      ]
+    }
+  },
+  '6.5': {
+    q: 'Muốn sai số biên nhỏ hơn thì cần thêm bao nhiêu quan sát?',
+    data: 'Độ lệch chuẩn đã biết là 10, quy ước z = 2 (giả lập). Sai số biên mong muốn là 2.',
+    read: 'Cỡ mẫu luôn làm tròn lên số nguyên.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Khi giữ độ tin cậy và độ lệch chuẩn, muốn giảm một nửa biên sai số cần tăng cỡ mẫu thế nào?',
+      options: [
+        ['Gấp bốn lần', 'Đúng. n = (zσ/E)²: E chia 2 thì n nhân 4, từ 100 thành 400.'],
+        ['Gấp đôi', 'Chưa đúng. Gấp đôi n chỉ giảm biên sai số còn khoảng 0,71 lần vì n nằm dưới dấu căn.'],
+        ['Chưa biết, cho xem giải thích', 'E = zσ/√n. Muốn E còn một nửa thì √n gấp đôi, tức n gấp bốn.']
+      ]
+    }
   }
 };
