@@ -752,8 +752,18 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
         lessonId: lesson.id,
         user,
         allowHints: false,
-        onAnswered: () => markStepEvidence('E', { checkSubmitted: true })
-      });
+        onAnswered: () => markStepEvidence('E', { checkSubmitted: true })
+      });
+      if (PA2[lesson.code]?.tidy && lesson.code !== '1.1') {
+        /* E mặc định chỉ một câu tự kiểm (trong phòng thí nghiệm); câu luyện thêm thu gọn, không bị bỏ. */
+        const more = host.ownerDocument.createElement('details');
+        more.className = 'worked-box mt-3';
+        more.dataset.eMore = '';
+        more.innerHTML = '<summary><strong>Câu hỏi luyện thêm (tùy chọn)</strong></summary>';
+        const body = host.querySelector('#deep-e-body');
+        more.append(host.querySelector('#deep-e-ladders'), ...[...body.children].filter((el) => el.id === 'deep-e-check'));
+        body.append(more);
+      }
     } else if (step === 'N') {
       const n = lesson.navigate;
       const eSpec = E_SPECS[lesson.code];

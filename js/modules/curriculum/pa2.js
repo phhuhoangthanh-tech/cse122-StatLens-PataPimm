@@ -623,3 +623,6 @@ export const PA2 = {
     }
   }
 };
+
+/* Bố cục E gọn (xem e-lab.js, pa.tidy) bật theo từng đợt nghiệm thu; thêm mã bài vào đây khi mở rộng. */
+for (const code of ['1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '1.8']) PA2[code].tidy = true;
