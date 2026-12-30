@@ -536,5 +536,89 @@ export const PA2 = {
         ['Chưa biết, cho xem giải thích', 'Chênh tuyệt đối 3 điểm phần trăm, tăng tương đối 30%. Độ bất định xem ở khoảng tin cậy, không suy ra chỉ từ hai tỷ lệ.']
       ]
     }
+  },
+  '8.1': {
+    q: 'Kéo điểm ngoại lệ thì hệ số tương quan đổi ra sao?',
+    data: 'Năm điểm (1; 2), (2; 3), (3; 5), (4; 4), (5; 6) và một điểm xa (10; 10) (giả lập).',
+    read: 'So r của cả sáu điểm với r khi bỏ điểm xa.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Một điểm nằm xa các điểm còn lại có thể làm thay đổi hướng đường xu thế ra sao?',
+      options: [
+        ['Có thể làm r yếu đi hoặc đổi cả dấu', 'Đúng. Hạ tung độ điểm xa đủ thấp thì r chuyển từ dương sang âm.'],
+        ['Không đáng kể, vì chỉ là một trong sáu điểm', 'Chưa đúng. Điểm xa về hoành độ có sức kéo lớn; thử đặt tung độ của nó bằng 0.'],
+        ['Chưa biết, cho xem giải thích', 'Điểm ở xa x̄ góp tích lệch lớn. Tương quan còn lại cũng có thể do một biến nền; riêng r không chứng minh nhân quả.']
+      ]
+    }
+  },
+  '8.2': {
+    q: 'Dời đường dự báo thì phần dư và tổng bình phương đổi ra sao?',
+    data: 'Ba điểm (1; 3), (2; 5), (3; 7) (giả lập) và đường ŷ = 2x + 1.',
+    read: 'Phần dư là khoảng cách theo phương đứng từ điểm tới đường.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Hai sai số bằng nhau nhưng trái dấu cộng lại bằng 0. Điều đó có chứng tỏ đường thẳng khớp hoàn hảo không?',
+      options: [
+        ['Không, phải xét tổng bình phương', 'Đúng. +2 và −2 cộng bằng 0 nhưng tổng bình phương là 8.'],
+        ['Có, tổng sai số bằng 0 là không còn sai số', 'Chưa đúng. Sai số dương và âm triệt tiêu nhau; từng điểm vẫn lệch khỏi đường.'],
+        ['Chưa biết, cho xem giải thích', 'Với ba điểm này, ŷ = 2x + 1 cho SSE = 0. Dịch đường lên 1 thì SSE = 3.']
+      ]
+    }
+  },
+  '8.3': {
+    q: 'Độ nhiễu tăng dần thì hình phần dư đổi ra sao?',
+    data: 'Tám phần dư (giả lập) xếp theo giá trị dự đoán, từng cặp đối nhau nên trung bình bằng 0.',
+    read: 'Nhìn độ rộng của đám phần dư từ trái sang phải, không chỉ trung bình.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Nếu phần dư xòe rộng khi giá trị dự đoán tăng, giả định nào cần xem lại?',
+      options: [
+        ['Phương sai sai số không đổi', 'Đúng. Hình phễu gợi nghi vấn phương sai thay đổi, dù trung bình phần dư vẫn 0.'],
+        ['Trung bình sai số bằng 0', 'Chưa đúng. Từng cặp đối nhau nên trung bình vẫn 0; thứ đổi là độ phân tán.'],
+        ['Chưa biết, cho xem giải thích', 'Đồ thị chỉ gợi nghi vấn phương sai không đều; cần kiểm thêm trước khi kết luận.']
+      ]
+    }
+  },
+  '8.4': {
+    q: 'Đổi hệ số tăng thì bước trên thang log đổi ra sao?',
+    data: 'Số người dùng (giả lập) ngày đầu là 100, mỗi kỳ nhân 2: 100, 200, 400, 800.',
+    read: 'Trên thang log, mỗi bước là ln của hệ số nhân.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Vì sao dãy 100, 200, 400, 800 có khoảng cách đều nhau khi chuyển sang log tự nhiên?',
+      options: [
+        ['Mỗi số bằng số trước nhân 2, nên log tăng thêm ln 2', 'Đúng. ln(2v) = ln v + ln 2 ≈ ln v + 0,693.'],
+        ['Vì log biến mọi dãy tăng thành đường thẳng', 'Chưa đúng. Chỉ dãy nhân đều mới thành cộng đều; dãy cộng đều sau log thì không.'],
+        ['Chưa biết, cho xem giải thích', 'Nhân đều thành cộng đều sau khi lấy log. Số 0 hoặc số âm không có ln.']
+      ]
+    }
+  },
+  '8.5': {
+    q: 'Sai số chuẩn đổi thì khoảng tin cậy của hệ số dốc đổi ra sao?',
+    data: 'Hệ số dốc ước lượng 0,6 với sai số chuẩn 0,283, bậc tự do 3, t tới hạn 3,182 (giả lập).',
+    read: 'Xem mốc 0 nằm trong hay ngoài khoảng.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Khi giữ hệ số dốc và bậc tự do, tăng sai số chuẩn có thể làm khoảng tin cậy chứa 0 không?',
+      options: [
+        ['Có, khoảng rộng ra quanh 0,6', 'Đúng. Khoảng là 0,6 ± 3,182 × SE; SE đủ lớn thì cận dưới xuống dưới 0.'],
+        ['Không, vì ước lượng vẫn là 0,6', 'Chưa đúng. Tâm giữ nguyên nhưng nửa độ rộng tỷ lệ với SE.'],
+        ['Chưa biết, cho xem giải thích', 'Khoảng chứa 0 khi 3,182 × SE ≥ 0,6. Lúc đó kiểm định hai phía ở mức 5% chưa bác bỏ hệ số bằng 0; không phải đã chứng minh bằng 0.']
+      ]
+    }
+  },
+  '8.6': {
+    q: 'Dời x₀ thì hai khoảng quanh đường hồi quy đổi ra sao?',
+    data: 'Đường ŷ = 2,2 + 0,6x khớp từ 5 điểm (1; 2), (2; 4), (3; 5), (4; 4), (5; 5) (giả lập), mức tin cậy 95%.',
+    read: 'So nửa rộng khoảng cho trung bình với khoảng cho một quan sát mới tại cùng x₀.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Với cùng một giá trị đầu vào, vì sao dự đoán một cá nhân thường kém chính xác hơn ước lượng trung bình nhóm?',
+      options: [
+        ['Cá nhân còn có dao động riêng quanh trung bình', 'Đúng. Khoảng cá nhân cộng thêm s² nên rộng hơn khi sai số dương.'],
+        ['Vì mỗi cá nhân có một đường hồi quy khác', 'Chưa đúng. Cùng một đường được dùng; khác ở chỗ quan sát mới còn lệch khỏi trung bình.'],
+        ['Chưa biết, cho xem giải thích', 'Khoảng cho trung bình chỉ gồm bất định của đường; khoảng cá nhân cộng thêm biến thiên của quan sát mới. Ngoài [1; 5] là ngoại suy.']
+      ]
+    }
   }
 };
