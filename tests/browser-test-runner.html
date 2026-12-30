@@ -171,6 +171,8 @@
             const adLinks = getAuthorizedMenu('admin', admin).filter((m) => m.href && !m.mobileOnly).map((m) => m.href);
             const overlap = gvLinks.filter((h) => adLinks.includes(h));
             assert.deepEqual(overlap, [], `Trùng trang: ${overlap.join(', ')}`);
+            assert.ok(!gvLinks.includes('student-distribution-explorer.html'), 'Menu Giảng viên không hiển thị Phân phối');
+            assert.ok(!gvLinks.includes('student-stats-calculator.html'), 'Menu Giảng viên không hiển thị Máy tính');
             assert.ok(!adLinks.some((h) => h.includes('teacher-')), 'Admin không được có link teacher-*');
             assert.ok(adLinks.some((h) => h.includes('admin-audit-logs')), 'Admin phải có link Nhật ký hệ thống');
           }
