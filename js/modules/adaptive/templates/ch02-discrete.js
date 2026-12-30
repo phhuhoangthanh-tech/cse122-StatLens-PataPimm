@@ -141,7 +141,7 @@ const templates = [
             ['Các giá trị 1, 2, 3.', 'Ba cột giữa.', 'Liệt kê giá trị rồi cộng.', `${b}% + ${c}% + ${d}% = ${b + c + d}%`, `Bằng F(3) − F(0).`],
             { pct: true, wrongs: [['strict-bound', (c + d) / 100, 'Bỏ X = 1', 'Dấu ≤ giữ lại 1. F(3) − F(1) làm mất nó.'], ['strict-bound', c / 100, 'Bỏ cả hai đầu', 'Cả hai đầu đều được tính.']] }),
           numQ('open', 'K', 'P(1 < X ≤ 3) bằng bao nhiêu?', (c + d) / 100, keys(2, 3), 'Bên trái giờ là dấu <.',
-            ['Các giá trị 2, 3.', 'Hai cột.', 'Đầu mở thì bỏ giá trị đó.', `${c}% + ${d}% = ${c + d}%`, `Ít hơn câu trước đúng P(X = 1) = ${b}%.`],
+            ['Các giá trị 2, 3.', 'Hai cột.', 'Đầu mở thì bỏ giá trị đó.', `${c}% + ${d}% = ${c + d}%`, `Ít hơn P(1 ≤ X ≤ 3) đúng P(X = 1) = ${b}%.`],
             { pct: true, wrongs: [['strict-bound', (b + c + d) / 100, 'Vẫn tính X = 1', 'Dấu < loại nó.'], ['strict-bound', c / 100, 'Bỏ luôn X = 3', 'Dấu ≤ giữ lại 3.']] }),
           pickQ('why', 'C', 'Vì sao phải để ý dấu bằng ở đây?', [['Vì mỗi giá trị có xác suất riêng khác 0', null, 'Đúng: thêm hay bớt một cột là đổi đáp số.'], ['Vì F(k) giảm khi k tăng', 'tail-flip', 'F không bao giờ giảm.'], ['Vì X có thể nhận giá trị 1,5', 'pmf-vs-cdf', 'Số khách là số nguyên.']],
             '1', 'Bỏ một cột thì đáp số đổi bao nhiêu?',

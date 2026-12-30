@@ -35,7 +35,7 @@ export const E_SPECS = {
     /* Chế độ hướng dẫn: E1 đã nêu đề gốc ngay trên, chỉ thêm phần mới rồi hỏi. */
     bridge: 'Nay cuối tháng đã ghi nhận thêm: 70 đơn bị hủy trong nhóm trả trước và 75 đơn bị hủy trong nhóm trả khi nhận. Chọn đều một mã đơn: bốn nhóm (cách trả, hủy hay không) có cùng cơ hội 25% không?',
     bridgeAnswer: 'Không. Mỗi mã đơn có cùng cơ hội 1/1.000, nhưng bốn nhóm có 70, 630, 75 và 225 đơn nên xác suất là 7%, 63%, 7,5% và 22,5%. Cùng 70 đơn ấy: 70/700 = 10% trong nhóm trả trước, còn 70/1.000 = 7% trên toàn cửa hàng.',
-    controls: [c('x', 'Tỷ trọng đơn trả trước', 70, 0, 100, 1, '%'), c('a', 'Tỷ lệ hủy khi trả trước', 10, 0, 100, 5, '%'), c('b', 'Tỷ lệ hủy khi trả khi nhận', 25, 0, 100, 5, '%')],
+    controls: [c('x', 'Tỷ trọng đơn trả trước', 70, 0, 100, 1, '%'), c('a', 'Tỷ lệ hủy của đơn trả trước', 10, 0, 100, 5, '%'), c('b', 'Tỷ lệ hủy của đơn trả khi nhận', 25, 0, 100, 5, '%')],
     calc: ({ x, a, b }) => {
       const pre = 10 * x; const cod = 1000 - pre;
       const h = (pre * a) / 100; const d = (cod * b) / 100;
@@ -49,7 +49,7 @@ export const E_SPECS = {
       ['Lấy trung bình cộng 10% và 25%', { x: 50, a: 10, b: 25 }, '17,5% chỉ đúng khi hai nhóm đông bằng nhau. Trả về 70/30 để thấy lệch.'],
       ['Tưởng tỷ trọng luôn đổi được tổng hủy', { a: 15, b: 15 }, 'Hai tỷ lệ bằng nhau thì đường nằm ngang.'],
       ['Tưởng thêm trả trước luôn giảm hủy', { x: 90, a: 30, b: 10 }, 'Đổi tỷ lệ hủy thành 30% khi trả trước và 10% khi trả khi nhận thì đường đi lên: 90% trả trước cho 28% hủy.'],
-      ['Nhầm số đơn với tỷ lệ', { x: 70 }, 'Bấm “Xem theo tỷ lệ” trên cây: 70 đơn là 10% của nhánh nhưng 7% của cả cửa hàng.'],
+      ['Nhầm số đơn với tỷ lệ', { x: 70 }, 'Bấm “Chuyển sang xem tỷ lệ (%)” dưới cây: 70 đơn là 10% của nhánh nhưng 7% của cả cửa hàng.'],
       ['Lấy nhầm mẫu số', { x: 70 }, 'Cùng 70 đơn hủy: chia 700 đơn trả trước ra 10%, chia 1.000 đơn ra 7%.'],
       ['Tưởng tần suất bằng đúng xác suất', { x: 70 }, 'Chạy mô phỏng với vài seed: tần suất dao động quanh 14,5%.'],
       ['Nhóm rỗng', { x: 100 }, 'Nhánh trả khi nhận đóng góp 0 đơn; tỷ lệ thực nghiệm trong nhóm rỗng là “Không có dữ liệu”.']],
@@ -91,7 +91,7 @@ export const E_SPECS = {
     calc: ({ j }) => ({ y: (50 - j) / 100, rows: [['Chỉ chậm', 30 - j], ['Chỉ sai', 20 - j], ['Cả hai', j], ['P(ít nhất một lỗi)', (50 - j) / 100], ['P(không lỗi)', (50 + j) / 100]], venn: [30 - j, 20 - j, j, 50 + j], names: ['Chậm', 'Sai'] }),
     y: 'P(ít nhất một lỗi)', sweep: 'j', holds: 'Hai tổng 30 và 20 trên 100.', predict: ['j', 0],
     goal: { k: 'j', ask: 'Muốn P(ít nhất một lỗi) = 0,42 thì số ca giao bằng bao nhiêu?', ok: (r) => Math.abs(r.y - 0.42) < 1e-9 },
-    errs: [['Cộng hai biên', { j: 20 }, 'Giao 20: hợp chỉ 0,30, không phải 0,50.'], ['Tưởng luôn phải trừ', { j: 0 }, 'Xung khắc thì cộng thẳng.']],
+    errs: [['Cộng hai tỷ lệ rồi quên phần chung', { j: 20 }, 'Giao 20: hợp chỉ 0,30, không phải 0,50.'], ['Tưởng luôn phải trừ', { j: 0 }, 'Xung khắc thì cộng thẳng.']],
     sim: (r) => r.y, rule: 'Biến cố đối: P(không lỗi) = 1 − P(ít nhất một).'
   }),
   '1.6': spec({

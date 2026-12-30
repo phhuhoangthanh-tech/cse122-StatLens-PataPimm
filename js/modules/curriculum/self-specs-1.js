@@ -80,7 +80,7 @@ export const SELF_SPECS_1 = {
       const tot = s.n1 + s.n2;
       const ans = s.b1 / tot;
       return {
-        story: `Bối cảnh mới (S3): Hệ thống kiểm định ${tot} ${s.item}, gồm ${s.n1} ${s.item} từ ${s.src} (có ${s.b1} ${s.ev}) và ${s.n2} ${s.item} từ ${s.src2} (có ${s.b2} ${s.ev}). Mỗi ${s.item} thuộc đúng một nguồn. Chọn ngẫu nhiên đều 1 ${s.item} trong cả ${tot} ${s.item}.`,
+        story: `Bối cảnh mới: Hệ thống kiểm định ${tot} ${s.item}, gồm ${s.n1} ${s.item} từ ${s.src} (có ${s.b1} ${s.ev}) và ${s.n2} ${s.item} từ ${s.src2} (có ${s.b2} ${s.ev}). Mỗi ${s.item} thuộc đúng một nguồn. Chọn ngẫu nhiên đều 1 ${s.item} trong cả ${tot} ${s.item}.`,
         ask: `Xác suất ${s.item} được chọn VỪA thuộc ${s.src} VỪA bị ${s.ev} là bao nhiêu? (Nhập phân số, số thập phân hoặc %, dung sai ±0,001)`,
         answer: ans, tol: 0.001, pct: true, errorCode: 'wrong_denominator',
         wrongs: [
@@ -185,7 +185,7 @@ export const SELF_SPECS_1 = {
       ], seed);
       const ans = d.N - (d.a + d.b - d.j);
       return {
-        story: `Bối cảnh mới (S3 · Phân nhóm khách hàng): Trong ${d.N} tài khoản khách hàng tháng này, ${d.a} tài khoản từng mua qua Ứng dụng di động, ${d.b} tài khoản từng mua qua Website, và ${d.j} tài khoản mua ở cả hai kênh.`,
+        story: `Bối cảnh mới (Phân nhóm khách hàng): Trong ${d.N} tài khoản khách hàng tháng này, ${d.a} tài khoản từng mua qua Ứng dụng di động, ${d.b} tài khoản từng mua qua Website, và ${d.j} tài khoản mua ở cả hai kênh.`,
         ask: `Có bao nhiêu tài khoản CHƯA mua hàng ở bất kỳ kênh nào trong hai kênh trên?`,
         answer: ans, tol: 1e-6, pct: false, errorCode: 'demorgan_confusion',
         wrongs: [[d.N - d.j, 'demorgan_confusion', 'Đó là số khách không mua đồng thời ở cả hai kênh ((A∩B)ᶜ), không phải ngoài hợp.']],
@@ -279,7 +279,7 @@ export const SELF_SPECS_1 = {
       const d = pick([{ n: 10, k: 3 }, { n: 9, k: 3 }, { n: 8, k: 4 }, { n: 7, k: 2 }], seed);
       const ans = comb(d.n, d.k);
       return {
-        story: `Bối cảnh mới (S3 · Triển khai phần mềm): Hệ thống có ${d.n} dịch vụ vi mô. Kỹ sư muốn chọn đồng thời một gói gồm ${d.k} dịch vụ khác nhau để bật thử nghiệm cùng lúc trong đợt Canary (không phân thứ tự trước sau).`,
+        story: `Bối cảnh mới (Triển khai phần mềm): Hệ thống có ${d.n} dịch vụ vi mô. Kỹ sư muốn chọn đồng thời một gói gồm ${d.k} dịch vụ khác nhau để bật thử nghiệm cùng lúc trong đợt Canary (không phân thứ tự trước sau).`,
         ask: `Có bao nhiêu gói ${d.k} dịch vụ khác nhau có thể chọn?`,
         answer: ans, tol: 1e-6, pct: false, errorCode: 'order_overcount',
         wrongs: [[perm(d.n, d.k), 'order_overcount', 'Đó là số chuỗi bật lần lượt có thứ tự; gói bật đồng thời không phân biệt thứ tự nên phải chia k!.']],
@@ -375,7 +375,7 @@ export const SELF_SPECS_1 = {
       const tot = d.a + d.b + d.c;
       const ans = (d.a + d.b) / tot;
       return {
-        story: `Bối cảnh mới (S3 · Cụm GPU suy luận): Bộ điều phối gửi mỗi truy vấn ngẫu nhiên theo trọng số ${d.a} : ${d.b} : ${d.c} vào 3 nút GPU-1, GPU-2, GPU-3. Trong 20 truy vấn vừa qua, GPU-3 tình cờ chưa nhận truy vấn nào.`,
+        story: `Bối cảnh mới (Cụm GPU suy luận): Bộ điều phối gửi mỗi truy vấn ngẫu nhiên theo trọng số ${d.a} : ${d.b} : ${d.c} vào 3 nút GPU-1, GPU-2, GPU-3. Trong 20 truy vấn vừa qua, GPU-3 tình cờ chưa nhận truy vấn nào.`,
         ask: `Ở truy vấn tiếp theo (độc lập), xác suất truy vấn được gửi vào GPU-1 HOẶC GPU-2 là bao nhiêu? (Phân số, thập phân hoặc %, dung sai ±0,001)`,
         answer: ans, tol: 0.001, pct: true, errorCode: 'gambler_fallacy',
         wrongs: [[2 / 3, 'equiprobable_bias', 'Ba nút GPU không có trọng số bằng nhau nên không lấy 2/3.']],
@@ -469,7 +469,7 @@ export const SELF_SPECS_1 = {
       const d = pick([{ a: 0.18, b: 0.14, j: 0.05 }, { a: 0.22, b: 0.16, j: 0.08 }, { a: 0.15, b: 0.12, j: 0.04 }, { a: 0.30, b: 0.20, j: 0.10 }], seed);
       const ans = 1 - (d.a + d.b - d.j);
       return {
-        story: `Bối cảnh mới (S3 · Kho vận): Kiểm tra kiện hàng nhập kho thấy ${(d.a * 100).toFixed(0)}% kiện bị móp vỏ ngoài, ${(d.b * 100).toFixed(0)}% kiện bị ẩm nhãn, và ${(d.j * 100).toFixed(0)}% kiện bị cả hai lỗi.`,
+        story: `Bối cảnh mới (Kho vận): Kiểm tra kiện hàng nhập kho thấy ${(d.a * 100).toFixed(0)}% kiện bị móp vỏ ngoài, ${(d.b * 100).toFixed(0)}% kiện bị ẩm nhãn, và ${(d.j * 100).toFixed(0)}% kiện bị cả hai lỗi.`,
         ask: 'Xác suất chọn ngẫu nhiên 1 kiện đạt chuẩn (KHÔNG bị móp vỏ và KHÔNG bị ẩm nhãn) là bao nhiêu?',
         answer: ans, tol: 0.001, pct: true, errorCode: 'add_without_overlap',
         wrongs: [[d.a + d.b - d.j, 'complement_missing', 'Đó là xác suất bị ít nhất một lỗi; đề hỏi kiện ĐẠT CHUẨN không bị lỗi nào.']],
@@ -568,7 +568,7 @@ export const SELF_SPECS_1 = {
       ], seed);
       const ans = d.badInHi / (d.badInHi + d.badInLo);
       return {
-        story: `Bối cảnh mới (S3 · Thẩm định tín dụng): Ngân hàng theo dõi ${d.N} khoản vay: ${d.hiRisk} khoản từng bị chấm “rủi ro cao” (sau đó có ${d.badInHi} khoản quá hạn thật) và ${d.N - d.hiRisk} khoản chấm “rủi ro thấp” (vẫn có ${d.badInLo} khoản quá hạn thật).`,
+        story: `Bối cảnh mới (Thẩm định tín dụng): Ngân hàng theo dõi ${d.N} khoản vay: ${d.hiRisk} khoản từng bị chấm “rủi ro cao” (sau đó có ${d.badInHi} khoản quá hạn thật) và ${d.N - d.hiRisk} khoản chấm “rủi ro thấp” (vẫn có ${d.badInLo} khoản quá hạn thật).`,
         ask: 'Đổi chiều câu hỏi: TRONG TẤT CẢ các khoản vay bị quá hạn thật, tỷ lệ khoản vay trước đó đã được chấm “rủi ro cao” là bao nhiêu?',
         answer: ans, tol: 0.001, pct: true, errorCode: 'condition_inversion',
         wrongs: [[d.badInHi / d.hiRisk, 'condition_inversion', `Bạn chia cho ${d.hiRisk}: đó là P(Quá hạn | Rủi ro cao), ngược với điều kiện đề đang hỏi.`]],
@@ -662,7 +662,7 @@ export const SELF_SPECS_1 = {
       const d = pick([{ p1: 0.1, p2: 0.2 }, { p1: 0.2, p2: 0.25 }, { p1: 0.15, p2: 0.2 }, { p1: 0.3, p2: 0.1 }], seed);
       const ans = 1 - d.p1 * d.p2;
       return {
-        story: `Bối cảnh mới (S3 · Độ tin cậy cảm biến kép): Phòng máy lắp 1 cảm biến khói (xác suất hỏng độc lập ${d.p1}) và 1 cảm biến nhiệt nguồn riêng (xác suất hỏng độc lập ${d.p2}). Hệ thống báo cháy vẫn hoạt động nếu CÓ ÍT NHẤT MỘT cảm biến không hỏng.`,
+        story: `Bối cảnh mới (Độ tin cậy cảm biến kép): Phòng máy lắp 1 cảm biến khói (xác suất hỏng độc lập ${d.p1}) và 1 cảm biến nhiệt nguồn riêng (xác suất hỏng độc lập ${d.p2}). Hệ thống báo cháy vẫn hoạt động nếu CÓ ÍT NHẤT MỘT cảm biến không hỏng.`,
         ask: 'Xác suất hệ thống báo cháy vẫn hoạt động khi có sự cố là bao nhiêu? (Dung sai ±0,001)',
         answer: ans, tol: 0.001, pct: true, errorCode: 'indep_is_disjoint',
         wrongs: [[d.p1 * d.p2, 'complement_missing', 'Đó là xác suất cả hai cảm biến cùng hỏng (hệ thống tê liệt), chưa lấy phần bù.']],
@@ -761,7 +761,7 @@ export const SELF_SPECS_1 = {
       ], seed);
       const ans = d.w1 * d.p1 + d.w2 * d.p2 + d.w3 * d.p3;
       return {
-        story: `Bối cảnh mới (S3 · Phân luồng khám bệnh): Bệnh nhân đến khoa cấp cứu thuộc đúng một trong 3 mức phân loại: Nhẹ chiếm ${(d.w1 * 100).toFixed(0)}% (tỷ lệ phải nhập viện ${(d.p1 * 100).toFixed(0)}%), Vừa chiếm ${(d.w2 * 100).toFixed(0)}% (nhập viện ${(d.p2 * 100).toFixed(0)}%), Nặng chiếm ${(d.w3 * 100).toFixed(0)}% (nhập viện ${(d.p3 * 100).toFixed(0)}%).`,
+        story: `Bối cảnh mới (Phân luồng khám bệnh): Bệnh nhân đến khoa cấp cứu thuộc đúng một trong 3 mức phân loại: Nhẹ chiếm ${(d.w1 * 100).toFixed(0)}% (tỷ lệ phải nhập viện ${(d.p1 * 100).toFixed(0)}%), Vừa chiếm ${(d.w2 * 100).toFixed(0)}% (nhập viện ${(d.p2 * 100).toFixed(0)}%), Nặng chiếm ${(d.w3 * 100).toFixed(0)}% (nhập viện ${(d.p3 * 100).toFixed(0)}%).`,
         ask: 'Xác suất một bệnh nhân bất kỳ đến khoa phải nhập viện là bao nhiêu?',
         answer: ans, tol: 0.0005, pct: true, errorCode: 'unweighted_average',
         wrongs: [[(d.p1 + d.p2 + d.p3) / 3, 'unweighted_average', 'Ba mức không có số bệnh nhân bằng nhau nên không lấy trung bình cộng chia 3.']],
@@ -840,7 +840,7 @@ export const SELF_SPECS_1 = {
       const fp = ((clean.N - pos) * clean.fprPct) / 100;
       const ans = tp / (tp + fp);
       return {
-        story: `Bối cảnh mới (S3 · Kiểm tra quang học bo mạch SMT): Dây chuyền xuất xưởng ${clean.N.toLocaleString('vi-VN')} bo mạch, tỷ lệ bo mạch lỗi hàn ngầm thật sự là ${clean.pPct}%. Camera AI phát hiện đúng ${clean.tprPct}% bo mạch lỗi, nhưng báo động nhầm ${clean.fprPct}% bo mạch tốt.`,
+        story: `Bối cảnh mới (Kiểm tra quang học bo mạch SMT): Dây chuyền xuất xưởng ${clean.N.toLocaleString('vi-VN')} bo mạch, tỷ lệ bo mạch lỗi hàn ngầm thật sự là ${clean.pPct}%. Camera AI phát hiện đúng ${clean.tprPct}% bo mạch lỗi, nhưng báo động nhầm ${clean.fprPct}% bo mạch tốt.`,
         ask: 'Khi camera AI báo động một bo mạch, xác suất bo mạch đó THẬT SỰ bị lỗi hàn ngầm là bao nhiêu? (Nhập phân số, thập phân hoặc %, dung sai ±0,002)',
         answer: ans, tol: 0.002, pct: true, errorCode: 'bayes_inversion',
         wrongs: [
@@ -939,7 +939,7 @@ export const SELF_SPECS_1 = {
       const p = pick([0.5, 0.6, 0.8, 0.7], seed);
       const ans = 1 - (1 - p) ** 3;
       return {
-        story: `Bối cảnh mới (S3 · Cơ chế gửi lại thông báo): Hệ thống gửi tối đa 3 thông báo độc lập, mỗi lần người dùng đọc với xác suất ${p}. Gọi X ∈ {0, 1, 2, 3} là số thông báo được đọc nếu gửi đủ 3 lần.`,
+        story: `Bối cảnh mới (Cơ chế gửi lại thông báo): Hệ thống gửi tối đa 3 thông báo độc lập, mỗi lần người dùng đọc với xác suất ${p}. Gọi X ∈ {0, 1, 2, 3} là số thông báo được đọc nếu gửi đủ 3 lần.`,
         ask: 'Tính xác suất P(X ≥ 1) — tức người dùng đọc ít nhất 1 lần (dung sai ±0,001):',
         answer: ans, tol: 0.001, pct: true, errorCode: 'uniform_values_bias',
         wrongs: [[3 / 4, 'uniform_values_bias', 'Không được đếm 3 giá trị {1,2,3} chia 4 giá trị!']],
@@ -1033,7 +1033,7 @@ export const SELF_SPECS_1 = {
       const d = pick([{ L: 15, c: 9 }, { L: 20, c: 15 }, { L: 10, c: 7 }, { L: 16, c: 12 }], seed);
       const ans = (d.L - d.c) / d.L;
       return {
-        story: `Bối cảnh mới (S3 · Chu kỳ đồng bộ bản sao): Hệ thống sao lưu chạy định kỳ cứ mỗi ${d.L} phút một lần. Một bản ghi mới xuất hiện tại thời điểm ngẫu nhiên phân phối đều trong chu kỳ [0; ${d.L}] phút.`,
+        story: `Bối cảnh mới (Chu kỳ đồng bộ bản sao): Hệ thống sao lưu chạy định kỳ cứ mỗi ${d.L} phút một lần. Một bản ghi mới xuất hiện tại thời điểm ngẫu nhiên phân phối đều trong chu kỳ [0; ${d.L}] phút.`,
         ask: `Xác suất bản ghi phải chờ HƠN ${d.c} phút mới tới đợt sao lưu kế tiếp P(T > ${d.c}) là bao nhiêu?`,
         answer: ans, tol: 0.001, pct: true, errorCode: 'density_is_prob',
         wrongs: [[d.c / d.L, 'tail_inversion', `Đó là P(T ≤ ${d.c}), ngược phía với câu hỏi chờ HƠN ${d.c} phút.`]],
@@ -1132,7 +1132,7 @@ export const SELF_SPECS_1 = {
       ], seed);
       const p11 = 1 - d.r0 - d.c0 + d.p00;
       return {
-        story: `Bối cảnh mới (S3 · Phân loại phiên đám mây): Mọi tác vụ thuộc 2 loại CPU (X=0) hoặc GPU (X=1), và kết thúc Nhanh (Y=0) hoặc Chậm (Y=1). Biết P(X=0) = ${d.r0}, P(Y=0) = ${d.c0} và P(X=0, Y=0) = ${d.p00}.`,
+        story: `Bối cảnh mới (Phân loại phiên đám mây): Mọi tác vụ thuộc 2 loại CPU (X=0) hoặc GPU (X=1), và kết thúc Nhanh (Y=0) hoặc Chậm (Y=1). Biết P(X=0) = ${d.r0}, P(Y=0) = ${d.c0} và P(X=0, Y=0) = ${d.p00}.`,
         ask: 'Khôi phục xác suất đồng thời ở góc đối diện P(X = 1, Y = 1) (tác vụ GPU kết thúc Chậm):',
         answer: p11, tol: 0.0005, pct: true, errorCode: 'marginal_vs_joint',
         wrongs: [[(1 - d.r0) * (1 - d.c0), 'unjustified_independence', 'Không được tự nhân hai biên khi ô (0,0) đã cố định bảng!']],
@@ -1238,7 +1238,7 @@ export const SELF_SPECS_1 = {
       const totRow = d.cells[0] + d.cells[1] + d.cells[2];
       const ans = d.cells[d.askIdx] / totRow;
       return {
-        story: `Bối cảnh mới (S3 · Độ trễ theo khu vực máy chủ): Trong tổng 500 truy vấn toàn cầu, riêng cụm máy chủ Singapore ghi nhận ${d.cells[0]} truy vấn Nhanh (Y=0), ${d.cells[1]} truy vấn Vừa (Y=1), và ${d.cells[2]} truy vấn Chậm (Y=2). (420 truy vấn còn lại nằm ở các cụm Âu/Mỹ).`,
+        story: `Bối cảnh mới (Độ trễ theo khu vực máy chủ): Trong tổng 500 truy vấn toàn cầu, riêng cụm máy chủ Singapore ghi nhận ${d.cells[0]} truy vấn Nhanh (Y=0), ${d.cells[1]} truy vấn Vừa (Y=1), và ${d.cells[2]} truy vấn Chậm (Y=2). (420 truy vấn còn lại nằm ở các cụm Âu/Mỹ).`,
         ask: `Chuẩn hóa riêng trong cụm Singapore: tính P(Y = ${d.askIdx} | Cụm Singapore) (dung sai ±0,001):`,
         answer: ans, tol: 0.001, pct: true, errorCode: 'unnormalized_row',
         wrongs: [[d.cells[d.askIdx] / 500, 'unnormalized_row', 'Bạn chia cho 500 truy vấn toàn cầu thay vì tổng hàng của riêng cụm Singapore!']],
@@ -1338,7 +1338,7 @@ export const SELF_SPECS_1 = {
       ], seed);
       const ans = d.p * d.fine;
       return {
-        story: `Bối cảnh mới (S3 · Cam kết SLA đám mây): Mỗi tháng cụm máy chủ có xác suất ${d.p} bị gián đoạn vượt ngưỡng cam kết và phải bồi thường ${d.fine} USD; với xác suất ${(1 - d.p).toFixed(2)} cụm chạy ổn định, bồi thường 0 USD.`,
+        story: `Bối cảnh mới (Cam kết SLA đám mây): Mỗi tháng cụm máy chủ có xác suất ${d.p} bị gián đoạn vượt ngưỡng cam kết và phải bồi thường ${d.fine} USD; với xác suất ${(1 - d.p).toFixed(2)} cụm chạy ổn định, bồi thường 0 USD.`,
         ask: 'Nếu có phương án thuê nút dự phòng giúp loại bỏ hoàn toàn rủi ro bồi thường này, mức phí thuê TỐI ĐA mỗi tháng để kỳ vọng chi phí không cao hơn tự chịu phạt là bao nhiêu USD?',
         answer: ans, tol: 0.01, pct: false, unit: 'USD', errorCode: 'unweighted_average',
         wrongs: [[d.fine / 2, 'unweighted_average', 'Không lấy trung bình chia 2 khi xác suất sự cố nhỏ hơn 50% rất nhiều.']],
@@ -1433,7 +1433,7 @@ export const SELF_SPECS_1 = {
       const d = pick([2, 5, 10, 3], seed);
       const ans = d; // s = sqrt(2*d^2 / 2) = d!
       return {
-        story: `Bối cảnh mới (S3 · Điện áp pin): Mẫu n = 3 viên pin đo được điện áp [${(370 - d)}0, 3700, ${(370 + d)}0] mV (tức lệch −${d * 10}, 0, +${d * 10} mV quanh trung bình 3.700 mV).`,
+        story: `Bối cảnh mới (Điện áp pin): Mẫu n = 3 viên pin đo được điện áp [${(370 - d)}0, 3700, ${(370 + d)}0] mV (tức lệch −${d * 10}, 0, +${d * 10} mV quanh trung bình 3.700 mV).`,
         ask: 'Tính ĐỘ LỆCH CHUẨN MẪU HIỆU CHỈNH s (chia n − 1 rồi lấy căn bậc hai, đơn vị mV):',
         answer: ans * 10, tol: 0.01, pct: false, unit: 'mV', errorCode: 'sd_vs_variance',
         wrongs: [[(ans * 10) ** 2, 'sd_vs_variance', 'Đó là phương sai s² (đơn vị mV²), chưa lấy căn bậc hai để về đơn vị mV!']],
@@ -1528,7 +1528,7 @@ export const SELF_SPECS_1 = {
       // F = 1.8 * C + 32 -> SD(F) = 1.8 * sdC
       const ans = 1.8 * sdC;
       return {
-        story: `Bối cảnh mới (S3 · Đổi nhiệt độ phòng máy từ °C sang °F): Công thức đổi là F = 1,8·C + 32. Trong tuần qua độ lệch chuẩn nhiệt độ phòng máy là SD(C) = ${sdC} °C.`,
+        story: `Bối cảnh mới (Đổi nhiệt độ phòng máy từ °C sang °F): Công thức đổi là F = 1,8·C + 32. Trong tuần qua độ lệch chuẩn nhiệt độ phòng máy là SD(C) = ${sdC} °C.`,
         ask: 'Độ lệch chuẩn nhiệt độ khi báo cáo theo đơn vị °F (SD(F)) bằng bao nhiêu °F? (Dung sai ±0,01)',
         answer: ans, tol: 0.01, pct: false, unit: '°F', errorCode: 'shift_affects_variance',
         wrongs: [[1.8 * sdC + 32, 'shift_affects_variance', 'Mốc +32 chỉ dịch điểm 0 của thang nhiệt độ, không cộng vào độ lệch chuẩn!']],
@@ -1620,7 +1620,7 @@ export const SELF_SPECS_1 = {
     transfer: (seed) => {
       const r0 = pick([0.75, -0.60, 0.82, -0.45], seed);
       return {
-        story: `Bối cảnh mới (S3 · Đổi đơn vị tiền tệ và khoảng cách): Giữa quãng đường giao hàng X (tính bằng km) và thời gian giao Y (tính bằng phút), hệ số tương quan mẫu là r = ${r0}. Nay bộ phận quốc tế đổi X sang mét (X' = 1.000·X) và cộng thêm 5 phút xử lý kho cố định vào Y (Y' = Y + 5).`,
+        story: `Bối cảnh mới (Đổi đơn vị tiền tệ và khoảng cách): Giữa quãng đường giao hàng X (tính bằng km) và thời gian giao Y (tính bằng phút), hệ số tương quan mẫu là r = ${r0}. Nay bộ phận quốc tế đổi X sang mét (X' = 1.000·X) và cộng thêm 5 phút xử lý kho cố định vào Y (Y' = Y + 5).`,
         ask: 'Hệ số tương quan Pearson mới r(X\', Y\') bằng bao nhiêu? (Dung sai ±0,001)',
         answer: r0, tol: 0.001, pct: false, errorCode: 'scale_changes_r',
         wrongs: [[r0 * 1000, 'scale_changes_r', 'Hệ số r là đại lượng chuẩn hóa không thứ nguyên (nằm trong [−1; 1]), nhân 1.000 ở cả tử và mẫu đã tự giản ước!']],
@@ -1717,7 +1717,7 @@ export const SELF_SPECS_1 = {
       // 4 nút độc lập, hệ thống sống khi >= 3 nút sống: C(4,3)p^3(1-p) + p^4
       const ans = 4 * (p ** 3) * (1 - p) + (p ** 4);
       return {
-        story: `Bối cảnh mới (S3 · Cụm đồng thuận 4 nút): Một cụm lưu trữ gồm 4 nút hoạt động độc lập, trong một giờ cao điểm mỗi nút phản hồi kịp với xác suất p = ${p}. Cụm ghi dữ liệu thành công nếu có ÍT NHẤT 3 nút phản hồi kịp (tức k = 3 hoặc k = 4).`,
+        story: `Bối cảnh mới (Cụm đồng thuận 4 nút): Một cụm lưu trữ gồm 4 nút hoạt động độc lập, trong một giờ cao điểm mỗi nút phản hồi kịp với xác suất p = ${p}. Cụm ghi dữ liệu thành công nếu có ÍT NHẤT 3 nút phản hồi kịp (tức k = 3 hoặc k = 4).`,
         ask: 'Tính xác suất cụm ghi dữ liệu thành công (dung sai ±0,001):',
         answer: ans, tol: 0.001, pct: true, errorCode: 'missing_binomial_coeff',
         wrongs: [[(p ** 3) * (1 - p) + (p ** 4), 'missing_binomial_coeff', 'Bạn quên nhân C(4, 3) = 4 cách chọn nút duy nhất bị trễ ở trường hợp k = 3!']],
@@ -1822,7 +1822,7 @@ export const SELF_SPECS_1 = {
       ], seed);
       const ans = comb(d.M, 2) / comb(d.N, 2);
       return {
-        story: `Bối cảnh mới (S3 · Kiểm toán chứng từ): Tập hồ sơ thanh toán có ${d.N} hóa đơn, trong đó có ${d.M} hóa đơn ghi sai mã thuế. Kiểm toán viên chọn ngẫu nhiên 2 hóa đơn khác nhau (không hoàn lại) để đối chiếu chi tiết.`,
+        story: `Bối cảnh mới (Kiểm toán chứng từ): Tập hồ sơ thanh toán có ${d.N} hóa đơn, trong đó có ${d.M} hóa đơn ghi sai mã thuế. Kiểm toán viên chọn ngẫu nhiên 2 hóa đơn khác nhau (không hoàn lại) để đối chiếu chi tiết.`,
         ask: 'Tính xác suất CẢ 2 hóa đơn được chọn đều là hóa đơn ghi sai mã thuế (phân số, thập phân hoặc %, dung sai ±0,001):',
         answer: ans, tol: 0.001, pct: true, errorCode: 'forgot_without_replacement',
         wrongs: [[(d.M / d.N) ** 2, 'forgot_without_replacement', 'Chọn 2 hóa đơn khác nhau là không hoàn lại, không được dùng (M/N)²!']],
@@ -1923,7 +1923,7 @@ export const SELF_SPECS_1 = {
       const z = (d.cut - d.mu) / d.sd;
       const ans = phi(z);
       return {
-        story: `Bối cảnh mới (S3 · Kiểm soát thiếu hụt đóng gói): Máy chiết rót tự động có lượng dung dịch X ~ N(μ = ${d.mu} ml, σ = ${d.sd} ml). Một chai bị loại nếu lượng dung dịch THẤP HƠN ${d.cut} ml.`,
+        story: `Bối cảnh mới (Kiểm soát thiếu hụt đóng gói): Máy chiết rót tự động có lượng dung dịch X ~ N(μ = ${d.mu} ml, σ = ${d.sd} ml). Một chai bị loại nếu lượng dung dịch THẤP HƠN ${d.cut} ml.`,
         ask: `Tính tỷ lệ chai bị loại P(X < ${d.cut}) (nhập số thập phân hoặc %, dung sai ±0,002):`,
         answer: ans, tol: 0.002, pct: true, errorCode: 'tail_inversion',
         wrongs: [[1 - ans, 'tail_inversion', `Ngưỡng ${d.cut} nằm bên trái tâm ${d.mu} nên tỷ lệ thiếu hụt phải nhỏ hơn 50%!`]],
@@ -2023,7 +2023,7 @@ export const SELF_SPECS_1 = {
       ], seed);
       const ans = (d.M * (d.N - d.M)) / comb(d.N, 2);
       return {
-        story: `Bối cảnh mới (S3 · Đấu thầu gói kiểm định): Có ${d.N} nhà cung cấp nộp hồ sơ, trong đó ${d.M} hồ sơ thiếu chứng chỉ bảo mật. Hội đồng rút ngẫu nhiên cùng lúc 2 hồ sơ khác nhau để thẩm định vòng đầu.`,
+        story: `Bối cảnh mới (Đấu thầu gói kiểm định): Có ${d.N} nhà cung cấp nộp hồ sơ, trong đó ${d.M} hồ sơ thiếu chứng chỉ bảo mật. Hội đồng rút ngẫu nhiên cùng lúc 2 hồ sơ khác nhau để thẩm định vòng đầu.`,
         ask: 'Tính xác suất trong 2 hồ sơ rút ra có ĐÚNG 1 hồ sơ thiếu chứng chỉ và 1 hồ sơ đủ chứng chỉ (phân số, thập phân hoặc %, dung sai ±0,001):',
         answer: ans, tol: 0.001, pct: true, errorCode: 'wrong_replacement_model',
         wrongs: [[2 * (d.M / d.N) * ((d.N - d.M) / d.N), 'wrong_replacement_model', 'Hai hồ sơ khác nhau được rút không hoàn lại từ tập nhỏ, phải dùng Siêu bội C(M,1)·C(N−M,1)/C(N,2)!']],

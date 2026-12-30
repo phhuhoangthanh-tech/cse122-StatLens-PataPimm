@@ -92,7 +92,7 @@ export const SELF_SPECS_2 = {
       ], seed);
       const ans = d.wFree * d.pFree + d.wPro * d.pPro;
       return {
-        story: `Bối cảnh mới (S3 · Khảo sát phân tầng SaaS): Nền tảng có ${(d.wFree * 100).toFixed(0)}% người dùng gói Miễn phí và ${(d.wPro * 100).toFixed(0)}% người dùng gói Doanh nghiệp. Nhóm nghiên cứu lấy mẫu ngẫu nhiên 200 người mỗi tầng: tỷ lệ dùng tính năng xuất API ở tầng Miễn phí là ${(d.pFree * 100).toFixed(0)}%, ở tầng Doanh nghiệp là ${(d.pPro * 100).toFixed(0)}%.`,
+        story: `Bối cảnh mới (Khảo sát phân tầng SaaS): Nền tảng có ${(d.wFree * 100).toFixed(0)}% người dùng gói Miễn phí và ${(d.wPro * 100).toFixed(0)}% người dùng gói Doanh nghiệp. Nhóm nghiên cứu lấy mẫu ngẫu nhiên 200 người mỗi tầng: tỷ lệ dùng tính năng xuất API ở tầng Miễn phí là ${(d.pFree * 100).toFixed(0)}%, ở tầng Doanh nghiệp là ${(d.pPro * 100).toFixed(0)}%.`,
         ask: 'Ước lượng tỷ lệ dùng tính năng xuất API trên TOÀN BỘ người dùng nền tảng (dung sai ±0,001):',
         answer: ans, tol: 0.001, pct: true, errorCode: 'unweighted_strata',
         wrongs: [[(d.pFree + d.pPro) / 2, 'unweighted_strata', 'Dù mỗi tầng lấy 200 người bằng nhau trong mẫu, khi suy ra tổng thể vẫn phải nhân trọng số quy mô thật W_h của từng tầng!']],
@@ -189,7 +189,7 @@ export const SELF_SPECS_2 = {
         { arr: [22, 18, 25, 400, 20, 24], ans: 23 }    // sorted: 18, 20, 22, 24, 25, 400 -> (22+24)/2 = 23
       ], seed);
       return {
-        story: `Bối cảnh mới (S3 · Độ trễ P50 của API): Sáu truy vấn liên tiếp có thời gian phản hồi (chưa sắp xếp) là [${d.arr.join('; ')}] ms, trong đó có 1 truy vấn vướng thu gom bộ nhớ (GC spike).`,
+        story: `Bối cảnh mới (Độ trễ P50 của API): Sáu truy vấn liên tiếp có thời gian phản hồi (chưa sắp xếp) là [${d.arr.join('; ')}] ms, trong đó có 1 truy vấn vướng thu gom bộ nhớ (GC spike).`,
         ask: 'Tính chỉ số P50 (trung vị mẫu) của 6 truy vấn này (đơn vị ms):',
         answer: d.ans, tol: 0.01, pct: false, unit: 'ms', errorCode: 'unsorted_median',
         wrongs: [[d.arr.reduce((a, b) => a + b, 0) / 6, 'mean_with_outlier', 'Đó là trung bình cộng bị kéo vọt bởi GC spike, không phải P50 (trung vị)!']],
@@ -288,7 +288,7 @@ export const SELF_SPECS_2 = {
       ], seed);
       const ans = (d.sd / d.targetSe) ** 2;
       return {
-        story: `Bối cảnh mới (S3 · Kiểm soát khối lượng kiện hàng): Khối lượng từng kiện hàng lẻ có độ lệch chuẩn tổng thể σ = ${d.sd} kg. Mỗi xe tải chở n kiện hàng độc lập.`,
+        story: `Bối cảnh mới (Kiểm soát khối lượng kiện hàng): Khối lượng từng kiện hàng lẻ có độ lệch chuẩn tổng thể σ = ${d.sd} kg. Mỗi xe tải chở n kiện hàng độc lập.`,
         ask: `Cần xếp mỗi xe bao nhiêu kiện hàng (cỡ mẫu n) để trung bình khối lượng mỗi kiện trên xe có sai số chuẩn SE(X̄) = ${d.targetSe} kg?`,
         answer: ans, tol: 1e-6, pct: false, unit: 'kiện', errorCode: 'forgot_sqrt_n',
         wrongs: [[d.sd / d.targetSe, 'forgot_sqrt_n', 'Bạn mới tính √n = σ / SE mà quên bình phương lên để tìm n!']],
@@ -387,7 +387,7 @@ export const SELF_SPECS_2 = {
       ], seed);
       const ans = Math.sqrt((d.s1 * d.s1) / d.n1 + (d.s2 * d.s2) / d.n2);
       return {
-        story: `Bối cảnh mới (S3 · Độ bền hai lô vật liệu độc lập): Lô hợp kim 1 thử n₁ = ${d.n1} thanh (độ lệch chuẩn mẫu s₁ = ${d.s1} MPa); lô hợp kim 2 độc lập thử n₂ = ${d.n2} thanh (độ lệch chuẩn mẫu s₂ = ${d.s2} MPa).`,
+        story: `Bối cảnh mới (Độ bền hai lô vật liệu độc lập): Lô hợp kim 1 thử n₁ = ${d.n1} thanh (độ lệch chuẩn mẫu s₁ = ${d.s1} MPa); lô hợp kim 2 độc lập thử n₂ = ${d.n2} thanh (độ lệch chuẩn mẫu s₂ = ${d.s2} MPa).`,
         ask: 'Tính sai số chuẩn SE(X̄₁ − X̄₂) của hiệu hai độ bền trung bình mẫu (đơn vị MPa, dung sai ±0,005):',
         answer: ans, tol: 0.005, pct: false, unit: 'MPa', errorCode: 'subtracted_variances',
         wrongs: [[d.s1 / Math.sqrt(d.n1) + d.s2 / Math.sqrt(d.n2), 'added_sds_directly', 'Cộng phương sai rồi mới lấy căn bậc hai, không cộng trực tiếp hai SE!']],
@@ -471,7 +471,7 @@ export const SELF_SPECS_2 = {
           'Lẽ ra phải chia 90 cho σ = 3 thay vì σ² = 9',
           'Giá trị thống kê χ² có thể nhận số âm'
         ],
-        fixAsk: 'Giá trị đúng của thống kê χ² = Σ(xᵢ − x̄)² / σ² ở bài trên là bao nhiêu?',
+        fixAsk: 'Với n = 10, Σ(xᵢ − x̄)² = 90 và σ² = 9, giá trị đúng của thống kê χ² = Σ(xᵢ − x̄)² / σ² là bao nhiêu?',
         fixAnswer: 10, tol: 0.001, pct: false, errorCode: 'wrong_variance_denom',
         explain: '(n − 1)s² = Σ(xᵢ − x̄)² = 90 → χ² = 90 / 9 = 10.'
       }
@@ -485,7 +485,7 @@ export const SELF_SPECS_2 = {
       ], seed);
       const ans = ((d.n - 1) * d.s2) / d.sig2;
       return {
-        story: `Bối cảnh mới (S3 · Độ đồng đều cảm biến áp suất): Kiểm định độ ổn định trên n = ${d.n} cảm biến chuẩn độc lập thu được phương sai mẫu hiệu chỉnh s² = ${d.s2} (kPa)². Mức phương sai thiết kế chuẩn là σ²₀ = ${d.sig2} (kPa)².`,
+        story: `Bối cảnh mới (Độ đồng đều cảm biến áp suất): Kiểm định độ ổn định trên n = ${d.n} cảm biến chuẩn độc lập thu được phương sai mẫu hiệu chỉnh s² = ${d.s2} (kPa)². Mức phương sai thiết kế chuẩn là σ²₀ = ${d.sig2} (kPa)².`,
         ask: 'Tính giá trị thống kê kiểm định χ² = (n − 1)·s² / σ²₀:',
         answer: ans, tol: 0.01, pct: false, errorCode: 'df_forgot_estimated_mean',
         wrongs: [[(d.n * d.s2) / d.sig2, 'df_forgot_estimated_mean', 'Tử số phải nhân (n − 1) với s², không nhân n!']],
@@ -586,7 +586,7 @@ export const SELF_SPECS_2 = {
       const ph = d.x / d.n;
       const se = Math.sqrt((ph * (1 - ph)) / d.n);
       return {
-        story: `Bối cảnh mới (S3 · Kiểm tra mẫu linh kiện quang): Rút ngẫu nhiên độc lập n = ${d.n} linh kiện từ dây chuyền lớn thấy có ${d.x} linh kiện cần hiệu chỉnh lại (ước lượng điểm p̂ = ${(ph * 100).toFixed(0)}%).`,
+        story: `Bối cảnh mới (Kiểm tra mẫu linh kiện quang): Rút ngẫu nhiên độc lập n = ${d.n} linh kiện từ dây chuyền lớn thấy có ${d.x} linh kiện cần hiệu chỉnh lại (ước lượng điểm p̂ = ${(ph * 100).toFixed(0)}%).`,
         ask: 'Tính sai số chuẩn ước lượng SE(p̂) = √[p̂(1 − p̂) / n] của ước lượng điểm này (nhập số thập phân, dung sai ±0,001):',
         answer: se, tol: 0.001, pct: false, errorCode: 'statistic_confused_with_parameter',
         wrongs: [[ph, 'estimate_as_se', 'Đó là ước lượng điểm p̂, đề hỏi sai số chuẩn SE(p̂)!']],
@@ -655,7 +655,7 @@ export const SELF_SPECS_2 = {
           'Tính sai SE = 4 / 16 = 0,25 g',
           'Khoảng 99% trên cùng mẫu sẽ hẹp hơn khoảng 95% này'
         ],
-        fixAsk: 'Trên cùng mẫu 16 gói đó, nếu nâng độ tin cậy lên 99% (t* = 2,94671) thì bán kính sai số ME = t* × SE tăng lên bằng bao nhiêu g? (Dung sai ±0,005):',
+        fixAsk: 'Mẫu 16 gói có x̄ = 250,5 g, s = 4 g nên SE = 1 g. Nếu nâng độ tin cậy lên 99% (t* = 2,94671) thì bán kính sai số ME = t* × SE tăng lên bằng bao nhiêu g? (Dung sai ±0,005):',
         fixAnswer: 2.94671, tol: 0.005, pct: false, unit: 'g', errorCode: 'ci_as_individual_coverage',
         explain: 'Ở mức 99% trên cùng mẫu (SE = 1 g), bán kính mở rộng lên 2,947 g → [247,553; 253,447] g: muốn tin cậy cao hơn trên cùng lượng dữ liệu thì khoảng phải rộng hơn.'
       },
@@ -692,7 +692,7 @@ export const SELF_SPECS_2 = {
       ], seed);
       const ans = d.xbar - d.t * (d.s / Math.sqrt(d.n));
       return {
-        story: `Bối cảnh mới (S3 · Độ bền thanh thép): Kiểm định n = ${d.n} thanh thép độc lập (giả định tổng thể gần chuẩn) cho độ bền trung bình mẫu x̄ = ${d.xbar} MPa, độ lệch chuẩn mẫu s = ${d.s} MPa. Với df = ${d.n - 1}, hệ số t* ở mức 95% hai phía là ${d.t}.`,
+        story: `Bối cảnh mới (Độ bền thanh thép): Kiểm định n = ${d.n} thanh thép độc lập (giả định tổng thể gần chuẩn) cho độ bền trung bình mẫu x̄ = ${d.xbar} MPa, độ lệch chuẩn mẫu s = ${d.s} MPa. Với df = ${d.n - 1}, hệ số t* ở mức 95% hai phía là ${d.t}.`,
         ask: 'Tính CẬN DƯỚI của khoảng tin cậy 95% cho độ bền trung bình tổng thể μ (đơn vị MPa, dung sai ±0,01):',
         answer: ans, tol: 0.01, pct: false, unit: 'MPa', errorCode: 'z_instead_of_t',
         wrongs: [[d.xbar + d.t * (d.s / Math.sqrt(d.n)), 'upper_instead_of_lower', 'Đó là cận trên (x̄ + t*·SE), đề hỏi CẬN DƯỚI (x̄ − t*·SE)!']],
@@ -793,7 +793,7 @@ export const SELF_SPECS_2 = {
       const ph = d.x / d.n;
       const hi = ph + 1.96 * Math.sqrt((ph * (1 - ph)) / d.n);
       return {
-        story: `Bối cảnh mới (S3 · Tỷ lệ rời bỏ dịch vụ): Trong mẫu ngẫu nhiên n = ${d.n} thuê bao tháng qua có x = ${d.x} thuê bao hủy gia hạn (cả x và n − x đều ≥ 30). Dùng xấp xỉ chuẩn 95% (z* = 1,96).`,
+        story: `Bối cảnh mới (Tỷ lệ rời bỏ dịch vụ): Trong mẫu ngẫu nhiên n = ${d.n} thuê bao tháng qua có x = ${d.x} thuê bao hủy gia hạn (cả x và n − x đều ≥ 30). Dùng xấp xỉ chuẩn 95% (z* = 1,96).`,
         ask: 'Tính CẬN TRÊN của khoảng tin cậy 95% cho tỷ lệ hủy gia hạn p (nhập thập phân hoặc %, dung sai ±0,002):',
         answer: hi, tol: 0.002, pct: true, errorCode: 'forgot_z_multiplier',
         wrongs: [[ph - 1.96 * Math.sqrt((ph * (1 - ph)) / d.n), 'lower_instead_of_upper', 'Đó là cận dưới, đề hỏi cận trên!']],
@@ -897,7 +897,7 @@ export const SELF_SPECS_2 = {
       ], seed);
       const hi = d.dMean + d.z * d.se;
       return {
-        story: `Bối cảnh mới (S3 · Giảm thời gian tải trang): Thử nghiệm độc lập hai máy chủ cho hiệu thời gian tải (Máy mới − Máy cũ) ước lượng là ${d.dMean} ms (âm nghĩa là máy mới nhanh hơn) với sai số chuẩn SE = ${d.se} ms, hệ số tới hạn ${d.z}.`,
+        story: `Bối cảnh mới (Giảm thời gian tải trang): Thử nghiệm độc lập hai máy chủ cho hiệu thời gian tải (Máy mới − Máy cũ) ước lượng là ${d.dMean} ms (âm nghĩa là máy mới nhanh hơn) với sai số chuẩn SE = ${d.se} ms, hệ số tới hạn ${d.z}.`,
         ask: 'Tính CẬN TRÊN (số lớn hơn, gần 0 hơn) của khoảng tin cậy cho hiệu (Máy mới − Máy cũ) (đơn vị ms, dung sai ±0,01):',
         answer: hi, tol: 0.01, pct: false, unit: 'ms', errorCode: 'forgot_bound_swap_on_negation',
         wrongs: [[d.dMean - d.z * d.se, 'lower_instead_of_upper', `Số ${d.dMean - d.z * d.se} âm sâu hơn nên là cận dưới; cận trên là ${hi}!`]],
@@ -993,7 +993,7 @@ export const SELF_SPECS_2 = {
       // Worst-case proportion p = 0.5: n = ceil((1.96 * 0.5 / E)^2)
       const ans = Math.ceil(((1.96 * 0.5) / E) ** 2 - 1e-9);
       return {
-        story: `Bối cảnh mới (S3 · Khảo sát tỷ lệ khi chưa có ước lượng sơ bộ): Cần ước lượng tỷ lệ cử tri/người dùng ở mức tin cậy 95% (z* = 1,96) sao cho biên sai số trong MỌI TRƯỜNG HỢP (dùng mức thận trọng nhất p = 0,5 cho p(1−p) = 0,25 lớn nhất) không vượt quá E = ${E}.`,
+        story: `Bối cảnh mới (Khảo sát tỷ lệ khi chưa có ước lượng sơ bộ): Cần ước lượng tỷ lệ cử tri/người dùng ở mức tin cậy 95% (z* = 1,96) sao cho biên sai số trong MỌI TRƯỜNG HỢP (dùng mức thận trọng nhất p = 0,5 cho p(1−p) = 0,25 lớn nhất) không vượt quá E = ${E}.`,
         ask: 'Tìm cỡ mẫu nguyên tối thiểu n = ⌈0,25 · (1,96 / E)²⌉:',
         answer: ans, tol: 1e-6, pct: false, unit: 'người', errorCode: 'rounded_down_sample_size',
         wrongs: [[ans - 1, 'rounded_down_sample_size', 'Không được làm tròn xuống dưới ngưỡng bất phương trình!']],
@@ -1096,7 +1096,7 @@ export const SELF_SPECS_2 = {
       const beta = pick([0.20, 0.15, 0.25, 0.10], seed);
       const power = 1 - beta;
       return {
-        story: `Bối cảnh mới (S3 · Lực kiểm định cổng chất lượng): Tại mức chênh lệch lỗi thực sự cần phát hiện θ₁, thiết kế mẫu hiện tại có xác suất bỏ lọt lô xấu (sai lầm loại II) là β(θ₁) = ${beta}.`,
+        story: `Bối cảnh mới (Lực kiểm định cổng chất lượng): Tại mức chênh lệch lỗi thực sự cần phát hiện θ₁, thiết kế mẫu hiện tại có xác suất bỏ lọt lô xấu (sai lầm loại II) là β(θ₁) = ${beta}.`,
         ask: 'Lực kiểm định (Power = xác suất bác bỏ đúng H₀ khi lô thực sự xấu ở mức θ₁) bằng bao nhiêu? (Thập phân hoặc %, dung sai ±0,001):',
         answer: power, tol: 0.001, pct: true, errorCode: 'power_vs_alpha',
         wrongs: [[beta, 'beta_as_power', 'Đó là xác suất bỏ lọt β, lực kiểm định là 1 − β!']],
@@ -1195,7 +1195,7 @@ export const SELF_SPECS_2 = {
       ], seed);
       const ans = (d.xbar - d.mu0) / (d.s / Math.sqrt(d.n));
       return {
-        story: `Bối cảnh mới (S3 · Kiểm định dung lượng pin quảng cáo): Hãng công bố dung lượng trung bình μ₀ = ${d.mu0} mAh. Phòng thử nghiệm nghi ngờ pin thực tế THẤP HƠN mức công bố (H₁: μ < ${d.mu0} mAh). Đo độc lập n = ${d.n} viên pin mới thu được x̄ = ${d.xbar} mAh, s = ${d.s} mAh.`,
+        story: `Bối cảnh mới (Kiểm định dung lượng pin quảng cáo): Hãng công bố dung lượng trung bình μ₀ = ${d.mu0} mAh. Phòng thử nghiệm nghi ngờ pin thực tế THẤP HƠN mức công bố (H₁: μ < ${d.mu0} mAh). Đo độc lập n = ${d.n} viên pin mới thu được x̄ = ${d.xbar} mAh, s = ${d.s} mAh.`,
         ask: 'Tính thống kê kiểm định t = (x̄ − μ₀) / (s / √n) (giữ đúng dấu, dung sai ±0,01):',
         answer: ans, tol: 0.01, pct: false, errorCode: 'forgot_sqrt_n',
         wrongs: [[-ans, 'sign_reversed_t', 'x̄ nhỏ hơn μ₀ nên t phải mang dấu âm!']],
@@ -1302,7 +1302,7 @@ export const SELF_SPECS_2 = {
       ], seed);
       const ans = d.dbar / (d.sd / Math.sqrt(d.n));
       return {
-        story: `Bối cảnh mới (S3 · Benchmark hai thuật toán nén trên CÙNG bộ tệp): Chạy cả hai thuật toán A và B trên cùng n = ${d.n} tệp dữ liệu chuẩn (ghép cặp theo mã tệp), dãy hiệu dung lượng dᵢ = Aᵢ − Bᵢ có trung bình d̄ = ${d.dbar} MB và độ lệch chuẩn của hiệu s_d = ${d.sd} MB.`,
+        story: `Bối cảnh mới (Benchmark hai thuật toán nén trên CÙNG bộ tệp): Chạy cả hai thuật toán A và B trên cùng n = ${d.n} tệp dữ liệu chuẩn (ghép cặp theo mã tệp), dãy hiệu dung lượng dᵢ = Aᵢ − Bᵢ có trung bình d̄ = ${d.dbar} MB và độ lệch chuẩn của hiệu s_d = ${d.sd} MB.`,
         ask: 'Tính thống kê kiểm định t ghép cặp t = d̄ / (s_d / √n) (dung sai ±0,01):',
         answer: ans, tol: 0.01, pct: false, errorCode: 'paired_treated_as_independent',
         wrongs: [[d.dbar / d.sd, 'forgot_sqrt_n', 'Nhớ chia s_d cho √n để ra sai số chuẩn của hiệu trung bình!']],
@@ -1405,7 +1405,7 @@ export const SELF_SPECS_2 = {
       const se0 = Math.sqrt((d.p0 * (1 - d.p0)) / d.n);
       const ans = (ph - d.p0) / se0;
       return {
-        story: `Bối cảnh mới (S3 · Giám sát SLA tỷ lệ rớt gói): Ngưỡng lịch sử của tuyến cáp là p₀ = ${d.p0}. Kiểm tra ngẫu nhiên độc lập n = ${d.n} khung truyền (thỏa n·p₀ ≥ 30) ghi nhận x = ${d.x} khung cần truyền lại.`,
+        story: `Bối cảnh mới (Giám sát SLA tỷ lệ rớt gói): Ngưỡng lịch sử của tuyến cáp là p₀ = ${d.p0}. Kiểm tra ngẫu nhiên độc lập n = ${d.n} khung truyền (thỏa n·p₀ ≥ 30) ghi nhận x = ${d.x} khung cần truyền lại.`,
         ask: 'Tính thống kê kiểm định z = (p̂ − p₀) / √[p₀(1 − p₀)/n] (giữ đúng dấu, dung sai ±0,01):',
         answer: ans, tol: 0.01, pct: false, errorCode: 'used_phat_in_null_se',
         wrongs: [[(ph - d.p0) / Math.sqrt((ph * (1 - ph)) / d.n), 'used_phat_in_null_se', 'Dùng p₀ ở mẫu số SE₀ dưới H₀, không dùng p̂!']],
@@ -1496,7 +1496,7 @@ export const SELF_SPECS_2 = {
           'Khi p̂_A = 0 thì mức tăng tương đối đúng bằng 200%',
           'SE gộp luôn bằng chính xác SE không gộp ở mọi dữ liệu'
         ],
-        fixAsk: 'Với ca chuẩn K3 (A: 100/1.000 = 0,10; B: 130/1.000 = 0,13), tính SE KHÔNG GỘP √[0,10×0,90/1.000 + 0,13×0,87/1.000] dùng cho khoảng tin cậy (nhập thập phân, dung sai ±0,0005):',
+        fixAsk: 'Bản A có 100/1.000 = 0,10 người chuyển đổi, bản B có 130/1.000 = 0,13. Tính SE KHÔNG GỘP √[0,10×0,90/1.000 + 0,13×0,87/1.000] dùng cho khoảng tin cậy (nhập thập phân, dung sai ±0,0005):',
         fixAnswer: Math.sqrt((0.10 * 0.90) / 1000 + (0.13 * 0.87) / 1000), tol: 0.0005, pct: false, errorCode: 'pooled_vs_unpooled_se',
         explain: 'SE_không_gộp = √(0,00009 + 0,0001131) = √0,0002031 ≈ 0,01425 (khác với SE_gộp dưới H₀ tại p̂_pool = 0,115 là √(2×0,115×0,885/1000) ≈ 0,01427).'
       }
@@ -1510,7 +1510,7 @@ export const SELF_SPECS_2 = {
       ], seed);
       const ans = ((d.pB - d.pA) / d.pA) * 100;
       return {
-        story: `Bối cảnh mới (S3 · Tối ưu màn hình đăng ký): Thử nghiệm A/B độc lập ghi nhận tỷ lệ hoàn tất đăng ký tăng từ ${(d.pA * 100).toFixed(1)}% ở bản A lên ${(d.pB * 100).toFixed(1)}% ở bản B (tức tăng +${((d.pB - d.pA) * 100).toFixed(1)} điểm phần trăm).`,
+        story: `Bối cảnh mới (Tối ưu màn hình đăng ký): Thử nghiệm A/B độc lập ghi nhận tỷ lệ hoàn tất đăng ký tăng từ ${(d.pA * 100).toFixed(1)}% ở bản A lên ${(d.pB * 100).toFixed(1)}% ở bản B (tức tăng +${((d.pB - d.pA) * 100).toFixed(1)} điểm phần trăm).`,
         ask: 'Mức tăng TƯƠNG ĐỐI so với bản gốc A bằng bao nhiêu %? (Nhập con số theo %, ví dụ 25 cho 25%):',
         answer: ans, tol: 0.05, pct: false, unit: '%', errorCode: 'pct_vs_pct_points',
         wrongs: [[(d.pB - d.pA) * 100, 'pct_vs_pct_points', 'Đó là hiệu điểm phần trăm, chưa chia cho mức nền của bản A!']],
@@ -1607,7 +1607,7 @@ export const SELF_SPECS_2 = {
     transfer: (seed) => {
       const d = pick([{ n: 12, r: 0.6 }, { n: 20, r: -0.4 }, { n: 15, r: 0.8 }, { n: 8, r: 0 }], seed);
       return {
-        story: `Bối cảnh mới (S3 · Kiểm tra đám điểm trước khi hồi quy): Một tập dữ liệu gồm ${d.n} điểm có hệ số tương quan mẫu r = ${d.r}; cả hai trục X và Y đều có độ lệch chuẩn dương.`,
+        story: `Bối cảnh mới (Kiểm tra đám điểm trước khi hồi quy): Một tập dữ liệu gồm ${d.n} điểm có hệ số tương quan mẫu r = ${d.r}; cả hai trục X và Y đều có độ lệch chuẩn dương.`,
         ask: 'Nếu thêm 1 điểm nằm đúng tại tâm (x̄; ȳ) của đám điểm đó, hệ số tương quan Pearson r bằng bao nhiêu?',
         answer: d.r, tol: 0.001, pct: false, errorCode: 'outlier_driven_correlation',
         wrongs: [[d.r ? 0 : 0.5, 'arbitrary_corr', 'Điểm tại đúng tâm (x̄; ȳ) có độ lệch bằng 0 ở cả hai trục: không cộng gì vào tử số lẫn hai tổng bình phương, nên r giữ nguyên.']],
@@ -1708,7 +1708,7 @@ export const SELF_SPECS_2 = {
       ], seed);
       const b1 = (d.y3 - d.y1) / 2;
       return {
-        story: `Bối cảnh mới (S3 · Hiệu chuẩn cảm biến áp suất): Đo điện áp đầu ra Y (mV) tại 3 mức áp suất chuẩn X = 1, 2, 3 bar thu được 3 điểm: (1; ${d.y1}), (2; ${d.y2}), (3; ${d.y3}). (Gợi ý: x̄ = 2 nên Sxx = (1−2)² + (2−2)² + (3−2)² = 2).`,
+        story: `Bối cảnh mới (Hiệu chuẩn cảm biến áp suất): Đo điện áp đầu ra Y (mV) tại 3 mức áp suất chuẩn X = 1, 2, 3 bar thu được 3 điểm: (1; ${d.y1}), (2; ${d.y2}), (3; ${d.y3}). (Gợi ý: x̄ = 2 nên Sxx = (1−2)² + (2−2)² + (3−2)² = 2).`,
         ask: 'Tính hệ số góc hồi quy OLS b₁ = Sxy / Sxx (đơn vị mV/bar, dung sai ±0,01):',
         answer: b1, tol: 0.01, pct: false, unit: 'mV/bar', errorCode: 'ols_slope_formula',
         wrongs: [[(d.y3 - d.y1), 'forgot_divide_sxx', 'Đó mới là tử số Sxy = (1−2)y₁ + 0 + (3−2)y₃, chưa chia cho Sxx = 2!']],
@@ -1809,7 +1809,7 @@ export const SELF_SPECS_2 = {
         { res: [1, -6, 3, 2, 0], maxAbs: 6 }
       ], seed);
       return {
-        story: `Bối cảnh mới (S3 · Kiểm tra thang trục khi so hai đồ thị phần dư): Mô hình trên 5 điểm cho dãy phần dư e = [${s.res.join('; ')}] (kiểm tra thấy tổng đúng bằng 0). Để vẽ trục tung đối xứng [−M; +M] không cắt mất điểm nào khi đối chiếu giữa hai mô hình, cần tìm biên độ lệch tuyệt đối lớn nhất max|eᵢ|.`,
+        story: `Bối cảnh mới (Kiểm tra thang trục khi so hai đồ thị phần dư): Mô hình trên 5 điểm cho dãy phần dư e = [${s.res.join('; ')}] (kiểm tra thấy tổng đúng bằng 0). Để vẽ trục tung đối xứng [−M; +M] không cắt mất điểm nào khi đối chiếu giữa hai mô hình, cần tìm biên độ lệch tuyệt đối lớn nhất max|eᵢ|.`,
         ask: 'Giá trị độ lệch phần dư tuyệt đối lớn nhất max|eᵢ| của dãy trên bằng bao nhiêu?',
         answer: s.maxAbs, tol: 1e-6, pct: false, errorCode: 'mean_zero_implies_valid_ols',
         wrongs: [[0, 'mean_zero_implies_valid_ols', '0 là trung bình có dấu ē, không phải biên độ lệch lớn nhất max|eᵢ|!']],
@@ -1904,7 +1904,7 @@ export const SELF_SPECS_2 = {
       // Khi ln(y) tăng thêm b1 mỗi giờ thì y nhân với e^(b1), tức tăng (e^b1 - 1)*100 %
       const mult = Math.exp(b1);
       return {
-        story: `Bối cảnh mới (S3 · Tốc độ nhân sinh khối): Hồi quy tuyến tính trên thang log tự nhiên cho phương trình ước lượng ln(M) = 2,0 + ${b1}·t (với M > 0 là khối lượng tế bào tính bằng mg, t là số giờ).`,
+        story: `Bối cảnh mới (Tốc độ nhân sinh khối): Hồi quy tuyến tính trên thang log tự nhiên cho phương trình ước lượng ln(M) = 2,0 + ${b1}·t (với M > 0 là khối lượng tế bào tính bằng mg, t là số giờ).`,
         ask: `Khi thời gian tăng thêm Δt = 1 giờ, khối lượng quy đổi M trên thang gốc nhân lên gấp bao nhiêu lần (hệ số nhân e^(${b1}))? (Dung sai ±0,002):`,
         answer: mult, tol: 0.002, pct: false, errorCode: 'forgot_exp_backtransform',
         wrongs: [[b1, 'log_slope_as_raw_multiplier', `${b1} là hiệu cộng thêm trên thang ln(M); hệ số nhân trên thang gốc phải là e^(${b1}) > 1!`]],
@@ -2005,7 +2005,7 @@ export const SELF_SPECS_2 = {
       ], seed);
       const ans = d.b1 / d.se;
       return {
-        story: `Bối cảnh mới (S3 · Điện năng tiêu thụ theo tải CPU): Hồi quy công suất điện Y (W) theo phần trăm tải CPU X (%) trên n = 22 thời điểm độc lập (df = 20) cho hệ số góc ước lượng b₁ = ${d.b1} W/% và sai số chuẩn SE(b₁) = ${d.se} W/%.`,
+        story: `Bối cảnh mới (Điện năng tiêu thụ theo tải CPU): Hồi quy công suất điện Y (W) theo phần trăm tải CPU X (%) trên n = 22 thời điểm độc lập (df = 20) cho hệ số góc ước lượng b₁ = ${d.b1} W/% và sai số chuẩn SE(b₁) = ${d.se} W/%.`,
         ask: 'Tính thống kê kiểm định t = b₁ / SE(b₁) cho giả thuyết H₀: β₁ = 0 (giữ đúng dấu, dung sai ±0,01):',
         answer: ans, tol: 0.01, pct: false, errorCode: 'ci_zero_means_beta_is_zero',
         wrongs: [[d.b1 * d.se, 'multiplied_instead_of_divided', 'Thống kê t là tỷ số b₁ chia cho SE(b₁), không phải nhân!']],
@@ -2114,7 +2114,7 @@ export const SELF_SPECS_2 = {
       ], seed);
       const ans = Math.sqrt(d.s * d.s + d.seMean * d.seMean);
       return {
-        story: `Bối cảnh mới (S3 · Dự báo tài nguyên một cụm triển khai mới): Tại quy mô đầu vào x₀ (nằm trong miền dữ liệu đã quan sát), mô hình hồi quy có độ lệch chuẩn phần dư s = ${d.s} ms và sai số chuẩn ước lượng đường trung bình tại x₀ là SE_mean(x₀) = ${d.seMean} ms.`,
+        story: `Bối cảnh mới (Dự báo tài nguyên một cụm triển khai mới): Tại quy mô đầu vào x₀ (nằm trong miền dữ liệu đã quan sát), mô hình hồi quy có độ lệch chuẩn phần dư s = ${d.s} ms và sai số chuẩn ước lượng đường trung bình tại x₀ là SE_mean(x₀) = ${d.seMean} ms.`,
         ask: 'Để lập cam kết khoảng dự đoán cho MỘT lần triển khai mới đơn lẻ tại x₀, sai số chuẩn dự đoán SE_pred bằng bao nhiêu ms?',
         answer: ans, tol: 0.01, pct: false, unit: 'ms', errorCode: 'ci_mean_used_for_individual',
         wrongs: [

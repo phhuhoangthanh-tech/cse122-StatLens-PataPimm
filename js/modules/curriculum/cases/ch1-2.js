@@ -147,7 +147,7 @@ export default {
     guide: ['Ô “cả hai hỏng”', 'Nhân chỉ hợp lệ khi độc lập', 'Kiểm tra nguồn chung trước khi tin con số dự phòng'],
     k: [0, 1],
     c: ['Hai biến cố xung khắc cùng có xác suất dương thì có độc lập không?', 'Không, vì biết một cái xảy ra thì cái kia không thể xảy ra', 'Có, vì chúng không giao nhau', 'Tùy giá trị xác suất'],
-    t: ['Trước khi báo độ tin cậy 98% cần kiểm tra gì?', 'Hai máy có nguyên nhân hỏng chung không', 'Máy nào mua trước', 'Tổng hai xác suất hỏng'],
+    t: ['Trước khi công bố xác suất còn ít nhất một máy hoạt động, cần kiểm tra gì?', 'Hai máy có nguyên nhân hỏng chung không', 'Máy nào mua trước', 'Tổng hai xác suất hỏng'],
     limit: 'Không suy ra rủi ro an toàn thật từ giả định giả lập.'
   },
   '1.8': {
@@ -228,7 +228,7 @@ export default {
     guide: ['Vùng tô bên phải ngưỡng', 'Xác suất là diện tích, không phải chiều cao', 'So diện tích đuôi với mức SLA cho phép'],
     k: [1, 2],
     c: ['Vì sao f = 2 không vi phạm xác suất ≤ 1?', 'f là mật độ; xác suất là diện tích và tổng bằng 1', 'Vì đơn vị là giây', 'Vì x nhỏ hơn 1'],
-    t: ['Kết luận 30% vượt SLA phụ thuộc điều gì?', 'Giả định phân phối đều khớp dữ liệu', 'Số chữ số thập phân', 'Đơn vị của trục y'],
+    t: ['Kết luận về tỷ lệ request vượt ngưỡng SLA phụ thuộc điều gì?', 'Giả định phân phối đều khớp dữ liệu', 'Số chữ số thập phân', 'Đơn vị của trục y'],
     limit: 'Không áp phân phối đều cho hệ thật khi chưa kiểm độ phù hợp.'
   },
   '2.4': {
@@ -262,7 +262,7 @@ export default {
     guide: ['Hai thanh theo điều kiện so với thanh chung', 'Độc lập thì ba thanh bằng nhau', 'Điều tra mạng di động trước, chưa kết luận nguyên nhân'],
     k: [0, 1],
     c: ['Biến độc lập thì phân phối có điều kiện thế nào?', 'Bằng phân phối biên ở mọi điều kiện', 'Bằng 0,5', 'Khác nhau giữa các nhóm'],
-    t: ['Từ chênh 0,28 và 0,52 nên làm gì?', 'Khảo sát thêm theo loại mạng', 'Kết luận mạng di động gây lỗi', 'Bỏ request di động khỏi dữ liệu'],
+    t: ['Tỷ lệ lỗi của hai loại mạng chênh nhau rõ. Nên làm gì tiếp?', 'Khảo sát thêm theo loại mạng', 'Kết luận mạng di động gây lỗi', 'Bỏ request di động khỏi dữ liệu'],
     limit: 'Mẫu quan sát không chứng minh độc lập hay nhân quả ở tổng thể.'
   }
 };

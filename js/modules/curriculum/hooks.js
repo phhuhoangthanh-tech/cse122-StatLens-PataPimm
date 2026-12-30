@@ -109,11 +109,12 @@ export const HOOKS = {
     'Đổi tỷ trọng trên cây ở bước E'),
 
   '2.1': h('Thư đã bị gắn cờ: chắc là thư rác chưa?',
-    'Bộ lọc giả lập chạy trên 10.000 email, trong đó 1% là thư rác. Nó gắn cờ đúng 90% thư rác và gắn nhầm 5% thư thường.',
-    'Một email bị gắn cờ có khả năng là thư rác khoảng bao nhiêu?',
-    ['Khoảng 15%', 'Thư thường rất đông, nên 5% của chúng nhiều hơn hẳn số thư rác bắt được.'],
-    [['Khoảng 90%', '90% là phần thư rác bị bắt, không phải phần thư rác trong số thư bị gắn cờ.', 'Trong các thư bị gắn cờ còn có thư nào khác ngoài thư rác?'],
-      ['Khoảng 95%', '95% là phần thư thường được cho qua, chưa trả lời câu hỏi về thư bị gắn cờ.', 'Hãy đếm trên 10.000 thư: có mấy thư thường bị gắn cờ?']],
+    'Bộ lọc giả lập chạy trên 10.000 email, trong đó 100 thư là thư rác (1%). Nó gắn cờ đúng 90% thư rác và gắn nhầm 5% thư thường.',
+    'Trong nhóm email bị gắn cờ, tỷ lệ thư rác là bao nhiêu?',
+    ['15,38%', 'Mẫu số là 585 thư bị gắn cờ (90 thư rác + 495 thư thường): 90/585 ≈ 15,38%.'],
+    [['90%', '90% = 90/100, mẫu số là 100 thư rác: đó là phần thư rác bị bắt, không phải phần thư rác trong số thư bị gắn cờ.', 'Trong các thư bị gắn cờ còn có thư nào khác ngoài thư rác?'],
+      ['5%', '5% = 495/9.900, mẫu số là 9.900 thư thường: đó là tỷ lệ gắn nhầm.', 'Hãy đếm trên 10.000 thư: có mấy thư thường bị gắn cờ?', 'w3'],
+      ['1%', '1% = 100/10.000, mẫu số là mọi email: đó là tỷ lệ thư rác khi chưa biết thư có bị gắn cờ hay không.', 'Đề đã cho biết thư được xét bị gắn cờ. Mẫu số còn là cả 10.000 thư không?', 'w4']],
     'Câu hỏi chỉ xét những email đã bị gắn cờ, rồi hỏi trong đó có bao nhiêu thư rác.',
     'Gom mọi thư bị gắn cờ lại rồi nhìn chúng đến từ đâu.',
     [['Nhóm', 'Số email', 'Tỷ lệ bị gắn cờ'], ['Thư rác', '100', '90%'], ['Thư thường', '9.900', '5%']],
@@ -572,7 +573,7 @@ export const GAINS = {
 export function hookOptions(code) {
   const { right, wrong } = HOOKS[code];
   const all = [{ id: `h${code}-r`, label: right[0], ok: true, why: right[1] },
-    ...wrong.map(([label, hint, simpler], i) => ({ id: `h${code}-w${i + 1}`, label, ok: false, hint, simpler }))];
+    ...wrong.map(([label, hint, simpler, tag], i) => ({ id: `h${code}-${tag || `w${i + 1}`}`, label, ok: false, hint, simpler }))];
   const turn = [...code].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % all.length;
   return [...all.slice(turn), ...all.slice(0, turn)];
 }

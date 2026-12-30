@@ -7,6 +7,7 @@ import { esc, venn } from '../visual-lens/svg.js';
 import { createSeededRng } from '../lens-math.js';
 import { E_SPECS, normal } from './e-specs.js';
 import { HOOKS, hookOptions } from './hooks.js';
+import { glossaryHtml as symbolList } from './glossary.js';
 import { PA2 } from './pa2.js';
 
 export const VERSION = 1;
@@ -190,18 +191,6 @@ const table = (spec, before, after) => `<div class="table-wrap"><table class="da
 /* ---------- Giao diện ---------- */
 
 const MODES = [['guide', 'Có hướng dẫn'], ['free', 'Tự do'], ['goal', 'Thử thách']];
-const GLOSSARY = [
-  ['Ω', 'Không gian mẫu: tập mọi kết quả có thể xảy ra của phép thử.'],
-  ['σ', 'Độ lệch chuẩn tổng thể: đo mức độ phân tán của từng quan sát quanh trung bình.'],
-  ['SE', 'Sai số chuẩn (Standard Error): độ dao động của một thống kê mẫu (như trung bình mẫu) qua các lần lấy mẫu.'],
-  ['TPR', 'Tỷ lệ phát hiện đúng (độ nhạy): tỷ lệ bị gắn cờ trong nhóm thật sự dương tính.'],
-  ['FPR', 'Tỷ lệ báo nhầm: tỷ lệ bị gắn cờ nhầm trong nhóm thật sự âm tính.'],
-  ['KTC', 'Khoảng tin cậy: khoảng ước lượng tham số tổng thể ở mức tin cậy cho trước.'],
-  ['BNN', 'Biến ngẫu nhiên: đại lượng nhận giá trị số gắn với kết quả của phép thử.'],
-  ['df', 'Bậc tự do (degrees of freedom): số giá trị được tự do biến thiên sau khi áp ràng buộc.'],
-  ['Sxx', 'Tổng bình phương độ lệch của x quanh trung bình x̄: Σ(xᵢ − x̄)².'],
-  ['x₀', 'Một giá trị đầu vào cụ thể tại đó ta ước lượng trung bình hoặc dự đoán một quan sát mới.']
-];
 const fresh = (spec) => ({ version: VERSION, ext: false, mode: 'guide', e1Open: false, params: baseParams(spec), guess: '', note: '', saves: [], pins: {}, locks: {}, checked: false, step: null, seed: 1, trials: 100, ran: null, q: 0.5, leaves: [], checkedLeaves: null, ratio: false, errAt: null, unit: false, history: [], total: '', totalMsg: '' });
 
 export function mountLab(host, lesson, { user, storage = globalThis.localStorage, onObservation = () => {}, confirm = (m) => globalThis.confirm(m), part = 'explore' } = {}) {
@@ -289,11 +278,11 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
           <input type="range" style="flex:1 1 120px;min-width:0" data-range="${k.k}" min="${k.min}" max="${k.max}" step="${step}" value="${v}" aria-label="${esc(k.label)}"${off}>
           <button type="button" class="btn btn-soft btn-sm" data-nudge="${k.k}" data-v="1" aria-label="Tăng ${esc(k.label)}"${off}>+</button>
           <input id="${id}" class="form-control" style="width:6.5em" inputmode="decimal" data-num="${k.k}" value="${esc(String(v).replace('.', ','))}"${off}></span>`;
-    return `<div class="mb-3"><label for="${id}" style="display:block">${esc(k.label)}${k.unit ? ` (${esc(k.unit)})` : ''}${isGoalLock ? ' <span class="sv-hint">(khóa ở mức gốc trong Thử thách)</span>' : ''}</label>${body}${lockable ? `<label class="lens-radio"><input type="checkbox" data-lock="${k.k}"${locked ? ' checked' : ''}> Khóa (giữ cố định)</label>` : ''}</div>`;
+    return `<div class="mb-3"><label for="${id}" style="display:block">${esc(k.label)}${k.unit ? ` (${esc(k.unit)})` : ''}${isGoalLock ? ' <span class="sv-hint">(giữ nguyên ở mức gốc trong Thử thách)</span>' : ''}</label>${body}${lockable ? `<label class="lens-radio"><input type="checkbox" data-lock="${k.k}"${locked ? ' checked' : ''}> Giữ nguyên giá trị này</label>` : ''}</div>`;
   }).join('');
 
   const result = () => activeSpec().calc(state.params);
-  const picture = (r) => (lesson.code === '1.1' && !state.ext ? `${treeFig(state.params, r, state.leaves, state.ratio, Object.entries(baseOf()).every(([k, v]) => near(state.params[k], v)))}<button type="button" class="btn btn-soft btn-sm mb-2" data-ratio aria-pressed="${state.ratio}">${state.ratio ? 'Xem theo số đơn' : 'Xem theo tỷ lệ'}</button>` : figure(activeSpec(), r));
+  const picture = (r) => (lesson.code === '1.1' && !state.ext ? `${treeFig(state.params, r, state.leaves, state.ratio, Object.entries(baseOf()).every(([k, v]) => near(state.params[k], v)))}<button type="button" class="btn btn-soft btn-sm mb-2" data-ratio aria-pressed="${state.ratio}">${state.ratio ? 'Chuyển sang xem số đơn' : 'Chuyển sang xem tỷ lệ (%)'}</button>` : figure(activeSpec(), r));
   const view = (r, compare) => {
     const sp = activeSpec(); const b = baseOf();
     return (r.err ? `<p class="form-error" role="alert">${esc(r.err)}</p>` : `<p><strong>${esc(sp.y)}: ${fmt(r.y)}</strong>${compare ? ` (gốc ${fmt(sp.calc(b).y)})` : ''}</p>
@@ -323,7 +312,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     const verifyNote = lesson.code === '1.6'
         ? 'Kiểm chứng: chỉ xét 40 + 40 = 80 ảnh nhận dạng sai, trong đó 40 ảnh thiếu sáng, nên xác suất là 40/80 = 50%. Đừng lẫn với 40/200 = 20% (tỷ lệ sai trong ảnh thiếu sáng, chiều ngược lại) và 40/1.000 = 4% (vừa thiếu sáng vừa sai, trên toàn bộ ảnh).'
         : lesson.code === '2.1'
-        ? 'Kiểm chứng trên 10.000 email gốc (1% rác = 100 thư, bắt đúng 90% = 90 thư, gắn nhầm 5% trên 9.900 thư thường = 495 thư): có 90 thư rác trong 585 thư có cờ, tức 90/585 ≈ 15,38%. Chọn 90% là giữ tử 90 nhưng chia nhầm cho 100 thư rác (đảo điều kiện); chọn 95% là tỷ lệ không gắn nhầm trong thư thường.'
+        ? 'Kiểm chứng trên 10.000 email gốc (1% rác = 100 thư, bắt đúng 90% = 90 thư, gắn nhầm 5% trên 9.900 thư thường = 495 thư): có 90 thư rác trong 585 thư có cờ, tức 90/585 ≈ 15,38%. Chọn 90% là giữ tử 90 nhưng chia nhầm cho 100 thư rác (đảo điều kiện); 5% = 495/9.900 là tỷ lệ gắn nhầm thư thường; 1% = 100/10.000 là tỷ lệ thư rác khi chưa biết có cờ.'
         : `${hook.right[0]} — ${hook.right[1]}`;
     const pickSummary = !hasPick ? ''
       : hookState.pick === 'unknown' ? 'Ở bước L bạn đã chọn “Tôi chưa biết” (không cần chọn lại).'
@@ -415,10 +404,10 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     return `${presetsHtml()}<div class="s-cols"><div>${inputs(sp.controls, true)}
         ${changed().length > 1 ? `<p class="sv-hint" role="status">Đang đổi ${changed().length} biến cùng lúc: khó quy kết thay đổi cho riêng biến nào.</p>` : ''}
         <button type="button" class="btn btn-soft btn-sm" data-reset>Đặt lại dữ kiện gốc</button>
-        <button type="button" class="btn btn-secondary btn-sm" data-pin="A">Ghim A</button> <button type="button" class="btn btn-secondary btn-sm" data-pin="B">Ghim B</button>
-        ${pins.length ? '<button type="button" class="btn btn-soft btn-sm" data-unpin>Gỡ ghim</button>' : ''}</div>
+        <button type="button" class="btn btn-secondary btn-sm" data-pin="A">Lưu tình huống 1</button> <button type="button" class="btn btn-secondary btn-sm" data-pin="B">Lưu tình huống 2</button>
+        ${pins.length ? '<button type="button" class="btn btn-soft btn-sm" data-unpin>Bỏ tình huống đã lưu</button>' : ''}</div>
       <div>${view(r, true)}${r.err ? '' : `${unitButton()}${sweepFig(sp, state.params, undefined, state.unit && sp.alt)}`}</div></div>
-    ${pins.length ? `<div class="table-wrap"><table class="data-table" data-compare><thead><tr><th scope="col">Mốc</th><th scope="col">Đầu vào</th><th scope="col">${esc(sp.y)}</th></tr></thead><tbody>${pins.map((id) => { const out = sp.calc(state.pins[id]); return `<tr><th scope="row">${id}</th><td>${esc(list(state.pins[id]))}</td><td>${out.err ? esc(out.err) : fmt(out.y)}</td></tr>`; }).join('')}</tbody></table></div>` : ''}
+    ${pins.length ? `<div class="table-wrap"><table class="data-table" data-compare><thead><tr><th scope="col">Tình huống</th><th scope="col">Đầu vào</th><th scope="col">${esc(sp.y)}</th></tr></thead><tbody>${pins.map((id) => { const out = sp.calc(state.pins[id]); return `<tr><th scope="row">${id === 'A' ? 1 : 2}</th><td>${esc(list(state.pins[id]))}</td><td>${out.err ? esc(out.err) : fmt(out.y)}</td></tr>`; }).join('')}</tbody></table></div>` : ''}
     ${pa ? '<details class="worked-box mt-3" data-more><summary><strong>Mô phỏng và nhật ký kịch bản</strong></summary>' : ''}${simHtml()}
     <h5 class="mt-3">Nhật ký thí nghiệm (chỉ lưu trên máy này)</h5>
     <div class="flex wrap gap-2"><label>Tên bản lưu <input class="form-control" data-name maxlength="60" placeholder="Ví dụ: mốc 90%"></label>
@@ -494,10 +483,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
 
   const glossaryHtml = () => {
     const sp = activeSpec();
-    const corpus = `${sp.q} ${sp.y} ${sp.holds} ${sp.rule}`;
-    const used = GLOSSARY.filter(([sym]) => corpus.includes(sym));
-    if (!used.length) return '';
-    return `<details class="mt-2"><summary>Giải nghĩa ký hiệu trong bài (${used.map(([s]) => esc(s)).join(', ')})</summary><ul>${used.map(([s, d]) => `<li><code>${esc(s)}</code>: ${esc(d)}</li>`).join('')}</ul></details>`;
+    return symbolList([sp.q, sp.y, sp.holds, sp.rule, pa?.q, pa?.data, pa?.read, HOOKS[lesson.code]?.s, ...(sp.controls || []).map((c) => c.label)].join(' '));
   };
 
   function draw(focus) {

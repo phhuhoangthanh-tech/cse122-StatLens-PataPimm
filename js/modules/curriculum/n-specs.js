@@ -64,7 +64,7 @@ export const N_SPECS = {
         ['50%, vì lúc này các kết quả đồng khả năng nên đếm 2 lá trên 4 là đúng', 'Giả định làm điều kiện của công thức đếm được thỏa mãn. Dữ liệu gốc vẫn cho 14,5%.'],
         ['14,5%, vì vẫn là cửa hàng đó', 'Đã đổi giả định thì mô hình khác; 14,5% thuộc dữ liệu gốc.'], ['25%, vì mỗi lá 1/4', '25% là một lá; biến cố hủy còn một lá nữa.'], 'Đếm xem biến cố hủy gồm mấy lá khi mỗi lá 1/4.'),
       build('Dựng lại', 'Đổi trả trước thành 80% (800 đơn), giữ tổng 1.000 và hai tỷ lệ hủy. Dựng xác suất hủy.',
-        { w: ['tỷ trọng trả trước', 0.8], a: ['tỷ lệ hủy khi trả trước', 0.1], b: ['tỷ lệ hủy khi trả khi nhận', 0.25] }, 'w*a+(1-w)*b',
+        { w: ['tỷ trọng trả trước', 0.8], a: ['tỷ lệ hủy của đơn trả trước', 0.1], b: ['tỷ lệ hủy của đơn trả khi nhận', 0.25] }, 'w*a+(1-w)*b',
         [['(a+b)/2', 'Trung bình này không dùng tỷ trọng 80% nên không đổi khi cơ cấu đổi.'], ['w*a', 'Mới được một lá; còn đơn trả khi nhận bị hủy.']],
         'Phần trả khi nhận là 1 − w. Mỗi đường một tích, rồi cộng.', '80 + 50 = 130 đơn hủy, tức 13%. Giảm so với 14,5% vì tỷ trọng chuyển sang nhóm ít hủy hơn.', { k: [1, 2], story: 'Dữ liệu đã đổi: trả trước chiếm 80%, tỷ lệ hủy trong từng nhóm giữ 10% và 25%.' })
     ]

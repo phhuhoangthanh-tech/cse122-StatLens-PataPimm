@@ -50,7 +50,7 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
   const progressHtml = ({ state, nextDue }) => {
     const { mastery, run } = state;
     if (mastery.state === 'provisional') return `Tạm đạt từ ${day(mastery.at)}. ${nextDue ? `Chưa đến mốc thì chưa có dữ liệu nhớ trễ. Lịch nhớ lại (D+1 dựng lại, D+3 tìm lỗi, D+7 chuyển giao, D+14 phối hợp, D+30 độc lập): ${mastery.due.filter((d) => d >= nextDue).map(day).join(', ')}.` : 'Đã qua các mốc nhớ lại 1, 3, 7, 14, 30 ngày.'}`;
-    return `${mastery.state === 'reopened' ? 'Lần ôn vừa rồi còn sai nên mục tiêu được mở lại. ' : ''}Để tạm đạt: tự làm đúng 2 lượt liên tiếp ở hai bối cảnh, có một bài S3. Hiện có ${run.length}/2.`;
+    return `${mastery.state === 'reopened' ? 'Lần ôn vừa rồi còn sai nên mục tiêu được mở lại. ' : ''}Tự giải đúng 2 bài liên tiếp ở hai tình huống khác nhau, trong đó có 1 bài Áp dụng vào thực tế. Hiện có ${run.length}/2.`;
   };
   const suggestHtml = ({ state, cur }) => (state.focus && state.streaks[state.focus] ? `<details class="worked-box ad-why"><summary>Vì sao hệ thống gợi ý bài này?</summary>
     <p>Bằng chứng: bạn đã vướng lỗi “${escapeHtml(engine.errorInfo(state.focus).label)}” ${state.streaks[state.focus]} lần ở bài này. ${state.repair ? 'Đề mới giữ bối cảnh và đổi dữ kiện' : 'Đề mới đổi bối cảnh'}; cách hỗ trợ: ${escapeHtml(SUPPORT[cur.support])}.</p>

@@ -365,7 +365,7 @@ export const ERROR_DNA_CODES = Object.fromEntries(Object.entries({
 export const RECALL_STAGE_FOCUS = [
   { day: 1, tag: 'Ngày +1 (D+1)', focus: 'Dựng lại mô hình và công thức từ trí nhớ (ẩn khung)', tab: 'model' },
   { day: 3, tag: 'Ngày +3 (D+3)', focus: 'Tìm lỗi trong lời giải sai hợp lý và sửa lại bằng số liệu', tab: 'error' },
-  { day: 7, tag: 'Ngày +7 (D+7)', focus: 'Chuyển giao sang bối cảnh mới (S3 độc lập)', tab: 'transfer' },
+  { day: 7, tag: 'Ngày +7 (D+7)', focus: 'Chuyển giao sang bối cảnh mới (tự làm)', tab: 'transfer' },
   { day: 14, tag: 'Ngày +14 (D+14)', focus: 'Phối hợp kỹ năng: tự chọn mô hình + kiểm điều kiện + tính toán', tab: 'transfer' },
   { day: 30, tag: 'Ngày +30 (D+30)', focus: 'Kiểm tra lại độc lập dài hạn sau 30 ngày', tab: 'model' }
 ];
@@ -787,7 +787,7 @@ export function mountSelfSolve(host, lesson, {
       <div class="lens-callout-box mb-2" data-ss-schedule>
         <p class="mb-1"><strong>Trạng thái lịch ôn hiện tại:</strong> ${esc(rf.tag)}${rf.overdue ? ' · <strong>Đang quá hạn ôn!</strong>' : rf.due ? ' · <strong>Đến hạn ôn hôm nay!</strong>' : ''}</p>
         <p class="sv-hint mb-1"><strong>Trọng tâm nhiệm vụ mốc này:</strong> ${esc(rf.focus)}</p>
-        <p class="sv-hint mb-2"><strong>Chu trình 6 mốc (dùng chung lịch Error DNA, không tạo lịch song song):</strong> D0 tự giải số mới → D+1 dựng lại từ trí nhớ → D+3 tìm lỗi → D+7 chuyển giao S3 → D+14 phối hợp kỹ năng → D+30 kiểm tra độc lập.</p>
+        <p class="sv-hint mb-2"><strong>Chu trình 6 mốc (dùng chung lịch Error DNA, không tạo lịch song song):</strong> D0 tự giải số mới → D+1 dựng lại từ trí nhớ → D+3 tìm lỗi → D+7 chuyển giao sang bối cảnh mới → D+14 phối hợp kỹ năng → D+30 kiểm tra độc lập.</p>
         <button type="button" class="btn btn-secondary btn-sm" data-ss-tab="${rf.tab}">Mở ngay nhiệm vụ trọng tâm của mốc này →</button>
       </div>
       <div class="table-wrap">
@@ -797,7 +797,7 @@ export function mountSelfSolve(host, lesson, {
           <tbody>
             <tr><th scope="row">Đúng độc lập ngay lần đầu (đề mới không trợ giúp)</th><td>${esc(metrics.firstIndep.text)}</td></tr>
             <tr><th scope="row">Đúng có hỗ trợ / chỉ mở xem mẫu</th><td>${metrics.assistedCorrect} lượt có hỗ trợ · ${state.sampleOnlyCount} lượt mở mẫu</td></tr>
-            <tr><th scope="row">Chuyển giao bối cảnh mới (S3 độc lập)</th><td>${esc(metrics.transfer.text)}</td></tr>
+            <tr><th scope="row">Chuyển giao bối cảnh mới (tự làm)</th><td>${esc(metrics.transfer.text)}</td></tr>
             <tr><th scope="row">Ôn nhớ lại đúng độc lập / lượt ôn đã làm</th><td>${esc(metrics.recall.text)}</td></tr>
             <tr><th scope="row">Mục đến hạn chưa làm</th><td>${esc(metrics.recall.dueText)}</td></tr>
             <tr><th scope="row">Lỗi lặp cùng kỹ năng (≥ 2 lần)</th><td>${metrics.repeatedErrors.length ? esc(metrics.repeatedErrors.map(([c, n]) => `${c} (${n} lần)`).join(', ')) : '0 lỗi lặp'}</td></tr>

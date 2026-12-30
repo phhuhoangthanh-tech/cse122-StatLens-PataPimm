@@ -125,11 +125,11 @@ export const PA2 = {
   '2.1': {
     extCheck: {
       at: 'Câu này xét ví dụ gian lận ở dữ liệu gốc.',
-      q: 'Trong các cảnh báo, bao nhiêu là gian lận thật? Vì sao mẫu số khác khi hỏi hệ thống bắt được bao nhiêu vụ gian lận?',
+      q: 'Cùng 9 vụ gian lận bị bắt, vì sao 9/99 cảnh báo lại khác 9/10 vụ gian lận?',
       options: [
-        ['9/99 cảnh báo; 9/10 vụ gian lận, vì hai nhóm xét khác nhau', 'Đúng. Mẫu số đầu là 99 cảnh báo (9 đúng, 90 nhầm); mẫu số sau là 10 vụ gian lận.'],
-        ['Đều là 9/10 vì cùng 9 vụ bị bắt', 'Chưa đúng. Cùng tử số 9 nhưng câu đầu chia cho mọi cảnh báo, gồm cả 90 báo nhầm.'],
-        ['Chưa biết, cho xem giải thích', 'Có 9 cảnh báo đúng và 90 cảnh báo nhầm: 9/99 ≈ 9,09%. Trong 10 vụ gian lận bắt được 9: 90%.']
+        ['Một bên chia cho mọi cảnh báo, một bên chia cho vụ gian lận', 'Đúng. 9/99 cảnh báo (9 đúng, 90 nhầm) là precision; 9/10 vụ gian lận là recall.'],
+        ['Hai tỷ số phải bằng nhau vì cùng 9 vụ bị bắt', 'Chưa đúng. Cùng tử số 9 nhưng tỷ số đầu chia cho mọi cảnh báo, gồm cả 90 báo nhầm.'],
+        ['Chưa biết, cho xem giải thích', 'Precision: trong 99 cảnh báo có 9 đúng (≈ 9,09%). Recall: trong 10 vụ gian lận bắt được 9 (90%).']
       ]
     },
     same: true,
@@ -138,11 +138,11 @@ export const PA2 = {
     read: 'Xác định nhóm đang xét trước: mọi email bị gắn cờ, hay mọi thư rác.',
     check: {
       at: 'Câu này xét dữ liệu gốc của bài.',
-      q: 'Trong các email bị gắn cờ, bao nhiêu là thư rác thật? Vì sao mẫu số khác khi hỏi bộ lọc bắt được bao nhiêu thư rác?',
+      q: 'Cùng 90 thư rác bị bắt, vì sao 90/585 lại khác 90/100?',
       options: [
-        ['Một bên chia cho thư bị gắn cờ, một bên chia cho thư rác', 'Đúng. 90/585 ≈ 15,38% thư bị gắn cờ là rác, còn 90/100 = 90% thư rác bị bắt.'],
-        ['Cả hai đều là 90% vì cùng 90 thư rác bị bắt', 'Chưa đúng. Cùng tử số 90 nhưng mẫu số khác: 585 thư bị gắn cờ và 100 thư rác.'],
-        ['Chưa biết, cho xem giải thích', 'Có 90 thư rác trong 585 thư bị gắn cờ (≈ 15,38%). Câu “bắt được bao nhiêu” xét 100 thư rác (90%).']
+        ['Một bên chia cho thư bị gắn cờ, một bên chia cho thư rác', 'Đúng. 90/585 ≈ 15,38% là precision (trong thư bị gắn cờ, bao nhiêu đúng là rác); 90/100 = 90% là recall, hay độ nhạy (trong thư rác, bắt được bao nhiêu). Chọn mẫu số như bài 1.6; 585 = 90 + 495 cộng theo hai nhóm thư như bài 1.8.'],
+        ['Hai tỷ số phải bằng nhau vì cùng 90 thư rác bị bắt', 'Chưa đúng. Cùng tử số 90 nhưng mẫu số khác: 585 thư bị gắn cờ và 100 thư rác.'],
+        ['Chưa biết, cho xem giải thích', 'Precision xét 585 thư bị gắn cờ: 90/585 ≈ 15,38% (mẫu số 90 + 495, cộng theo hai nhóm thư như bài 1.8). Recall xét 100 thư rác: 90/100 = 90%. Cách chọn mẫu số là của bài 1.6.']
       ]
     }
   },

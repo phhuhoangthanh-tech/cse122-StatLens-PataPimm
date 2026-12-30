@@ -190,7 +190,7 @@ const templates = [
           numQ('small', 'K', 'Hộp nhỏ: cây đầu hỏng rồi, xác suất cây hai hỏng?', (d - 1) / (n - 1), '0.1 0.2', 'Hộp còn lại những gì?',
             [`Còn ${n - 1} cây, ${d - 1} cây hỏng.`, 'Hàng “Hộp nhỏ”.', 'Không trả lại: đếm lại.', `${d - 1}/${n - 1} = ${pc((d - 1) / (n - 1))}`, `Khác hẳn ${p}%.`],
             { pct: true, wrongs: [['replacement', p / 100, `Vẫn ${p}%`, 'Hộp nhỏ mất một cây hỏng là đổi rõ.']] }),
-          numQ('large', 'K', 'Kho lớn: cây đầu hỏng rồi, xác suất cây hai hỏng? (phần trăm, làm tròn hai chữ số)', (D - 1) / (N - 1), '1.1 1.2', 'Cũng đếm lại như trên.',
+          numQ('large', 'K', 'Kho lớn: cây đầu hỏng rồi, xác suất cây hai hỏng? (phần trăm, làm tròn hai chữ số)', (D - 1) / (N - 1), '1.1 1.2', 'Kho lớn cũng không trả lại: đếm lại số cây và số cây hỏng.',
             [`Còn ${N - 1} cây, ${D - 1} cây hỏng.`, 'Hàng “Kho lớn”.', 'Quy tắc y hệt, chỉ khác cỡ.', `${D - 1}/${N - 1} = ${pc((D - 1) / (N - 1))}`, `Gần như bằng ${p}%.`],
             { pct: true, tol: 0.002, wrongs: [['replacement', (d - 1) / (n - 1), 'Dùng lại kết quả hộp nhỏ', 'Kho lớn mất một cây gần như không đổi.']] }),
           pickQ('act', 'T', 'Khi nào được coi các lần lấy như độc lập cho dễ tính?', [['Khi số lấy ra rất nhỏ so với cả kho', null, 'Đúng: sai số không đáng kể.'], ['Bất cứ khi nào lấy ngẫu nhiên', 'assume-independent', 'Với hộp nhỏ, sai số rất rõ.'], ['Không bao giờ, vì không trả lại', 'replacement', 'Đúng về lý thuyết, nhưng kho lớn thì sai số bỏ qua được.']],

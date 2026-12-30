@@ -18,6 +18,8 @@ import { mountLab, baseParams as eBaseParams } from './e-lab.js';
 import { E_SPECS } from './e-specs.js';
 import { mountSelfSolve } from './self-solve.js';
 import { PA2 } from './pa2.js';
+import { glossaryHtml } from './glossary.js';
+import { N_SPECS } from './n-specs.js';
 import { mountOrderCards, mountPaths, mountBuildGroups } from './lesson11.js';
 import { mountLessonLadders } from './warmups.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
@@ -163,7 +165,7 @@ export function renderV4Question(container, { item, chapterId, lessonId, user, a
   container.innerHTML = `
     <article class="lens-q-card ${item.isTransfer ? 'is-transfer' : ''}">
       <div class="lens-q-head">
-        <h4>${item.level === 'S3' ? 'S3 · Vận dụng bối cảnh mới' : (item.level === 'S2' ? 'S2 · Tự dựng lời giải' : (isBuilt ? 'Tự dựng lời giải' : item.isTransfer ? 'Đánh giá chuyển giao độc lập' : (isNumeric ? 'Tự tính & kiểm tra số liệu' : 'Câu hỏi kiểm tra hiểu')))}</h4>
+        <h4>${item.level === 'S3' ? 'Áp dụng vào thực tế' : (item.level === 'S2' ? 'Tự dựng lời giải' : (isBuilt ? 'Tự dựng lời giải' : item.isTransfer ? 'Đánh giá chuyển giao độc lập' : (isNumeric ? 'Tự tính & kiểm tra số liệu' : 'Câu hỏi kiểm tra hiểu')))}</h4>
         <span class="badge ${item.isTransfer ? 'badge-violet' : 'badge-primary'}">
           ${item.isTransfer ? `Biến thể ${escapeHtml(variantId)} · Tắt gợi ý trước khi nộp` : (isBuilt ? 'Tính từng đại lượng và viết lý do' : isNumeric ? 'Nhập kết quả số' : 'Gợi ý trung lập theo tầng')}
         </span>
@@ -632,6 +634,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       b.setAttribute('aria-selected', String(on));
     });
     drawStep();
+    addGlossary();
   }
 
   function markStepEvidence(stepKey, payload) {
@@ -673,6 +676,14 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
     bindDrill(host.querySelector('[data-repair-note]'), lesson.code);
     focusPair(target);
     host.querySelector('[data-repair-note]').scrollIntoView({ block: 'nearest' });
+  }
+
+  /* Ký hiệu lần đầu ở L, N, S được giải nghĩa ngay trên trang; bước E có danh mục riêng trong phòng thí nghiệm. */
+  function addGlossary() {
+    if (step === 'E') return;
+    const source = { L: HOOKS[lesson.code], N: N_SPECS[lesson.code], S: lesson.solve }[step];
+    const html = glossaryHtml(`${JSON.stringify(source) || ''} ${host.textContent || ''}`);
+    if (html) host.querySelector('.lens-nav-foot')?.insertAdjacentHTML?.('beforebegin', html);
   }
 
   function drawStep() {

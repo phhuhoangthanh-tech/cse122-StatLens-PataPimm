@@ -119,8 +119,8 @@ export default {
     steps: [['Đặt H₀, H₁ và α = 0,05 trước khi nhìn dữ liệu.', ''], ['Vùng bác bỏ là z > 1,645.', '1.645:'], ['p-value là diện tích bên phải z = 1,5: ≈ 0,0668.', '1.5:'], ['p > α (1,5 nằm bên trái ngưỡng 1,645) nên không bác bỏ H₀; không đổi α sau khi thấy kết quả.', '1.5:1.645']],
     guide: ['Diện tích đuôi so với vùng bác bỏ', 'p-value tính khi giả sử H₀ đúng', 'Báo kèm mức cải thiện quan sát được'],
     k: [0],
-    c: ['p-value 0,067 nghĩa là gì?', 'Khi H₀ đúng, khoảng 6,7% lần cho z từ 1,5 trở lên', 'Xác suất H₀ đúng là 6,7%', 'Xác suất kết quả do ngẫu nhiên đã chứng minh'],
-    t: ['Sau khi thấy p = 0,067 đổi α thành 0,10 được không?', 'Không, α phải định trước', 'Được', 'Được nếu muốn phát hành'],
+    c: ['p-value của kiểm định phiên bản web này nghĩa là gì?', 'Khi H₀ đúng, khoảng 6,7% lần cho z từ 1,5 trở lên', 'Xác suất H₀ đúng là 6,7%', 'Xác suất kết quả do ngẫu nhiên đã chứng minh'],
+    t: ['Sau khi thấy p-value lớn hơn 0,05, đổi α thành 0,10 được không?', 'Không, α phải định trước', 'Được', 'Được nếu muốn phát hành'],
     limit: 'p-value không phải P(H₀ đúng).'
   },
   '7.2': {
@@ -154,7 +154,7 @@ export default {
     guide: ['Hai đuôi của đường t', 'Hai phía nhân đôi diện tích một đuôi', 'Báo kèm khoảng tin cậy của hiệu'],
     k: [1, 3],
     c: ['Khi nào phải dùng kiểm định ghép cặp?', 'Khi hai số đo đến từ cùng đơn vị', 'Khi hai nhóm có cùng n', 'Khi p nhỏ'],
-    t: ['Từ p ≈ 0,038 kết luận thế nào?', 'Có bằng chứng khác biệt trong thiết kế này', 'Hai bản luôn khác ở mọi điều kiện', 'Xác suất bằng nhau là 3,8%'],
+    t: ['Với p-value hai phía của hai phiên bản này ở α = 0,05, kết luận thế nào?', 'Có bằng chứng khác biệt trong thiết kế này', 'Hai bản luôn khác ở mọi điều kiện', 'Xác suất bằng nhau là 3,8%'],
     limit: 'Cần độc lập; n nhỏ nên nhạy với phi chuẩn.'
   },
   '7.4': {
@@ -228,7 +228,7 @@ export default {
   },
   '8.3': {
     s: 'Tiếp đường OLS của x = 1, 2, 3 và y = 2, 4, 5: ŷ = 2/3 + 1,5x.',
-    ask: 'Đường này có R² ≈ 0,96. Như vậy đã đủ kết luận mô hình tốt chưa?',
+    ask: 'R² của đường này là bao nhiêu, và riêng R² đã đủ để kết luận mô hình tốt chưa?',
     pred: ['Chưa, phải xem phần dư', 'Rồi, vì R² trên 0,9', 'R² = 1'],
     reveal: 'R² = 27/28 ≈ 0,9643; df = 1; s² = 1/6.',
     in: [slide('y', 'y tại x = 3', 2, 9, 1, 5)],
@@ -243,7 +243,7 @@ export default {
     guide: ['Cột phần dư', 'R² đo phần biến thiên được giải thích, không kiểm mô hình đúng', 'Vẽ phần dư theo x khi có thêm dữ liệu'],
     k: [0, 1],
     c: ['Phần dư có hình chữ U gợi ý điều gì?', 'Quan hệ cong, đường thẳng chưa phù hợp', 'Mô hình rất tốt', 'R² bằng 0'],
-    t: ['R² = 0,96 với 3 điểm nên dùng thế nào?', 'Chỉ là mô tả, cần thêm dữ liệu', 'Đủ để triển khai', 'Chứng minh giả định đúng'],
+    t: ['R² cao nhưng chỉ có 3 điểm: nên dùng thế nào?', 'Chỉ là mô tả, cần thêm dữ liệu', 'Đủ để triển khai', 'Chứng minh giả định đúng'],
     limit: 'Một biểu đồ phần dư không chứng minh được mọi giả định.'
   },
   '8.4': {

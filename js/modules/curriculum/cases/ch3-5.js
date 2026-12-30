@@ -27,7 +27,7 @@ export default {
     guide: ['Cột tích x·p của từng mô hình', 'Kỳ vọng là điểm cân bằng theo trọng số', 'Lập ngân sách, còn chất lượng kiểm tra riêng'],
     k: [0, 1],
     c: ['Vì sao E(chi phí) không phải trung bình cộng của 0,5 và 2?', 'Hai giá trị có xác suất khác nhau', 'Vì đơn vị không phải tiền', 'Vì có 10.000 request'],
-    t: ['Con số 9.500 nên được dùng thế nào?', 'Dự toán trung bình, chi phí thực có thể lệch', 'Cam kết hóa đơn đúng từng ngày', 'Chứng minh mô hình nhỏ đủ tốt'],
+    t: ['Ngân sách kỳ vọng cho 10.000 request nên được dùng thế nào?', 'Dự toán trung bình, chi phí thực có thể lệch', 'Cam kết hóa đơn đúng từng ngày', 'Chứng minh mô hình nhỏ đủ tốt'],
     limit: 'Kỳ vọng không bảo đảm chi phí thực của từng ngày.'
   },
   '3.2': {
@@ -81,7 +81,7 @@ export default {
     guide: ['Vị trí điểm so với đường ȳ', 'r đo mức thẳng hàng, không đo độ dốc', 'Đo thêm và tìm biến gây nhiễu trước khi kết luận'],
     k: [0, 3],
     c: ['r gần 0 có nghĩa gì?', 'Không có xu hướng tuyến tính, vẫn có thể liên hệ cong', 'Chắc chắn không liên hệ', 'Dữ liệu sai'],
-    t: ['Từ r ≈ 0,99 nên làm gì?', 'Dùng làm manh mối và đo thêm', 'Kết luận tải gây ra độ trễ', 'Ngoại suy tới tải 100'],
+    t: ['Hệ số r của bốn lần đo rất gần 1. Nên làm gì với kết quả này?', 'Dùng làm manh mối và đo thêm', 'Kết luận tải gây ra độ trễ', 'Ngoại suy tới tải 100'],
     limit: 'r nhạy với ngoại lai; bốn điểm là quá ít.'
   },
   '4.1': {
@@ -139,7 +139,7 @@ export default {
     guide: ['Vùng tô bên trái ngưỡng', 'z đếm số độ lệch chuẩn so với trung bình', 'Kiểm độ khớp dữ liệu trước khi đổi quy trình đóng gói'],
     k: [0, 1],
     c: ['f(246) có phải là P(X < 246) không?', 'Không, xác suất là diện tích dưới đường cong', 'Đúng', 'Đúng khi σ = 4'],
-    t: ['Con số 15,9% dùng để làm gì?', 'Ước tính theo mô hình, cần kiểm bằng dữ liệu thật', 'Khẳng định đúng 15,9% gói thiếu', 'Chứng minh máy đóng gói hỏng'],
+    t: ['Tỷ lệ gói nhẹ hơn 246 g tính từ mô hình này dùng để làm gì?', 'Ước tính theo mô hình, cần kiểm bằng dữ liệu thật', 'Khẳng định đúng 15,9% gói thiếu', 'Chứng minh máy đóng gói hỏng'],
     limit: 'Không kết luận từ giả định phân phối chuẩn chưa kiểm.'
   },
   '4.4': {
