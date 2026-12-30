@@ -267,9 +267,9 @@ export const PA2 = {
       at: 'Câu này xét dữ liệu gốc của bài.',
       q: 'Vì sao đúng hai lần thành công trong ba lượt khác với hai lượt đầu đều thành công?',
       options: [
-        ['“Đúng hai” nhận ba đường và đòi lượt còn lại trượt', 'Đúng. Với p = 0,5: đúng hai lần là TTB, TBT, BTT = 3/8; hai lượt đầu thành công là TTT, TTB = 1/4.'],
+        ['“Đúng hai” nhận ba đường và đòi lượt còn lại trượt', 'Đúng. Ghi T là thành công, B là không thành công. Với p = 0,5: đúng hai lần là TTB, TBT, BTT = 3/8; hai lượt đầu thành công là TTT, TTB = 1/4.'],
         ['Hai cách nói là một biến cố', 'Chưa đúng. BTT có đúng hai lần thành công nhưng lượt đầu trượt; TTT có hai lượt đầu thành công nhưng tới ba lần.'],
-        ['Chưa biết, cho xem giải thích', 'Đúng hai lần: ba đường, mỗi đường 1/8, tổng 3/8. Hai lượt đầu thành công: lượt ba tùy ý, được 1/4.']
+        ['Chưa biết, cho xem giải thích', 'T là thành công, B là không thành công. Đúng hai lần: ba đường (số cách chọn 2 trong 3 lượt là 3, như đếm nhóm ở bài 1.3), mỗi đường 1/8, tổng 3/8. Hai lượt đầu thành công: lượt ba tùy ý, được 1/4.']
       ]
     }
   },
@@ -338,9 +338,9 @@ export const PA2 = {
       at: 'Câu này xét dữ liệu gốc của bài.',
       q: 'Khi một mức lương tăng rất cao, vì sao trung bình thay đổi mạnh hơn trung vị trong mẫu này?',
       options: [
-        ['Trung bình cộng mọi giá trị, trung vị chỉ xét vị trí giữa', 'Đúng. Lương cao nhất từ 7 lên 70: trung bình từ 6 lên 27, trung vị vẫn 6.'],
+        ['Trung bình cộng mọi giá trị, trung vị chỉ xét vị trí giữa', 'Đúng. Lương cao nhất từ 7 lên 70: trung bình từ 6 lên 27, trung vị vẫn 6. Ở mẫu này 6 triệu mô tả người đứng giữa sát hơn 27 triệu; ba mức lương không đủ để nói về cả công ty.'],
         ['Vì trung vị bỏ hẳn giá trị cao nhất khỏi dữ liệu', 'Chưa đúng. Giá trị đó vẫn được đếm để xác định vị trí giữa; độ lớn của nó không làm số đứng giữa đổi.'],
-        ['Chưa biết, cho xem giải thích', 'Tổng tăng 63 triệu chia cho 3 làm trung bình tăng 21. Số đứng giữa vẫn là 6.']
+        ['Chưa biết, cho xem giải thích', 'Tổng tăng 63 triệu chia cho 3 làm trung bình tăng 21. Số đứng giữa vẫn là 6. Ở mẫu này 6 triệu mô tả người đứng giữa sát hơn 27 triệu; ba mức lương không đủ để nói về cả công ty.']
       ]
     }
   },
@@ -627,3 +627,4 @@ export const PA2 = {
 /* Bố cục E gọn (xem e-lab.js, pa.tidy) bật theo từng đợt nghiệm thu; thêm mã bài vào đây khi mở rộng. */
 for (const code of ['1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '1.8']) PA2[code].tidy = true;
 for (const code of ['2.1', '2.2', '2.3', '2.4', '2.5', '3.1', '3.2', '3.3', '3.4']) PA2[code].tidy = true;
+for (const code of ['4.1', '4.2', '4.3', '4.4', '5.1', '5.2', '5.3', '5.4', '5.5']) PA2[code].tidy = true;

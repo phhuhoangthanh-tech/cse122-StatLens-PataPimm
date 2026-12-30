@@ -329,7 +329,7 @@ export const E_SPECS = {
     controls: [c('c', 'Ngưỡng', 80, 40, 100), c('s', 'Độ lệch chuẩn σ', 10, 1, 20)],
     calc: ({ c: cut, s }) => { const z = (cut - 70) / s; return { y: 1 - phi(z), rows: [['z', z], ['P(X > c)', 1 - phi(z)], [`P(X < ${140 - cut}) (đối xứng)`, phi(-z)]], curve: { mu: 70, s, cut } }; },
     y: 'P(X > c)', sweep: 'c', holds: 'Trung bình 70.', predict: ['s', 5], line: 0.16,
-    goal: { k: 'c', ask: 'Độ lệch chuẩn 10: ngưỡng điểm nguyên NHỎ NHẤT để đuôi phải không quá 16%?', ok: (r) => r.y <= 0.16, best: 'min' },
+    goal: { k: 'c', ask: 'Độ lệch chuẩn 10: ngưỡng điểm nguyên NHỎ NHẤT để đuôi phải không quá 7%?', ok: (r) => r.y <= 0.07, best: 'min' },
     errs: [['Nhầm z với xác suất', { c: 70 }, 'z = 0 nhưng đuôi phải là 50%.'], ['Tưởng σ không đổi diện tích đuôi', { s: 20 }, 'σ lớn làm đuôi ngoài 80 dày hơn.']],
     sim: (r) => r.y, rule: 'Đối xứng quanh 70: hai đuôi cách đều có diện tích bằng nhau.'
   }),
@@ -338,7 +338,7 @@ export const E_SPECS = {
     controls: [c('D', 'Số cái lỗi', 4, 0, 20), pick('back', 'Bỏ lại sau mỗi lần lấy', YES, 1)],
     calc: ({ D, back }) => { const bi = ((20 - D) / 20) ** 3; const hy = comb(20 - D, 3) / comb(20, 3); return { y: back ? bi : hy, rows: [['Nhị thức (có bỏ lại)', bi], ['Siêu bội (không bỏ lại)', hy], ['Mô hình đang dùng', back ? 'Nhị thức' : 'Siêu bội']], bars: [['Nhị thức', bi], ['Siêu bội', hy]] }; },
     y: 'P(không có cái lỗi)', sweep: 'D', holds: 'Lô 20, lấy 3.', predict: ['back', 0], line: 0.5,
-    goal: { k: 'D', ask: 'Có bỏ lại: số cái lỗi LỚN NHẤT để P(không lỗi) vẫn từ 0,5 trở lên?', ok: (r) => r.y >= 0.5, best: 'max' },
+    goal: { k: 'D', ask: 'Có bỏ lại: số cái lỗi LỚN NHẤT để P(không lỗi) vẫn từ 0,3 trở lên?', ok: (r) => r.y >= 0.3, best: 'max' },
     errs: [['Chọn mô hình theo con số, không theo cách lấy', { back: 0 }, 'Không bỏ lại thì xác suất đổi sau mỗi lần.'], ['Biên không lỗi', { D: 0 }, 'Hai mô hình trùng nhau và bằng 1.']],
     sim: (r) => r.y, rule: 'Cơ chế lấy mẫu quyết định mô hình.'
   }),
@@ -375,7 +375,7 @@ export const E_SPECS = {
       bars: [['σ gốc (12 ms)', 12], ['SE ở n = 16 (3 ms)', 3], [`SE ở n = ${n}`, 12 / Math.sqrt(n)]]
     }),
     y: 'SE của trung bình mẫu (ms)', sweep: 'n', holds: 'μ = 60 ms, σ = 12 ms, quan sát độc lập cùng phân phối.', predict: ['n', 64], line: 1.5,
-    goal: { k: 'n', ask: 'Cỡ mẫu n NHỎ NHẤT (bước 4) để SE giảm còn một nửa so với n = 16 (SE ≤ 1,5 ms)?', ok: (r) => r.y <= 1.5 + 1e-9, best: 'min' },
+    goal: { k: 'n', ask: 'Cỡ mẫu n NHỎ NHẤT (bước 4) để SE không quá 2 ms?', ok: (r) => r.y <= 2 + 1e-9, best: 'min' },
     errs: [
       ['Tưởng gấp đôi n giảm nửa SE', { n: 32 }, 'n = 32 chỉ giảm SE còn 3/√2 ≈ 2,12 ms; phải tăng gấp 4 (n = 64) mới còn 1,5 ms.'],
       ['Đánh đồng phân phối gốc với phân phối trung bình', { n: 64 }, 'Phân phối gốc không đổi theo n; chỉ phân phối của trung bình mẫu co hẹp và gần chuẩn hơn (không chuẩn chính xác ở n hữu hạn).']
@@ -410,7 +410,7 @@ export const E_SPECS = {
     controls: [c('n', 'Cỡ mẫu', 10, 2, 40), pick('known', 'Biết trung bình thật μ', YES)],
     calc: ({ n, known }) => { const df = known ? n : n - 1; return { y: df, rows: [['Bậc tự do', df], ['Trung bình của χ²', df], ['Phương sai của χ²', 2 * df]], bars: [['Biết μ', n], ['Ước lượng μ', n - 1]] }; },
     y: 'Bậc tự do', sweep: 'n', holds: 'Tổng thể chuẩn, quan sát độc lập.', predict: ['known', 1],
-    goal: { k: 'n', ask: 'Dùng trung bình mẫu: n bằng bao nhiêu để có 9 bậc tự do?', ok: (r) => r.y === 9 },
+    goal: { k: 'n', ask: 'Dùng trung bình mẫu: n bằng bao nhiêu để có 14 bậc tự do?', ok: (r) => r.y === 14 },
     errs: [['Luôn dùng n bậc tự do', { known: 0 }, 'Ước lượng trung bình lấy đi một bậc.'], ['Mẫu cực nhỏ', { n: 2 }, 'Còn đúng 1 bậc tự do.']],
     chi: true, rule: 'Cần tổng thể chuẩn.'
   }),
