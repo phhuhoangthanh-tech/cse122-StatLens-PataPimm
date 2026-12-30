@@ -31,6 +31,8 @@ test('1.6: 1.281 tổ hợp thư rác và thư thường ngoài cờ không đ�
 test('chương 1: đáp án bài luyện nâng cao', () => {
   const answer = (code) => { const { hits, best } = solveGoal(E_SPECS[code], E_SPECS[code].controls.find((c) => c.k === E_SPECS[code].goal.k).step); return best ?? hits[0]; };
   assert.equal(answer('1.2'), 15); // 30 + 25 − giao = 40
+  assert.equal(answer('1.3'), 4); // 4! = 24
+  assert.equal(answer('1.4'), 7); // 7/10
   assert.equal(answer('1.5'), 0); // giao rỗng: 30 + 20 − 0 = 50
   assert.equal(answer('1.6'), 5); // 45 / (45 + u) = 0,9
   assert.equal(answer('1.7'), 0); // xung khắc: P(mua | ĐT) = 0 ≠ P(mua), nên không độc lập

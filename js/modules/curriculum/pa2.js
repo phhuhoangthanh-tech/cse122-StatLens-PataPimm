@@ -225,9 +225,9 @@ export const PA2 = {
       at: 'Câu này xét dữ liệu gốc của bài.',
       q: 'Các giá trị cùng cách đều một tâm. Khi đẩy chúng ra xa hơn, trung bình và phương sai thay đổi thế nào?',
       options: [
-        ['Trung bình giữ nguyên, phương sai tăng', 'Đúng. Hai phía lệch như nhau nên tâm không đổi; bình phương độ lệch lớn hơn nên phương sai tăng.'],
+        ['Trung bình giữ nguyên, phương sai tăng', 'Đúng. Hai phía lệch như nhau nên tâm không đổi; bình phương độ lệch lớn hơn nên phương sai tăng. Trong mẫu này bộ 98, 100, 102 ms ổn định hơn bộ 80, 100, 120 ms; ba lần đo chưa đủ để kết luận cho mọi lúc.'],
         ['Cả hai cùng tăng', 'Chưa đúng. Một phía tăng bao nhiêu thì phía kia giảm bấy nhiêu, nên trung bình đứng yên.'],
-        ['Chưa biết, cho xem giải thích', 'Với 98, 100, 102 ms: trung bình 100, phương sai mẫu 4. Đẩy ra 80, 100, 120: trung bình vẫn 100, phương sai mẫu 400.']
+        ['Chưa biết, cho xem giải thích', 'Với 98, 100, 102 ms: trung bình 100, phương sai mẫu 4. Đẩy ra 80, 100, 120: trung bình vẫn 100, phương sai mẫu 400. Trong mẫu này bộ 98, 100, 102 ms ổn định hơn bộ 80, 100, 120 ms; ba lần đo chưa đủ để kết luận cho mọi lúc.']
       ]
     }
   },
@@ -626,3 +626,4 @@ export const PA2 = {
 
 /* Bố cục E gọn (xem e-lab.js, pa.tidy) bật theo từng đợt nghiệm thu; thêm mã bài vào đây khi mở rộng. */
 for (const code of ['1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '1.8']) PA2[code].tidy = true;
+for (const code of ['2.1', '2.2', '2.3', '2.4', '2.5', '3.1', '3.2', '3.3', '3.4']) PA2[code].tidy = true;

@@ -72,7 +72,7 @@ export const E_SPECS = {
     controls: [c('n', 'Số người trong đội', 8, 5, 12), c('k', 'Số người được chọn', 3, 1, 5), pick('roles', 'Có phân vai', YES)],
     calc: ({ n, k, roles }) => ({ y: comb(n, k) * (roles ? fact(k) : 1), rows: [['Số nhóm C(n, k)', comb(n, k)], ['Số cách xếp một nhóm k!', fact(k)], ['Số phương án phân vai', comb(n, k) * fact(k)]], bars: [['Nhóm (không vai)', comb(n, k)], ['Phân vai', comb(n, k) * fact(k)]] }),
     y: 'Số phương án', sweep: 'k', holds: 'Không chọn lặp một người.', predict: ['roles', 1],
-    goal: { k: 'k', ask: 'Mỗi nhóm có đúng 6 cách xếp vai thì đã chọn bao nhiêu người?', ok: (r, p) => fact(p.k) === 6 },
+    goal: { k: 'k', ask: 'Mỗi nhóm có đúng 24 cách xếp vai thì đã chọn bao nhiêu người?', ok: (r, p) => fact(p.k) === 24 },
     errs: [['Coi phân vai như chọn nhóm', { roles: 1 }, '56 nhóm nhưng 336 cách phân vai.'], ['Tưởng chia cho k', { k: 4 }, 'Phải chia cho k! (24), không chia cho 4.']],
     rule: 'Công thức này đúng khi không chọn lặp.'
   }),
@@ -81,7 +81,7 @@ export const E_SPECS = {
     controls: [c('a', 'Số ô ghi A', 5, 0, 10)],
     calc: ({ a }) => ({ y: a / 10, rows: [['P(A) theo mô hình', a / 10], ['P(không A)', 1 - a / 10]], bars: [['A', a], ['Khác', 10 - a]] }),
     y: 'Xác suất trúng A', sweep: 'a', holds: 'Mười ô bằng nhau, mỗi lượt độc lập.', predict: ['a', 7],
-    goal: { k: 'a', ask: 'Đặt số ô để P(A) = 0,5 rồi chạy mô phỏng 10 lượt: tần suất có nhất thiết bằng 0,5 không?', ok: (r) => r.y === 0.5 },
+    goal: { k: 'a', ask: 'Đặt số ô để P(A) = 0,7 rồi chạy mô phỏng 10 lượt: tần suất có nhất thiết bằng 0,7 không?', ok: (r) => r.y === 0.7 },
     errs: [['Tưởng 10 lượt phải ra đúng một nửa', { a: 5 }, 'Chạy vài seed: chuỗi ngắn lệch nhiều là bình thường.'], ['Biến cố không thể', { a: 0 }, 'Không ô A nào thì mọi lượt đều trượt.']],
     sim: (r) => r.y, rule: 'Xác suất không đổi theo số lượt quay; tần suất thường gần hơn khi quay nhiều.'
   }),
@@ -178,7 +178,7 @@ export const E_SPECS = {
     controls: [c('p', 'Xác suất thành công mỗi lượt', 50, 0, 100, 5, '%')],
     calc: ({ p }) => { const q = p / 100; const d = [(1 - q) ** 2, 2 * q * (1 - q), q * q]; return { y: d[1], rows: [['P(X = 0)', d[0]], ['P(X = 1)', d[1]], ['P(X = 2)', d[2]], ['Tổng', sum(d)]], bars: d.map((v, i) => [`X = ${i}`, v]) }; },
     y: 'P(X = 1)', sweep: 'p', holds: 'Hai lượt độc lập, cùng xác suất thành công.', predict: ['p', 90],
-    goal: { k: 'p', ask: 'Tìm xác suất thành công mỗi lượt để P(đúng một lần thành công) lớn nhất.', ok: (r) => r.y >= 0.5 - 1e-9 },
+    goal: { k: 'p', ask: 'Tìm xác suất thành công mỗi lượt để P(đúng một lần thành công) bằng 0,32.', ok: (r) => Math.abs(r.y - 0.32) < 1e-9 },
     errs: [['Coi 0, 1, 2 đồng khả năng', { p: 50 }, '0,25 · 0,5 · 0,25 vì X = 1 gồm hai chuỗi.'], ['Biên chắc chắn', { p: 100 }, 'Toàn bộ xác suất dồn vào X = 2.']],
     sim: (r) => r.y, rule: 'Gom chuỗi theo số lần thành công.'
   }),
@@ -187,7 +187,7 @@ export const E_SPECS = {
     controls: [c('a', 'Cận dưới', 2, 0, 10, 0.5, 'phút'), c('L', 'Chiều dài khoảng', 3, 0, 10, 0.5, 'phút')],
     calc: ({ a, L }) => { const hi = Math.min(10, a + L); return { y: (hi - a) / 10, rows: [['Cận trên trong miền', hi], ['P(a ≤ X ≤ cận trên)', (hi - a) / 10], ['Mật độ', 0.1]], iv: [['Miền của X', 0, 10], ['Khoảng đang xét', a, hi]] }; },
     y: 'Xác suất', sweep: 'a', holds: 'Mật độ 0,1 trên [0, 10].', predict: ['a', 4],
-    goal: { k: 'L', ask: 'Khoảng bắt đầu ở phút 2: chọn chiều dài để xác suất bằng 30%.', ok: (r) => Math.abs(r.y - 0.3) < 1e-9 },
+    goal: { k: 'L', ask: 'Khoảng bắt đầu ở phút 2: chọn chiều dài để xác suất bằng 60%.', ok: (r) => Math.abs(r.y - 0.6) < 1e-9 },
     errs: [['Gán xác suất cho một điểm', { L: 0 }, 'Khoảng dài 0 có xác suất 0.'], ['Quên cắt phần ngoài miền', { a: 9 }, 'Chỉ đoạn 9–10 nằm trong miền: 10%.']],
     sim: (r) => r.y, rule: 'Trong miền, xác suất chỉ phụ thuộc chiều dài khoảng.'
   }),
@@ -239,7 +239,7 @@ export const E_SPECS = {
       };
     },
     y: 'Phương sai mẫu hiệu chỉnh s² (ms²)', sweep: 'd', holds: 'Tâm 100 ms, số điểm n = 3 và đơn vị ms.', predict: ['d', 20],
-    goal: { k: 'd', ask: 'Chọn độ lệch mỗi bên quanh 100 ms để phương sai mẫu hiệu chỉnh s² bằng 400 ms².', ok: (r) => Math.abs(r.y - 400) < 1e-9 },
+    goal: { k: 'd', ask: 'Chọn độ lệch mỗi bên quanh 100 ms để phương sai mẫu hiệu chỉnh s² bằng 144 ms².', ok: (r) => Math.abs(r.y - 144) < 1e-9 },
     errs: [
       ['Nhầm đơn vị ms² với ms', { d: 20 }, 'Phương sai là 400 ms² (hoặc 800/3 ms² nếu chia n); độ lệch chuẩn mới có đơn vị ms (20 ms).'],
       ['Không dao động', { d: 0 }, 'Ba điểm đều bằng 100 ms: cả hai phương sai đều bằng 0 ms².']
@@ -264,7 +264,7 @@ export const E_SPECS = {
     controls: [c('a', 'Hệ số a', 2, -3, 3), c('b', 'Phí cố định b', 3, 0, 10)],
     calc: ({ a, b }) => ({ y: 4 * a * a, rows: [['E(Y)', 10 * a + b], ['Var(Y)', 4 * a * a], ['Độ lệch chuẩn Y', 2 * Math.abs(a)]], iv: [['X ± 1 độ lệch chuẩn', 8, 12], ['Y ± 1 độ lệch chuẩn', 10 * a + b - 2 * Math.abs(a), 10 * a + b + 2 * Math.abs(a)]] }),
     y: 'Var(Y)', sweep: 'a', holds: 'E(X) = 10, Var(X) = 4.', predict: ['b', 10],
-    goal: { k: 'a', ask: 'Tìm hệ số nhân để phương sai hóa đơn Y gấp bốn phương sai phí X.', ok: (r) => r.y === 16 },
+    goal: { k: 'a', ask: 'Tìm hệ số nhân để phương sai hóa đơn Y gấp chín phương sai phí X.', ok: (r) => r.y === 36 },
     errs: [['Tưởng cộng phí làm tăng phương sai', { b: 10 }, 'Dịch chuyển không đổi độ phân tán.'], ['Tưởng a âm cho phương sai âm', { a: -2 }, 'a được bình phương.'], ['Hệ số 0', { a: 0 }, 'Y là hằng, phương sai 0.']],
     rule: 'Var(aX + b) = a²Var(X).'
   }),
