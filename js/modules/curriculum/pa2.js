@@ -457,5 +457,84 @@ export const PA2 = {
         ['Chưa biết, cho xem giải thích', 'E = zσ/√n. Muốn E còn một nửa thì √n gấp đôi, tức n gấp bốn.']
       ]
     }
+  },
+  '7.1': {
+    q: 'Cùng một p-value, đổi mức α đã chọn thì quyết định đổi ra sao?',
+    data: 'Một kiểm định (giả lập) cho p-value = 0,04. Mức ý nghĩa 5% được chọn trước khi xem dữ liệu.',
+    read: 'So p-value với α: p không lớn hơn α thì bác bỏ H₀.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Cùng kết quả p = 0,04, hai kế hoạch đặt ngưỡng 5% và 1% trước khi thu dữ liệu có cùng quyết định không?',
+      options: [
+        ['Không: ở 5% bác bỏ H₀, ở 1% chưa bác bỏ', 'Đúng. 0,04 ≤ 0,05 nhưng 0,04 > 0,01. Ngưỡng phải chọn trước khi xem dữ liệu.'],
+        ['Có, vì cùng dữ liệu thì phải cùng quyết định', 'Chưa đúng. Quyết định còn phụ thuộc ngưỡng đã định: 0,04 không vượt 0,05 nhưng vượt 0,01.'],
+        ['Chưa biết, cho xem giải thích', 'Bác bỏ khi p ≤ α. Với 5% thì bác bỏ, với 1% thì chưa. p không phải xác suất H₀ đúng.']
+      ]
+    }
+  },
+  '7.2': {
+    q: 'Trung bình mẫu dịch đi thì thống kê t và quyết định đổi ra sao?',
+    data: 'Gói hàng công bố 250 g (giả lập). Cân 16 gói: trung bình 248 g, độ lệch chuẩn mẫu 4 g. Kế hoạch đặt trước: một phía (thiếu cân), α = 5%.',
+    read: 'So t với giá trị tới hạn của kế hoạch đã chọn trước.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Kiểm tra đóng thiếu so với 250 g khác gì kiểm tra đóng lệch theo cả hai hướng?',
+      options: [
+        ['Một phía chỉ tìm bằng chứng ở phía thấp hơn 250 g', 'Đúng. Toàn bộ 5% đặt ở một đuôi (tới hạn −1,753); hai phía chia 2,5% mỗi đuôi nên ngưỡng xa hơn.'],
+        ['Hai cách luôn cho cùng vùng bác bỏ', 'Chưa đúng. Cùng α nhưng hai phía chia đôi cho hai đuôi, nên giá trị tới hạn khác nhau.'],
+        ['Chưa biết, cho xem giải thích', 'Câu hỏi thiếu cân có H₁: μ < 250. Câu hỏi đóng lệch có H₁: μ ≠ 250. Chọn trước khi cân.']
+      ]
+    }
+  },
+  '7.3': {
+    q: 'Ghép sai người thì sai số chuẩn của hiệu đổi ra sao?',
+    data: '20 người được đo trước và sau (giả lập), hiệu trung bình 2. Ghép sai nghĩa là số đo sau bị hoán vòng giữa một số người.',
+    read: 'Mỗi hiệu lấy số đo trước và sau của một người.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Tại sao phải ghép kết quả trước và sau của đúng cùng một người?',
+      options: [
+        ['Để khác biệt giữa người với người bị trừ đi trong từng hiệu', 'Đúng. Ghép đúng cho các hiệu ít dao động; ghép sai giữ trung bình nhưng làm SE phình ra.'],
+        ['Vì ghép sai làm hiệu trung bình thay đổi', 'Chưa đúng. Hoán vị số đo sau không đổi tổng nên hiệu trung bình giữ nguyên; thứ đổi là SE.'],
+        ['Chưa biết, cho xem giải thích', 'Kết luận chỉ dùng cặp đúng ID. Ghép sai trộn khác biệt giữa người vào hiệu nên SE lớn hơn.']
+      ]
+    }
+  },
+  '7.4': {
+    q: 'Số thành công đổi thì thống kê z so với giả thuyết đổi ra sao?',
+    data: 'H₀: tỷ lệ thành công bằng 0,5. Trong 100 quan sát độc lập có 60 thành công (giả lập).',
+    read: 'So hàng SE dưới H₀ với hàng SE ước lượng.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Khi kiểm tra giả thuyết tỷ lệ bằng 50%, tại sao tính độ lệch chuẩn của tỷ lệ mẫu theo giả thuyết đó?',
+      options: [
+        ['Vì phép kiểm hỏi: nếu H₀ đúng thì kết quả này lạ đến đâu', 'Đúng. SE = √(0,5 × 0,5 / 100) = 0,05 nên z = 2. Cần n·p₀ và n·(1 − p₀) đủ lớn để xấp xỉ chuẩn.'],
+        ['Vì tỷ lệ mẫu 60% đã bị tính sai', 'Chưa đúng. Tỷ lệ mẫu vẫn đúng; nó nằm ở tử số. Mẫu số mô tả dao động khi giả định H₀.'],
+        ['Chưa biết, cho xem giải thích', 'Mọi tính toán của phép kiểm đặt trong giả định H₀, nên dùng p₀ = 0,5. SE ước lượng 0,049 dùng cho khoảng tin cậy.']
+      ]
+    }
+  },
+  '7.5': {
+    extCheck: {
+      at: 'Câu này xét ví dụ mở rộng 10% và 15%.',
+      q: 'Tỷ lệ nhấp từ 10% lên 15% tăng bao nhiêu điểm phần trăm và bao nhiêu phần trăm so với ban đầu?',
+      options: [
+        ['5 điểm phần trăm, tăng 50%', 'Đúng. 15 − 10 = 5 điểm phần trăm; 5/10 = 50% so với ban đầu.'],
+        ['Tăng 5%', 'Chưa đúng. 5 là chênh tuyệt đối, tính bằng điểm phần trăm; so với mức 10% là tăng 50%.'],
+        ['Chưa biết, cho xem giải thích', 'Chênh tuyệt đối 5 điểm phần trăm, tăng tương đối 50%.']
+      ]
+    },
+    q: 'Đổi cỡ mẫu mỗi bản thì độ bất định của hiệu đổi ra sao?',
+    data: 'Thử nghiệm A/B chia ngẫu nhiên (giả lập), mỗi bản 1.000 người: A có 100 người chuyển đổi, B có 130 người.',
+    read: 'So chênh tuyệt đối, tăng tương đối và khoảng tin cậy.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Tỷ lệ chuyển đổi từ 10% lên 13% tăng bao nhiêu điểm phần trăm và bao nhiêu phần trăm so với ban đầu?',
+      options: [
+        ['3 điểm phần trăm, tăng 30%', 'Đúng. 13 − 10 = 3 điểm phần trăm; 3/10 = 30% so với ban đầu.'],
+        ['Tăng 3%', 'Chưa đúng. 3 là chênh tuyệt đối, tính bằng điểm phần trăm. So với mức 10% ban đầu là tăng 30%.'],
+        ['Chưa biết, cho xem giải thích', 'Chênh tuyệt đối 3 điểm phần trăm, tăng tương đối 30%. Độ bất định xem ở khoảng tin cậy, không suy ra chỉ từ hai tỷ lệ.']
+      ]
+    }
   }
 };
