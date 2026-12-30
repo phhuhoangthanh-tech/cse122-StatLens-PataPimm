@@ -462,7 +462,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     const truth = direction(sp);
     const onTarget = Object.entries({ ...baseOf(), [k]: v }).every(([key2, val]) => near(state.params[key2], val));
     const verdict = !state.guess || !onTarget ? '' : state.guess === 'x' ? `Kết quả thật: ${said[truth]}.` : `Bạn đoán ${said[state.guess]}; thí nghiệm cho thấy ${said[truth]}${state.guess === truth ? ' (khớp)' : ' (khác dự đoán)'}.`;
-    const check = state.ext ? null : pa.check;
+    const check = state.ext ? pa.extCheck : pa.check;
     /* Bước L hỏi tình huống khác: đối chiếu câu đó trước, rồi mới sang dữ liệu của thí nghiệm. */
     const before = !state.ext && !pa.same && e1Html();
     return `${before ? `<details class="mb-2" data-pa2-l${state.e1Open ? ' open' : ''}><summary>Đối chiếu câu đã hỏi ở bước L (tình huống khác)</summary>${before}</details>` : ''}${state.ext ? `<p>${esc(sp.q)}</p>` : `<p class="mb-1"><strong>${esc(pa.q)}</strong></p><p class="mb-1" data-e-case>${esc(pa.data)}</p><p class="mb-2">${esc(pa.read)}</p>`}

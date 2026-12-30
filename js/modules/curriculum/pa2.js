@@ -123,6 +123,15 @@ export const PA2 = {
     }
   },
   '2.1': {
+    extCheck: {
+      at: 'Câu này xét ví dụ gian lận ở dữ liệu gốc.',
+      q: 'Trong các cảnh báo, bao nhiêu là gian lận thật? Vì sao mẫu số khác khi hỏi hệ thống bắt được bao nhiêu vụ gian lận?',
+      options: [
+        ['9/99 cảnh báo; 9/10 vụ gian lận, vì hai nhóm xét khác nhau', 'Đúng. Mẫu số đầu là 99 cảnh báo (9 đúng, 90 nhầm); mẫu số sau là 10 vụ gian lận.'],
+        ['Đều là 9/10 vì cùng 9 vụ bị bắt', 'Chưa đúng. Cùng tử số 9 nhưng câu đầu chia cho mọi cảnh báo, gồm cả 90 báo nhầm.'],
+        ['Chưa biết, cho xem giải thích', 'Có 9 cảnh báo đúng và 90 cảnh báo nhầm: 9/99 ≈ 9,09%. Trong 10 vụ gian lận bắt được 9: 90%.']
+      ]
+    },
     same: true,
     q: 'Một email đã bị gắn cờ thì khả năng nó thật sự là thư rác là bao nhiêu?',
     data: '10.000 email (giả lập), 1% là thư rác. Bộ lọc gắn cờ đúng 90% thư rác và gắn nhầm 5% thư thường.',
@@ -171,11 +180,11 @@ export const PA2 = {
     read: 'Đọc một ô là số khách có đủ cả hai đặc điểm; tổng hàng và cột nằm ở lề.',
     check: {
       at: 'Câu này xét dữ liệu gốc của bài.',
-      q: 'Khi giữ nguyên tổng hàng và cột, ô mua bằng điện thoại có thể đổi không?',
+      q: 'Khi giữ nguyên tổng hàng và cột, ô mua bằng điện thoại có thể đổi không? Khi nào tỷ lệ mua của nhóm này bằng tỷ lệ chung?',
       options: [
-        ['Có, và ba ô còn lại đổi theo', 'Đúng. Tổng giữ nguyên nhưng bốn ô chia lại được, nên chỉ biết các tổng chưa đủ để biết ô chung.'],
+        ['Đổi được; bằng nhau khi số mua ở nhóm này đúng 40% của 30', 'Đúng. Ba ô còn lại đổi theo ô này. Tỷ lệ của nhóm điện thoại bằng tỷ lệ chung 40/100 khi ô chung bằng 0,4 × 30.'],
         ['Không, các tổng đã cố định mọi ô', 'Chưa đúng. Thử tăng ô này một người: hai ô cạnh giảm một và ô chéo tăng một, mọi tổng vẫn như cũ.'],
-        ['Chưa biết, cho xem giải thích', 'Bảng 2×2 còn một ô tự do khi đã biết các tổng. Chọn ô đó thì ba ô kia được xác định.']
+        ['Chưa biết, cho xem giải thích', 'Bảng 2×2 còn một ô tự do khi đã biết các tổng. Tỷ lệ mua của nhóm điện thoại bằng tỷ lệ chung khi ô chung chiếm đúng 40% của 30 khách.']
       ]
     }
   },
@@ -199,11 +208,11 @@ export const PA2 = {
     read: 'Mỗi cột là một giá trị nhận được; điểm cân bằng là kỳ vọng.',
     check: {
       at: 'Câu này xét dữ liệu gốc của bài.',
-      q: 'Vì sao kỳ vọng 30 nghìn không có nghĩa mỗi lượt nhận đúng 30 nghìn?',
+      q: 'Nếu mỗi lượt chỉ có thể nhận 0 hoặc 100 nghìn đồng, trung bình dài hạn có thể là 40 nghìn đồng không?',
       options: [
-        ['Mỗi lượt chỉ nhận 0 hoặc 100; 30 là mức trung bình dài hạn', 'Đúng. 0,3 × 100 + 0,7 × 0 = 30 nghìn, tính trên rất nhiều lượt.'],
-        ['Vì 30 nghìn là giá trị hay gặp nhất', 'Chưa đúng. Giá trị hay gặp nhất là 0 đồng (70% số lượt); 30 còn không phải giá trị có thể nhận.'],
-        ['Chưa biết, cho xem giải thích', 'Kỳ vọng là tổng giá trị nhân xác suất: 100 × 0,3 = 30. Từng lượt vẫn chỉ ra 0 hoặc 100.']
+        ['Được, khi xác suất nhận 100 nghìn là 40%', 'Đúng. 0,4 × 100 + 0,6 × 0 = 40 nghìn. Đó là trung bình nhiều lượt, không phải mức nhận của một lượt.'],
+        ['Không, vì không lượt nào nhận 40 nghìn', 'Chưa đúng. Trung bình không cần là một giá trị nhận được: 40 lượt trúng trong 100 lượt cho trung bình 40 nghìn.'],
+        ['Chưa biết, cho xem giải thích', 'Kỳ vọng bằng 100 nghìn nhân xác suất nhận. Xác suất 40% cho 40 nghìn, dù từng lượt chỉ ra 0 hoặc 100.']
       ]
     }
   },
@@ -213,11 +222,11 @@ export const PA2 = {
     read: 'Trung bình nằm ở giữa; độ lệch là khoảng cách từ mỗi điểm tới đó.',
     check: {
       at: 'Câu này xét dữ liệu gốc của bài.',
-      q: 'Hai bộ số cùng trung bình: vì sao bộ xa trung bình hơn có phương sai lớn hơn?',
+      q: 'Các giá trị cùng cách đều một tâm. Khi đẩy chúng ra xa hơn, trung bình và phương sai thay đổi thế nào?',
       options: [
-        ['Phương sai trung bình hóa bình phương khoảng lệch', 'Đúng. Lệch xa hơn thì bình phương lớn hơn; trung bình giống nhau không che được độ phân tán.'],
-        ['Vì tổng các độ lệch của bộ đó lớn hơn', 'Chưa đúng. Tổng các độ lệch có dấu quanh trung bình luôn bằng 0; phải bình phương rồi mới cộng.'],
-        ['Chưa biết, cho xem giải thích', 'Bình phương từng độ lệch 2, 0, 2 được tổng 8 ms²; chia n − 1 = 2 được 4 ms². Lệch càng xa, tổng này càng lớn.']
+        ['Trung bình giữ nguyên, phương sai tăng', 'Đúng. Hai phía lệch như nhau nên tâm không đổi; bình phương độ lệch lớn hơn nên phương sai tăng.'],
+        ['Cả hai cùng tăng', 'Chưa đúng. Một phía tăng bao nhiêu thì phía kia giảm bấy nhiêu, nên trung bình đứng yên.'],
+        ['Chưa biết, cho xem giải thích', 'Với 98, 100, 102 ms: trung bình 100, phương sai mẫu 4. Đẩy ra 80, 100, 120: trung bình vẫn 100, phương sai mẫu 400.']
       ]
     }
   },
@@ -227,11 +236,11 @@ export const PA2 = {
     read: 'So hàng E(Y) với hàng Var(Y) sau mỗi lần đổi a hoặc b.',
     check: {
       at: 'Câu này xét dữ liệu gốc của bài.',
-      q: 'Đổi Y = 2X + 3 thành Y = 2X + 10 thì độ phân tán có đổi không?',
+      q: 'Cộng một khoản cố định vào mọi giá trị có làm độ phân tán tăng không? Nếu nhân đôi thì sao?',
       options: [
-        ['Không, chỉ dời tâm', 'Đúng. Mọi hóa đơn cùng tăng 7 nên khoảng cách giữa chúng giữ nguyên: Var(Y) vẫn 16.'],
-        ['Có, vì hóa đơn trung bình tăng thêm 7', 'Chưa đúng. Trung bình tăng nhưng mọi giá trị dời cùng nhau, nên độ phân tán không đổi.'],
-        ['Chưa biết, cho xem giải thích', 'Var(aX + b) = a² Var(X). Số b không xuất hiện ở vế phải; chỉ hệ số a làm đổi phân tán.']
+        ['Cộng thì không; nhân đôi thì phương sai gấp 4', 'Đúng. Cộng chỉ dời tâm. Nhân đôi làm mọi khoảng cách gấp 2, nên bình phương gấp 4.'],
+        ['Cộng thì không; nhân đôi thì phương sai gấp 2', 'Chưa đúng. Độ lệch chuẩn gấp 2, còn phương sai là bình phương nên gấp 4: từ 4 thành 16.'],
+        ['Chưa biết, cho xem giải thích', 'Var(aX + b) = a² Var(X): b không xuất hiện, a = 2 cho gấp 4.']
       ]
     }
   },
@@ -241,11 +250,68 @@ export const PA2 = {
     read: 'r đo mức các điểm nằm sát một đường thẳng, không đo mọi kiểu liên hệ.',
     check: {
       at: 'Câu này xét dữ liệu gốc của bài.',
-      q: 'Ba điểm (−1; 1), (0; 0), (1; 1) nằm trên một đường cong. r bằng 0 có nghĩa là không có quan hệ không?',
+      q: 'Nếu các điểm nằm trên một đường cong rõ ràng, tương quan tuyến tính có thể bằng 0 không?',
       options: [
-        ['Không, chỉ là không có xu hướng theo đường thẳng', 'Đúng. y = x² ở ba điểm này là quan hệ rõ ràng nhưng r = 0.'],
-        ['Có, r bằng 0 thì hai đại lượng độc lập', 'Chưa đúng. Ở đây biết x là biết y, nên chúng không độc lập dù r = 0.'],
-        ['Chưa biết, cho xem giải thích', 'Hai phía x âm và x dương cho tích lệch trái dấu, triệt tiêu nhau nên r = 0. Quan hệ cong vẫn còn đó.']
+        ['Có, ví dụ (−1; 1), (0; 0), (1; 1)', 'Đúng. y = x² ở ba điểm này là quan hệ rõ ràng nhưng r = 0, vì hai phía triệt tiêu nhau.'],
+        ['Không, có đường cong thì r phải khác 0', 'Chưa đúng. r chỉ đo xu hướng theo đường thẳng; đường cong đối xứng có thể cho r = 0.'],
+        ['Chưa biết, cho xem giải thích', 'r đo liên hệ theo đường thẳng. Với ba điểm đối xứng, tích lệch hai phía trái dấu nên r = 0 dù biết x là biết y.']
+      ]
+    }
+  },
+  '4.1': {
+    q: 'Đổi xác suất thành công thì khả năng “đúng hai lần” đổi ra sao?',
+    data: 'Ba lần thử độc lập, mỗi lần thành công với xác suất 50% (giả lập). So “đúng hai trong ba lần” với “hai lần đầu đều thành công”.',
+    read: 'Mỗi đường trên cây là một chuỗi kết quả; cộng các đường thỏa điều kiện.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Vì sao đúng hai lần thành công trong ba lượt khác với hai lượt đầu đều thành công?',
+      options: [
+        ['“Đúng hai” nhận ba đường và đòi lượt còn lại trượt', 'Đúng. Với p = 0,5: đúng hai lần là TTB, TBT, BTT = 3/8; hai lượt đầu thành công là TTT, TTB = 1/4.'],
+        ['Hai cách nói là một biến cố', 'Chưa đúng. BTT có đúng hai lần thành công nhưng lượt đầu trượt; TTT có hai lượt đầu thành công nhưng tới ba lần.'],
+        ['Chưa biết, cho xem giải thích', 'Đúng hai lần: ba đường, mỗi đường 1/8, tổng 3/8. Hai lượt đầu thành công: lượt ba tùy ý, được 1/4.']
+      ]
+    }
+  },
+  '4.2': {
+    same: true,
+    q: 'Rút có hoàn lại hay không thì xác suất chiếc thứ hai lỗi đổi ra sao?',
+    data: 'Lô 20 linh kiện (giả lập), 5 chiếc lỗi. Lần rút đầu đã ra chiếc lỗi và không bỏ lại.',
+    read: 'Đọc số chiếc còn lại và số chiếc lỗi còn lại trước lần rút thứ hai.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Sau khi rút được một sản phẩm lỗi, việc trả nó lại hộp ảnh hưởng thế nào đến lượt sau?',
+      options: [
+        ['Trả lại thì giữ 5/20; không trả thì còn 4/19', 'Đúng. Trả lại làm lô như cũ; không trả thì lô còn 19 chiếc với 4 chiếc lỗi.'],
+        ['Không ảnh hưởng, lượt nào cũng là 5/20', 'Chưa đúng. Chỉ đúng khi trả lại. Không trả thì cả số chiếc lẫn số lỗi đều bớt một.'],
+        ['Chưa biết, cho xem giải thích', 'Có hoàn lại: 5/20 = 1/4. Không hoàn lại: 4/19.']
+      ]
+    }
+  },
+  '4.3': {
+    q: 'Dời ngưỡng hoặc đổi độ lệch chuẩn thì phần điểm vượt ngưỡng đổi ra sao?',
+    data: 'Điểm kiểm tra theo phân phối chuẩn (giả định), trung bình 70, độ lệch chuẩn 10. Xét bài được điểm cao hơn 80.',
+    read: 'Phần tô dưới đường cong là xác suất; độ cao của đường thì không.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Với đường chuẩn có tâm 70, vì sao hai vùng dưới 60 và trên 80 có diện tích bằng nhau?',
+      options: [
+        ['60 và 80 cách tâm như nhau, đường cong đối xứng', 'Đúng. Cả hai cách 70 một độ lệch chuẩn; mỗi đuôi khoảng 15,87%.'],
+        ['Vì hai vùng dài bằng nhau trên trục điểm', 'Chưa đúng. Hai đuôi kéo dài vô hạn; lý do là đối xứng qua tâm 70.'],
+        ['Chưa biết, cho xem giải thích', 'Đường chuẩn đối xứng quanh trung bình. 60 = 70 − 10 và 80 = 70 + 10 nên hai đuôi là ảnh gương của nhau.']
+      ]
+    }
+  },
+  '4.4': {
+    q: 'Bỏ lại hay không bỏ lại linh kiện thì khả năng không gặp chiếc lỗi đổi ra sao?',
+    data: 'Lô 20 linh kiện (giả lập), 4 chiếc lỗi. Lấy 3 lần, sau mỗi lần bỏ lại vào lô.',
+    read: 'Xem thành phần lô trước mỗi lần lấy: có giữ nguyên hay không.',
+    check: {
+      at: 'Câu này xét dữ liệu gốc của bài.',
+      q: 'Cùng lấy ba sản phẩm, khi nào xác suất gặp lỗi ở lượt sau phụ thuộc lượt trước?',
+      options: [
+        ['Khi không bỏ lại sản phẩm đã lấy', 'Đúng. Thành phần lô đổi nên dùng siêu bội; bỏ lại thì mỗi lượt như nhau, dùng nhị thức.'],
+        ['Khi lấy đúng ba sản phẩm', 'Chưa đúng. Số lượt không quyết định; cách lấy có bỏ lại hay không mới quyết định.'],
+        ['Chưa biết, cho xem giải thích', 'Bỏ lại: xác suất không lỗi là 0,8³ = 0,512. Không bỏ lại: C(16,3)/C(20,3) ≈ 0,491.']
       ]
     }
   }

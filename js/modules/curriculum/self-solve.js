@@ -683,10 +683,10 @@ export function mountSelfSolve(host, lesson, {
         : renderFadedGeneric();
     return `${body}
       <div class="flex wrap gap-2 mt-2">
-        <button type="button" class="btn btn-primary btn-sm" data-ss-check="model"${m.submitted && m.ok ? ' disabled' : ''}>Chốt bài tự dựng</button>
-        <button type="button" class="btn btn-soft btn-sm" data-ss-hint="model">Mở gợi ý (tính có hỗ trợ)</button>
+        <button type="button" class="btn btn-primary btn-sm" data-ss-check="model"${m.submitted && m.ok ? ' disabled' : ''}>Kiểm tra bài làm</button>
+        <button type="button" class="btn btn-soft btn-sm" data-ss-hint="model">Xem gợi ý (tính có hỗ trợ)</button>
         <button type="button" class="btn btn-soft btn-sm" data-ss-sample="model">Xem lời giải mẫu</button>
-        <button type="button" class="btn btn-secondary btn-sm" data-ss-next="model">Sinh biến thể mới chưa lộ →</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-ss-next="model">Thử bài tương tự →</button>
       </div>
       <div class="exercise-fb mt-2" data-ss-fb="model" aria-live="polite">
         ${m.feedback ? `<p class="${m.ok ? 'ok' : ''}">${m.ok ? `<strong>✓ Đúng ${m.assisted ? '(có hỗ trợ / luyện tập)' : '(tự giải độc lập lần đầu)'}:</strong> ` : '<strong>Cần chỉnh lại:</strong> '}${esc(m.feedback)}</p>` : ''}
@@ -723,7 +723,7 @@ export function mountSelfSolve(host, lesson, {
       </div>
       ${m.sampleShown ? `<p class="worked-box mb-2"><strong>Phân tích chuẩn (lượt này ghi nhận đã xem mẫu):</strong> Sai từ <strong>Bước ${errCase.badStep + 1}</strong> do: ${esc(errCase.violations[0])}. ${esc(errCase.explain)}</p>` : ''}
       <div class="flex wrap gap-2 mt-2">
-        <button type="button" class="btn btn-primary btn-sm" data-ss-check="error"${m.submitted && m.ok ? ' disabled' : ''}>Chốt thẩm định lỗi</button>
+        <button type="button" class="btn btn-primary btn-sm" data-ss-check="error"${m.submitted && m.ok ? ' disabled' : ''}>Kiểm tra bài làm</button>
         <button type="button" class="btn btn-soft btn-sm" data-ss-sample="error">Xem phân tích lỗi</button>
         <button type="button" class="btn btn-secondary btn-sm" data-err-case="${(idx + 1) % spec.errors.length}">Sang ca sai còn lại →</button>
       </div>
@@ -738,7 +738,7 @@ export function mountSelfSolve(host, lesson, {
     const t = transferVariantFor(lesson.code, seed);
     const m = transferMemo(seed);
     return `<div data-ss-transfer>
-      <p><strong>Chuyển giao S3 sang lĩnh vực mới (Biến thể #${seed + 1} · Không gợi sẵn công thức):</strong> ${esc(t.story)}</p>
+      <p><strong>Chuyển giao sang lĩnh vực mới (Biến thể #${seed + 1} · Không gợi sẵn công thức):</strong> ${esc(t.story)}</p>
       <div class="mb-2">
         <label for="ss-tr-${lesson.id}"><strong>${esc(t.ask)}</strong></label>
         <div class="flex wrap gap-2 items-center mt-1">
@@ -749,13 +749,13 @@ export function mountSelfSolve(host, lesson, {
       ${m.hintShown ? `<p class="lens-callout-box mb-2"><strong>Gợi ý (chuyển lượt này thành có hỗ trợ, không tính chuyển giao độc lập):</strong> ${esc(t.hint)}</p>` : ''}
       ${m.sampleShown ? `<p class="worked-box mb-2"><strong>Lời giải mẫu (dùng để học lại, không tính chuyển giao độc lập):</strong> Đáp số = <strong>${t.pct ? `${fmt(t.answer * 100, 2)}% (${fmt(t.answer)})` : fmt(t.answer)}</strong>. ${esc(t.why)}</p>` : ''}
       <div class="flex wrap gap-2 mt-2">
-        <button type="button" class="btn btn-primary btn-sm" data-ss-check="transfer"${m.submitted && m.ok ? ' disabled' : ''}>Chốt bài chuyển giao S3</button>
-        <button type="button" class="btn btn-soft btn-sm" data-ss-hint="transfer">Mở gợi ý (tính có hỗ trợ)</button>
+        <button type="button" class="btn btn-primary btn-sm" data-ss-check="transfer"${m.submitted && m.ok ? ' disabled' : ''}>Kiểm tra bài làm</button>
+        <button type="button" class="btn btn-soft btn-sm" data-ss-hint="transfer">Xem gợi ý (tính có hỗ trợ)</button>
         <button type="button" class="btn btn-soft btn-sm" data-ss-sample="transfer">Xem lời giải</button>
-        <button type="button" class="btn btn-secondary btn-sm" data-ss-next="transfer">Đổi đề S3 mới chưa lộ →</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-ss-next="transfer">Thử bài tương tự →</button>
       </div>
       <div class="exercise-fb mt-2" data-ss-fb="transfer" aria-live="polite">
-        ${m.feedback ? `<p class="${m.ok ? 'ok' : ''}">${m.ok ? `<strong>✓ Đúng ${m.assisted ? '(có hỗ trợ — hãy bấm Đổi đề S3 mới để chứng minh chuyển giao độc lập)' : '(chuyển giao độc lập trên bối cảnh mới)'}:</strong> ` : '<strong>Chưa đúng:</strong> '}${esc(m.feedback)}</p>` : ''}
+        ${m.feedback ? `<p class="${m.ok ? 'ok' : ''}">${m.ok ? `<strong>✓ Đúng ${m.assisted ? '(có hỗ trợ — hãy bấm Thử bài tương tự để chứng minh chuyển giao độc lập)' : '(chuyển giao độc lập trên bối cảnh mới)'}:</strong> ` : '<strong>Chưa đúng:</strong> '}${esc(m.feedback)}</p>` : ''}
       </div>
     </div>`;
   };
@@ -810,7 +810,7 @@ export function mountSelfSolve(host, lesson, {
   const TABS = [
     ['model', '1. Tự dựng từ vùng trống'],
     ['error', '2. Tìm lỗi (2 ca)'],
-    ['transfer', '3. Chuyển giao S3 mới'],
+    ['transfer', '3. Thử với dữ liệu mới'],
     ['teach', '4. Dạy lại & Lịch D0–D30']
   ];
 
