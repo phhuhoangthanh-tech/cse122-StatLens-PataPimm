@@ -7,6 +7,7 @@ import { esc, venn } from '../visual-lens/svg.js';
 import { createSeededRng } from '../lens-math.js';
 import { E_SPECS, normal } from './e-specs.js';
 import { HOOKS, hookOptions } from './hooks.js';
+import { PA2 } from './pa2.js';
 
 export const VERSION = 1;
 const fmt = (v) => (typeof v === 'number' ? v.toLocaleString('vi-VN', { maximumFractionDigits: 4 }) : v);
@@ -203,10 +204,13 @@ const GLOSSARY = [
 ];
 const fresh = (spec) => ({ version: VERSION, ext: false, mode: 'guide', e1Open: false, params: baseParams(spec), guess: '', note: '', saves: [], pins: {}, locks: {}, checked: false, step: null, seed: 1, trials: 100, ran: null, q: 0.5, leaves: [], checkedLeaves: null, ratio: false, errAt: null, unit: false, history: [], total: '', totalMsg: '' });
 
-export function mountLab(host, lesson, { user, storage = globalThis.localStorage, onObservation = () => {}, confirm = (m) => globalThis.confirm(m) } = {}) {
+export function mountLab(host, lesson, { user, storage = globalThis.localStorage, onObservation = () => {}, confirm = (m) => globalThis.confirm(m), part = 'explore' } = {}) {
   const rootSpec = E_SPECS[lesson.code];
   if (!rootSpec) { host.hidden = true; return null; }
-  const key = `statlens_wl:${user?.id || 'guest'}:${lesson.id}`;
+  const pa = PA2[lesson.code];
+  /* PA2: thử thách ở bước S giữ trạng thái riêng, không lấy đáp án đang thử ở E. */
+  const baseKey = `statlens_wl:${user?.id || 'guest'}:${lesson.id}`;
+  const key = part === 'goal' ? `${baseKey}:S` : baseKey;
   let state = fresh(rootSpec);
   let stale = '';
   try {
@@ -214,6 +218,21 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     if (old?.version === VERSION) state = { ...state, ...old };
     else if (old) { state.saves = old.saves || []; stale = 'Phiên bản thí nghiệm đã đổi: bản lưu cũ được giữ nhưng có thể không tái lập đúng.'; }
   } catch { /* bản lưu hỏng: bắt đầu lại */ }
+  if (pa && part === 'goal') {
+    let stored = null;
+    let draft = null;
+    try {
+      stored = storage?.getItem(key);
+      draft = stored ? null : JSON.parse(storage?.getItem(baseKey) || 'null');
+    } catch { draft = null; }
+    const unfinished = draft?.goalDraft || (draft?.mode === 'goal' ? draft.params : null);
+    if (!stored) Object.assign(state, { params: unfinished || goalStart(rootSpec), step: draft?.step || null, checked: false });
+    state.mode = 'goal';
+  } else if (pa) {
+    /* Phiên cũ: hướng dẫn và tự do vào luồng hợp nhất; thử thách dở được chuyển sang S. */
+    if (state.mode === 'goal') state.goalDraft = { ...state.params };
+    state.mode = 'free';
+  }
   const activeSpec = () => (state.ext && rootSpec.ext ? rootSpec.ext : rootSpec);
   let message = '';
   const save = () => { try { storage?.setItem(key, JSON.stringify(state)); } catch { message = 'Bộ nhớ trình duyệt đầy: chưa lưu được.'; } };
@@ -400,12 +419,12 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
         ${pins.length ? '<button type="button" class="btn btn-soft btn-sm" data-unpin>Gỡ ghim</button>' : ''}</div>
       <div>${view(r, true)}${r.err ? '' : `${unitButton()}${sweepFig(sp, state.params, undefined, state.unit && sp.alt)}`}</div></div>
     ${pins.length ? `<div class="table-wrap"><table class="data-table" data-compare><thead><tr><th scope="col">Mốc</th><th scope="col">Đầu vào</th><th scope="col">${esc(sp.y)}</th></tr></thead><tbody>${pins.map((id) => { const out = sp.calc(state.pins[id]); return `<tr><th scope="row">${id}</th><td>${esc(list(state.pins[id]))}</td><td>${out.err ? esc(out.err) : fmt(out.y)}</td></tr>`; }).join('')}</tbody></table></div>` : ''}
-    ${simHtml()}
+    ${pa ? '<details class="worked-box mt-3" data-more><summary><strong>Mô phỏng và nhật ký kịch bản</strong></summary>' : ''}${simHtml()}
     <h5 class="mt-3">Nhật ký thí nghiệm (chỉ lưu trên máy này)</h5>
     <div class="flex wrap gap-2"><label>Tên bản lưu <input class="form-control" data-name maxlength="60" placeholder="Ví dụ: mốc 90%"></label>
       <button type="button" class="btn btn-primary btn-sm" data-save>Lưu kịch bản</button>${state.saves.length ? '<button type="button" class="btn btn-soft btn-sm" data-csv>Xuất CSV</button>' : ''}</div>
     <ul>${state.saves.map((s, i) => `<li><strong>${esc(s.name)}</strong>: ${esc(list({ ...b, ...s.params }))} → ${fmt(s.y)}
-      <button type="button" class="btn btn-soft btn-sm" data-restore="${i}">Khôi phục</button> <button type="button" class="btn btn-soft btn-sm" data-rename="${i}">Đổi tên theo ô trên</button> <button type="button" class="btn btn-soft btn-sm" data-delete="${i}">Xóa</button></li>`).join('')}</ul>`;
+      <button type="button" class="btn btn-soft btn-sm" data-restore="${i}">Khôi phục</button> <button type="button" class="btn btn-soft btn-sm" data-rename="${i}">Đổi tên theo ô trên</button> <button type="button" class="btn btn-soft btn-sm" data-delete="${i}">Xóa</button></li>`).join('')}</ul>${pa ? '</details>' : ''}`;
   };
 
   const goal = () => {
@@ -436,6 +455,30 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
       ${state.checked && !offGrid && verdict.startsWith('✓') ? `<p>${esc(sp.rule)} Phản ví dụ để tự hỏi: khi nào kết luận này không còn đúng?</p>` : ''}`;
   };
 
+  const unified = () => {
+    const sp = activeSpec(); const r = result(); const b = sp.calc(baseOf());
+    const [k, v] = sp.predict;
+    const said = { up: 'tăng', down: 'giảm', same: 'giữ nguyên' };
+    const truth = direction(sp);
+    const onTarget = Object.entries({ ...baseOf(), [k]: v }).every(([key2, val]) => near(state.params[key2], val));
+    const verdict = !state.guess || !onTarget ? '' : state.guess === 'x' ? `Kết quả thật: ${said[truth]}.` : `Bạn đoán ${said[state.guess]}; thí nghiệm cho thấy ${said[truth]}${state.guess === truth ? ' (khớp)' : ' (khác dự đoán)'}.`;
+    const check = state.ext ? null : pa.check;
+    return `${state.ext ? `<p>${esc(sp.q)}</p>` : `<p class="mb-1"><strong>${esc(pa.q)}</strong></p><p class="mb-1" data-e-case>${esc(pa.data)}</p><p class="mb-2">${esc(pa.read)}</p>`}
+      ${free()}
+      ${!state.ext && !r.err && changed().length ? `<p role="status" data-delta><strong>${esc(pa.delta(r.y, b.y))}</strong> <span class="sv-hint">${esc(pa.note)}</span></p>` : ''}
+      ${check ? `<div class="worked-box mt-3" data-pa2-check><p class="sv-hint mb-1">Tự kiểm (tùy chọn, không tính điểm). ${esc(check.at)}</p><p class="mb-1"><strong>${esc(check.q)}</strong></p>
+        <div class="vl-chips">${check.options.map(([name], i) => `<button type="button" class="sc-chip${state.pa2 === i ? ' is-active' : ''}" data-pa2="${i}" aria-pressed="${state.pa2 === i}">${esc(name)}</button>`).join('')}</div>
+        ${check.options[state.pa2] ? `<p class="mt-1 mb-0" role="status">${esc(check.options[state.pa2][1])}</p>` : ''}</div>` : ''}
+      <details class="worked-box mt-3" data-pa2-guess><summary><strong>Dự đoán trước khi đổi số (tùy chọn)</strong></summary>
+        <fieldset class="mt-2"><legend>Đổi “${esc(control(k).label)}” thành ${esc(shown(k, v))}: ${esc(sp.y)} sẽ thế nào?</legend>
+        ${[['up', 'Tăng'], ['down', 'Giảm'], ['same', 'Giữ nguyên'], ['x', 'Tôi chưa biết']].map(([id, name]) => `<button type="button" class="sc-chip${state.guess === id ? ' is-active' : ''}" data-guess="${id}" aria-pressed="${state.guess === id}">${name}</button>`).join('')}</fieldset>
+        <p class="sv-hint">Giữ cố định: ${esc(sp.holds)}</p>${verdict ? `<p role="status"><strong>${esc(verdict)}</strong></p>` : ''}
+        ${state.history.length ? `<ul>${state.history.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}</details>
+      <details class="worked-box mt-3" data-e3${state.errAt !== null ? ' open' : ''}><summary><strong>Tình huống phản ví dụ</strong></summary>
+        <div class="mt-2">${sp.errs.map((_, i) => `<button type="button" class="sc-chip${state.errAt === i ? ' is-active' : ''}" data-err="${i}" aria-pressed="${state.errAt === i}">Tình huống ${i + 1}</button>`).join('')}
+        ${state.errAt === null ? '' : `<p class="mt-1 mb-0" role="status">${esc(sp.errs[state.errAt][2])} <em>Đang đặt: ${esc(list(state.params))}.</em></p>`}</div></details>`;
+  };
+
   const extBanner = () => {
     if (!rootSpec.ext) return '';
     if (!state.ext) {
@@ -460,7 +503,17 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     const sp = activeSpec();
     /* Vẽ lại không được tự gập các khối đang mở. */
     const opened = [...host.querySelectorAll('details[open] > summary')].map((el) => el.textContent);
-    host.innerHTML = `<section class="fd-pre mb-3" aria-labelledby="wl-${lesson.id}">
+    const head = part === 'goal' ? 'Luyện nâng cao: đạt mục tiêu trên mô hình' : 'Phòng thí nghiệm “Nếu… thì?”';
+    const merged = pa && `<section class="fd-pre mb-3" aria-labelledby="wl-${lesson.id}">
+      <h4 id="wl-${lesson.id}">${head}${state.ext ? ' · Ví dụ mở rộng' : ''}</h4>
+      ${state.ext ? extBanner() : ''}
+      <p class="sv-hint">Dữ liệu giả lập, không tính điểm.${stale ? ` ${esc(stale)}` : ''}</p>
+      <p class="form-error" data-msg role="alert"${message ? '' : ' hidden'}>${esc(message)}</p>
+      ${part === 'goal' ? `${state.ext ? '' : `<p class="mb-1">${esc(pa.goalData)}</p>`}${goal()}` : unified()}
+      ${!state.ext ? extBanner() : ''}
+      ${part === 'goal' ? '' : `${glossaryHtml()}${lesson.code === '1.1' && !state.ext ? `<details class="worked-box mt-3" data-leafbox><summary><strong>Chọn các lá tạo biến cố “đơn bị hủy”</strong></summary>${leafHtml()}</details>${coinHtml()}` : ''}`}
+    </section>`;
+    host.innerHTML = merged || `<section class="fd-pre mb-3" aria-labelledby="wl-${lesson.id}">
       <h4 id="wl-${lesson.id}">Phòng thí nghiệm “Nếu… thì?”${state.ext ? ' · Ví dụ mở rộng' : ''}</h4>
       ${state.ext ? extBanner() : ''}
       ${state.mode === 'guide' && !state.ext && HOOKS[lesson.code] ? '' : `<p>${esc(sp.q)}</p>`}
@@ -498,10 +551,11 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
         if (Object.keys(restore).length) set(restore, { ignoreGoalLock: true, ignoreStepOverride: true });
       }
     },
+    'data-pa2': (v) => { state.pa2 = Number(v); },
     'data-e1-toggle': (v) => { state.e1Open = v === '1'; },
     'data-ext': (v) => {
       state.ext = v === '1' && Boolean(rootSpec.ext);
-      Object.assign(state, { mode: 'guide', guess: '', checked: false, step: null, errAt: null, ran: null, locks: {}, pins: {}, checkedLeaves: null, totalMsg: '' });
+      Object.assign(state, { mode: part === 'goal' ? 'goal' : pa ? 'free' : 'guide', pa2: null, guess: '', checked: false, step: null, errAt: null, ran: null, locks: {}, pins: {}, checkedLeaves: null, totalMsg: '' });
       initEngine(baseOf());
     },
     'data-preset': (v) => {
@@ -575,24 +629,31 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
   const selector = Object.keys(actions).map((a) => `[${a}]`).join(',');
   const again = (el) => { const name = el.getAttributeNames().find((a) => actions[a]); return name ? `[${name}="${el.getAttribute(name)}"]${el.hasAttribute('data-v') ? `[data-v="${el.getAttribute('data-v')}"]` : ''}` : ''; };
 
+  const observe = (before) => {
+    if (pa && part === 'explore' && JSON.stringify(state.params) !== before) onObservation({ params: state.params, observation: list(state.params), checks: 1 });
+  };
   host.onclick = (e) => {
     const el = e.target.closest(selector);
     if (!el || el.disabled || el.matches('input')) return;
     const name = el.getAttributeNames().find((a) => actions[a]);
     const focus = again(el);
     message = '';
+    const before = JSON.stringify(state.params);
     actions[name](name === 'data-set' || name === 'data-nudge' ? el.getAttribute('data-v') : el.getAttribute(name), el);
+    if (name !== 'data-guess') observe(before);
     save();
     draw(focus);
   };
   host.onchange = (e) => {
     const t = e.target;
     message = '';
+    const before = JSON.stringify(state.params);
     if (t.matches('[data-range]')) set({ [t.dataset.range]: t.value });
     else if (t.matches('[data-num]')) set({ [t.dataset.num]: t.value });
     else if (t.matches('[data-lock]')) state.locks = { ...state.locks, [t.dataset.lock]: t.checked };
     else if (t.matches('[data-seed]')) { if (/^\d{1,9}$/.test(t.value.trim())) state.seed = Number(t.value); else message = 'Seed là số nguyên không âm.'; }
     else return;
+    observe(before);
     save();
     draw(t.matches('[data-num]') ? `[data-num="${t.dataset.num}"]` : t.matches('[data-range]') ? `[data-range="${t.dataset.range}"]` : '');
   };

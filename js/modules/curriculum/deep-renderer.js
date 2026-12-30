@@ -17,6 +17,7 @@ import { mountBuilder } from './n-builder.js';
 import { mountLab, baseParams as eBaseParams } from './e-lab.js';
 import { E_SPECS } from './e-specs.js';
 import { mountSelfSolve } from './self-solve.js';
+import { PA2 } from './pa2.js';
 import { mountOrderCards, mountPaths, mountBuildGroups } from './lesson11.js';
 import { mountLessonLadders } from './warmups.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
@@ -897,6 +898,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
         ...(reviewId ? [{ slot: 'review', route: `/on/${reviewId}`, label: 'Lượt ôn · Đề chọn cho bạn' }] : []),
         ...(authored ? [] : [{ slot: 'any', route: '/luyen', label: 'Luyện từng câu' }])
       ];
+      if (PA2[lesson.code]) ['Luyện cơ bản', 'Thử với dữ liệu mới', 'Áp dụng vào thực tế'].forEach((label, i) => { tasks[i].label = label; });
       const slotAt = (slot) => tasks.findIndex((t) => t.slot === slot);
       const oldItems = [lesson.solve.caseQuestion, ...reviewPool(lesson).slice(0, 2).map((t) => t.item)];
       const drafts = user ? Object.entries(getDrafts(user.id)).filter(([, d]) => d?.lessonId === lesson.id) : [];
@@ -909,7 +911,6 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       host.innerHTML = `
         <div class="lens-panel">
           <p class="lens-kicker">${STEPS[3].full}</p>
-          ${lesson.code === '1.1' ? '<div data-build></div>' : ''}
           <div class="n-tabs" role="tablist" aria-label="Các nhiệm vụ vận dụng">
             ${tasks.map(({ label }) => `<button type="button" role="tab" class="sc-chip" data-s-tab>${label}</button>`).join('')}
           </div>
@@ -925,6 +926,8 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <p class="sv-hint">Chốt từng câu. Đúng hay sai đều có lời giải từng bước; sai thì có ví dụ khác để luyện lại. Được dùng Tính nhanh.${authored ? '' : ' Bài này dùng các đề đã kiểm sẵn của giáo trình, chưa có bộ mẫu soạn riêng.'}</p>
             <div data-adaptive></div>
           </div>
+          ${PA2[lesson.code] ? '<details class="worked-box mt-3" data-challenge><summary><strong>Luyện nâng cao (sau phần cơ bản)</strong></summary><div data-challenge-lab></div></details>' : ''}
+          ${lesson.code === '1.1' ? '<details class="worked-box mt-3" data-build-box><summary><strong>Gợi ý: khung bốn nhóm điền sẵn tên</strong> (làm ở đây tính là có hỗ trợ)</summary><div data-build></div></details>' : ''}
           <details class="worked-box mt-3" data-after data-apply><summary><strong>Tình huống áp dụng</strong></summary>${applyHtml(lesson.id)}</details>
           <div id="deep-s-loop" class="lens-callout-box mt-3" hidden>
             <strong>Lịch ôn sau 1, 3, 7, 14 và 30 ngày:</strong>
@@ -945,7 +948,15 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <a class="btn btn-primary" href="#curriculum/${lesson.chapterId}/exam">Sang chế độ Ôn thi &amp; Kiểm tra chương →</a>
           </div>
         </div>`;
-      if (lesson.code === '1.1') mountBuildGroups(host.querySelector('[data-build]'), { user });
+      if (lesson.code === '1.1') mountBuildGroups(host.querySelector('[data-build]'), { user, assisted: true });
+      if (PA2[lesson.code]) {
+        mountLab(host.querySelector('[data-challenge-lab]'), lesson, { user, part: 'goal' });
+        /* Thử thách làm dở ở phiên cũ: mở sẵn, không tự chấm. */
+        try {
+          const old = JSON.parse(localStorage.getItem(`statlens_wl:${user?.id || 'guest'}:${lesson.id}`) || 'null');
+          if (old?.mode === 'goal' || old?.goalDraft) host.querySelector('[data-challenge]').open = true;
+        } catch { /* bỏ qua bản lưu hỏng */ }
+      }
       mountSelfSolve(host.querySelector('[data-self-solve]'), lesson, {
         user,
         onAttempt: (att) => {

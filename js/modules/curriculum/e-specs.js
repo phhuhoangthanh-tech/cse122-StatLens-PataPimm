@@ -51,7 +51,7 @@ export const E_SPECS = {
       ['Tưởng thêm trả trước luôn giảm hủy', { x: 90, a: 30, b: 10 }, 'Đổi tỷ lệ hủy thành 30% khi trả trước và 10% khi trả khi nhận thì đường đi lên: 90% trả trước cho 28% hủy.'],
       ['Nhầm số đơn với tỷ lệ', { x: 70 }, 'Bấm “Xem theo tỷ lệ” trên cây: 70 đơn là 10% của nhánh nhưng 7% của cả cửa hàng.'],
       ['Lấy nhầm mẫu số', { x: 70 }, 'Cùng 70 đơn hủy: chia 700 đơn trả trước ra 10%, chia 1.000 đơn ra 7%.'],
-      ['Tưởng tần suất bằng đúng xác suất', { x: 70 }, 'Sang “Tự do”, chạy mô phỏng với vài seed: tần suất dao động quanh 14,5%.'],
+      ['Tưởng tần suất bằng đúng xác suất', { x: 70 }, 'Chạy mô phỏng với vài seed: tần suất dao động quanh 14,5%.'],
       ['Nhóm rỗng', { x: 100 }, 'Nhánh trả khi nhận đóng góp 0 đơn; tỷ lệ thực nghiệm trong nhóm rỗng là “Không có dữ liệu”.']],
     sim: (r) => r.y / 1000,
     rule: 'Mô hình giữ cố định tỷ lệ hủy trong từng nhóm; không suy ra rằng ép khách trả trước sẽ làm giảm hủy.'

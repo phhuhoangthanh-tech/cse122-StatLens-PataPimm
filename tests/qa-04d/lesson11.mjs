@@ -100,7 +100,7 @@ for (const [w, h] of [[1366, 768], [360, 800], [683, 384]]) {
   await page.shot('[data-paths]', `${out}/N-${w}.png`);
   check(await wide() <= 1, at('H08 tràn ngang N'));
 
-  await load('S', '[data-cell="0"]');
+  await load('S', '[data-cell="0"]'); await page.run(() => { document.querySelector('[data-build-box]').open = true; });
   const fill = async (values) => { await page.run(async (vals) => { vals.forEach((v, i) => { const x = document.querySelector(`[data-cell="${i}"]`); x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); }); document.querySelector('[data-build] [data-form]').requestSubmit(); await new Promise((ok) => setTimeout(ok, 80)); }, values); };
   check(!/108|16%/.test(await text('[data-build]')), at('H07 lộ lời giải'));
   await fill(['12', '', '20', '60']);
@@ -111,15 +111,15 @@ for (const [w, h] of [[1366, 768], [360, 800], [683, 384]]) {
   check((await text('[data-build]')).includes('150 thuộc kênh cửa hàng'), at('H07 đề mới'));
   await fill(['30', '100', '5', '45']);
   check((await text('[data-build]')).includes('phải cộng lại'), at('H07 sai lần hai'));
-  await load('S', '[data-cell="0"]');
+  await load('S', '[data-cell="0"]'); await page.run(() => { document.querySelector('[data-build-box]').open = true; });
   check((await text('[data-build]')).includes('150 thuộc kênh cửa hàng') && await page.run(() => document.querySelector('[data-cell="1"]').value) === '100', at('H06 khôi phục S'));
   await fill(['30', '120', '5', '45']);
   check((await text('[data-build]')).includes('(có hỗ trợ)') && (await text('[data-build]')).includes('35/200'), at('H07 đúng sau khi sai'));
   await click('[data-build] [data-next]');
   await page.run(() => localStorage.removeItem(Object.keys(localStorage).find((k) => k.startsWith('statlens_11s'))));
-  await load('S', '[data-cell="0"]');
+  await load('S', '[data-cell="0"]'); await page.run(() => { document.querySelector('[data-build-box]').open = true; });
   await fill(['12', '108', '20', '60']);
-  check((await text('[data-build]')).includes('(tự làm)') && (await text('[data-build]')).includes('32/200 = 16%'), at('H07 tự làm đúng'));
+  check((await text('[data-build]')).includes('(có hỗ trợ)') && (await text('[data-build]')).includes('32/200 = 16%'), at('H07 khung điền sẵn tính là có hỗ trợ'));
   await page.shot('[data-build]', `${out}/S-${w}.png`);
   check(await wide() <= 1, at('H08 tràn ngang S'));
   await page.run(() => { location.hash = location.hash.replace(/\/S(\/\d+)?$/, '/L'); });

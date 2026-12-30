@@ -5,6 +5,7 @@ import { open, sleep } from './cdp.mjs';
 import { E_SPECS } from '../../js/modules/curriculum/e-specs.js';
 import { baseParams, direction, solveGoal, grid } from '../../js/modules/curriculum/e-lab.js';
 import { MICRO_LESSONS_BY_ID } from '../../js/modules/curriculum/registry.js';
+import { PA2 } from '../../js/modules/curriculum/pa2.js';
 
 const out = process.argv[2];
 mkdirSync(out, { recursive: true });
@@ -18,14 +19,31 @@ await page.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.confi
 
 const url = (id, ch, step = 'E') => `student-dashboard.html#curriculum/${ch}/lens/${id}/${step}`;
 const ready = (s) => page.run(async (q) => { for (let i = 0; i < 100 && !document.querySelector(q); i += 1) await new Promise((r) => setTimeout(r, 80)); await new Promise((r) => setTimeout(r, 120)); return Boolean(document.querySelector(q)); }, s);
-const goE = async (id, ch) => { await page.go('about:blank', 30); await page.go(url(id, ch), 80); return ready('#deep-e-lab section'); };
-const L = '#deep-e-lab';
-const click = async (sel) => { const ok = await page.run((s) => { const e = document.querySelector(s); if (!e || e.disabled) return false; e.dispatchEvent(new MouseEvent('click', { bubbles: true })); return true; }, `${L} ${sel}`); await sleep(25); return ok; };
+/* PA2: bước E không còn ba chế độ (mở sẵn các mục thu gọn); thử thách nằm ở bước S. */
+let pa = null;
+let L = '#deep-e-lab';
+const openAll = () => page.run((r) => document.querySelectorAll(r + ' details, [data-challenge]').forEach((d) => { d.open = true; }), L);
+const goE = async (id, ch) => { L = '#deep-e-lab'; await page.go('about:blank', 30); await page.go(url(id, ch), 80); const ok = await ready('#deep-e-lab section'); if (pa) await openAll(); return ok; };
+const goGoal = async () => {
+  if (!pa) return false;
+  const [, , , id] = (await page.run(() => location.hash)).split('/');
+  const ch = (await page.run(() => location.hash)).match(/curriculum\/(\d+)/)[1];
+  L = '[data-challenge-lab]';
+  await page.go('about:blank', 30); await page.go(url(id, ch, 'S'), 80); await ready(L + ' section'); await openAll();
+  return true;
+};
+const goExplore = async () => {
+  if (!pa) return false;
+  if (L === '#deep-e-lab') return true;
+  const hash = await page.run(() => location.hash);
+  return goE(hash.split('/')[3], hash.match(/curriculum\/(\d+)/)[1]);
+};
+const click = async (sel) => { if (pa && sel.startsWith('[data-mode="goal"]')) return goGoal(); if (pa && sel.startsWith('[data-mode=')) return goExplore(); const ok = await page.run((s) => { const e = document.querySelector(s); if (!e || e.disabled) return false; e.dispatchEvent(new MouseEvent('click', { bubbles: true })); return true; }, `${L} ${sel}`); await sleep(25); return ok; };
 const change = async (sel, value) => { await page.run((s, v) => { const e = document.querySelector(s); if (e.type === 'checkbox') e.checked = v; else e.value = v; e.dispatchEvent(new Event(e.matches('textarea,[data-totalin]') ? 'input' : 'change', { bubbles: true })); }, `${L} ${sel}`, value); await sleep(25); };
-const state = () => page.run(() => {
-  const lab = document.querySelector('#deep-e-lab');
+const state = () => page.run((root) => {
+  const lab = document.querySelector(root);
   const id = location.hash.split('/')[3];
-  const key = Object.keys(localStorage).find((k) => k.startsWith('statlens_wl:') && k.endsWith(id));
+  const key = Object.keys(localStorage).find((k) => k.startsWith('statlens_wl:') && k.endsWith(root === '#deep-e-lab' ? id : id + ':S'));
   return {
     text: lab.innerText,
     msg: lab.querySelector('[data-msg]')?.textContent || '',
@@ -35,7 +53,7 @@ const state = () => page.run(() => {
     broken: (lab.innerText.match(/NaN|undefined|Infinity|\[object/) || [''])[0],
     unnamed: [...lab.querySelectorAll('input,textarea,button,svg')].filter((e) => !(e.getAttribute('aria-label') || e.textContent.trim() || e.labels?.[0]?.textContent.trim() || e.closest('label'))).length
   };
-});
+}, L);
 const key = async (name, code, vk) => { for (const type of ['keyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type, key: name, code, windowsVirtualKeyCode: vk, ...(type === 'keyDown' && name === 'Enter' ? { text: '\r' } : {}) }); await sleep(30); };
 const invalid = (s) => s.text.includes('không xác định') || s.text.includes('không phải') || s.text.includes('không có');
 const num = (v) => String(v).replace('.', ',');
@@ -49,6 +67,7 @@ await login('demo');
 
 for (const [id, lesson] of lessons) {
   const { code } = lesson;
+  pa = PA2[code] || null;
   const ch = Number(code.split('.')[0]);
   const spec = E_SPECS[code];
   const base = baseParams(spec);
@@ -68,7 +87,8 @@ for (const [id, lesson] of lessons) {
     await ready('.lens-nav-foot [data-next="E"]');
     await page.run(() => document.querySelector('.lens-nav-foot [data-next="E"]').click());
     const fromL = await ready('#deep-e-lab section');
-    check('J01', ok && fromL && s.text.includes(spec.bridge || spec.q) && s.text.includes('Tôi chưa biết') && s.text.includes('Dữ kiện đang xem') && sound(s), `mở thẳng và từ L; ${s.broken}`);
+    if (pa) await openAll();
+    check('J01', ok && fromL && s.text.includes(pa ? pa.q : spec.bridge || spec.q) && s.text.includes('Tôi chưa biết') && (pa || s.text.includes('Dữ kiện đang xem')) && sound(s), `mở thẳng và từ L; ${s.broken}`);
     await page.shot(L, `${out}/${code}-1366-goc.png`);
 
     // J02: đoán sai, đoán đúng, bỏ qua.
@@ -81,7 +101,7 @@ for (const [id, lesson] of lessons) {
     const b = await state();
     await click('[data-guess="x"]');
     const c = await state();
-    check('J02', hidden && a.text.includes('khác dự đoán') && b.text.includes('(khớp)') && c.text.includes('Chưa biết cũng được') && c.saved.history.length === 3, `đáp án mô hình: ${truth}`);
+    check('J02', hidden && a.text.includes('khác dự đoán') && b.text.includes('(khớp)') && c.text.includes(pa ? 'Kết quả thật' : 'Chưa biết cũng được') && c.saved.history.length === 3, `đáp án mô hình: ${truth}`);
     await page.shot(L, `${out}/${code}-1366-doi.png`);
     s = await state();
     check('J04a', s.saved.params[pk] === pv && sound(s), `kịch bản ${pk}=${pv}`);
@@ -223,7 +243,7 @@ for (const [id, lesson] of lessons) {
       await key('Enter', 'Enter', 13); await sleep(80);
       s = await state();
       const focus = await page.run(() => document.activeElement?.getAttribute('data-guess'));
-      if (!s.text.includes('Chưa biết cũng được') || focus !== 'x' || !sound(s)) layout += ` ${w}: bàn phím/tiêu điểm ${focus}, tràn ${s.wide}`;
+      if (!s.text.includes(pa ? 'Kết quả thật' : 'Chưa biết cũng được') || focus !== 'x' || !sound(s)) layout += ` ${w}: bàn phím/tiêu điểm ${focus}, tràn ${s.wide}`;
       if (s.clipped) layout += ` ${w}: ${s.clipped} bảng bị cắt cột`;
       if (w === 360) await page.shot(L, `${out}/${code}-360-doi.png`);
       await click('[data-mode="free"]'); s = await state(); if (!sound(s) || s.unnamed) layout += ` ${w} tự do: tràn ${s.wide}, thiếu tên ${s.unnamed}`;
@@ -235,7 +255,7 @@ for (const [id, lesson] of lessons) {
     // J12: đổi nhanh, chuyển bài, quay lại.
     await page.viewport(1366, 768); await goE(id, ch);
     await click('[data-mode="free"]');
-    await page.run(() => { for (let i = 0; i < 30; i += 1) document.querySelector(`#deep-e-lab [data-mode="${['guide', 'free', 'goal'][i % 3]}"]`).click(); });
+    await page.run((merged) => { for (let i = 0; i < 30; i += 1) document.querySelector(merged ? `#deep-e-lab [data-pa2="${i % 3}"]` : `#deep-e-lab [data-mode="${['guide', 'free', 'goal'][i % 3]}"]`).click(); }, Boolean(pa));
     const next = all[(all.findIndex(([x]) => x === id) + 1) % all.length];
     await page.go(url(next[0], Number(next[1].code.split('.')[0])), 200); await ready('#deep-e-lab section');
     await page.go(url(id, ch), 200); await ready('#deep-e-lab section');
@@ -252,6 +272,7 @@ for (const [id, lesson] of lessons) {
 
 /** Cổng 1.1: tái hiện chọn một lá → thiếu → đủ → đúng → 70 thành 75; bảng J2; bước 5%; xu–xúc xắc. */
 async function gate(id) {
+  pa = PA2['1.1'] || null;
   const check = (j, pass, note) => rows.push({ code: '1.1', id, case: j, result: pass ? 'PASS' : 'FAIL', note });
   await page.viewport(1366, 768);
   await page.run((k) => Object.keys(localStorage).filter((x) => x.startsWith('statlens_wl:') && x.endsWith(k)).forEach((x) => localStorage.removeItem(x)), id);
@@ -272,7 +293,8 @@ async function gate(id) {
   const g1 = (await state()).text;
   check('G-bước', g5.includes('đúng mức nhỏ nhất') && g1.includes('chưa phải mức nhỏ nhất'), '90% ở bước 5% và 1%');
   const coin = [];
-  await page.run(() => [...document.querySelectorAll('#deep-e-lab details')].at(-1).querySelector('summary').click());
+  await click('[data-mode="free"]');
+  if (!pa) await page.run(() => [...document.querySelectorAll('#deep-e-lab details')].at(-1).querySelector('summary').click());
   for (const [q, p] of [[0, '0,3333'], [0.5, '0,1667'], [1, '0']]) { await click(`[data-q="${q}"]`); if (!(await state()).text.includes(`(1 − q) × 2/6 = ${p}`)) coin.push(q); }
   await change('[data-num="x"]', '80'); await click('[data-q="1"]'); await click('[data-qreset]');
   const r1 = await state(); await click('[data-reset]'); const r2 = await state();

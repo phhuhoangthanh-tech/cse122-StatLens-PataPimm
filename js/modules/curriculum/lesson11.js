@@ -140,7 +140,7 @@ export function mountPaths(host) {
       <p>Dịch vụ AI (dữ liệu bài học): yêu cầu trúng bộ nhớ đệm thì trả lời và dừng; trượt thì gọi mô hình, mô hình thành công hoặc lỗi. Cây có ba đường kết thúc, không phải bốn. Nếu bộ nhớ đệm cũng có thể lỗi thì phải vẽ lại cây theo quy trình mới.</p>
       <label for="when-wrong">Tự giải thích: khi nào đếm lá cho kết quả sai? (tự đối chiếu, không chấm)</label>
       <textarea id="when-wrong" class="form-control" rows="2"></textarea></details>
-    <p class="sv-hint mb-0">Nâng cao: 10% là xác suất có điều kiện; cộng hai lá hủy là xác suất toàn phần (bài 1.6 và 1.8). Đổi tỷ trọng trong mô phỏng mà giữ nguyên hai tỷ lệ hủy không chứng minh rằng đổi cách thanh toán sẽ làm khách hủy ít đi.</p>
+    <details class="mb-0"><summary>Nâng cao</summary><p class="sv-hint mb-0">Nâng cao: 10% là xác suất có điều kiện; cộng hai lá hủy là xác suất toàn phần (bài 1.6 và 1.8). Đổi tỷ trọng trong mô phỏng mà giữ nguyên hai tỷ lệ hủy không chứng minh rằng đổi cách thanh toán sẽ làm khách hủy ít đi.</p></details>
   </section>`;
   const paint = () => {
     host.querySelectorAll('[data-path]').forEach((b) => b.setAttribute('aria-pressed', String(chosen.includes(Number(b.dataset.path)))));
@@ -202,7 +202,7 @@ export function helpFor(level, variant) {
   ][Math.min(level, 5) - 1];
 }
 
-export function mountBuildGroups(host, { user, storage = globalThis.localStorage } = {}) {
+export function mountBuildGroups(host, { user, storage = globalThis.localStorage, assisted = false } = {}) {
   const key = `statlens_11s:${user?.id || 'guest'}`;
   const state = load(storage, key, { v: 0, tries: 0, input: ['', '', '', ''], done: false, why: '', message: '' });
   const persist = () => save(storage, key, state);
@@ -218,7 +218,7 @@ export function mountBuildGroups(host, { user, storage = globalThis.localStorage
         <button type="button" class="btn btn-soft btn-sm" data-help>Tôi chưa biết</button>
         <button type="button" class="btn btn-soft btn-sm" data-next>Đổi đề mới</button></div></form>
       <div class="exercise-fb" data-fb aria-live="polite">${state.message ? `<p>${state.message}</p>` : ''}${failed && state.tries ? `<p>${helpFor(state.tries, variant)}</p>` : ''}</div>
-      ${state.done ? `<p><strong class="ok">Đúng${state.tries ? ' (có hỗ trợ)' : ' (tự làm)'}.</strong> Tỷ lệ trễ hạn chung: ${late1 + late2}/${n1 + n2} = ${vi(((late1 + late2) / (n1 + n2)) * 100, 1)}%.</p>
+      ${state.done ? `<p><strong class="ok">Đúng${state.tries || assisted ? ' (có hỗ trợ)' : ' (tự làm)'}.</strong> Tỷ lệ trễ hạn chung: ${late1 + late2}/${n1 + n2} = ${vi(((late1 + late2) / (n1 + n2)) * 100, 1)}%.</p>
         <label for="build-why">Giải thích bằng lời: vì sao không thể mặc định mỗi nhóm chiếm 25%? (tự đối chiếu, không chấm)</label>
         <textarea id="build-why" class="form-control" rows="2" data-why></textarea>
         <details><summary>Đối chiếu</summary><p>Chọn đều từng ${variant[0]} chứ không chọn đều từng nhóm; bốn nhóm có số lượng ${groupsOf(variant).join(', ')} nên chiếm phần khác nhau.</p></details>` : ''}
