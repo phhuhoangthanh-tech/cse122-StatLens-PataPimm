@@ -691,7 +691,10 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
   function addGlossary() {
     if (step === 'E') return;
     const source = { L: HOOKS[lesson.code], N: N_SPECS[lesson.code], S: lesson.solve }[step];
-    const html = glossaryHtml(`${JSON.stringify(source) || ''} ${host.textContent || ''}`);
+    /* Bỏ mã TeX ẩn của KaTeX: “\pi”, “p_i” không phải ký hiệu người học thấy. */
+    const shown = host.cloneNode?.(true) || host;
+    shown.querySelectorAll?.('annotation, [data-glossary]').forEach((x) => x.remove());
+    const html = glossaryHtml(`${JSON.stringify(source) || ''} ${shown.textContent || ''}`);
     if (html) host.querySelector('.lens-nav-foot')?.insertAdjacentHTML?.('beforebegin', html);
   }
 
@@ -761,8 +764,8 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
         lessonId: lesson.id,
         user,
         allowHints: false,
-        onAnswered: () => markStepEvidence('E', { checkSubmitted: true })
-      });
+        onAnswered: () => markStepEvidence('E', { checkSubmitted: true })
+      });
       if (PA2[lesson.code]?.tidy && lesson.code !== '1.1') {
         /* E mặc định chỉ một câu tự kiểm (trong phòng thí nghiệm); câu luyện thêm thu gọn, không bị bỏ. */
         const more = host.ownerDocument.createElement('details');

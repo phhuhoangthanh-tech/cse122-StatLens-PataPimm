@@ -93,7 +93,7 @@ export const QUIZ_CH7_8 = {
     ],
     test: { y: 10 },
     hl: 'p3 l1',
-    why: 'Các giá trị x = [1,2,3,4] giữ nguyên nên x̄ = 2,5 bất biến; nâng điểm y cuối làm ȳ tăng và đường điểm lệch khỏi thẳng hàng nên r giảm từ 0,9899 xuống ~0,979.',
+    why: 'Các giá trị x = [1,2,3,4] giữ nguyên nên x̄ = 2,5 bất biến; nâng điểm y cuối làm ȳ tăng và đường điểm lệch khỏi thẳng hàng nên r giảm từ 0,9899 xuống khoảng 0,943.',
     counter: {
       set: { y: 7 },
       hl: 'p3 l1',
@@ -103,13 +103,13 @@ export const QUIZ_CH7_8 = {
   '8.2': {
     ask: 'Nâng y tại x = 3 từ 5 s lên 8 s (hai điểm đầu (1,2) và (2,4) giữ nguyên). Hệ số góc b₁, hệ số chặn b₀ và SSE đổi thế nào?',
     options: [
-      ['b₁ tăng lên 3; b₀ hạ xuống −2 và SSE tăng gấp 4 lần từ 1/6 lên 2/3', '+-+'],
+      ['b₁ tăng lên 3; b₀ hạ xuống −4/3 và SSE tăng gấp 4 lần từ 1/6 lên 2/3', '+-+'],
       ['Cả b₁, b₀ lẫn SSE đều tăng', '+++'],
       ['Chỉ SSE tăng còn đường OLS b₁, b₀ giữ nguyên', '00+']
     ],
     test: { y: 8 },
     hl: 'l0 q0',
-    why: 'Kéo điểm bên phải x = 3 vọt lên 8 làm đường thẳng OLS xoay dốc lên (b₁: 1,5 → 3), bập bênh kéo đầu trái xuống (b₀: 2/3 → −2) và làm tổng bình phương phần dư tăng gấp 4 lần lên 2/3.',
+    why: 'Kéo điểm bên phải x = 3 vọt lên 8 làm đường thẳng OLS xoay dốc lên (b₁: 1,5 → 3), bập bênh kéo đầu trái xuống (b₀: 2/3 → −4/3) và làm tổng bình phương phần dư tăng gấp 4 lần lên 2/3.',
     counter: {
       set: { y: 6 },
       hl: 'l0 pts',
@@ -119,13 +119,13 @@ export const QUIZ_CH7_8 = {
   '8.3': {
     ask: 'Kéo y tại x = 3 từ 5 xuống còn 3 s (giữ (1,2) và (2,4)). SSE, R² và phương sai phần dư s² đổi thế nào?',
     options: [
-      ['SSE và s² tăng gấp 3 lần (1/6 → 0,5), còn R² giảm mạnh từ 0,964 xuống 0,75 vì đường thẳng chỉ còn giải thích 75%', '+-+'],
+      ['SSE và s² tăng gấp 9 lần (1/6 → 1,5), còn R² giảm mạnh từ 0,964 xuống 0,25 vì đường thẳng chỉ còn giải thích 25%', '+-+'],
       ['Cả SSE, R² lẫn s² đều giảm về 0', '---'],
       ['R² luôn tăng mỗi khi đổi điểm bất kỳ', '+++']
     ],
     test: { y: 3 },
     hl: 'c3',
-    why: 'Khi điểm cuối gãy xuống y = 3, độ dốc tụt còn 0,5, SSE và s² phình gấp 3 lần lên 0,5 trong khi SST giảm còn 2 nên R² rơi xuống 0,75.',
+    why: 'Khi điểm cuối gãy xuống y = 3, độ dốc tụt còn 0,5, SSE và s² phình gấp 9 lần lên 1,5 trong khi SST còn 2 nên R² rơi xuống 0,25.',
     counter: {
       set: { y: 6 },
       hl: 'c3',
@@ -151,17 +151,17 @@ export const QUIZ_CH7_8 = {
   '8.5': {
     ask: 'Kéo điểm cuối tại x = 5 từ y = 5 xuống y = 3 (giữ 4 điểm đầu). b₁, SE(b₁), t và p-value hai phía đổi thế nào?',
     options: [
-      ['b₁ giảm (0,6 → 0,2), SE(b₁) tăng nhẹ (0,283 → 0,342), t tụt xuống +0,586 và p-value tăng vọt (> 0,5)', '-+-+'],
+      ['b₁ giảm (0,6 → 0,2), SE(b₁) tăng (0,283 → 0,400), t tụt xuống 0,50 và p-value tăng vọt (> 0,5)', '-+-+'],
       ['b₁ và t cùng giảm, còn p-value cũng giảm', '-+--'],
       ['SE(b₁) giữ nguyên vì các giá trị x không đổi', '-0--']
     ],
     test: { y: 3 },
     hl: '0 v0',
-    why: 'Đuôi điểm cuối kéo xuống làm độ dốc b₁ phẳng dần về 0 và độ tản quanh đường s tăng lên (làm SE(b₁) phình từ 0,283 lên 0,342), nên |t| nhỏ đi và p hai phía vọt lên ~0,60.',
+    why: 'Đuôi điểm cuối kéo xuống làm độ dốc b₁ phẳng dần về 0 và độ tản quanh đường s tăng lên (làm SE(b₁) phình từ 0,283 lên 0,400), nên |t| nhỏ đi và p hai phía vọt lên khoảng 0,65.',
     counter: {
       set: { y: 8 },
       hl: '0 v0',
-      say: 'Nếu nâng y tại x = 5 lên 8, độ dốc tăng lên 1,2 và t vượt 3 (bằng chứng rõ ràng hơn).'
+      say: 'Nếu nâng y tại x = 5 lên 8, độ dốc tăng lên 1,2 và t = 3,0; p hai phía khoảng 0,058 nên ở mức 5% vẫn chưa bác bỏ.'
     }
   },
   '8.6': {

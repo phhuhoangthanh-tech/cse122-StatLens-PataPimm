@@ -8,7 +8,7 @@ import { createSeededRng } from '../lens-math.js';
 import { E_SPECS, normal } from './e-specs.js';
 import { HOOKS, hookOptions } from './hooks.js';
 import { glossaryHtml as symbolList } from './glossary.js';
-import { PA2 } from './pa2.js';
+import { PA2, FROM_L } from './pa2.js';
 
 export const VERSION = 1;
 const fmt = (v) => (typeof v === 'number' ? v.toLocaleString('vi-VN', { maximumFractionDigits: 4 }) : v);
@@ -472,7 +472,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     const check = state.ext ? pa.extCheck : pa.check;
     /* Bước L hỏi tình huống khác: đối chiếu câu đó trước, rồi mới sang dữ liệu của thí nghiệm. */
     const before = !state.ext && !pa.same && e1Html();
-    return `${before ? `<details class="mb-2" data-pa2-l${state.e1Open ? ' open' : ''}><summary>Đối chiếu câu đã hỏi ở bước L (tình huống khác)</summary>${before}</details>` : ''}${state.ext ? `<p>${esc(sp.q)}</p>` : `<p class="mb-1"><strong>${esc(pa.q)}</strong></p><p class="mb-1" data-e-case>${esc(pa.data)}</p><p class="mb-2">${esc(pa.read)}</p>`}
+    return `${before ? `<details class="mb-2" data-pa2-l${state.e1Open ? ' open' : ''}><summary>Đối chiếu câu đã hỏi ở bước L (tình huống khác)</summary>${before}</details>` : ''}${state.ext ? `<p>${esc(sp.q)}</p>` : `<p class="mb-1"><strong>${esc(pa.q)}</strong></p>${FROM_L[lesson.code] ? `<p class="sv-hint mb-1" data-from-l>${esc(FROM_L[lesson.code])}</p>` : ''}<p class="mb-1" data-e-case>${esc(pa.data)}</p><p class="mb-2">${esc(pa.read)}</p>`}
       ${free()}
       ${!state.ext && !r.err && changed().length ? `<p role="status" data-delta><strong>${esc(pa.delta ? pa.delta(r.y, b.y) : `So với dữ liệu gốc, ${sp.y}: ${r.y === b.y ? 'không đổi' : `${r.y > b.y ? 'tăng' : 'giảm'} từ ${fmt(b.y)} thành ${fmt(r.y)}`}.`)}</strong>${pa.note ? ` <span class="sv-hint">${esc(pa.note)}</span>` : ''}</p>` : ''}
       ${check ? `<div class="worked-box mt-3" data-pa2-check><p class="sv-hint mb-1">Tự kiểm (tùy chọn, không tính điểm). ${esc(check.at)}</p><p class="mb-1"><strong>${esc(check.q)}</strong></p>

@@ -1578,7 +1578,7 @@ export const CH05_TO_CH08 = {
         id: 'ch07-ab', code: '7.5', chapterId: 7, durationMin: 10,
         title: 'Kiểm định hai tỷ lệ & Thực nghiệm A/B trực tuyến',
         objectiveId: 'ch7.ab-test',
-        objectiveText: 'Tính Z gộp hai tỷ lệ cho A/B test (40/200 vs 54/200), phân biệt ý nghĩa thống kê với thực tiễn và nêu rủi ro peeking.',
+        objectiveText: 'Tính Z gộp hai tỷ lệ cho A/B test, phân biệt ý nghĩa thống kê với thực tiễn và nêu rủi ro peeking.',
         prerequisiteIds: ['ch6.difference-ci', 'ch7.one-proportion'], dataStatus: 'synthetic',
         dataNote: 'A/B demo: 40/200 (20%) vs 54/200 (27%), Z gộp ≈ 1,651, p (2 phía) ≈ 0,0987.',
         refPages: { start: 6, end: 7 },

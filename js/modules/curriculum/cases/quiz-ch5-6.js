@@ -75,7 +75,7 @@ export const QUIZ_CH5_6 = {
     counter: {
       set: { a: 14 },
       hl: 'r3',
-      say: 'Ngược lại, nếu thiết bị 4 tăng lên 14 s (D₄ = +3 s ngược chiều ba máy kia), s_D vọt lên 2,31 s và SE tăng hơn gấp đôi.'
+      say: 'Ngược lại, nếu thiết bị 4 tăng lên 14 s (D₄ = +3 s ngược chiều ba máy kia), s_D vọt lên 2,38 s và SE tăng hơn gấp đôi.'
     }
   },
   '5.5': {

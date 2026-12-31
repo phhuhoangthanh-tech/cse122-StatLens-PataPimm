@@ -484,7 +484,7 @@ export const E_SPECS = {
     controls: [c('x', 'Trung bình mẫu', 248, 244, 256, 0.5, 'g'), pick('two', 'Đổi sang kế hoạch hai phía', YES)],
     calc: ({ x, two }) => { const t = x - 250; const rej = two ? Math.abs(t) >= 2.131 : t <= -1.753; return { y: t, rows: [['t', t], ['Tới hạn (df = 15)', two ? '±2,131' : '−1,753'], ['Quyết định', rej ? 'Bác bỏ H₀' : 'Chưa bác bỏ H₀']], iv: [['x̄ ± SE', x - 1, x + 1], ['Mốc H₀', 250, 250]] }; },
     y: 'Thống kê t', sweep: 'x', holds: 'SE = 1 g, α = 5%.', predict: ['x', 247],
-    goal: { k: 'x', ask: 'Một phía: trung bình mẫu NHỎ NHẤT mà vẫn CHƯA đủ bằng chứng thiếu cân?', ok: (r) => r.rows[2][1] === 'Chưa bác bỏ H₀', best: 'min' },
+    goal: { k: 'x', ask: 'Một phía: trung bình mẫu NHỎ NHẤT (bước 0,5) mà vẫn CHƯA đủ bằng chứng thiếu cân?', ok: (r) => r.rows[2][1] === 'Chưa bác bỏ H₀', best: 'min' },
     errs: [['Chỉ thấy x̄ < 250 là kết luận', { x: 249 }, 't = −1 chưa đủ.'], ['Đổi hướng sau khi xem dữ liệu', { two: 1 }, 'Hai kế hoạch có vùng bác bỏ khác nhau.']],
     rule: 'Hướng kiểm định chọn trước.'
   }),

@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { symbolsIn } from '../js/modules/curriculum/glossary.js';
+
+const sum = (a) => a.reduce((s, v) => s + v, 0);
+const mean = (a) => sum(a) / a.length;
+/** Hồi quy tính trực tiếp từ công thức, không dùng mã ứng dụng. */
+function ols(x, y) {
+  const sxx = sum(x.map((v) => (v - mean(x)) ** 2));
+  const sxy = sum(x.map((v, i) => (v - mean(x)) * (y[i] - mean(y))));
+  const sst = sum(y.map((v) => (v - mean(y)) ** 2));
+  const b1 = sxy / sxx;
+  const sse = sst - b1 * sxy;
+  const se = Math.sqrt(sse / (x.length - 2) / sxx);
+  return { b1, b0: mean(y) - b1 * mean(x), sse, r2: 1 - sse / sst, r: sxy / Math.sqrt(sxx * sst), se, t: b1 / se };
+}
+const vi = (n, d) => n.toFixed(d).replace('.', ',').replace('-', '−');
+const source = (f) => readFileSync(new URL(`../js/modules/curriculum/cases/${f}`, import.meta.url), 'utf8');
+
+test('số trong lời giải câu dự đoán 8.1–8.5 và 5.4 khớp phép tính lại', () => {
+  const q = source('quiz-ch7-8.js');
+  const has = (text) => assert.ok(q.includes(text), text);
+  has(`xuống khoảng ${vi(ols([1, 2, 3, 4], [2, 3, 5, 10]).r, 3)}`);
+  const two = ols([1, 2, 3], [2, 4, 8]);
+  assert.ok(Math.abs(two.b0 + 4 / 3) < 1e-9);
+  has('2/3 → −4/3');
+  const three = ols([1, 2, 3], [2, 4, 3]);
+  has(`1/6 → ${vi(three.sse, 1)}`);
+  has(`xuống ${vi(three.r2, 2)}`);
+  has(`gấp ${Math.round(three.sse * 6)} lần`);
+  const low = ols([1, 2, 3, 4, 5], [2, 4, 5, 4, 3]);
+  has(`0,283 → ${vi(low.se, 3)}`);
+  has(`t tụt xuống ${vi(low.t, 2)}`);
+  has(`t = ${vi(ols([1, 2, 3, 4, 5], [2, 4, 5, 4, 8]).t, 1)}`);
+  const d = [-2, -1, -2, 3];
+  assert.ok(source('quiz-ch5-6.js').includes(`s_D vọt lên ${vi(Math.sqrt(sum(d.map((v) => (v - mean(d)) ** 2)) / 3), 2)} s`));
+});
+
+test('mã TeX và chỉ số dưới không bị nhận là ký hiệu PI hay chỉnh hợp', () => {
+  const names = (text) => symbolsIn(text).map(([s]) => s);
+  for (const text of ['\\frac{TPR\\cdot\\pi}{x}', 'E(X) = Σ x_i pi', 'p̂_A(1−p̂_A)/n_A']) {
+    assert.ok(!names(text).includes('PI') && !names(text).includes('A(n, k)'), text);
+  }
+  assert.ok(names('khoảng dự đoán PI').includes('PI'));
+  assert.ok(names('A(12, 2) = 132').includes('A(n, k)'));
+});
+
+test('mọi bài có bước E đổi tình huống đều nêu đại lượng tương ứng với bước L', async () => {
+  const { FROM_L } = await import('../js/modules/curriculum/pa2.js');
+  assert.equal(Object.keys(FROM_L).length, 26);
+  for (const [code, line] of Object.entries(FROM_L)) assert.match(line, /bước L/, code);
+});

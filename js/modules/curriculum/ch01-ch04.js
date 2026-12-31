@@ -2257,7 +2257,7 @@ export const CH01_TO_CH04 = {
         id: 'ch04-normal', code: '4.3', chapterId: 4, durationMin: 12,
         title: 'Phân phối Chuẩn N(μ, σ²), chuẩn hóa Z và bài toán cà phê 250g',
         objectiveId: 'ch4.normal',
-        objectiveText: 'Chuẩn hóa Z = (X−μ)/σ để tính xác suất khoảng và phân biệt mô hình thiết kế N(250, 2.2²) với mẫu đo thực tế.',
+        objectiveText: 'Chuẩn hóa Z = (X−μ)/σ để tính xác suất khoảng và phân biệt mô hình thiết kế với mẫu đo thực tế.',
         prerequisiteIds: ['ch2.continuous-pdf', 'ch3.variance'], dataStatus: 'demo',
         dataNote: 'Hành trình vàng 1/4: mô hình thiết kế N(250; 2,2²), quy cách đạt chuẩn [245; 255] g.',
         refPages: { start: 3, end: 4 },

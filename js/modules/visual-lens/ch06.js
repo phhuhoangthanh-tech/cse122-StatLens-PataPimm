@@ -259,11 +259,11 @@ const sampleSize = {
   },
   view: (r, { kind }, shown) => {
     const x = kind === 'mean' ? [0.5, 10] : [0.01, 0.1];
-    const yMax = Math.min(r.curve(x[0]), Math.max(r.n * 2.5, 200));
+    const yMax = r.curve(x[0]);
     return `${plot({
-      x, y: [0, yMax], curves: [{ f: (v) => Math.min(yMax, r.curve(v)) }],
+      x, y: [0, yMax], curves: [{ f: r.curve }],
       segments: [{ x1: r.margin, y1: 0, x2: r.margin, y2: yMax, cls: 'a' }],
-      points: shown ? [{ x: r.margin, y: Math.min(yMax, r.n), cls: 'c' }] : [],
+      points: shown ? [{ x: r.margin, y: r.n, cls: 'c' }] : [],
       xlabel: 'sai số biên mục tiêu E', ylabel: 'cỡ mẫu n', label: 'Đường cong cỡ mẫu tối thiểu theo sai số biên E'
     })}
       ${note(shown ? `Giá trị chưa làm tròn = ${num(r.exact, 2)} ⇒ làm tròn LÊN: n = <strong>${r.n}</strong> (nếu E giảm một nửa cần n = ${r.half}).` : 'Tính giá trị ngưỡng rồi luôn làm tròn LÊN số nguyên kế tiếp để không vượt sai số mục tiêu.')}`;
