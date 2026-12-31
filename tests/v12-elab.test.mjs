@@ -41,7 +41,7 @@ test('mỗi thử thách có lời giải và có mức không đạt; mức t�
     assert.ok(hits.length > 0, `${code} thử thách vô nghiệm`);
     assert.ok(hits.length < grid(s.controls.find((c) => c.k === s.goal.k)).length, `${code} mức nào cũng đạt`);
   });
-  const best = { '1.1': 87, '1.8': 67, '2.1': 6, '4.1': 65, '4.3': 85, '4.4': 6, '5.3': 36, '5.4': 32, '6.3': 400, '6.5': 1, '7.1': 0.05, '7.2': 248, '7.4': 60, '7.5': 900, '8.5': 0.189 };
+  const best = { '1.1': 87, '1.8': 67, '2.1': 6, '4.1': 65, '4.3': 85, '4.4': 6, '5.3': 36, '5.4': 32, '6.3': 900, '6.5': 0.9, '7.1': 0.05, '7.2': 248.5, '7.4': 65, '7.5': 900, '8.5': 0.189 };
   Object.entries(best).forEach(([code, v]) => close(solveGoal(E_SPECS[code]).best, v, 1e-9));
   assert.equal(solveGoal(E_SPECS['1.1'], 5).best, 90);
   assert.equal(solveGoal(E_SPECS['2.1'].ext).best, 92);

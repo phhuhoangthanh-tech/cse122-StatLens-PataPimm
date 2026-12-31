@@ -628,3 +628,4 @@ export const PA2 = {
 for (const code of ['1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '1.8']) PA2[code].tidy = true;
 for (const code of ['2.1', '2.2', '2.3', '2.4', '2.5', '3.1', '3.2', '3.3', '3.4']) PA2[code].tidy = true;
 for (const code of ['4.1', '4.2', '4.3', '4.4', '5.1', '5.2', '5.3', '5.4', '5.5']) PA2[code].tidy = true;
+for (const code of ['6.1', '6.2', '6.3', '6.4', '6.5', '7.1', '7.2', '7.3', '7.4', '7.5']) PA2[code].tidy = true;

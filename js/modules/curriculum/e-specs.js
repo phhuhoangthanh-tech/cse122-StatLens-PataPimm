@@ -446,8 +446,8 @@ export const E_SPECS = {
       const se = Math.sqrt((q * (1 - q)) / n);
       return { y: se, rows: [['SE ước lượng', se], ['Wilson dưới', mid - half], ['Wilson trên', mid + half], ['Wald trên', q + z * se], ['Số thành công', q * n]], iv: [['Wilson', mid - half, mid + half], ['Wald', q - z * se, q + z * se]] };
     },
-    y: 'SE ước lượng', sweep: 'n', holds: 'Tỷ lệ mẫu và phương pháp.', predict: ['n', 400], line: 0.0245,
-    goal: { k: 'n', ask: 'Tỷ lệ mẫu giữ 40%: cỡ mẫu NHỎ NHẤT (bước 20) để SE giảm còn một nửa so với n = 100?', ok: (r) => r.y <= Math.sqrt(0.24 / 100) / 2 + 1e-12, best: 'min' },
+    y: 'SE ước lượng', sweep: 'n', holds: 'Tỷ lệ mẫu và phương pháp.', predict: ['n', 400], line: 0.0163,
+    goal: { k: 'n', ask: 'Tỷ lệ mẫu giữ 40%: cỡ mẫu NHỎ NHẤT (bước 20) để SE giảm còn một phần ba so với n = 100?', ok: (r) => r.y <= Math.sqrt(0.24 / 100) / 3 + 1e-12, best: 'min' },
     errs: [['Tin Wald khi không có thành công', { p: 0, n: 20 }, 'Wald rộng 0; Wilson vẫn có bề rộng.'], ['Tưởng gấp đôi n giảm nửa SE', { n: 200 }, 'Cần gấp bốn.']],
     rule: 'Xấp xỉ kém khi ít thành công hoặc ít thất bại.'
   }),
@@ -464,9 +464,9 @@ export const E_SPECS = {
     q: 'Độ lệch chuẩn đã biết là 10, dùng quy ước z = 2. Cần ít nhất bao nhiêu quan sát để sai số biên không quá 2?',
     controls: [c('E', 'Sai số biên', 2, 0.5, 5, 0.1)],
     calc: ({ E }) => { const n = Math.ceil((20 / E) ** 2 - 1e-9); return { y: n, rows: [['Giá trị trước làm tròn', (20 / E) ** 2], ['n tối thiểu', n], ['Sai số biên đạt với n', 20 / Math.sqrt(n)], ['Sai số biên nếu chỉ n − 1', n > 1 ? 20 / Math.sqrt(n - 1) : 'không có']], bars: [['n', n]] }; },
-    y: 'Cỡ mẫu tối thiểu', sweep: 'E', holds: 'σ = 10 và z = 2.', predict: ['E', 1], line: 400,
-    goal: { k: 'E', ask: 'Ngân sách tối đa 400 quan sát: sai số biên NHỎ NHẤT đạt được (bước 0,1)?', ok: (r) => r.y <= 400, best: 'min' },
-    errs: [['Tưởng nửa sai số cần gấp đôi mẫu', { E: 1 }, '100 thành 400.'], ['Làm tròn xuống', { E: 3 }, 'Làm tròn xuống thì sai số vượt yêu cầu.']],
+    y: 'Cỡ mẫu tối thiểu', sweep: 'E', holds: 'σ = 10 và z = 2.', predict: ['E', 1], line: 500,
+    goal: { k: 'E', ask: 'Ngân sách tối đa 500 quan sát: sai số biên NHỎ NHẤT đạt được (bước 0,1)?', ok: (r) => r.y <= 500, best: 'min' },
+    errs: [['Tưởng nửa sai số cần gấp đôi mẫu', { E: 1 }, 'E = 1 cần 400 quan sát, gấp bốn lần mức 100 ở E = 2, không phải gấp đôi.'], ['Làm tròn xuống', { E: 3 }, 'Làm tròn xuống thì sai số vượt yêu cầu.']],
     rule: 'Luôn làm tròn lên.'
   }),
   '7.1': spec({
@@ -484,7 +484,7 @@ export const E_SPECS = {
     controls: [c('x', 'Trung bình mẫu', 248, 244, 256, 0.5, 'g'), pick('two', 'Đổi sang kế hoạch hai phía', YES)],
     calc: ({ x, two }) => { const t = x - 250; const rej = two ? Math.abs(t) >= 2.131 : t <= -1.753; return { y: t, rows: [['t', t], ['Tới hạn (df = 15)', two ? '±2,131' : '−1,753'], ['Quyết định', rej ? 'Bác bỏ H₀' : 'Chưa bác bỏ H₀']], iv: [['x̄ ± SE', x - 1, x + 1], ['Mốc H₀', 250, 250]] }; },
     y: 'Thống kê t', sweep: 'x', holds: 'SE = 1 g, α = 5%.', predict: ['x', 247],
-    goal: { k: 'x', ask: 'Một phía: trung bình mẫu LỚN NHẤT vẫn kết luận thiếu cân?', ok: (r) => r.rows[2][1] === 'Bác bỏ H₀', best: 'max' },
+    goal: { k: 'x', ask: 'Một phía: trung bình mẫu NHỎ NHẤT mà vẫn CHƯA đủ bằng chứng thiếu cân?', ok: (r) => r.rows[2][1] === 'Chưa bác bỏ H₀', best: 'min' },
     errs: [['Chỉ thấy x̄ < 250 là kết luận', { x: 249 }, 't = −1 chưa đủ.'], ['Đổi hướng sau khi xem dữ liệu', { two: 1 }, 'Hai kế hoạch có vùng bác bỏ khác nhau.']],
     rule: 'Hướng kiểm định chọn trước.'
   }),
@@ -499,7 +499,7 @@ export const E_SPECS = {
       return { y: se, rows: [['Hiệu trung bình', m], ['SE của hiệu', se], ['t', m / se]], bars: d.slice(0, 10).map((v, i) => [`Người ${i + 1}`, v]) };
     },
     y: 'SE của hiệu', sweep: 'k', holds: 'Hai bộ số đo; chỉ cách ghép đổi.', predict: ['k', 10],
-    goal: { k: 'k', ask: 'Số người ghép sai NHỎ NHẤT làm SE vượt 1?', ok: (r) => r.y > 1, best: 'min' },
+    goal: { k: 'k', ask: 'Số người ghép sai NHỎ NHẤT làm SE vượt 0,6?', ok: (r) => r.y > 0.6, best: 'min' },
     errs: [['Coi hai cột là độc lập', { k: 20 }, 'Trung bình giữ nguyên nhưng SE phình ra.'], ['Tưởng trung bình đúng là đủ', { k: 5 }, 'Cùng trung bình, kết luận khác.']],
     rule: 'Chỉ dùng cách ghép đúng để kết luận.'
   }),
@@ -507,9 +507,9 @@ export const E_SPECS = {
     q: 'Giả thuyết H₀: tỷ lệ thành công bằng 0,5. Trong 100 quan sát độc lập có 60 thành công. Thống kê z so với giả thuyết này là bao nhiêu?',
     controls: [c('x', 'Số thành công', 60, 0, 100)],
     calc: ({ x }) => { const q = x / 100; const z = (q - 0.5) / 0.05; return { y: z, rows: [['Tỷ lệ mẫu', q], ['SE dưới H₀', 0.05], ['SE ước lượng', Math.sqrt((q * (1 - q)) / 100)], ['z', z], ['n·p₀ và n·(1−p₀)', '50 và 50']], bars: [['Thành công', x], ['Kỳ vọng theo H₀', 50]] }; },
-    y: 'Thống kê z', sweep: 'x', holds: 'p₀ = 0,5 và n = 100.', predict: ['x', 70], line: 2,
-    goal: { k: 'x', ask: 'Số thành công NHỎ NHẤT để z từ 2 trở lên?', ok: (r) => r.y >= 2 - 1e-9, best: 'min' },
-    errs: [['Dùng SE từ tỷ lệ mẫu khi kiểm định', { x: 90 }, 'SE dưới H₀ vẫn là 0,05.'], ['Đúng kỳ vọng H₀', { x: 50 }, 'z = 0.']],
+    y: 'Thống kê z', sweep: 'x', holds: 'p₀ = 0,5 và n = 100.', predict: ['x', 70], line: 3,
+    goal: { k: 'x', ask: 'Số thành công NHỎ NHẤT để z từ 3 trở lên?', ok: (r) => r.y >= 3 - 1e-9, best: 'min' },
+    errs: [['Dùng SE từ tỷ lệ mẫu khi kiểm định', { x: 90 }, 'SE dưới H₀ vẫn là 0,05.'], ['Đúng kỳ vọng H₀', { x: 50 }, 'Đúng bằng số kỳ vọng theo H₀ nên z = 0: không có bằng chứng tỷ lệ khác 0,5.']],
     sim: () => 0.5, rule: 'Xấp xỉ chuẩn cần n·p₀ và n·(1−p₀) đủ lớn.'
   }),
   '7.5': spec({
