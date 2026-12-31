@@ -546,7 +546,7 @@ export const PA2 = {
       at: 'Câu này xét dữ liệu gốc của bài.',
       q: 'Một điểm nằm xa các điểm còn lại có thể làm thay đổi hướng đường xu thế ra sao?',
       options: [
-        ['Có thể làm r yếu đi hoặc đổi cả dấu', 'Đúng. Hạ tung độ điểm xa đủ thấp thì r chuyển từ dương sang âm.'],
+        ['Có thể làm r yếu đi hoặc đổi cả dấu', 'Đúng. Hạ tung độ điểm xa đủ thấp thì r chuyển từ dương sang âm. Một đám điểm đi lên có thể do x làm y tăng, hoặc do một biến nền kéo cả hai cùng tăng; riêng r không phân biệt được.'],
         ['Không đáng kể, vì chỉ là một trong sáu điểm', 'Chưa đúng. Điểm xa về hoành độ có sức kéo lớn; thử đặt tung độ của nó bằng 0.'],
         ['Chưa biết, cho xem giải thích', 'Điểm ở xa x̄ góp tích lệch lớn. Tương quan còn lại cũng có thể do một biến nền; riêng r không chứng minh nhân quả.']
       ]
@@ -629,3 +629,4 @@ for (const code of ['1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '1.8']) PA2[code].
 for (const code of ['2.1', '2.2', '2.3', '2.4', '2.5', '3.1', '3.2', '3.3', '3.4']) PA2[code].tidy = true;
 for (const code of ['4.1', '4.2', '4.3', '4.4', '5.1', '5.2', '5.3', '5.4', '5.5']) PA2[code].tidy = true;
 for (const code of ['6.1', '6.2', '6.3', '6.4', '6.5', '7.1', '7.2', '7.3', '7.4', '7.5']) PA2[code].tidy = true;
+for (const code of ['8.1', '8.2', '8.3', '8.4', '8.5', '8.6']) PA2[code].tidy = true;

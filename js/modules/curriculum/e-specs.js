@@ -591,7 +591,7 @@ export const E_SPECS = {
     controls: [c('g', 'Hệ số tăng mỗi kỳ', 2, 0.5, 3, 0.1), c('v', 'Số ban đầu v0', 100, 0, 200, 50), pick('log', 'Vẽ thang log', YES)],
     calc: ({ g, v, log }) => { if (v <= 0) return { err: 'v0 = 0: ln 0 không xác định, không vẽ được trên thang log.' }; const list = [0, 1, 2, 3].map((i) => v * g ** i); return { y: Math.log(g), rows: [['Bốn giá trị', list.map((x) => Math.round(x * 100) / 100).join('; ')], ['Bước trên thang log', Math.log(g)]], bars: list.map((x, i) => [`Kỳ ${i}`, log ? Math.log(x) : x]) }; },
     y: 'Bước ln mỗi kỳ', sweep: 'g', holds: 'Cùng một hệ số ở mọi kỳ.', predict: ['g', 3],
-    goal: { k: 'g', ask: 'Chọn hệ số tăng mỗi kỳ để mỗi bước trên thang log bằng ln 1,5.', ok: (r) => Math.abs(r.y - Math.log(1.5)) < 1e-9 },
+    goal: { k: 'g', ask: 'Chọn hệ số tăng mỗi kỳ để sau hai kỳ số người dùng gấp 2,25 lần số ban đầu.', ok: (r) => Math.abs(r.y - Math.log(1.5)) < 1e-9 },
     errs: [['Tưởng tăng đều là cộng đều', { log: 1 }, 'Nhân đều thành cộng đều sau khi lấy log.'], ['Lấy log số 0', { v: 0 }, 'ln 0 không xác định.']],
     rule: 'Chỉ lấy log được số dương.'
   }),
