@@ -46,18 +46,6 @@ test('mã TeX và chỉ số dưới không bị nhận là ký hiệu PI hay ch
   assert.ok(names('A(12, 2) = 132').includes('A(n, k)'));
 });
 
-test('mọi bài có bước E đổi tình huống đều nêu đại lượng tương ứng với bước L', async () => {
-  const { FROM_L } = await import('../js/modules/curriculum/pa2.js');
-  assert.equal(Object.keys(FROM_L).length, 26);
-  for (const [code, line] of Object.entries(FROM_L)) assert.match(line, /bước L/, code);
-});
-
-test('câu đối chiếu không nói trước quy luật của bước L (6.5, 8.4)', async () => {
-  const { FROM_L } = await import('../js/modules/curriculum/pa2.js');
-  assert.doesNotMatch(FROM_L['6.5'], /căn|bình phương|gấp/);
-  assert.doesNotMatch(FROM_L['8.4'], /nhân|1,2/);
-});
-
 test('2.5 chuyển giao: số truy vấn còn lại khớp tổng 500 ở mọi biến thể', async () => {
   const src = readFileSync(new URL('../js/modules/curriculum/self-specs-1.js', import.meta.url), 'utf8');
   assert.ok(!src.includes('(420 truy vấn'));
@@ -70,4 +58,23 @@ test('“Coverage” và giá trị tuyệt đối không bị nhận là Cov ha
   assert.ok(!names('P(|X − μ| ≥ 2σ)').includes('P(A | B)'));
   assert.ok(names('Cov(X, Y) và P(A | B)').includes('Cov'));
   assert.ok(names('P(rác | có cờ)').includes('P(A | B)'));
+});
+
+test('26 bài viết lại: câu L dùng đúng số liệu của bước E', async () => {
+  const { HOOKS } = await import('../js/modules/curriculum/hooks.js');
+  const { PA2 } = await import('../js/modules/curriculum/pa2.js');
+  const codes = '1.4 1.5 1.7 1.8 2.2 2.3 2.4 2.5 3.1 3.3 3.4 4.3 4.4 5.1 5.4 6.1 6.3 6.4 6.5 7.1 7.3 7.4 8.1 8.2 8.3 8.4'.split(' ');
+  const numbers = (text) => text.match(/\d+(?:[.,]\d+)*/g) || [];
+  for (const code of codes) {
+    const hook = HOOKS[code];
+    const shown = new Set(numbers([hook.s, hook.ask, ...hook.a.flat()].join(' ')));
+    const missing = numbers(PA2[code].data).filter((x) => !shown.has(x));
+    assert.deepEqual(missing, [], `${code}: ${PA2[code].data}`);
+  }
+});
+
+test('26 bài viết lại: lựa chọn đã lưu cho câu cũ không khớp id mới', async () => {
+  const { hookOptions } = await import('../js/modules/curriculum/hooks.js');
+  assert.ok(hookOptions('4.4').every((o) => o.id.startsWith('h4.4e-')));
+  assert.ok(hookOptions('1.2').every((o) => o.id.startsWith('h1.2-')));
 });

@@ -677,32 +677,3 @@ export const BRIDGE = {
   '8.6': 'Bạn đã đi từ đếm kết quả đến ước lượng, kiểm định và dự báo. Ôn lại bằng chế độ Ôn thi & Kiểm tra chương.'
 };
 
-/** Bài mà bước E đổi tình huống: nêu đại lượng tương ứng với bước L. */
-export const FROM_L = {
-  '1.4': 'Ở bước L là ba máy trọng số 5 : 3 : 2. Vòng quay 10 ô giữ đúng ý đó: ô ghi A ứng với phần trọng số của máy A, mỗi lượt quay ứng với một yêu cầu.',
-  '1.5': 'Ở bước L là phiên gặp lỗi giao diện hoặc lỗi API. Ở đây “bị chậm” và “sai dữ liệu” đóng vai hai loại lỗi đó, “bị cả hai” là phần giao; số liệu mới.',
-  '1.7': 'Ở bước L là hai máy hỏng hay không. Ở đây “dùng điện thoại” và “đã mua” đóng vai hai biến cố, đếm trên 100 người để thấy được phần giao.',
-  '1.8': 'Ở bước L là ba mô hình chia nhau yêu cầu. Ở đây hai xưởng đóng vai các nguồn: tỷ lệ sản lượng là trọng số, tỷ lệ sản phẩm lỗi là tỷ lệ lỗi của từng nguồn.',
-  '2.2': 'Ở bước L, X là số lần thử lại. Ở đây X là số lần gửi thành công trong hai lần: vẫn là biến đếm, mỗi giá trị có một xác suất.',
-  '2.3': 'Ở bước L là độ trễ đều trên đoạn từ 0 đến 0,5 giây. Ở đây là thời gian chờ đều từ 0 đến 10 phút: cùng mô hình, đổi thang để kéo được khoảng.',
-  '2.4': 'Ở bước L chia theo nhóm nhanh, chậm và thành công, lỗi. Ở đây chia theo thiết bị và mua, không mua: vẫn là bảng hai chiều có tổng biên.',
-  '2.5': 'Ở bước L là yêu cầu qua WiFi hoặc mạng di động, thành công hoặc lỗi. Ở đây loại thiết bị đóng vai loại mạng, còn mua hay không đóng vai kết quả của yêu cầu.',
-  '3.1': 'Ở bước L là chi phí 0,5 hoặc 2 đơn vị theo mô hình được chọn. Ở đây tiền nhận 100 hoặc 0 nghìn đồng đóng vai giá trị của X, xác suất đóng vai tỷ lệ định tuyến.',
-  '3.3': 'Cùng công thức Y = 2X + 3 như bước L. Riêng trung bình của X đổi từ 5 thành 10; phương sai vẫn là 4.',
-  '3.4': 'Ở bước L là tải và độ trễ gần như thẳng hàng. Ở đây là ba điểm x, y không đơn vị, chọn để thấy quan hệ cong mà r có thể bằng 0.',
-  '4.3': 'Ở bước L là khối lượng gói cà phê. Ở đây điểm kiểm tra đóng vai đại lượng chuẩn: trung bình 70 và độ lệch chuẩn 10 thay cho 250 g và 4 g.',
-  '4.4': 'Ở bước L là đếm yêu cầu đến theo thời gian. Ở đây là đếm linh kiện lỗi khi lấy từ một lô: cơ chế sinh dữ liệu khác nên mô hình khác.',
-  '5.1': 'Ở bước L mẫu lệch giữa điện thoại và máy tính. Ở đây mẫu lệch giữa ca ngày và ca tối: nhóm bị lấy thiếu là ca tối.',
-  '5.4': 'Ở bước L đo hai lần trên cùng thiết bị (ghép cặp). Ở đây là hai nhóm độc lập, nên phương sai của hiệu cộng từ hai nhóm.',
-  '6.1': 'Ở bước L ước lượng một tỷ lệ đúng từ 100 câu. Ở đây ước lượng một trung bình từ vài lần đo: tham số thật vẫn cố định, ước lượng đổi theo mẫu.',
-  '6.3': 'Ở bước L mô hình đúng 8 trong 10 ảnh. Ở đây là 40 thành công trong 100 quan sát: cùng bài toán khoảng cho một tỷ lệ, số khác.',
-  '6.4': 'Cùng hiệu thời gian “cũ − mới” như bước L, nhưng cận đổi thành 1 và 3 giây để dịch được qua mốc 0.',
-  '6.5': 'Ở bước L là sai số biên của một tỷ lệ. Ở đây là sai số biên của một trung bình có σ = 10: cùng câu hỏi cần bao nhiêu quan sát, đại lượng ước lượng khác.',
-  '7.1': 'Ở bước L p-value khoảng 0,067 với hai ngưỡng 10% và 5%. Ở đây p-value 0,04 và bạn tự đổi ngưỡng.',
-  '7.3': 'Ở bước L là thời gian thử hai phiên bản A và B. Ở đây là số đo trước và sau của 20 người: xem kỹ ai được đo ở mỗi điều kiện.',
-  '7.4': 'Ở bước L cam kết tỷ lệ lỗi 10% trên 200 yêu cầu. Ở đây mốc là 50% trên 100 quan sát; vẫn lấy sai số chuẩn theo tỷ lệ trong H₀.',
-  '8.1': 'Ở bước L là bốn điểm tải và độ trễ. Ở đây là một tập điểm khác, gồm năm điểm gần nhau và một điểm xa, để xem điểm xa kéo r ra sao.',
-  '8.2': 'Ở bước L so hai đường cho ba điểm. Ở đây là ba điểm khác nằm đúng trên y = 2x + 1, rồi bạn dời đường đi.',
-  '8.3': 'Ở bước L là ba phần dư có tổng bằng 0. Ở đây là tám phần dư, tổng vẫn bằng 0 nhưng độ rộng đổi được.',
-  '8.4': 'Ở bước L là lượt truy cập theo ngày. Ở đây là số người dùng theo kỳ: vẫn là một đại lượng ban đầu 100 đổi qua từng mốc thời gian, số liệu khác.'
-};

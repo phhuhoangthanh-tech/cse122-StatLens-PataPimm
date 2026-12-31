@@ -259,7 +259,7 @@ export const E_SPECS = {
     })
   }),
   '3.3': spec({
-    bridge: 'Giờ thử với một dịch vụ khác: phí X có trung bình 10 và phương sai 4, hóa đơn Y = 2X + 3 (2 là hệ số nhân, 3 là phí cố định). Phương sai của Y đổi thế nào khi đổi từng số?',
+    bridge: 'Giờ giữ dịch vụ đó: phí X có trung bình 10 và phương sai 4, hóa đơn Y = 2X + 3 (2 là hệ số nhân, 3 là phí cố định). Phương sai của Y đổi thế nào khi đổi từng số?',
     q: 'Phí X của một dịch vụ có trung bình 10 và phương sai 4. Hóa đơn tính Y = 2X + 3, trong đó 2 là hệ số nhân và 3 là phí cố định. Phương sai của hóa đơn Y là bao nhiêu?',
     controls: [c('a', 'Hệ số a', 2, -3, 3), c('b', 'Phí cố định b', 3, 0, 10)],
     calc: ({ a, b }) => ({ y: 4 * a * a, rows: [['E(Y)', 10 * a + b], ['Var(Y)', 4 * a * a], ['Độ lệch chuẩn Y', 2 * Math.abs(a)]], iv: [['X ± 1 độ lệch chuẩn', 8, 12], ['Y ± 1 độ lệch chuẩn', 10 * a + b - 2 * Math.abs(a), 10 * a + b + 2 * Math.abs(a)]] }),

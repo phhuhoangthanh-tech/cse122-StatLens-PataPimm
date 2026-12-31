@@ -8,7 +8,7 @@ import { createSeededRng } from '../lens-math.js';
 import { E_SPECS, normal } from './e-specs.js';
 import { HOOKS, hookOptions } from './hooks.js';
 import { glossaryHtml as symbolList } from './glossary.js';
-import { PA2, FROM_L } from './pa2.js';
+import { PA2 } from './pa2.js';
 
 export const VERSION = 1;
 const fmt = (v) => (typeof v === 'number' ? v.toLocaleString('vi-VN', { maximumFractionDigits: 4 }) : v);
@@ -310,7 +310,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     try { hookState = JSON.parse(storage?.getItem(hookKey) || '{}') || {}; } catch { hookState = {}; }
     const opts = hookOptions(lesson.code);
     const chosen = hookState.pick ? opts.find((o) => o.id === hookState.pick) : null;
-    const hasPick = Boolean(hookState.pick);
+    const hasPick = Boolean(chosen) || hookState.pick === 'unknown';
     const openE1 = hasPick || Boolean(state.e1Open);
     const verifyNote = lesson.code === '1.6'
         ? 'Kiểm chứng: chỉ xét 40 + 40 = 80 ảnh nhận dạng sai, trong đó 40 ảnh thiếu sáng, nên xác suất là 40/80 = 50%. Đừng lẫn với 40/200 = 20% (tỷ lệ sai trong ảnh thiếu sáng, chiều ngược lại) và 40/1.000 = 4% (vừa thiếu sáng vừa sai, trên toàn bộ ảnh).'
@@ -470,9 +470,9 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     const onTarget = Object.entries({ ...baseOf(), [k]: v }).every(([key2, val]) => near(state.params[key2], val));
     const verdict = !state.guess || !onTarget ? '' : state.guess === 'x' ? `Kết quả thật: ${said[truth]}.` : `Bạn đoán ${said[state.guess]}; thí nghiệm cho thấy ${said[truth]}${state.guess === truth ? ' (khớp)' : ' (khác dự đoán)'}.`;
     const check = state.ext ? pa.extCheck : pa.check;
-    /* Bước L hỏi tình huống khác: đối chiếu câu đó trước, rồi mới sang dữ liệu của thí nghiệm. */
+    /* Câu dự đoán ở bước L dùng đúng dữ liệu này: đối chiếu trước, rồi mới làm thí nghiệm. */
     const before = !state.ext && !pa.same && e1Html();
-    return `${before ? `<details class="mb-2" data-pa2-l${state.e1Open ? ' open' : ''}><summary>Đối chiếu câu đã hỏi ở bước L (tình huống khác)</summary>${before}</details>` : ''}${state.ext ? `<p>${esc(sp.q)}</p>` : `<p class="mb-1"><strong>${esc(pa.q)}</strong></p>${FROM_L[lesson.code] ? `<p class="sv-hint mb-1" data-from-l>${esc(FROM_L[lesson.code])}</p>` : ''}<p class="mb-1" data-e-case>${esc(pa.data)}</p><p class="mb-2">${esc(pa.read)}</p>`}
+    return `${before ? `<details class="mb-2" data-pa2-l${state.e1Open ? ' open' : ''}><summary>Đối chiếu câu đã hỏi ở bước L</summary>${before}</details>` : ''}${state.ext ? `<p>${esc(sp.q)}</p>` : `<p class="mb-1"><strong>${esc(pa.q)}</strong></p><p class="mb-1" data-e-case>${esc(pa.data)}</p><p class="mb-2">${esc(pa.read)}</p>`}
       ${free()}
       ${!state.ext && !r.err && changed().length ? `<p role="status" data-delta><strong>${esc(pa.delta ? pa.delta(r.y, b.y) : `So với dữ liệu gốc, ${sp.y}: ${r.y === b.y ? 'không đổi' : `${r.y > b.y ? 'tăng' : 'giảm'} từ ${fmt(b.y)} thành ${fmt(r.y)}`}.`)}</strong>${pa.note ? ` <span class="sv-hint">${esc(pa.note)}</span>` : ''}</p>` : ''}
       ${check ? `<div class="worked-box mt-3" data-pa2-check><p class="sv-hint mb-1">Tự kiểm (tùy chọn, không tính điểm). ${esc(check.at)}</p><p class="mb-1"><strong>${esc(check.q)}</strong></p>
