@@ -17,7 +17,8 @@ import { mountBuilder } from './n-builder.js';
 import { mountLab, baseParams as eBaseParams } from './e-lab.js';
 import { E_SPECS } from './e-specs.js';
 import { mountSelfSolve } from './self-solve.js';
-import { PA2 } from './pa2.js';
+import { PA2, BRIDGE } from './pa2.js';
+import { MICRO_LESSONS_BY_ID } from './registry.js';
 import { glossaryHtml } from './glossary.js';
 import { N_SPECS } from './n-specs.js';
 import { mountOrderCards, mountPaths, mountBuildGroups } from './lesson11.js';
@@ -470,6 +471,14 @@ function bindDrill(box, code) {
 }
 
 /* ---------- Micro-Lesson Renderer (L → E → N → S) ---------- */
+
+/** Câu nối sang bài kế theo thứ tự registry; bài cuối chỉ có lời tổng kết. */
+function bridgeHtml(lesson) {
+  const all = Object.values(MICRO_LESSONS_BY_ID);
+  const next = all[all.findIndex((l) => l.id === lesson.id) + 1];
+  const link = next ? ` <a href="#curriculum/${next.chapterId}/lens/${next.id}/L">Mở bài ${next.code} →</a>` : '';
+  return `<p class="lens-callout-box mt-3 mb-0" data-bridge>${escapeHtml(BRIDGE[lesson.code] || '')}${link}</p>`;
+}
 
 export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, initialStep = 'L', task = {}, onProgressChange }) {
   let step = ['L', 'E', 'N', 'S'].includes(initialStep) ? initialStep : 'L';
@@ -964,6 +973,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <summary><strong>Truy hồi sau khi học: dựng lại sơ đồ với dữ kiện mới</strong></summary>
             <div id="deep-s-recall" class="mt-2"></div>
           </details>
+          ${bridgeHtml(lesson)}
           <div class="lens-nav-foot">
             <button type="button" class="btn btn-secondary" data-next="N">← Quay lại N</button>
             <a class="btn btn-primary" href="#curriculum/${lesson.chapterId}/exam">Sang chế độ Ôn thi &amp; Kiểm tra chương →</a>
