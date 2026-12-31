@@ -1238,7 +1238,7 @@ export const SELF_SPECS_1 = {
       const totRow = d.cells[0] + d.cells[1] + d.cells[2];
       const ans = d.cells[d.askIdx] / totRow;
       return {
-        story: `Bối cảnh mới (Độ trễ theo khu vực máy chủ): Trong tổng 500 truy vấn toàn cầu, riêng cụm máy chủ Singapore ghi nhận ${d.cells[0]} truy vấn Nhanh (Y=0), ${d.cells[1]} truy vấn Vừa (Y=1), và ${d.cells[2]} truy vấn Chậm (Y=2). (420 truy vấn còn lại nằm ở các cụm Âu/Mỹ).`,
+        story: `Bối cảnh mới (Độ trễ theo khu vực máy chủ): Trong tổng 500 truy vấn toàn cầu, riêng cụm máy chủ Singapore ghi nhận ${d.cells[0]} truy vấn Nhanh (Y=0), ${d.cells[1]} truy vấn Vừa (Y=1), và ${d.cells[2]} truy vấn Chậm (Y=2). (${500 - totRow} truy vấn còn lại nằm ở các cụm Âu/Mỹ).`,
         ask: `Chuẩn hóa riêng trong cụm Singapore: tính P(Y = ${d.askIdx} | Cụm Singapore) (dung sai ±0,001):`,
         answer: ans, tol: 0.001, pct: true, errorCode: 'unnormalized_row',
         wrongs: [[d.cells[d.askIdx] / 500, 'unnormalized_row', 'Bạn chia cho 500 truy vấn toàn cầu thay vì tổng hàng của riêng cụm Singapore!']],

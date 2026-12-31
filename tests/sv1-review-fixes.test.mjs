@@ -51,3 +51,23 @@ test('mọi bài có bước E đổi tình huống đều nêu đại lượng 
   assert.equal(Object.keys(FROM_L).length, 26);
   for (const [code, line] of Object.entries(FROM_L)) assert.match(line, /bước L/, code);
 });
+
+test('câu đối chiếu không nói trước quy luật của bước L (6.5, 8.4)', async () => {
+  const { FROM_L } = await import('../js/modules/curriculum/pa2.js');
+  assert.doesNotMatch(FROM_L['6.5'], /căn|bình phương|gấp/);
+  assert.doesNotMatch(FROM_L['8.4'], /nhân|1,2/);
+});
+
+test('2.5 chuyển giao: số truy vấn còn lại khớp tổng 500 ở mọi biến thể', async () => {
+  const src = readFileSync(new URL('../js/modules/curriculum/self-specs-1.js', import.meta.url), 'utf8');
+  assert.ok(!src.includes('(420 truy vấn'));
+  assert.ok(src.includes('(${500 - totRow} truy vấn còn lại'));
+});
+
+test('“Coverage” và giá trị tuyệt đối không bị nhận là Cov hay xác suất có điều kiện', () => {
+  const names = (text) => symbolsIn(text).map(([s]) => s);
+  assert.ok(!names('Coverage của khoảng').includes('Cov'));
+  assert.ok(!names('P(|X − μ| ≥ 2σ)').includes('P(A | B)'));
+  assert.ok(names('Cov(X, Y) và P(A | B)').includes('Cov'));
+  assert.ok(names('P(rác | có cờ)').includes('P(A | B)'));
+});
