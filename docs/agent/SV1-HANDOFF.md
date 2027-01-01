@@ -750,3 +750,83 @@ Bài 1.2 bước E → kéo "Số bạn ở cả hai" từ 12 lên 20 → Hỏi 
 - Callback nào? mountAskAi nhận mentorContext () => dữ kiện đang mở; labSnapshot nhận spec.calc; askRemote nhận adapter và context.
 - Snapshot là gì, lấy lúc nào? Bản chụp {tham số, đề gốc, kết quả} lấy đúng lúc bấm gửi (context()), không lấy lúc mở khung.
 - Ngăn phản hồi cũ thế nào? AbortController khi đổi dữ kiện/bước/bài/đóng khung; so contextKey trước và sau khi chờ; bỏ nếu stream không còn là yêu cầu hiện tại.
+
+## 2027-01-01 · Đợt 07 mở rộng (07.md, Lenzy AI) · Claude · ĐANG LÀM
+- Nhánh dev, HEAD f9bca78, cây sạch. Bản đầu phiên: D:\Project\StatLens-SV1-QA\backup-07b-f9bca78.
+- Dự kiến sửa: curriculum/ask-ai.js, ask-reason.js, workspace.js, mới lenzy.js, css/lens.css (khối trợ giảng), chữ "Hỏi AI" ở student/curriculum.js và tutor-redirect.js, tests/sv1-*.
+
+### Kết quả · Đợt 07 mở rộng (Lenzy AI) · ĐÃ DỪNG
+Chưa stage, commit hay push. HEAD vẫn f9bca78, nhánh dev.
+
+**Tệp:** mới `curriculum/lenzy.js` (nút nổi, cửa sổ, Đổi bên, Thu gọn, tự gỡ khi rời trang); `ask-ai.js` (bố cục, dòng tiến trình theo sự kiện thật, “Xem cách Lenzy giải” chụp theo lượt, Đã hiểu, Giải thích cách khác, Lưu kiến thức, lời chào); `workspace.js`; `css/lens.css` (thay khối `.ws-drawer.is-ask` bằng `.lenzy-*`; `.ws-drawer:not(.is-ask)` thành `.ws-drawer`); `ch00-intro.js` (aria-label); chữ “Hỏi AI” trong `student/curriculum.js`, `error-dna.js`, `tutor-redirect.js`; `tests/v12-conv-kit.mjs` (bộ chọn theo `#qm-q`, `[data-chips]`).
+**Dòng bỏ:** nút “Hỏi AI” trên thanh công cụ, nút “Mở rộng” của khung, CSS đặt khung hỏi cạnh bài; câu giới thiệu chuyển vào “Tùy chọn và dữ liệu đang dùng”.
+**Lỗi có từ f9bca78, đã sửa:** bốn nút trong “Thao tác khác” không chạy trên trình duyệt thật vì trình nghe gắn vào hàng gợi ý (cùng class `.ask-chips`).
+
+**Đã chạy thật**
+- `node --test tests/`: 618/618.
+- `D:\Project\StatLens-SV1-QA\accept07b` (chạy `python -m http.server 8147`, đặt `QA_BASE=http://localhost:8147`): `node sweep.mjs` 168/168 cặp ID–bước, 0 lỗi JS; `node ask.mjs` 76/76; `node more.mjs` 7/7; `node vis.mjs` đo che hình.
+- Phạm vi mỗi loại: DOM và logic toán chạy trên Edge headless; mạng lỗi và phản hồi dịch vụ dùng **bản giả trong trang**, `*workers.dev*` bị chặn; ảnh “đang xử lý” cũng là bản giả.
+- AI trực tuyến thật: **NOT_RUN** (chưa được phép gọi). Prompt máy chủ theo giọng Lenzy: **BLOCKED** (ngoài phạm vi SV1).
+- NOT_RUN: điện thoại thật và bàn phím ảo thật (chỉ giả lập 360×420), zoom 200% thật (giả lập 683×384), trình đọc màn hình, hết thời gian chờ 20 giây.
+
+**Giới hạn**
+- Ở 1366×768, khung mặc định (phải, không đẩy cột bài) che khoảng 71% sơ đồ Venn bài 1.2; bấm “Đổi bên” còn 0%. Chỉ đo bài 1.2.
+- Chuyển bước L/E/N/S vẫn đóng khung như trước; hội thoại và câu đang gõ còn nguyên khi mở lại.
+- `tutor.js`, `lens-renderer.js`, `lens-content.js` còn chữ “Hỏi AI” (phần chủ khác hoặc mã cũ), chưa sửa.
+
+**Bằng chứng 1.2:** trước: `accept07\1.2-E-{1366,360}*.png`; sau: `accept07b\1.2-E-{1366,360}-{dong,mo,cach-giai}.png`, `1.2-E-1366-dang-xu-ly-banGia.png`, `1.2-E-1366-nen-sang-doi-ben.png`.
+
+**Kịch bản OBS 45 giây (chưa quay)**
+0–8s mở bài 1.2 bước E, chỉ nút Hỏi Lenzy. 8–18s kéo bạn chung 12→20, mở Lenzy, đọc dòng ngữ cảnh. 18–30s bấm “Vì sao kết quả giảm?”, đọc 43→35 và nhãn “không gọi AI”. 30–40s mở “Xem cách Lenzy giải”, đổi bên để thấy sơ đồ. 40–45s đóng, chỉ số trên thanh trượt còn nguyên.
+
+**Ba câu vấn đáp**
+1. Callback nào cho nút nổi biết trạng thái, và ai gọi nó? (`onState`; `ask-ai.js` gọi theo gửi, mẩu đầu, xong, lỗi; `lenzy.js` đổi `data-state`.)
+2. “Ảnh chụp” dữ kiện là gì, lấy lúc nào? (`mentorContext()` lúc gửi; `howOf` lưu vào tin nhắn nên tin cũ không đổi theo thanh trượt.)
+3. Làm sao bỏ phản hồi cũ? (AbortController riêng mỗi lượt, so `stream !== own`, và `contextKey` trước và sau khi chờ.)
+
+**Bảng nghiệm thu 168 phần** (PASS = một nút đúng chỗ, ngữ cảnh đúng bài và bước, ba gợi ý và hỏi một gợi ý có trả lời, thu gọn/Escape/đóng, câu đang gõ và hội thoại còn; trả lời khi dịch vụ ngoài bị chặn, không chấm chất lượng nội dung từng bài)
+
+| Bài | ID | L | E | N | S |
+|---|---|---|---|---|---|
+| 1.1 | ch01-sample-space | PASS | PASS | PASS | PASS |
+| 1.2 | ch01-event-algebra | PASS | PASS | PASS | PASS |
+| 1.3 | ch01-counting | PASS | PASS | PASS | PASS |
+| 1.4 | ch01-probability-model | PASS | PASS | PASS | PASS |
+| 1.5 | ch01-addition | PASS | PASS | PASS | PASS |
+| 1.6 | ch01-conditional | PASS | PASS | PASS | PASS |
+| 1.7 | ch01-independence | PASS | PASS | PASS | PASS |
+| 1.8 | ch01-total-prob-bridge | PASS | PASS | PASS | PASS |
+| 2.1 | ch02-bayes | PASS | PASS | PASS | PASS |
+| 2.2 | ch02-discrete | PASS | PASS | PASS | PASS |
+| 2.3 | ch02-continuous | PASS | PASS | PASS | PASS |
+| 2.4 | ch02-joint | PASS | PASS | PASS | PASS |
+| 2.5 | ch02-conditional-rv | PASS | PASS | PASS | PASS |
+| 3.1 | ch03-expectation | PASS | PASS | PASS | PASS |
+| 3.2 | ch03-variance | PASS | PASS | PASS | PASS |
+| 3.3 | ch03-linear-transform | PASS | PASS | PASS | PASS |
+| 3.4 | ch03-correlation | PASS | PASS | PASS | PASS |
+| 4.1 | ch04-binomial | PASS | PASS | PASS | PASS |
+| 4.2 | ch04-hypergeometric | PASS | PASS | PASS | PASS |
+| 4.3 | ch04-normal | PASS | PASS | PASS | PASS |
+| 4.4 | ch04-select-model | PASS | PASS | PASS | PASS |
+| 5.1 | ch05-sampling | PASS | PASS | PASS | PASS |
+| 5.2 | ch05-descriptive | PASS | PASS | PASS | PASS |
+| 5.3 | ch05-clt | PASS | PASS | PASS | PASS |
+| 5.4 | ch05-difference | PASS | PASS | PASS | PASS |
+| 5.5 | ch05-chi-square | PASS | PASS | PASS | PASS |
+| 6.1 | ch06-point-estimate | PASS | PASS | PASS | PASS |
+| 6.2 | ch06-mean-ci | PASS | PASS | PASS | PASS |
+| 6.3 | ch06-proportion-ci | PASS | PASS | PASS | PASS |
+| 6.4 | ch06-difference-ci | PASS | PASS | PASS | PASS |
+| 6.5 | ch06-sample-size | PASS | PASS | PASS | PASS |
+| 7.1 | ch07-hypothesis-logic | PASS | PASS | PASS | PASS |
+| 7.2 | ch07-one-mean | PASS | PASS | PASS | PASS |
+| 7.3 | ch07-two-means | PASS | PASS | PASS | PASS |
+| 7.4 | ch07-one-proportion | PASS | PASS | PASS | PASS |
+| 7.5 | ch07-ab | PASS | PASS | PASS | PASS |
+| 8.1 | ch08-scatter | PASS | PASS | PASS | PASS |
+| 8.2 | ch08-ols | PASS | PASS | PASS | PASS |
+| 8.3 | ch08-diagnostics | PASS | PASS | PASS | PASS |
+| 8.4 | ch08-transform | PASS | PASS | PASS | PASS |
+| 8.5 | ch08-coefficient-inference | PASS | PASS | PASS | PASS |
+| 8.6 | ch08-intervals | PASS | PASS | PASS | PASS |

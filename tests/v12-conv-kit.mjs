@@ -34,8 +34,8 @@ export function openAsk(lessonId, step, context, options = {}) {
   return {
     lesson, find, panel, thread, last,
     set: (next) => { state.context = next; panel.sync(); },
-    ask: async (text) => { find('textarea').value = text; find('form').fire('submit'); await settle(); return last(); },
-    chip: async (id) => { find('.ask-chips').fire('click', { target: button({ chip: id }) }); await settle(); return last(); },
+    ask: async (text) => { find('#qm-q').value = text; find('form').fire('submit'); await settle(); return last(); },
+    chip: async (id) => { find('[data-chips]').fire('click', { target: button({ chip: id }) }); await settle(); return last(); },
     startCheck: () => find('[data-check-area]').fire('click', { target: { closest: () => ({ matches: (s) => s === '[data-check-start]' }) } }),
     answerCheck: (id) => {
       find('[data-check-area]').fire('click', { target: { closest: () => ({ matches: (s) => s === '[data-option]', dataset: { option: String(id) }, setAttribute() {} }) } });

@@ -199,7 +199,7 @@ export function renderErrorDNA(root, { user, db }) {
                 <p><strong>Chẩn đoán:</strong> ${escapeHtml(m.diagnosis)}</p>
                 <p><strong>Bước tiếp theo:</strong> ${escapeHtml(m.nextAction)}</p>
                 <div class="flex wrap gap-2 mt-2">
-                  <a class="btn btn-soft btn-sm" href="#aitutor/context/${m.chapterId}/${escapeHtml(m.id)}">Hỏi AI về lỗi này</a>
+                  <a class="btn btn-soft btn-sm" href="#aitutor/context/${m.chapterId}/${escapeHtml(m.id)}">Hỏi Lenzy về lỗi này</a>
                   ${canOpen ? `<a class="btn btn-secondary btn-sm" href="${repairHref}">Ôn đúng phần N (${targetLesson ? `Bài ${escapeHtml(targetLesson.code)}` : `CH0${m.chapterId}`})</a>` : ''}
                 </div>
               </article>`;

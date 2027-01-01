@@ -387,7 +387,7 @@ function renderExamView(mount, { ctx, ch, plan, isLast }) {
     const fb = card.querySelector('.exercise-fb');
     if (!isCorrect) {
       fb.innerHTML = `
-        <p><strong class="bad">Chưa đúng. Kiểu lỗi: ${escapeHtml(ex.errorType)}.</strong> Đã ghi vào Error DNA. Thử lại, hoặc mở bài tương ứng và bấm “Hỏi AI”.</p>
+        <p><strong class="bad">Chưa đúng. Kiểu lỗi: ${escapeHtml(ex.errorType)}.</strong> Đã ghi vào Error DNA. Thử lại, hoặc mở bài tương ứng và bấm “Hỏi Lenzy”.</p>
         <details><summary>Xem lời giải</summary><p>${escapeHtml(ex.explanation)}</p></details>`;
       return;
     }

@@ -5,6 +5,7 @@
 import { escapeHtml, renderKatexIn } from '../../main.js';
 import { getStudentProgress } from '../../api.js';
 import { mountAskAi } from './ask-ai.js';
+import { mountLenzy } from './lenzy.js';
 import { mountCalculator } from '../calc/panel.js';
 import { createCalcSession } from '../calc/session.js';
 import { CHAPTER_KEYS } from '../calc/keys.js';
@@ -90,8 +91,9 @@ const TOOLS = {
       body.querySelectorAll('[data-dim]').forEach((b) => b.addEventListener('click', () => openRepair(repairTarget(lesson.code, b.dataset.dim))));
     }
   },
+  // Không có nút trên thanh công cụ: mở bằng nút nổi (lenzy.js).
   ask: {
-    label: 'Hỏi AI',
+    label: 'Hỏi Lenzy',
     render: (body, ctx) => mountAskAi(body, ctx)
   }
 };
@@ -109,7 +111,12 @@ export function mountTools(bar, panel, context, keys = Object.keys(TOOLS)) {
   let openKey = '';
   let opener = null;
   let live = null;
-  const buttons = keys.map((key) => {
+  const lenzy = keys.includes('ask') ? mountLenzy({
+    anchor: bar,
+    beforeOpen: () => close({ focus: false }),
+    render: (body, shell) => TOOLS.ask.render(body, { ...context(), ...shell, close: () => lenzy.collapse({ focus: false }) })
+  }) : null;
+  const buttons = keys.filter((key) => key !== 'ask').map((key) => {
     const tool = TOOLS[key];
     const button = document.createElement('button');
     button.type = 'button';
@@ -126,7 +133,6 @@ export function mountTools(bar, panel, context, keys = Object.keys(TOOLS)) {
     const [, own] = buttons.find(([k]) => k === openKey);
     openKey = '';
     live?.destroy?.();
-    panel.classList.remove('is-ask', 'is-wide', 'is-tall');
     live = null;
     panel.hidden = true;
     panel.innerHTML = '';
@@ -136,23 +142,15 @@ export function mountTools(bar, panel, context, keys = Object.keys(TOOLS)) {
   }
   /** `from`: nút khác đã mở công cụ này, để trả focus về đúng chỗ khi đóng. */
   function open(key, from = null) {
+    if (key === 'ask') return lenzy?.open(from);
+    lenzy?.collapse({ focus: false });
     close({ focus: false });
     openKey = key;
     opener = from;
     buttons.forEach(([k, b]) => b.setAttribute('aria-expanded', String(k === key)));
     panel.hidden = false;
-    const ask = key === 'ask';
-    panel.classList.toggle('is-ask', ask);
     panel.innerHTML = `<div class="ws-drawer-head"><h4 class="m-0">${TOOLS[key].label}</h4>
-      <div class="flex gap-2">${ask ? '<button type="button" class="btn btn-soft btn-sm" data-wide aria-pressed="false">Mở rộng</button>' : ''}
-      <button type="button" class="btn btn-secondary btn-sm" data-close>Đóng</button></div></div><div data-body></div>`;
-    // Màn rộng: trải ngang khu học. Điện thoại: khung dưới cao thêm.
-    panel.querySelector('[data-wide]')?.addEventListener('click', ({ currentTarget }) => {
-      const on = panel.classList.toggle('is-wide');
-      panel.classList.toggle('is-tall', on);
-      currentTarget.textContent = on ? 'Thu về cạnh bài' : 'Mở rộng';
-      currentTarget.setAttribute('aria-pressed', String(on));
-    });
+      <button type="button" class="btn btn-secondary btn-sm" data-close>Đóng</button></div><div data-body></div>`;
     panel.querySelector('[data-close]').addEventListener('click', () => close());
     live = TOOLS[key].render(panel.querySelector('[data-body]'), { ...context(), close: () => close({ focus: false }) }) || null;
     if (!live) panel.querySelector('input, textarea, button')?.focus();
@@ -164,7 +162,9 @@ export function mountTools(bar, panel, context, keys = Object.keys(TOOLS)) {
     e.stopPropagation();
     close();
   });
-  const api = { open, close, toggle, refresh: () => live?.refresh?.(), sync: () => live?.sync?.(), connected: () => bar.isConnected };
+  // “Đóng công cụ” khi chuyển bước hay mở bài giải thì đóng cả Lenzy.
+  const closeAll = (options) => { lenzy?.close(options); close(options); };
+  const api = { open, close: closeAll, toggle, refresh: () => live?.refresh?.(), sync: () => { live?.sync?.(); lenzy?.sync(); }, connected: () => bar.isConnected };
   if (!activeTools) document.addEventListener('keydown', onShortcut);
   activeTools = api;
   return api;

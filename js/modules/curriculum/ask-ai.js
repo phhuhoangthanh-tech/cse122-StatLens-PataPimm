@@ -1,5 +1,5 @@
 /**
- * Hỏi AI: trợ giảng duy nhất, nằm trong thanh công cụ của giáo trình (CH00 và LENS).
+ * Lenzy AI: trợ giảng duy nhất của giáo trình, mở từ nút nổi (CH00 và LENS).
  * Không gửi gì khi chỉ mở khung. Bước S và lúc đang tự kiểm chỉ còn hướng dẫn bấm máy.
  */
 import { escapeHtml, renderKatexIn } from '../../main.js';
@@ -14,7 +14,7 @@ import {
 import { DRILLS } from './drills.js';
 import { verifyAnswer } from '../student/tutor-verify.js';
 import { failedDimensions, DIMENSIONS } from './s-rubric.js';
-import { reason, clubChoice, statusText, changeText, changeFacts, suggestions, hasPrivateData } from './ask-reason.js';
+import { show, reason, clubChoice, statusText, changeText, changeFacts, suggestions, hasPrivateData } from './ask-reason.js';
 
 const STEP_NAMES = { L: 'Xác định', E: 'Khám phá', N: 'Lý thuyết', S: 'Vận dụng' };
 export const LOCAL_LABEL = 'Gợi ý có sẵn • tính theo quy tắc, không gọi AI';
@@ -84,13 +84,42 @@ export function chipReply(id, { lesson, step, wrong, locked, seeing }) {
   return `Lần sai gần nhất: ${wrong.errorType || 'Chưa đúng'}${dims.length ? ` (${dims.join(', ')})` : ''}. Đây mới là nghi vấn. Bạn đang xét ai, và đã lấy số nào chia cho số nào?`;
 }
 
-const bubble = (m, index) => {
+/** Cách giải của một lượt, chụp theo dữ kiện lúc hỏi: đổi thanh trượt sau đó không sửa tin cũ. */
+export function howOf(lesson, experiment) {
+  const c = lesson.anchor;
+  const change = experiment?.open && experiment.change && !experiment.change.now.err ? experiment.change : null;
+  return {
+    data: experiment?.given || c.s,
+    columns: change ? ['Đại lượng', 'Đề gốc', 'Đang thử'] : ['Đại lượng', 'Giá trị'],
+    table: change
+      ? [...change.now.rows.map(([k, v], i) => [k, show(change.base.rows[i]?.[1] ?? ''), show(v)]), [change.yName, show(change.base.y), show(change.now.y)]]
+      : experiment?.open ? experiment.rows || [] : [],
+    parts: experiment?.open ? (experiment.parts || []).map(([label, value]) => [label, value]).filter(([, v]) => v !== null) : [],
+    reading: c.guide[0],
+    reason: c.guide[1],
+    condition: (lesson.navigate.assumptions || []).join(' '),
+    takeaway: change?.rule || c.limit || ''
+  };
+}
+
+const howHtml = (m) => {
+  const h = m.how;
+  const line = (label, text) => (text ? `<p><strong>${label}:</strong> ${escapeHtml(text)}</p>` : '');
+  const table = h?.table?.length ? `<div class="table-wrap"><table class="data-table lenzy-table"><thead><tr>${h.columns.map((c) => `<th scope="col">${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>${h.table.map((row) => `<tr>${row.map((v) => `<td>${escapeHtml(String(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  const steps = m.detail?.length ? `<ul class="lens-list">${m.detail.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul>` : '';
+  if (!h && !steps) return '';
+  return `<details class="lenzy-how"><summary>Xem cách Lenzy giải</summary>${line('Dữ kiện', h?.data)}${table}${steps}${line('Vì sao', h?.reason)}${line('Điều kiện', h?.condition)}${line('Ghi nhớ', h?.takeaway)}</details>`;
+};
+
+const bubble = (m, index, list = []) => {
+  // Dòng ghi chú “dữ kiện đã đổi” không làm mất nút của câu trả lời mới nhất.
+  const latest = m === list.findLast((x) => x.role === 'bot');
   if (m.role === 'user') return `<div class="chat-user">${escapeHtml(m.text)}</div>`;
   return `<div class="chat-bot">${m.markdown ? formatSafeMentorMarkdown(m.text) : `<p>${escapeHtml(m.text).replace(/\n\n/g, '</p><p>')}</p>`}
     ${(m.formulas || []).map((f) => `<div class="side-formula" data-katex="${escapeHtml(f)}" data-display="true">${escapeHtml(f)}</div>`).join('')}
-    ${m.detail?.length ? `<details><summary>Xem ví dụ và phép tính</summary><ul class="lens-list">${m.detail.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul></details>` : ''}
+    ${howHtml(m)}
     ${m.meta ? `<div class="tutor-stream-meta">${escapeHtml(m.meta)}</div>` : ''}
-    <div class="ask-actions">${(m.actions || []).map(([act, label]) => `<button type="button" class="btn btn-soft btn-sm" data-act="${escapeHtml(act)}">${escapeHtml(label)}</button>`).join('')}${index === undefined || m.role !== 'bot' ? '' : `<button type="button" class="btn btn-soft btn-sm" data-note-from="${index}">Ghi vào ghi chú</button>`}</div></div>`;
+    <div class="ask-actions">${(m.actions || []).map(([act, label]) => `<button type="button" class="btn btn-soft btn-sm" data-act="${escapeHtml(act)}">${escapeHtml(label)}</button>`).join('')}${index === undefined || m.role !== 'bot' ? '' : `<button type="button" class="btn btn-soft btn-sm" data-note-from="${index}">Lưu kiến thức</button>`}${latest && m.how ? `${m.understood ? '<span class="sv-hint">Bạn đã báo là hiểu.</span>' : '<button type="button" class="btn btn-soft btn-sm" data-act="got">Đã hiểu</button>'}<button type="button" class="btn btn-soft btn-sm" data-act="other">Giải thích cách khác</button>` : ''}</div></div>`;
 };
 
 /**
@@ -108,7 +137,7 @@ export async function askRemote({ adapter, context, signal, ...request }) {
  */
 export function mountAskAi(body, {
   lesson = null, step = '', user, mentorContext = () => ({ lessonId: lesson?.id, step }),
-  point, openReview, openPractice, assist, adapter = streamMentorResponse, config: fixedConfig = null,
+  point, openReview, openPractice, assist, onState, adapter = streamMentorResponse, config: fixedConfig = null,
   foundation = null
 }) {
   const threadId = lesson?.id || (foundation ? `ch00-${foundation.id}` : 'ch00');
@@ -142,45 +171,53 @@ export function mountAskAi(body, {
 
   body.innerHTML = `
     <div class="ask">
-      <p class="sv-hint m-0">Trợ giảng xác suất thống kê. ${service().enabled
+      <p class="lenzy-context" data-about></p>
+      <div class="lenzy-scroll">
+        <div class="ask-log" data-reply role="log" aria-live="polite" aria-label="Hội thoại với Lenzy"></div>
+        <div class="ws-check" data-check-area></div>
+        <div data-draft hidden>
+          <label for="qm-note">Bản nháp ghi chú (sửa được trước khi lưu)</label>
+          <textarea id="qm-note" class="form-control" rows="3" maxlength="1000"></textarea>
+          <div class="ask-actions"><button type="button" class="btn btn-primary btn-sm" data-note-save>Lưu ghi chú</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-note-drop>Bỏ qua</button></div>
+        </div>
+        <p class="sv-hint m-0" data-note-status role="status"></p>
+        <details data-notes hidden><summary>Ghi chú đã lưu</summary><ul class="lens-list"></ul></details>
+        <details><summary>Tùy chọn và dữ liệu đang dùng</summary>
+          <p class="sv-hint" data-seeing></p>
+          <p class="sv-hint">${service().enabled
     ? 'Câu về số đang thử trả lời ngay trên máy; câu khác được gửi kèm dữ kiện bài tới dịch vụ AI. Đừng nhập thông tin cá nhân.'
     : `${OFFLINE_LABEL}. Trả lời theo quy tắc và nội dung bài, không phải mô hình AI tạo sinh.`}</p>
-      <div class="ask-scope">
-        <label for="qm-scope">Phạm vi</label>
-        <select id="qm-scope" class="form-control"><option value="lesson">${escapeHtml(scopeName)}</option><option value="general">Hỏi chung, không đính dữ liệu bài</option></select>
-      </div>
-      <details><summary data-about>Dữ liệu đang tham chiếu</summary><p class="sv-hint" data-seeing></p></details>
-      <div class="ask-chips" role="group" aria-label="Câu hỏi gợi ý" data-suggest></div>
-      <details><summary>Thao tác khác</summary><div class="ask-chips" role="group" aria-label="Gợi ý thao tác">${CHIPS.map(([id, label]) => `<button type="button" class="sc-chip" data-chip="${id}">${label}</button>`).join('')}</div></details>
-      <div class="ask-log" data-reply role="log" aria-live="polite" tabindex="0" aria-label="Hội thoại Hỏi AI"></div>
-      <p class="sv-hint m-0" data-busy role="status" hidden>Đang trả lời…</p>
-      <div class="ws-check" data-check-area></div>
-      <form novalidate>
-        <label for="qm-q">Bạn đang vướng ở đâu?</label>
-        <textarea id="qm-q" class="form-control" rows="2" maxlength="1200" placeholder="Enter để gửi, Shift+Enter để xuống dòng"></textarea>
-        <div class="ask-actions">
-          <button class="btn btn-primary btn-sm">Gửi</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-stop hidden>Dừng</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-again hidden>Thử lại</button>
+          <div class="ask-scope">
+            <label for="qm-scope">Phạm vi</label>
+            <select id="qm-scope" class="form-control"><option value="lesson">${escapeHtml(scopeName)}</option><option value="general">Hỏi chung, không đính dữ liệu bài</option></select>
+          </div>
+          <div class="ask-chips" role="group" aria-label="Gợi ý thao tác" data-chips>${CHIPS.map(([id, label]) => `<button type="button" class="sc-chip" data-chip="${id}">${label}</button>`).join('')}</div>
           <button type="button" class="btn btn-soft btn-sm" data-clear>Xóa hội thoại</button>
-        </div>
-        <div class="ask-actions" data-confirm hidden><span>Xóa hẳn hội thoại của ${escapeHtml(scopeName)}?</span>
-          <button type="button" class="btn btn-primary btn-sm" data-clear-yes>Xóa</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-clear-no>Giữ lại</button></div>
-      </form>
-      <div data-draft hidden>
-        <label for="qm-note">Bản nháp ghi chú (sửa được trước khi lưu)</label>
-        <textarea id="qm-note" class="form-control" rows="3" maxlength="1000"></textarea>
-        <div class="ask-actions"><button type="button" class="btn btn-primary btn-sm" data-note-save>Lưu ghi chú</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-note-drop>Bỏ qua</button></div>
+          <div class="ask-actions" data-confirm hidden><span>Xóa hẳn hội thoại của ${escapeHtml(scopeName)}?</span>
+            <button type="button" class="btn btn-primary btn-sm" data-clear-yes>Xóa</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-clear-no>Giữ lại</button></div>
+        </details>
+        ${legacy.some((m) => m?.role === 'user') ? `<details class="ask-legacy"><summary>Hội thoại đã lưu trước đây (chỉ xem)</summary>${legacy.filter((m) => m?.text).map((m) => bubble({ role: m.role, text: m.text })).join('')}</details>` : ''}
       </div>
-      <p class="sv-hint m-0" data-note-status role="status"></p>
-      <details data-notes hidden><summary>Ghi chú đã lưu</summary><ul class="lens-list"></ul></details>
-      ${legacy.some((m) => m?.role === 'user') ? `<details class="ask-legacy"><summary>Hội thoại đã lưu trước đây (chỉ xem)</summary>${legacy.filter((m) => m?.text).map((m) => bubble({ role: m.role, text: m.text })).join('')}</details>` : ''}
+      <div class="lenzy-foot">
+        <div class="ask-chips lenzy-suggest" role="group" aria-label="Câu hỏi gợi ý" data-suggest></div>
+        <p class="lenzy-progress" data-busy role="status" aria-live="polite" hidden></p>
+        <form novalidate>
+          <label for="qm-q" class="lenzy-sr">Bạn chưa hiểu chỗ nào?</label>
+          <textarea id="qm-q" class="form-control" rows="2" maxlength="1200" placeholder="Bạn chưa hiểu chỗ nào?" title="Enter để gửi, Shift+Enter để xuống dòng"></textarea>
+          <div class="ask-actions">
+            <button class="btn btn-primary btn-sm">Gửi</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-stop hidden>Dừng</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-again hidden>Thử lại</button>
+          </div>
+        </form>
+      </div>
     </div>`;
   const find = (s) => body.querySelector(s);
-  const input = find('textarea');
+  const input = find('#qm-q');
   const log = find('[data-reply]');
+  const scroller = find('.lenzy-scroll');
   const draftId = `${user?.id}:${threadId}`;
   input.value = unsent.get(draftId) || '';
 
@@ -194,14 +231,21 @@ export function mountAskAi(body, {
 
   const draw = () => {
     // Đang đọc tin cũ thì giữ nguyên chỗ.
-    const stick = !(log.scrollHeight - log.scrollTop - log.clientHeight > 40) || thread.at(-1)?.role === 'user';
-    const top = log.scrollTop;
+    const stick = !(scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 40) || thread.at(-1)?.role === 'user';
+    const top = scroller.scrollTop;
     log.innerHTML = thread.length ? thread.map(bubble).join('')
-      : `<p class="sv-hint">${lesson ? `Mình đang xem cùng bạn bài “${escapeHtml(lesson.title)}”.` : 'Bạn mới bắt đầu. Hỏi điều đầu tiên làm bạn khựng lại.'}</p>`;
+      : `<div class="chat-bot"><p>Chào bạn, mình là Lenzy. ${lesson ? `Mình đang xem cùng bạn bài “${escapeHtml(lesson.title)}”.` : 'Hỏi mình điều đầu tiên làm bạn khựng lại nhé.'}</p></div>`;
     renderKatexIn(log);
     // Câu trả lời dài thì đưa phần đầu của nó lên, không nhảy xuống cuối.
     const answer = thread.at(-1)?.role === 'bot' ? log.lastElementChild : null;
-    log.scrollTop = !stick ? top : answer ? answer.offsetTop - log.offsetTop : log.scrollHeight;
+    scroller.scrollTop = !stick ? top : answer ? answer.offsetTop : scroller.scrollHeight;
+  };
+  /** Một dòng tiến trình, chỉ ghi việc đã thật sự xảy ra ở lượt đang hỏi. */
+  let steps = [];
+  const progress = (...parts) => {
+    const box = find('[data-busy]');
+    box.textContent = parts.filter(Boolean).join(' · ');
+    box.hidden = !box.textContent;
   };
   const say = (message) => {
     // Mỗi câu ghi kèm bản dữ kiện để đọc lại không nhầm với số hiện tại.
@@ -292,11 +336,14 @@ export function mountAskAi(body, {
   };
 
   const busy = (on) => {
-    find('[data-busy]').hidden = !on;
     find('[data-stop]').hidden = !on;
     find('form .btn-primary').disabled = on;
   };
   const stop = () => {
+    if (stream) {
+      progress('Đã dừng');
+      onState?.('');
+    }
     stream?.abort();
     stream = null;
     busy(false);
@@ -306,6 +353,7 @@ export function mountAskAi(body, {
     // Enter liên tiếp cùng một câu khi còn đang chờ thì không gửi trùng.
     if (stream && question === lastQuestion && contextKey(context()) === askedKey) return undefined;
     stop();
+    progress();
     lastQuestion = question;
     find('[data-again]').hidden = false;
     const current = context();
@@ -314,16 +362,28 @@ export function mountAskAi(body, {
     const shared = !general();
     try {
       const ready = !live && taught(question, current);
-      if (!config.enabled) return say({ role: 'bot', ...offline(question, current) });
+      // Trả lời tại chỗ thì hiện ngay, không dựng tiến trình giả.
+      const local = (answer) => {
+        const asks = (answer.actions || []).some(([a]) => ['point', 'neither'].includes(a));
+        say({ role: 'bot', ...answer, ...(shared && lesson && !locked(current) && !asks ? { how: howOf(lesson, current.experiment) } : {}) });
+        progress('Đã trả lời');
+        onState?.('done');
+      };
+      if (!config.enabled) return local(offline(question, current));
       if (locked(current) || ready) {
         const answer = offline(question, current, LOCAL_LABEL);
         // Người học muốn nghe thêm thì tự bấm; không tự gửi.
         const more = !locked(current) && shared && lesson ? [['live', 'Nhờ AI trực tuyến giải thích']] : [];
-        return say({ role: 'bot', ...answer, actions: [...(answer.actions || []), ...more] });
+        return local({ ...answer, actions: [...(answer.actions || []), ...more] });
       }
       const own = new AbortController();
       stream = own;
       busy(true);
+      const change = shared ? current.experiment?.change : null;
+      const moved = change && !change.now.err && !change.base.err ? statusText(lesson, current.experiment) : '';
+      steps = [shared && lesson ? `Đã nhận dữ kiện bài ${lesson.code}` : '', moved === 'Đang xem đề gốc' ? '' : moved];
+      progress(...steps, 'Đang chờ trợ giảng');
+      onState?.('busy');
       // Rời trang khi đang chờ thì hủy, không gắn phản hồi vào nơi khác.
       globalThis.window?.addEventListener?.('hashchange', stop, { signal: own.signal });
       const result = await askRemote({
@@ -331,6 +391,11 @@ export function mountAskAi(body, {
         context,
         endpoint: config.endpoint,
         signal: own.signal,
+        onDelta: () => {
+          if (stream !== own) return;
+          progress(...steps, 'Đang soạn lời giải');
+          onState?.('receiving');
+        },
         payload: buildSafeRemotePayload({
           question, mode: 'socratic', assessmentMode: 'practice', db: getDBSync(), stream: true,
           chapterId: shared ? lesson?.chapterId : null, lessonId: shared ? lesson?.id || '' : '',
@@ -343,11 +408,21 @@ export function mountAskAi(body, {
       stream = null;
       own.abort(); // gỡ listener rời trang
       busy(false);
-      if (!result) return undefined; // dữ kiện đã đổi trong lúc chờ
-      if (result.blocked) return say({ role: 'bot', text: result.text, meta: liveLabel });
-      if (result.source !== 'gemini' || !result.text) return say({ role: 'bot', ...offline(question, current) });
+      if (!result) { progress('Đã dừng'); onState?.(''); return undefined; } // dữ kiện đã đổi trong lúc chờ
+      if (result.blocked) {
+        progress('Đã trả lời');
+        onState?.('done');
+        return say({ role: 'bot', text: result.text, meta: liveLabel });
+      }
+      if (result.source !== 'gemini' || !result.text) {
+        progress('Không kết nối được trợ giảng, đang dùng gợi ý có sẵn');
+        onState?.('error');
+        return say({ role: 'bot', ...offline(question, current) });
+      }
       const { ok } = verifyAnswer(result.text, grounds(question, current));
       if (!ok) {
+        progress('Chưa kiểm chứng được câu trả lời trực tuyến');
+        onState?.('error');
         // Thay bằng số của bộ tính trong trang, không dùng số nào của câu vừa bỏ.
         const rows = current.experiment?.open ? current.experiment.rows || [] : [];
         return say({
@@ -359,9 +434,14 @@ export function mountAskAi(body, {
         });
       }
       const source = shared && lesson ? ` · Đối chiếu: Bài ${lesson.code} “${lesson.title}”` : '';
-      return say({ role: 'bot', text: result.text, markdown: true, meta: `${liveLabel}${source}` });
+      // Chỉ đối chiếu con số, không nói là đã kiểm cả lời giải.
+      progress('Đã trả lời', /\d/.test(result.text) ? 'đã đối chiếu con số, chưa kiểm toàn bộ lời giải' : '');
+      onState?.('done');
+      return say({ role: 'bot', text: result.text, markdown: true, meta: `${liveLabel}${source}`, ...(shared && lesson ? { how: howOf(lesson, current.experiment) } : {}) });
     } catch {
       busy(false);
+      progress('Không kết nối được');
+      onState?.('error');
       return say({ role: 'bot', text: 'Chưa tạo được gợi ý. Bấm “Thử lại”; bài làm của bạn vẫn giữ nguyên.' });
     }
   };
@@ -470,6 +550,30 @@ export function mountAskAi(body, {
     apply: () => (locked(context()) ? undefined : askCheck()),
     review: () => openReview?.(),
     practice: () => openPractice?.(),
+    // Chỉ là phản hồi: không tính điểm, không ghi Error DNA.
+    got: () => {
+      const target = thread.findLast((m) => m.role === 'bot');
+      thread = thread.map((m) => (m === target ? { ...m, understood: true } : m));
+      writeThread(user?.id, threadId, thread);
+      draw();
+    },
+    // Cùng dữ kiện của lượt đó, đổi giữa nhìn hình và nhìn phép tính.
+    other: () => {
+      const last = thread.findLast((m) => m.role === 'bot');
+      if (!last?.how || locked(context())) return undefined;
+      const { how } = last;
+      const figure = last.view !== 'figure';
+      return say({
+        role: 'bot',
+        how,
+        view: figure ? 'figure' : 'numbers',
+        meta: LOCAL_LABEL,
+        text: figure
+          ? `Thử nhìn từ hình thay vì công thức: ${how.reading}.${how.parts.length ? ` Trên hình: ${how.parts.map(([k, v]) => `${k} có ${v}`).join('; ')}.` : ''}\n\n${how.reason}.`
+          : `Giờ nhìn bằng phép tính trên cùng dữ kiện. ${how.data}`,
+        detail: figure ? [] : how.table.map(([k, ...values]) => `${k}: ${values.join(' → ')}`)
+      });
+    },
     neither: () => say({ role: 'bot', ...clubChoice('neither', context().experiment), meta: LOCAL_LABEL }),
     notboth: () => say({ role: 'bot', ...clubChoice('notboth', context().experiment), meta: LOCAL_LABEL }),
     live: () => (lastQuestion && !locked(context()) ? reply(lastQuestion, { live: true }) : undefined)
@@ -598,7 +702,7 @@ export function mountAskAi(body, {
     draw();
     confirm(false);
   });
-  find('.ask-chips').addEventListener('click', (e) => {
+  find('[data-chips]').addEventListener('click', (e) => {
     const id = e.target.closest('[data-chip]')?.dataset.chip;
     if (id) chip(id);
   });

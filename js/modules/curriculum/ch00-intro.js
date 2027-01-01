@@ -91,7 +91,7 @@ function renderFoundation(mount, lesson, back) {
   mount.innerHTML = `
     <article class="sv-sheet ch00-shell">
       <div class="ws-bar"><div class="flex wrap gap-2" data-tools></div></div>
-      <aside class="ws-drawer" data-drawer aria-label="Hỏi AI" hidden></aside>
+      <aside class="ws-drawer" data-drawer aria-label="Công cụ" hidden></aside>
       <div id="ch00-svg-host"></div>
     </article>`;
   const host = mount.querySelector('#ch00-svg-host'); // "Chỉ trên hình" viền đúng vùng này
@@ -127,7 +127,7 @@ export function renderIntroView(mount, foundationId, back) {
         <a class="btn btn-secondary" href="#curriculum/1/lens/ch01-sample-space/L">Vào thẳng Chương 1 →</a>
       </header>
       <div class="ws-bar"><div class="flex wrap gap-2" data-tools></div></div>
-      <aside class="ws-drawer" data-drawer aria-label="Hỏi AI" hidden></aside>
+      <aside class="ws-drawer" data-drawer aria-label="Công cụ" hidden></aside>
 
       <section class="mt-3" aria-labelledby="fd-list-title">
         <h3 id="fd-list-title">10 bài nền, mỗi bài vài phút</h3>

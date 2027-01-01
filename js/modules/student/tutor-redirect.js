@@ -14,6 +14,6 @@ export function oldTutorTarget(args = [], lastLocation = {}) {
 
 export function redirectOldTutor(user, args) {
   const target = oldTutorTarget(args, getStudentProgress(user.id).lens?.lastLocation);
-  showToast('Trợ giảng đã chuyển vào giáo trình: bấm “Hỏi AI” cạnh bài học. Hội thoại cũ vẫn xem được trong khung đó.', 'info');
+  showToast('Trợ giảng đã chuyển vào giáo trình: bấm “Hỏi Lenzy” ở góc dưới bên phải bài học. Hội thoại cũ vẫn xem được trong khung đó.', 'info');
   location.replace(target);
 }
