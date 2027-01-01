@@ -830,3 +830,11 @@ Chưa stage, commit hay push. HEAD vẫn f9bca78, nhánh dev.
 | 8.4 | ch08-transform | PASS | PASS | PASS | PASS |
 | 8.5 | ch08-coefficient-inference | PASS | PASS | PASS | PASS |
 | 8.6 | ch08-intervals | PASS | PASS | PASS | PASS |
+
+## Lenzy: khung thành cột bên phải (sau bc8932c)
+
+- Yêu cầu chủ dự án: khung rộng, cao hết màn như trợ giảng ở bên phải; bài học dạt sang trái, không bị che; đẩy lên `dev`. Thay yêu cầu “không đẩy cột bài học” của 07.md.
+- Sửa: `css/lens.css` (khối `min-width: 1024px`), `js/modules/curriculum/lenzy.js` (lớp `lenzy-open` trên body). Màn dưới 1024px giữ như cũ (khung nổi / sát đáy, vẫn đè lên bài).
+- Đã kiểm (Edge headless, bài 1.2 E và 8.2 N): 1024 / 1366 / 1920 không phần tử nào nằm dưới khung, không cuộn ngang, đóng thì bài rộng lại; không lỗi JS. `node --test tests/` đạt.
+- Chưa kiểm: thiết bị thật, các bài khác ở bố cục mới, máy tính mở cạnh Lenzy.
+- Bản sao trước khi sửa: `D:\Project\StatLens-SV1-QA\backup-07c-bc8932c`.

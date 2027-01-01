@@ -1237,7 +1237,14 @@ body.lenzy-on { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .lenzy-fab:hover .lenzy-icon { transform: none; }
   .lenzy-fab .lenzy-icon::after { animation: none !important; }
 }
-@media print { .lenzy-fab, .lenzy-window { display: none !important; } }
+/* Màn rộng: Lenzy là cột cao hết màn bên phải, bài học dạt sang trái nên không bị che. */
+@media (min-width: 1024px) {
+  body.lenzy-on { --lenzy-w: clamp(360px, 30vw, 440px); }
+  body.lenzy-open { padding-right: var(--lenzy-w); }
+  .lenzy-window, .lenzy-window.is-left { top: 0; right: 0; bottom: 0; left: auto; width: var(--lenzy-w); height: auto; border-width: 0 0 0 1px; border-color: var(--border); border-radius: 0; box-shadow: none; }
+  body.lenzy-open .lenzy-fab, .lenzy-side { display: none; }
+}
+@media print { .lenzy-fab, .lenzy-window { display: none !important; } body.lenzy-open { padding-right: 0; } }
 
 /* 04C: mục tiêu chạm tối thiểu 44px trong trang học */
 .lens-shell :is(button, a.btn), .ch00-shell :is(button, a.btn), .cur-ref-bar .btn, .lens-nav-foot .btn, .cur-road .btn, .deep-main :is(button, a.btn) { min-height: 44px; }

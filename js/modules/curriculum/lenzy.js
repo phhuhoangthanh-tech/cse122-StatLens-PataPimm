@@ -49,6 +49,7 @@ export function mountLenzy({ anchor, render, beforeOpen }) {
 
   const hide = (focus) => {
     box.hidden = true;
+    document.body.classList.remove('lenzy-open');
     fab.setAttribute('aria-expanded', 'false');
     if (focus) (opener?.isConnected ? opener : fab).focus();
     opener = null;
@@ -68,6 +69,7 @@ export function mountLenzy({ anchor, render, beforeOpen }) {
     beforeOpen?.();
     opener = from;
     box.hidden = false;
+    document.body.classList.add('lenzy-open');
     fab.setAttribute('aria-expanded', 'true');
     if (fab.dataset.state === 'done' || fab.dataset.state === 'error') onState('');
     if (live) {
@@ -82,7 +84,7 @@ export function mountLenzy({ anchor, render, beforeOpen }) {
         <button type="button" class="btn btn-soft btn-sm" data-collapse>Thu gọn</button>
         <button type="button" class="btn btn-secondary btn-sm" data-close>Đóng</button>
       </div><div class="lenzy-body" data-body></div>`;
-    // Khung không đẩy cột bài, nên khi che hình thì người học chuyển nó sang bên kia.
+    // Màn hẹp hơn 1024px khung vẫn nổi trên bài: khi che hình thì người học chuyển nó sang bên kia.
     box.querySelector('[data-lenzy-side]').addEventListener('click', ({ currentTarget }) => currentTarget.setAttribute('aria-pressed', String(box.classList.toggle('is-left'))));
     box.querySelector('[data-collapse]').addEventListener('click', () => collapse());
     box.querySelector('[data-close]').addEventListener('click', () => close());
