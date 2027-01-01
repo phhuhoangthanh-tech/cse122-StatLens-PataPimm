@@ -119,6 +119,7 @@
     } from './js/api.js';
     import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from './js/main.js';
     import { summarizeClassScores } from './js/modules/analytics-math.js';
+    import { isRemote, listRecords } from './js/modules/mockapi/store.js';
 
     const user = requirePermission(ACTIONS.VIEW_TEACHER_SPACE);
     if (user) {
@@ -415,10 +416,18 @@
 
         document.getElementById('gv-kpis').innerHTML = `
           <div><dt>Lớp phụ trách</dt><dd class="font-mono">${ownedClasses.length}</dd><span>Chỉ thấy dữ liệu lớp của bạn</span></div>
-          <div><dt>Bài nộp chờ chấm</dt><dd class="font-mono">${pendingSubs}</dd><span><a href="./pages/teacher/teacher-grading.html">Mở danh sách chấm</a></span></div>
+          <div><dt>Bài nộp chờ chấm</dt><dd class="font-mono" id="gv-pending">${isRemote() ? '…' : pendingSubs}</dd><span><a href="./pages/teacher/teacher-grading.html">Mở danh sách chấm</a></span></div>
           <div><dt>Thắc mắc chưa trả lời</dt><dd class="font-mono">${openQAs}</dd><span><a href="./pages/teacher/teacher-progress.html">Trả lời trong Tiến độ</a></span></div>
           <div><dt>Tài liệu xuất bản</dt><dd class="font-mono">${totalMats}</dd><span>Trên 8 chương giáo trình</span></div>
         `;
+
+        if (isRemote()) {
+          const pending = document.getElementById('gv-pending');
+          listRecords('submissions', db).then(
+            (rows) => { pending.textContent = rows.filter((s) => ownedIds.has(s.className) && s.status === 'pending').length; },
+            () => { pending.textContent = '?'; pending.title = 'Không tải được từ MockAPI'; }
+          );
+        }
 
         const sortedErr = Object.entries(errCounts).sort((a, b) => b[1] - a[1]);
         document.getElementById('gv-top-errors').innerHTML = sortedErr.length

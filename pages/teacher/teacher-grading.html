@@ -21,9 +21,18 @@
             <h2 id="grading-title">Bài nộp của sinh viên thuộc lớp phụ trách</h2>
             <p class="sv-hint" id="grading-scope-hint">Chỉ giảng viên phụ trách lớp mới có quyền chấm và phản hồi điểm.</p>
           </div>
-          <select id="grading-class-filter" class="form-control filter-select-auto" aria-label="Lọc bài nộp theo lớp">
-            <option value="all">Tất cả lớp phụ trách</option>
-          </select>
+          <div class="flex gap-1 wrap">
+            <input type="search" id="grading-search" class="form-control w-auto" placeholder="Tên, MSSV, đề bài, ngày" aria-label="Tìm bài nộp" />
+            <select id="grading-status-filter" class="form-control filter-select-auto" aria-label="Lọc bài nộp theo trạng thái">
+              <option value="all">Mọi trạng thái</option>
+              <option value="pending">Chờ chấm</option>
+              <option value="graded">Đã chấm</option>
+            </select>
+            <select id="grading-class-filter" class="form-control filter-select-auto" aria-label="Lọc bài nộp theo lớp">
+              <option value="all">Tất cả lớp phụ trách</option>
+            </select>
+            <button type="button" id="grading-reload" class="btn btn-secondary btn-sm" hidden>Tải lại</button>
+          </div>
         </div>
         <div id="sub-list" class="flex-col gap-3">
           <div class="state-box is-loading" role="status" aria-live="polite">
@@ -38,8 +47,9 @@
   <script type="module">
     import {
       ACTIONS, requirePermission, ensureDB,
-      filterClassesForLecturer, gradeStudentSubmission
+      filterClassesForLecturer, gradeStudentSubmission, assertCan, addAuditLog
     } from '../../js/api.js';
+    import { isRemote, listRecords, saveChange, gradePatch, describeError, matches } from '../../js/modules/mockapi/store.js';
     import { renderAppShell, showToast, escapeHtml, stateBoxHtml } from '../../js/main.js';
 
     const user = requirePermission(ACTIONS.WRITE_GRADING);
@@ -53,13 +63,39 @@
 
       const list = document.getElementById('sub-list');
       const classFilter = document.getElementById('grading-class-filter');
+      const search = document.getElementById('grading-search');
+      const statusFilter = document.getElementById('grading-status-filter');
+      const reloadBtn = document.getElementById('grading-reload');
+      const remote = isRemote();
       let db = null;
       let ownedClassIds = new Set();
+      let remoteSubs = null;
+      let loadSeq = 0;
+      const source = () => (remote ? remoteSubs || [] : db?.submissions || []);
+
+      async function loadRemote() {
+        const seq = ++loadSeq;
+        remoteSubs = null;
+        list.innerHTML = stateBoxHtml('loading', 'Đang tải bài nộp từ MockAPI...');
+        try {
+          const rows = await listRecords('submissions', db);
+          if (seq !== loadSeq) return;
+          remoteSubs = rows;
+          renderSubs();
+        } catch (err) {
+          if (seq === loadSeq) list.innerHTML = stateBoxHtml('error', `${describeError(err)} Bấm “Tải lại” để thử lại.`);
+        }
+      }
 
       function renderSubs() {
+        if (remote && !remoteSubs) return;
         const selected = classFilter.value;
-        const subs = (db?.submissions || []).filter(
-          (s) => ownedClassIds.has(s.className) && (selected === 'all' || s.className === selected)
+        const codes = new Map((db?.users || []).map((u) => [u.id, u.code]));
+        const subs = source().filter(
+          (s) => ownedClassIds.has(s.className)
+            && (selected === 'all' || s.className === selected)
+            && (statusFilter.value === 'all' || s.status === statusFilter.value)
+            && matches({ ...s, studentCode: codes.get(s.studentId) }, search.value, ['studentName', 'studentCode', 'title', 'submittedAt'])
         );
         if (!subs.length) {
           list.innerHTML = stateBoxHtml('empty', ownedClassIds.size
@@ -86,20 +122,31 @@
         `).join('');
 
         document.querySelectorAll('.gr-save').forEach((btn) => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             const id = btn.dataset.id;
             const card = btn.closest('.card');
             if (!card) return;
-            const scoreVal = parseFloat(card.querySelector('.gr-score').value);
+            const rawScore = card.querySelector('.gr-score').value;
             const fbVal = card.querySelector('.gr-fb').value.trim();
+            btn.disabled = true;
             try {
-              const updated = gradeStudentSubmission(id, { score: scoreVal, feedback: fbVal }, user);
-              const idx = db.submissions.findIndex((x) => x.id === id);
-              if (idx >= 0) db.submissions[idx] = updated;
+              if (remote) {
+                const current = source().find((x) => x.id === id);
+                assertCan(user, ACTIONS.WRITE_GRADING, { classId: current.className, db });
+                const patch = gradePatch({ score: rawScore, feedback: fbVal }, user.code || user.name);
+                const saved = await saveChange('submissions', id, patch, current.updatedAt);
+                remoteSubs = source().map((x) => (x.id === id ? { ...x, ...saved, id } : x));
+                addAuditLog(user.code || user.name, `Chấm bài trên MockAPI (${current.className}): ${patch.score}đ`, { category: 'lecturer' });
+              } else {
+                const updated = gradeStudentSubmission(id, { score: parseFloat(rawScore), feedback: fbVal }, user);
+                const idx = db.submissions.findIndex((x) => x.id === id);
+                if (idx >= 0) db.submissions[idx] = updated;
+              }
               showToast('Đã lưu điểm & phản hồi!', 'success');
               renderSubs();
             } catch (err) {
-              showToast(err.message || 'Không thể lưu điểm.', 'danger');
+              showToast(describeError(err), 'danger');
+              btn.disabled = false;
             }
           });
         });
@@ -118,13 +165,20 @@
         document.getElementById('grading-scope-hint').textContent = ownedClasses.length
           ? `Phạm vi chấm bài: ${ownedClasses.map((c) => c.id).join(', ')}.`
           : 'Tài khoản này chưa được phân công lớp nào.';
-        renderSubs();
+        if (remote) {
+          document.getElementById('grading-scope-hint').textContent += ' Nguồn: MockAPI (dữ liệu thử).';
+          reloadBtn.hidden = false;
+          reloadBtn.addEventListener('click', loadRemote);
+          await loadRemote();
+        } else renderSubs();
       } catch {
         list.innerHTML = stateBoxHtml('error', 'Không tải được danh sách bài nộp.');
         showToast('Lỗi tải dữ liệu bài nộp.', 'danger');
       }
 
       classFilter.addEventListener('change', renderSubs);
+      statusFilter.addEventListener('change', renderSubs);
+      search.addEventListener('input', renderSubs);
     }
   </script>
 </body>

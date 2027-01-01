@@ -66,8 +66,10 @@
           <div class="sv-sheet-head">
             <div>
               <h2 id="att-list-title">Danh sách điểm danh &amp; Tín hiệu IP / GPS</h2>
-              <p class="sv-hint">Chỉ hiển thị sinh viên thuộc lớp bạn phụ trách.</p>
+              <p class="sv-hint" id="att-source-hint">Chỉ hiển thị sinh viên thuộc lớp bạn phụ trách.</p>
             </div>
+            <input type="search" id="att-search" class="form-control w-auto" placeholder="Tên, MSSV, lớp, buổi, ngày" aria-label="Tìm lượt điểm danh" />
+            <button type="button" id="att-reload" class="btn btn-secondary btn-sm" hidden>Tải lại</button>
             <select id="att-filter" class="form-control w-auto" aria-label="Lọc lượt điểm danh">
               <option value="all">Tất cả lượt điểm danh</option>
               <option value="flagged">Chỉ hiện tín hiệu cần xem xét</option>
@@ -104,8 +106,9 @@
   <script type="module">
     import {
       ACTIONS, requirePermission, ensureDB, getDBSync,
-      filterClassesForLecturer, openClassAttendanceSession, reviewAttendanceRecord
+      filterClassesForLecturer, openClassAttendanceSession, reviewAttendanceRecord, assertCan, addAuditLog
     } from '../../js/api.js';
+    import { isRemote, listRecords, saveChange, describeError, matches } from '../../js/modules/mockapi/store.js';
     import { renderAppShell, showToast, escapeHtml } from '../../js/main.js';
 
     const user = requirePermission(ACTIONS.WRITE_ATTENDANCE);
@@ -123,6 +126,53 @@
       let db = null;
       let ownedClasses = [];
       let ownedClassIds = new Set();
+      const remote = isRemote();
+      let remoteRecords = null;
+      let loadSeq = 0;
+
+      function showState(kind, text) {
+        attTableWrap.classList.add('is-hidden');
+        attState.className = `state-box is-${kind}`;
+        attState.textContent = text;
+      }
+
+      async function loadRemote() {
+        const seq = ++loadSeq;
+        remoteRecords = null;
+        document.getElementById('att-kpis').innerHTML = '';
+        showState('loading', 'Đang tải điểm danh từ MockAPI...');
+        try {
+          const rows = await listRecords('attendanceRecords', db);
+          if (seq !== loadSeq) return;
+          remoteRecords = rows;
+          renderAttendance();
+        } catch (err) {
+          if (seq === loadSeq) showState('error', `${describeError(err)} Bấm “Tải lại” để thử lại.`);
+        }
+      }
+
+      async function review(btn, change) {
+        btn.disabled = true;
+        try {
+          let rec;
+          if (remote) {
+            const current = remoteRecords.find((r) => r.id === btn.dataset.id);
+            assertCan(user, ACTIONS.WRITE_ATTENDANCE, { classId: current.className, db });
+            const saved = await saveChange('attendanceRecords', current.id, change, current.updatedAt);
+            rec = { ...current, ...saved, id: current.id };
+            remoteRecords = remoteRecords.map((r) => (r.id === current.id ? rec : r));
+            addAuditLog(user.code || user.name, `Duyệt điểm danh trên MockAPI (${rec.className}): ${rec.status}`, { category: 'lecturer' });
+          } else {
+            rec = reviewAttendanceRecord(btn.dataset.id, change, user);
+          }
+          if (change.status === 'present') showToast(`Đã xác nhận hợp lệ cho ${rec.studentName}`, 'success');
+          else showToast(`Đã đánh dấu vắng: ${rec.studentName}`, 'warning');
+          renderAttendance();
+        } catch (err) {
+          showToast(describeError(err), 'danger');
+          btn.disabled = false;
+        }
+      }
 
       try {
         db = await ensureDB();
@@ -152,7 +202,8 @@
 
       function computeSignals() {
         const latestDb = getDBSync() || db;
-        const records = (latestDb?.attendanceRecords || []).filter((r) => ownedClassIds.has(r.className));
+        const all = remote ? remoteRecords || [] : latestDb?.attendanceRecords || [];
+        const records = all.filter((r) => ownedClassIds.has(r.className));
         const radius = parseFloat(document.getElementById('att-radius').value) || 100;
         const roomLat = parseFloat(document.getElementById('att-lat').value) || 10.7721;
         const roomLng = parseFloat(document.getElementById('att-lng').value) || 106.6983;
@@ -175,7 +226,8 @@
       }
 
       function renderAttendance() {
-        if (!db) return;
+        if (!db || (remote && !remoteRecords)) return;
+        const query = document.getElementById('att-search').value;
         const filter = document.getElementById('att-filter').value;
         const enriched = computeSignals();
         const flaggedCount = enriched.filter((r) => r.signal !== 'normal' || r.ipOverlap || r.outOfRange).length;
@@ -187,9 +239,10 @@
           <div class="kpi-card"><span class="kpi-label">Tín hiệu cần xem</span><span class="kpi-value kpi-value-sm text-warning">${flaggedCount}</span></div>
         `;
 
-        const visible = filter === 'flagged'
+        const visible = (filter === 'flagged'
           ? enriched.filter((r) => r.signal !== 'normal' || r.ipOverlap || r.outOfRange)
-          : enriched;
+          : enriched
+        ).filter((r) => matches(r, query, ['studentName', 'studentCode', 'className', 'session', 'time']));
 
         if (!visible.length) {
           attTableWrap.classList.add('is-hidden');
@@ -240,27 +293,11 @@
         }).join('');
 
         document.querySelectorAll('.att-approve').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            try {
-              const rec = reviewAttendanceRecord(btn.dataset.id, { status: 'present', signal: 'normal' }, user);
-              showToast(`Đã xác nhận hợp lệ cho ${rec.studentName}`, 'success');
-              renderAttendance();
-            } catch (err) {
-              showToast(err.message || 'Không có quyền duyệt điểm danh.', 'danger');
-            }
-          });
+          btn.addEventListener('click', () => review(btn, { status: 'present', signal: 'normal' }));
         });
 
         document.querySelectorAll('.att-absent').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            try {
-              const rec = reviewAttendanceRecord(btn.dataset.id, { status: 'absent', signal: 'review_rejected' }, user);
-              showToast(`Đã đánh dấu vắng: ${rec.studentName}`, 'warning');
-              renderAttendance();
-            } catch (err) {
-              showToast(err.message || 'Không có quyền cập nhật điểm danh.', 'danger');
-            }
-          });
+          btn.addEventListener('click', () => review(btn, { status: 'absent', signal: 'review_rejected' }));
         });
       }
 
@@ -326,7 +363,14 @@
 
       document.getElementById('att-filter').addEventListener('change', renderAttendance);
       document.getElementById('att-radius').addEventListener('input', renderAttendance);
-      if (db) renderAttendance();
+      document.getElementById('att-search').addEventListener('input', renderAttendance);
+      if (db && remote) {
+        document.getElementById('att-source-hint').textContent += ' Nguồn: MockAPI (dữ liệu thử).';
+        const reload = document.getElementById('att-reload');
+        reload.hidden = false;
+        reload.addEventListener('click', loadRemote);
+        loadRemote();
+      } else if (db) renderAttendance();
     }
   </script>
 </body>

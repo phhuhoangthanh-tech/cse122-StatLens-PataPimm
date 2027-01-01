@@ -4,6 +4,8 @@
 import { getDBSync, saveDBSync, getStudentProgress, saveStudentProgress, addAuditLog } from '../../api.js';
 import { showToast, escapeHtml } from '../../main.js';
 import { localDate } from './progress.js';
+import { isRemote, listRecords, checkIn, describeError } from '../mockapi/store.js';
+import { isSampleStudent } from '../mockapi/client.js';
 
 function haversineMeters(lat1, lon1, lat2, lon2) {
   const R = 6371000;
@@ -24,7 +26,30 @@ export function stopCamera() {
   if (box) box.style.display = 'none';
 }
 
+function historyHtml(records) {
+  if (!records.length) return '<div class="state-box">Chưa có lịch sử điểm danh nào.</div>';
+  return `
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Buổi học</th><th>Thời gian</th><th>GPS</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          ${records.map((r) => `
+            <tr>
+              <td><strong>${escapeHtml(r.session)}</strong></td>
+              <td class="font-mono" style="font-size:0.8rem;">${escapeHtml(r.time)}</td>
+              <td class="font-mono" style="font-size:0.8rem;">${r.gps ? Number(r.gps.distanceMeters) + 'm' : '—'}</td>
+              <td><span class="badge ${r.status === 'present' ? 'badge-success' : (r.status === 'absent' ? 'badge-danger' : 'badge-warning')}">${r.status === 'present' ? 'Có mặt' : (r.status === 'absent' ? 'Vắng' : 'Chờ duyệt')}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
 export function renderAttendance(root, { user, db }) {
+  const remote = isRemote();
+  let sending = false;
   const freshDB = getDBSync() || db;
   const activeSess = freshDB.activeAttendanceSession;
   const myRecords = (freshDB.attendanceRecords || []).filter(
@@ -71,27 +96,19 @@ export function renderAttendance(root, { user, db }) {
       </div>
 
       <div class="card">
-        <h2 class="card-title mb-2">Lịch sử điểm danh của bạn</h2>
-        ${myRecords.length ? `
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead><tr><th>Buổi học</th><th>Thời gian</th><th>GPS</th><th>Trạng thái</th></tr></thead>
-              <tbody>
-                ${myRecords.map((r) => `
-                  <tr>
-                    <td><strong>${escapeHtml(r.session)}</strong></td>
-                    <td class="font-mono" style="font-size:0.8rem;">${escapeHtml(r.time)}</td>
-                    <td class="font-mono" style="font-size:0.8rem;">${r.gps ? Number(r.gps.distanceMeters) + 'm' : '—'}</td>
-                    <td><span class="badge ${r.status === 'present' ? 'badge-success' : (r.status === 'absent' ? 'badge-danger' : 'badge-warning')}">${r.status === 'present' ? 'Có mặt' : (r.status === 'absent' ? 'Vắng' : 'Chờ duyệt')}</span></td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        ` : `<div class="state-box">Chưa có lịch sử điểm danh nào.</div>`}
+        <h2 class="card-title mb-2">Lịch sử điểm danh của bạn${remote ? ' (MockAPI, dữ liệu thử)' : ''}</h2>
+        <div id="sv-att-history">${remote ? '<div class="state-box is-loading" role="status">Đang tải...</div>' : historyHtml(myRecords)}</div>
       </div>
     </div>
   `;
+
+  if (remote) {
+    const history = document.getElementById('sv-att-history');
+    listRecords('attendanceRecords', freshDB).then(
+      (rows) => { history.innerHTML = historyHtml(rows.filter((r) => r.studentId === user.id)); },
+      (err) => { history.innerHTML = `<div class="state-box is-error" role="alert">${escapeHtml(describeError(err))}</div>`; }
+    );
+  }
 
   function submitCheckIn(codeInput, methodLabel) {
     const code = codeInput.trim().toUpperCase();
@@ -99,6 +116,39 @@ export function renderAttendance(root, { user, db }) {
     if (activeSess && code !== activeSess.code) {
       return showToast(`Mã "${code}" không khớp với phiên đang mở (${activeSess.code}).`, 'danger');
     }
+    if (remote && !isSampleStudent(user.id)) return showToast('Chế độ MockAPI chỉ nhận tài khoản sinh viên mẫu.', 'danger');
+    if (sending) return;
+    sending = true;
+
+    const markChecked = () => {
+      const prog = getStudentProgress(user.id);
+      prog.attendanceCheckedToday = true;
+      prog.attendanceCheckedOn = localDate();
+      saveStudentProgress(user.id, prog);
+    };
+
+    /* Không gửi IP/GPS: chỉ gửi kết luận trong phạm vi hay không. Chỉ báo thành công sau khi máy chủ nhận. */
+    const sendRemote = async (outOfRange, isSimulatedGps) => {
+      const form = document.getElementById('sv-att-form');
+      try {
+        const { duplicate } = await checkIn({
+          studentId: user.id,
+          className: user.className,
+          session: activeSess ? activeSess.sessionName : `Buổi học (Mã ${code})`,
+          day: localDate(),
+          time: new Date().toLocaleString('vi-VN'),
+          status: outOfRange ? 'late' : 'present',
+          signal: outOfRange ? 'review_gps_out_of_range' : 'normal',
+          reviewNote: `${methodLabel}${isSimulatedGps ? ' • GPS mô phỏng' : ''}`
+        });
+        markChecked();
+        showToast(duplicate ? 'Buổi này bạn đã điểm danh rồi.' : 'Điểm danh đã được lưu trên MockAPI.', duplicate ? 'info' : 'success');
+        if (form?.isConnected) renderAttendance(root, { user, db });
+      } catch (err) {
+        sending = false;
+        showToast(`${describeError(err)} Chưa lưu, hãy thử lại.`, 'danger');
+      }
+    };
 
     const finishWithCoords = (lat, lng, isSimulatedGps) => {
       const roomLat = activeSess?.roomLat ?? 10.7721;
@@ -107,10 +157,8 @@ export function renderAttendance(root, { user, db }) {
       const dist = haversineMeters(roomLat, roomLng, lat, lng);
       const outOfRange = dist > radius;
 
-      const prog = getStudentProgress(user.id);
-      prog.attendanceCheckedToday = true;
-      prog.attendanceCheckedOn = localDate();
-      saveStudentProgress(user.id, prog);
+      if (remote) return void sendRemote(outOfRange, isSimulatedGps);
+      markChecked();
 
       freshDB.attendanceRecords = freshDB.attendanceRecords || [];
       freshDB.attendanceRecords.unshift({
