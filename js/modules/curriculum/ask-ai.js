@@ -14,7 +14,7 @@ import {
 import { DRILLS } from './drills.js';
 import { verifyAnswer } from '../student/tutor-verify.js';
 import { failedDimensions, DIMENSIONS } from './s-rubric.js';
-import { show, reason, clubChoice, statusText, changeText, changeFacts, suggestions, hasPrivateData } from './ask-reason.js';
+import { show, reason, clubChoice, statusText, changeText, changeFacts, hasPrivateData } from './ask-reason.js';
 
 const STEP_NAMES = { L: 'Xác định', E: 'Khám phá', N: 'Lý thuyết', S: 'Vận dụng' };
 export const LOCAL_LABEL = 'Gợi ý có sẵn • tính theo quy tắc, không gọi AI';
@@ -222,7 +222,6 @@ export function mountAskAi(body, {
         ${legacy.some((m) => m?.role === 'user') ? `<details class="ask-legacy"><summary>Hội thoại đã lưu trước đây (chỉ xem)</summary>${legacy.filter((m) => m?.text).map((m) => bubble({ role: m.role, text: m.text })).join('')}</details>` : ''}
       </div>
       <div class="lenzy-foot">
-        <div class="ask-chips lenzy-suggest" role="group" aria-label="Câu hỏi gợi ý" data-suggest></div>
         <p class="lenzy-progress" data-busy role="status" aria-live="polite" hidden></p>
         <form novalidate>
           <label for="qm-q" class="lenzy-sr">Bạn chưa hiểu chỗ nào?</label>
@@ -274,7 +273,6 @@ export function mountAskAi(body, {
     thread = [...thread, { ...message, step, ...(about ? { meta: [message.meta, `Theo: ${about}`].filter(Boolean).join(' · ') } : {}) }].slice(-LIMIT);
     writeThread(user?.id, threadId, thread);
     draw();
-    drawSuggestions(context());
   };
 
   /** Câu trả lời soạn sẵn theo nhu cầu; null thì dùng bộ quy tắc chung. */
@@ -663,18 +661,8 @@ export function mountAskAi(body, {
     return undefined;
   };
 
-  /** Hai câu mở lời theo bước, ẩn đi khi người học đã tự hỏi. */
-  const drawSuggestions = (current) => {
-    const list = lesson && !thread.some((m) => m.role === 'user') ? suggestions(step, current.experiment).slice(0, 2) : [];
-    const box = find('[data-suggest]');
-    const html = list.map((q) => `<button type="button" class="sc-chip" data-ask="${escapeHtml(q)}">${escapeHtml(q)}</button>`).join('');
-    box.hidden = !list.length;
-    if (box.innerHTML !== html) box.innerHTML = html;
-  };
-
   const sync = () => {
     const current = context();
-    drawSuggestions(current);
     if (contextKey(current) !== seenKey) { seenKey = contextKey(current); revision += 1; }
     const about = seeing(current);
     find('[data-seeing]').textContent = about;
@@ -705,14 +693,6 @@ export function mountAskAi(body, {
   });
   find('[data-stop]').addEventListener('click', stop);
   find('[data-again]').addEventListener('click', () => reply(lastQuestion, { retry: true }));
-  find('[data-suggest]').addEventListener('click', ({ target }) => {
-    const question = target.closest('[data-ask]')?.dataset.ask;
-    if (!question) return;
-    // Hai gợi ý ở bước S đi đúng luồng có sẵn: gợi mở tính là có hỗ trợ, lỗi chỉ nêu là nghi vấn.
-    if (question === 'Xin một gợi mở') ACTIONS.hint();
-    else if (question === 'Mình sai ở bước nào?') chip('wrong');
-    else ask(question);
-  });
   const confirm = (on) => {
     find('[data-confirm]').hidden = !on;
     find('[data-clear]').hidden = on;

@@ -847,3 +847,10 @@ Chưa stage, commit hay push. HEAD vẫn f9bca78, nhánh dev.
 - AI trực tuyến (gọi thật, dữ kiện giả, 2027-01-01): 5 lần đầu lỗi (502, 504 `UPSTREAM_TIMEOUT`, mất 1–35 giây), lần sau trả lời đúng sau khoảng 14 giây. `/health` vẫn báo ok khi `/respond` lỗi.
 - **Đề xuất cho chủ phần chatbot/máy chủ** (chưa sửa, ngoài quyền SV1): xem log Cloudflare của `statlens-mentor-proxy`; kiểm model `gemini-helium`, `UPSTREAM_TIMEOUT_MS = 4000` và model dự phòng; cho `/health` phản ánh cả lời gọi mô hình. `ALLOWED_ORIGINS` chỉ có cổng 5500/5522 cho máy cá nhân, chạy cổng khác thì không gọi được AI.
 - Bản sao trước khi sửa: `D:\Project\StatLens-SV1-QA\backup-07d-d324222`.
+
+## Lenzy: sửa câu “vì sao giao tăng mà hợp giảm”, bỏ câu gợi ý, khung rộng hơn (sau a085c55)
+
+- Lỗi tái hiện: chưa kéo thanh trượt thì đáp “chưa có gì tăng hay giảm”; ở bước L/N không có câu trả lời cục bộ, phải chờ AI trực tuyến đang chập chờn.
+- Sửa: bài 1.2 trả lời bằng quy tắc ở mọi trạng thái (`ask-reason.js` `clubRule`); bài khác ở đề gốc nêu quy tắc của bài trước khi mời đổi số. Bỏ hẳn hàng câu gợi ý (theo yêu cầu, thay mục “tối đa ba câu” của 07). Khung `clamp(420px, min(48vw, 100vw - 600px), 780px)`.
+- Đã kiểm: `node --test tests/` 620/620; Edge headless hỏi đúng câu của chủ dự án ở L, E (trước và sau khi kéo 20), N: trả lời đúng; S vẫn khóa gợi ý (đúng luật tự làm). 1024/1366/1920 không phần tử nào nằm dưới khung.
+- Còn lại: ở bước L/N của các bài khác 1.2, câu “vì sao” ngoài quy tắc vẫn cần AI trực tuyến.

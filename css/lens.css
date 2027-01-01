@@ -1208,8 +1208,6 @@ body.lenzy-on { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 .ask-scope select { flex: 1; min-width: 0; min-height: 44px; }
 .ask-chips, .ask-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .ask-actions[hidden], .ask-chips[hidden] { display: none; }
-.lenzy-suggest { flex-wrap: nowrap; overflow-x: auto; }
-.lenzy-suggest .sc-chip { flex: none; }
 .ask summary { display: flex; align-items: center; cursor: pointer; }
 .ask-log { display: flex; flex-direction: column; gap: 8px; }
 .ask textarea { min-height: 48px; max-height: 120px; resize: vertical; margin-bottom: 6px; }
@@ -1230,7 +1228,7 @@ body.lenzy-on { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 /* Màn thấp (bàn phím ảo, phóng 200%): bớt gợi ý để còn chỗ đọc. */
 @media (max-height: 520px) {
   .lenzy-window { height: calc(100dvh - var(--lenzy-kb, 0px) - 8px); bottom: var(--lenzy-kb, 0px); z-index: 90; }
-  .lenzy-suggest, .lenzy-name p { display: none; }
+  .lenzy-name p { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lenzy-icon { transition: none; }
@@ -1239,7 +1237,7 @@ body.lenzy-on { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 }
 /* Màn rộng: Lenzy là cột cao hết màn bên phải, bài học dạt sang trái nên không bị che. */
 @media (min-width: 1024px) {
-  body.lenzy-on { --lenzy-w: clamp(420px, 40vw, 640px); }
+  body.lenzy-on { --lenzy-w: clamp(420px, min(48vw, 100vw - 600px), 780px); }
   body.lenzy-open { padding-right: var(--lenzy-w); }
   .lenzy-window, .lenzy-window.is-left { top: 0; right: 0; bottom: 0; left: auto; width: var(--lenzy-w); height: auto; border-width: 0 0 0 1px; border-color: var(--border); border-radius: 0; box-shadow: none; }
   body.lenzy-open .lenzy-fab, .lenzy-side { display: none; }

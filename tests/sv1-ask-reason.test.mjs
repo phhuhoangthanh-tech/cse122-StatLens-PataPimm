@@ -127,7 +127,7 @@ test('8 chương: mỗi chương một ca chuyên môn', () => {
   assert.match(ask('8.6', 'ch08-intervals', 'dự đoán ở x = 7 được không?'), /ngoại suy.*từ 1 đến 5.*6,4/s);
 });
 
-test('42 bài × 4 phần: gợi ý 2 câu, dòng ngữ cảnh đúng bài; đổi dữ liệu ở E được nhắc đúng số mới', async () => {
+test('42 bài × 4 phần: không có câu gợi ý, dòng ngữ cảnh đúng bài; đổi dữ liệu ở E được nhắc đúng số mới', async () => {
   const lessons = Object.values(MICRO_LESSONS_BY_ID);
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((c) => lessons.filter((l) => l.chapterId === c).length), [8, 5, 4, 4, 5, 5, 5, 6]);
   let parts = 0;
@@ -138,7 +138,7 @@ test('42 bài × 4 phần: gợi ý 2 câu, dòng ngữ cảnh đúng bài; đ�
     for (const step of ['L', 'E', 'N', 'S']) {
       const a = openAsk(lesson.id, step, { experiment: step === 'E' ? moved : null });
       assert.ok(a.find('[data-about]').textContent.startsWith(`Bài ${lesson.code} · `), lesson.code);
-      assert.equal((a.find('[data-suggest]').innerHTML.match(/data-ask/g) || []).length, 2, `${lesson.code} ${step}`);
+      assert.ok(!a.find('[data-about]').innerHTML.includes('data-ask'), `${lesson.code} ${step}`);
       parts += 1;
     }
     assert.match(statusText(lesson, moved), /^Đang thử /, lesson.code);
@@ -147,4 +147,23 @@ test('42 bài × 4 phần: gợi ý 2 câu, dòng ngữ cảnh đúng bài; đ�
     assert.ok(why && (why.text.includes(shown) || lesson.code === '1.2'), `${lesson.code}: ${why?.text}`);
   }
   assert.equal(parts, 168);
+});
+
+test('“vì sao giao tăng mà hợp giảm” được trả lời ở mọi cách hỏi, kể cả khi chưa kéo thanh trượt', () => {
+  const lesson = MICRO_LESSONS_BY_ID[ID];
+  const asks = [
+    'tại sao số bạn ở cả hai CLB tăng thì số bạn tham gia ít nhất 1 CLB lại giảm',
+    'Vì sao giao tăng mà hợp giảm?',
+    'sao càng nhiều bạn học cả 2 thì ít nhất một câu lạc bộ càng ít vậy',
+    'Giải thích vì sao phần chung lớn hơn thì tổng số người lại nhỏ đi',
+    'Tại sao phải trừ phần giao khi tính hợp?'
+  ];
+  for (const q of asks) {
+    for (const [experiment, want] of [[club(12), `còn ${count(20).union} người`], [null, `còn ${count(20).union} người`], [club(20), `còn ${count(20).union} người`], [club(5), `thành ${count(5).union} người`]]) {
+      const got = reason(q, { lesson, experiment });
+      assert.ok(got, q);
+      assert.ok(got.text.includes(want) || got.text.includes(`người, giảm`) || got.text.includes('người, tăng'), `${q}: ${got.text}`);
+      assert.doesNotMatch(got.text, /chưa có gì tăng hay giảm/, q);
+    }
+  }
 });

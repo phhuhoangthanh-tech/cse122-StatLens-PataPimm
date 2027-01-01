@@ -98,6 +98,21 @@ const clubLine = (c, when) => ({
 const NEITHER = (c) => ({ text: `Không vào CLB nào là phần ngoài cả hai vòng tròn: ${CLUBS} − ${c.union} = ${c.none} bạn.` });
 const NOT_BOTH = (c) => ({ text: `Không đồng thời ở cả hai là mọi người trừ vùng chồng nhau: ${CLUBS} − ${c.j} = ${c.notBoth} bạn, gồm cả người chỉ ở một CLB và người không ở CLB nào.` });
 
+/** “Vì sao giao tăng mà hợp giảm?” là câu hỏi về quy tắc: trả lời được cả khi chưa kéo thanh trượt. */
+const BOTH = /ca (hai|2)\b|\bgiao\b|\bchung\b|trung nhau|chong (nhau|len)/;
+const UNION = /it nhat|\bhop\b|∪|tong so|khac nhau|giam|it (di|hon|lai)|nho (di|hon)/;
+
+function clubRule(now) {
+  const tried = now.j !== 12;
+  const from = clubs({ ...now, j: 12 });
+  const to = tried ? now : clubs({ ...now, j: 20 });
+  const lists = now.a + now.b;
+  return {
+    text: `Vì mỗi bạn ở cả hai CLB bị ghi tên hai lần nhưng chỉ là một người. Hai danh sách có ${now.a} + ${now.b} = ${lists} lượt tên và con số này không đổi, nên càng nhiều tên trùng thì số người khác nhau càng ít: ít nhất một CLB = ${lists} − số bạn ở cả hai.\n\n${tried ? 'Bạn đang thử' : 'Ví dụ nếu kéo'} số bạn ở cả hai từ 12 ${to.j > 12 ? 'lên' : 'xuống'} ${to.j} thì ít nhất một CLB từ ${from.union} ${to.union < from.union ? 'còn' : 'thành'} ${to.union} người.`,
+    detail: [from, to].map((c) => `Cả hai ${c.j}: ${lists} − ${c.j} = ${c.union} người ở ít nhất một CLB`)
+  };
+}
+
 function clubReply(text, now) {
   if (/khong (o |thuoc |vao |tham gia )?(ca hai|dong thoi)/.test(text)) {
     return {
@@ -121,6 +136,7 @@ function clubReply(text, now) {
   if (/khac (nhau|gi)|phan biet/.test(text) && three.filter((n) => asked.includes(n)).length >= 2) {
     return { text: `${three[0]} là số lượt tên trên hai danh sách, nên người ở cả hai bị ghi hai lần. ${three[1]} là số người khác nhau: ${three[0]} − ${now.j}. ${three[2]} là số người chỉ ở đúng một CLB: ${three[0]} − 2 × ${now.j}.` };
   }
+  if (/sao|giai thich|ly do|the nao/.test(text) && BOTH.test(text) && UNION.test(text)) return clubRule(now);
   if (/dung mot/.test(text)) return { text: `Đúng một CLB gồm hai phần không chồng: chỉ AI ${now.a - now.j} và chỉ Web ${now.b - now.j}, cộng lại ${now.one} người.` };
   return null;
 }
@@ -230,7 +246,9 @@ export function reason(question, { lesson, experiment, seen = null } = {}) {
   if (INITIAL.test(text) && !COMPARE.test(text) && !WHY.test(text)) return isClubs ? clubLine(clubs(from.params), when) : genericState(change, from, when);
   if (WHY.test(text) || COMPARE.test(text) || (previous && NOW.test(text))) {
     if (sameState(from, now)) {
-      return /giam|tang|it|nhieu|chenh|so voi/.test(text) ? { text: `Dữ kiện đang xem trùng ${previous ? 'lần hỏi trước' : 'đề gốc'} nên chưa có gì tăng hay giảm. Đổi một con số rồi hỏi lại mình.` } : null;
+      const still = `Dữ kiện đang xem trùng ${previous ? 'lần hỏi trước' : 'đề gốc'} nên chưa có gì tăng hay giảm.`;
+      // Vẫn trả lời cái “vì sao” bằng quy tắc của bài, rồi mới mời đổi số.
+      return /giam|tang|it|nhieu|chenh|so voi/.test(text) ? { text: [change.rule, change.holds && `Phần giữ cố định: ${change.holds}`, `${still} Đổi một con số rồi hỏi lại để mình chỉ ra bằng số.`].filter(Boolean).join('\n\n') } : null;
     }
     const answer = isClubs ? clubWhy(clubs(from.params), club) : genericWhy(change, from);
     return previous ? { ...answer, text: answer.text.replace(/lúc đầu/g, 'lần hỏi trước') } : answer;
@@ -241,19 +259,7 @@ export function reason(question, { lesson, experiment, seen = null } = {}) {
 
 export const clubChoice = (choice, experiment) => (choice === 'neither' ? NEITHER : NOT_BOTH)(clubs(experiment?.change?.now.params ?? { j: 12 }));
 
-/* ---------- Gợi ý theo bước và thông tin riêng tư ---------- */
-
-/** Tối đa ba câu mỗi bước. Câu ở E nói theo hướng thay đổi đang thấy. */
-export function suggestions(step, experiment) {
-  const change = experiment?.change;
-  const d = change && !change.now.err && !change.base.err ? change.now.y - change.base.y : 0;
-  return {
-    L: ['Đề đang hỏi gì?', 'Dữ kiện nào quan trọng?', 'Nên bắt đầu từ đâu?'],
-    E: [`Vì sao kết quả ${Math.abs(d) < 1e-9 ? 'đổi' : moveWord(d)}?`, 'Đọc hình này thế nào?', 'So với ban đầu'],
-    N: ['Công thức này từ đâu ra?', 'Điều kiện áp dụng là gì?', 'Cho một phản ví dụ'],
-    S: ['Bấm máy thế nào?', 'Xin một gợi mở', 'Mình sai ở bước nào?']
-  }[step] || [];
-}
+/* ---------- Thông tin riêng tư ---------- */
 
 const PRIVATE = [/[\w.+-]+@[\w-]+\.[\w.]+/, /(?:\+84|\b0)(?:[ .-]?\d){9}\b/, /\b(mssv|ma (so )?sinh vien|ma sv)\D{0,6}\d{5,}/, /\b2\d{7}\b/, /\beyJ[\w-]{10,}\.[\w-]{10,}/, /\b(sk|AIza)[\w-]{16,}/, /mat khau\s*(la|:)\s*\S+/];
 /** Câu có dấu hiệu chứa thông tin nhận dạng thì nhắc sửa, không gửi đi. */
