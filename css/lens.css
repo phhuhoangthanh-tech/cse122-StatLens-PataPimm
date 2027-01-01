@@ -806,6 +806,12 @@
 .vl-legend li { display: flex; align-items: center; gap: 6px; }
 .vl-key { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 4px; color: #fff; font-size: 11px; font-weight: 700; }
 .vl-key.vl-cell-d { color: #0f172a; }
+/* Chữ trên ô chú giải và ký tự bước: đạt 4,5:1 ở cả hai chế độ. */
+.vl-key.vl-cell-b { color: #0f172a; }
+.lens-step-btn.is-done:not(.is-active) .lens-letter { color: #0f172a; }
+:root[data-theme="dark"] .vl-key,
+:root[data-theme="dark"] .lens-step-btn.is-active .lens-letter,
+:root[data-theme="dark"] .lens-step-btn.is-done .lens-letter { color: #0f172a; }
 @media (max-width: 900px) { .vl-grid-layout { grid-template-columns: minmax(0, 1fr); } }
 
 /* Sơ đồ khái niệm, công thức, ứng dụng và bản đồ chương */

@@ -60,10 +60,10 @@ test('“Coverage” và giá trị tuyệt đối không bị nhận là Cov ha
   assert.ok(names('P(rác | có cờ)').includes('P(A | B)'));
 });
 
-test('26 bài viết lại: câu L dùng đúng số liệu của bước E', async () => {
+test('Bài viết lại: câu L dùng đúng số liệu của bước E', async () => {
   const { HOOKS } = await import('../js/modules/curriculum/hooks.js');
   const { PA2 } = await import('../js/modules/curriculum/pa2.js');
-  const codes = '1.4 1.5 1.7 1.8 2.2 2.3 2.4 2.5 3.1 3.3 3.4 4.3 4.4 5.1 5.4 6.1 6.3 6.4 6.5 7.1 7.3 7.4 8.1 8.2 8.3 8.4'.split(' ');
+  const codes = '4.1 5.2 1.4 1.5 1.7 1.8 2.2 2.3 2.4 2.5 3.1 3.3 3.4 4.3 4.4 5.1 5.4 6.1 6.3 6.4 6.5 7.1 7.3 7.4 8.1 8.2 8.3 8.4'.split(' ');
   const numbers = (text) => text.match(/\d+(?:[.,]\d+)*/g) || [];
   for (const code of codes) {
     const hook = HOOKS[code];
@@ -73,7 +73,7 @@ test('26 bài viết lại: câu L dùng đúng số liệu của bước E', as
   }
 });
 
-test('26 bài viết lại: lựa chọn đã lưu cho câu cũ không khớp id mới', async () => {
+test('Bài viết lại: lựa chọn đã lưu cho câu cũ không khớp id mới', async () => {
   const { hookOptions } = await import('../js/modules/curriculum/hooks.js');
   assert.ok(hookOptions('4.4').every((o) => o.id.startsWith('h4.4e-')));
   assert.ok(hookOptions('1.2').every((o) => o.id.startsWith('h1.2-')));

@@ -207,16 +207,16 @@ export const HOOKS = {
     { label: 'Nhân y với 1.000', rows: [['Cách ghi y', 'Tổng tích lệch tâm', 'r'], ['Đơn vị gốc', '2', '≈ 0,65'], ['Nhân 1.000', '2.000', '≈ 0,65']] },
     'Đổi một điểm ở bước E'),
 
-  '4.1': h('“Đúng một lỗi” có giống “lỗi ở yêu cầu đầu, chín cái sau ổn”?',
-    'Kiểm 10 yêu cầu độc lập, mỗi yêu cầu lỗi với xác suất 0,1 (giả lập).',
-    'So với khả năng “chỉ yêu cầu đầu tiên lỗi”, khả năng “có đúng một yêu cầu lỗi” thế nào?',
-    ['Gấp 10 lần', 'Một lỗi duy nhất có thể rơi vào bất kỳ vị trí nào trong 10 vị trí.'],
-    [['Bằng nhau', '“Đúng một lỗi” không nói lỗi nằm ở yêu cầu nào.', 'Lỗi chỉ ở yêu cầu thứ hai có được tính là “đúng một lỗi” không?'],
-      ['Nhỏ hơn', '“Chỉ yêu cầu đầu lỗi” là một trường hợp nằm trong “đúng một lỗi”.', 'Một tập lớn hơn có thể có xác suất nhỏ hơn phần nằm trong nó không?']],
-    'Hãy viết kết quả thành dãy 10 chữ L (lỗi) và O (ổn).',
-    'Mỗi vị trí đặt lỗi là một đường khác nhau nhưng cùng xác suất.',
-    [['Dãy kết quả', 'Nghĩa'], ['LOOOOOOOOO', 'chỉ yêu cầu đầu lỗi'], ['OLOOOOOOOO', 'chỉ yêu cầu thứ hai lỗi']],
-    { label: 'Đếm mọi vị trí của lỗi', rows: [['Biến cố', 'Số dãy', 'Xác suất'], ['Chỉ yêu cầu đầu lỗi', '1', '≈ 0,0387'], ['Đúng một lỗi', '10', '≈ 0,3874']] },
+  '4.1': h('“Đúng hai lần thành công” và “hai lần đầu thành công”: cái nào dễ hơn?',
+    'Ba lần thử độc lập, mỗi lần thành công với xác suất 50% (giả lập).',
+    'So với biến cố “hai lần đầu đều thành công”, biến cố “đúng hai trong ba lần thành công” có xác suất thế nào?',
+    ['Lớn hơn: 3/8 so với 2/8', '“Đúng hai” có ba chỗ đặt lần trượt; “hai lần đầu” gồm hai chuỗi, lần ba ra sao cũng được.'],
+    [['Bằng nhau, vì đều nói về hai lần thành công', 'Hai câu chọn những chuỗi khác nhau. Hãy liệt kê chuỗi của từng câu.', 'Chuỗi trượt, được, được có thuộc “hai lần đầu đều thành công” không?'],
+      ['Nhỏ hơn, vì “đúng hai” đòi chặt hơn', '“Đúng hai” cấm cả ba cùng thành công nhưng cho đổi vị trí lần trượt.', 'Lần trượt có thể nằm ở mấy vị trí?']],
+    'Liệt kê 8 chuỗi kết quả của ba lần thử rồi đánh dấu chuỗi thuộc từng biến cố.',
+    'Đếm chuỗi thỏa mỗi điều kiện, mỗi chuỗi có xác suất 1/8.',
+    [['Đại lượng', 'Giá trị'], ['Số lần thử', '3'], ['P(thành công) mỗi lần', '50%']],
+    { label: 'Liệt kê chuỗi của hai biến cố', rows: [['Biến cố', 'Chuỗi (✓ được, ✗ trượt)', 'Xác suất'], ['Đúng hai lần', '✓✓✗, ✓✗✓, ✗✓✓', '3/8'], ['Hai lần đầu được', '✓✓✓, ✓✓✗', '2/8']] },
     'Đổi n và p ở bước E'),
 
   '4.2': h('Vừa rút trúng linh kiện lỗi, chiếc tiếp theo còn “1 phần 4” không?',
@@ -266,16 +266,17 @@ export const HOOKS = {
     { label: 'Đếm số lỗi cả ngày', rows: [['Ca', 'Số lượt', 'Số lỗi', 'Có trong mẫu?'], ['Ban ngày', '700', '14', 'Có'], ['Ca tối', '300', '15', 'Không'], ['Cả ngày', '1.000', '29', 'Một phần']] },
     'Đổi cách lấy mẫu ở bước E'),
 
-  '5.2': h('Một lần đo chậm bất thường: nên báo số trung bình hay số ở giữa?',
-    'Năm lần đo độ trễ (giả lập, đơn vị 10 ms): 1, 2, 3, 4, 10. Trung bình đang là 4, trung vị là 3.',
-    'Nếu lần đo 10 thành 100, chỉ số nào thay đổi?',
-    ['Chỉ trung bình', 'Trung vị chỉ nhìn giá trị đứng giữa sau khi sắp xếp.'],
-    [['Cả trung bình và trung vị', 'Sắp xếp lại 1, 2, 3, 4, 100: số đứng giữa là số nào?', 'Trung vị là giá trị thứ ba trong năm giá trị đã sắp xếp.'],
-      ['Chỉ trung vị', 'Trung bình cộng mọi giá trị, nên giá trị nào đổi nó cũng đổi.', 'Tổng năm số mới là bao nhiêu?']],
-    'Trung bình là tổng chia đều. Trung vị là giá trị đứng giữa khi xếp từ nhỏ đến lớn.',
-    'Kéo giá trị lớn nhất: một chỉ số chạy theo, chỉ số kia đứng yên.',
-    [['Giá trị đã sắp xếp', 'Trung bình', 'Trung vị'], ['1, 2, 3, 4, 10', '4', '3']],
-    { label: 'Giá trị lớn nhất', min: 10, max: 100, step: 10, value: 10, rows: (m) => [['Giá trị đã sắp xếp', 'Trung bình', 'Trung vị'], [`1, 2, 3, 4, ${m}`, n((10 + m) / 5), '3']] },
+  '5.2': h('Một mức lương rất cao: nên báo số trung bình hay số ở giữa?',
+    'Ba mức lương (triệu đồng, giả lập): 5, 6 và 7. Trung bình là 6, trung vị là 6.',
+    'Nếu mức 7 thành 70, chỉ số nào thay đổi?',
+    ['Chỉ trung bình', 'Trung vị chỉ phụ thuộc giá trị đứng giữa, còn trung bình cộng mọi giá trị.'],
+    [['Cả hai cùng đổi', 'Hãy xếp lại ba số sau khi đổi và tìm số đứng giữa.', 'Trong 5, 6, 70, số nào đứng giữa?'],
+      ['Không chỉ số nào đổi, vì vẫn là ba người', 'Số người không đổi nhưng tổng lương đã đổi.', 'Tổng của 5, 6, 70 là bao nhiêu? Chia ba được gì?']],
+    'Trung vị nhìn vào vị trí; trung bình nhìn vào giá trị.',
+    'Kéo mức cao nhất: trung bình chạy theo, trung vị đứng yên.',
+    [['Người', 'Lương (triệu)'], ['Thứ nhất', '5'], ['Thứ hai', '6'], ['Thứ ba', '7']],
+    { label: 'Mức lương cao nhất', min: 7, max: 70, step: 1, value: 7,
+      rows: (c) => [['Mức cao nhất', 'Trung bình', 'Trung vị'], [n(c), n((11 + c) / 3), '6']] },
     'Kéo điểm ngoại lai ở bước E'),
 
   '5.3': h('Đo gấp bốn lần thì trung bình bớt dao động bao nhiêu?',
@@ -549,7 +550,7 @@ export const GAINS = {
 
 /** Phương án theo thứ tự hiển thị; id đi theo nội dung nên gợi ý không phụ thuộc vị trí nút. */
 /* Bài đã đổi câu L cho khớp tình huống bước E: id mới để lựa chọn đã lưu cho câu cũ không bị gán sang. */
-const REWRITTEN = '1.4 1.5 1.7 1.8 2.2 2.3 2.4 2.5 3.1 3.3 3.4 4.3 4.4 5.1 5.4 6.1 6.3 6.4 6.5 7.1 7.3 7.4 8.1 8.2 8.3 8.4'.split(' ');
+const REWRITTEN = '4.1 5.2 1.4 1.5 1.7 1.8 2.2 2.3 2.4 2.5 3.1 3.3 3.4 4.3 4.4 5.1 5.4 6.1 6.3 6.4 6.5 7.1 7.3 7.4 8.1 8.2 8.3 8.4'.split(' ');
 
 export function hookOptions(code) {
   const { right, wrong } = HOOKS[code];

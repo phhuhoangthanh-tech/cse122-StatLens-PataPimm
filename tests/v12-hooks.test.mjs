@@ -60,7 +60,7 @@ test('số trong hình khớp phép tính độc lập', () => {
   assert.deepEqual(at('6.5', 100), ['100', '2']); // 2·10/√100
   assert.equal(at('6.5', 50)[1], '≈ 2,83'); // 20/√50
   assert.deepEqual(at('4.4', 3), ['3', '0,512', '≈ 0,491']); // 0,8³ và 16·15·14/(20·19·18)
-  assert.equal(at('5.2', 100)[1], '22');
+  assert.equal(at('5.2', 70)[1], '27'); // (5 + 6 + 70)/3
   assert.equal(at('2.3', 3)[1], '0,3'); // (5 − 2)/10
   assert.deepEqual(HOOKS['2.2'].b.rows.slice(1).map((r) => r[2]), ['25%', '25%', '25%', '25%']);
 });

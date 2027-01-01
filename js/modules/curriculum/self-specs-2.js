@@ -36,7 +36,7 @@ export const SELF_SPECS_2 = {
             [(d.p1 + d.p2) / 2, 'unweighted_strata', 'Hai ca có quy mô khác nhau nên không lấy trung bình chia 2 không trọng số.']
           ],
           hint: 'Nhân tỷ lệ ủng hộ của mỗi ca với tỷ trọng sinh viên của ca đó trong toàn trường rồi cộng lại.',
-          why: `Ước lượng phân tầng có trọng số: ${d.w1}×${d.p1} + ${d.w2}×${d.p2} = ${ans.toFixed(4)} (${(ans * 100).toFixed(1)}%).`
+          why: `Ước lượng phân tầng có trọng số: ${d.w1}×${d.p1} + ${d.w2}×${d.p2} = ${ans.toFixed(4).replace('.', ',')} (${(ans * 100).toFixed(1).replace('.', ',')}%).`
         };
       }
     },
@@ -97,7 +97,7 @@ export const SELF_SPECS_2 = {
         answer: ans, tol: 0.001, pct: true, errorCode: 'unweighted_strata',
         wrongs: [[(d.pFree + d.pPro) / 2, 'unweighted_strata', 'Dù mỗi tầng lấy 200 người bằng nhau trong mẫu, khi suy ra tổng thể vẫn phải nhân trọng số quy mô thật W_h của từng tầng!']],
         hint: 'Phân bổ đều 200 người/tầng khi khảo sát vẫn phải tổng hợp bằng trọng số tổng thể W_Free·p̂_Free + W_Pro·p̂_Pro.',
-        why: `p̂_chung = ${d.wFree}×${d.pFree} + ${d.wPro}×${d.pPro} = ${ans.toFixed(4)}.`
+        why: `p̂_chung = ${d.wFree}×${d.pFree} + ${d.wPro}×${d.pPro} = ${ans.toFixed(4).replace('.', ',')}.`
       };
     },
     teachBack: {
@@ -336,7 +336,7 @@ export const SELF_SPECS_2 = {
             [Math.sqrt(Math.abs(d.vA / d.nA - d.vB / d.nB)), 'subtracted_variances', 'Hiệu của hai mẫu độc lập vẫn cộng gộp hai nguồn bất định, không được trừ phương sai!']
           ],
           hint: 'Var(U − V) = Var(U) + (−1)²·Var(V) = Var(U) + Var(V) khi U, V độc lập; SE là căn bậc hai dương.',
-          why: `SE = √(${d.vA}/${d.nA} + ${d.vB}/${d.nB}) = √${(d.vA / d.nA + d.vB / d.nB).toFixed(2)} ≈ ${se.toFixed(4)} ms (luôn dương ở cả hai chiều A − B và B − A).`
+          why: `SE = √(${d.vA}/${d.nA} + ${d.vB}/${d.nB}) = √${(d.vA / d.nA + d.vB / d.nB).toFixed(2).replace('.', ',')} ≈ ${se.toFixed(4).replace('.', ',')} ms (luôn dương ở cả hai chiều A − B và B − A).`
         };
       }
     },
@@ -392,7 +392,7 @@ export const SELF_SPECS_2 = {
         answer: ans, tol: 0.005, pct: false, unit: 'MPa', errorCode: 'subtracted_variances',
         wrongs: [[d.s1 / Math.sqrt(d.n1) + d.s2 / Math.sqrt(d.n2), 'added_sds_directly', 'Cộng phương sai rồi mới lấy căn bậc hai, không cộng trực tiếp hai SE!']],
         hint: 'SE = √(s₁²/n₁ + s₂²/n₂). Lưu ý đề cho độ lệch chuẩn s₁, s₂ nên nhớ bình phương lên thành s₁², s₂².',
-        why: `SE = √(${d.s1}²/${d.n1} + ${d.s2}²/${d.n2}) = √${((d.s1 * d.s1) / d.n1 + (d.s2 * d.s2) / d.n2).toFixed(2)} ≈ ${ans.toFixed(4)} MPa.`
+        why: `SE = √(${d.s1}²/${d.n1} + ${d.s2}²/${d.n2}) = √${((d.s1 * d.s1) / d.n1 + (d.s2 * d.s2) / d.n2).toFixed(2).replace('.', ',')} ≈ ${ans.toFixed(4).replace('.', ',')} MPa.`
       };
     },
     teachBack: {
@@ -591,7 +591,7 @@ export const SELF_SPECS_2 = {
         answer: se, tol: 0.001, pct: false, errorCode: 'statistic_confused_with_parameter',
         wrongs: [[ph, 'estimate_as_se', 'Đó là ước lượng điểm p̂, đề hỏi sai số chuẩn SE(p̂)!']],
         hint: `Thay p̂ = ${ph} và n = ${d.n} vào √[p̂(1 − p̂)/n].`,
-        why: `SE(p̂) = √(${ph} × ${(1 - ph).toFixed(2)} / ${d.n}) ≈ ${se.toFixed(4)}.`
+        why: `SE(p̂) = √(${ph} × ${(1 - ph).toFixed(2).replace('.', ',')} / ${d.n}) ≈ ${se.toFixed(4).replace('.', ',')}.`
       };
     },
     teachBack: {
@@ -636,7 +636,7 @@ export const SELF_SPECS_2 = {
             [d.xbar + d.tStar * d.s, 'forgot_sqrt_n', `Bạn nhân t* với s = ${d.s} mà quên chia cho √${d.n}!`]
           ],
           hint: `Tính SE = ${d.s} / √${d.n} = ${se} g, rồi cộng t* × SE vào x̄ = ${d.xbar} g.`,
-          why: `SE = ${se} g → khoảng ${d.level}% là [${(d.xbar - d.tStar * se).toFixed(3)}; ${hi.toFixed(3)}] g.`
+          why: `SE = ${se} g → khoảng ${d.level}% là [${(d.xbar - d.tStar * se).toFixed(3).replace('.', ',')}; ${hi.toFixed(3).replace('.', ',')}] g.`
         };
       }
     },
@@ -697,7 +697,7 @@ export const SELF_SPECS_2 = {
         answer: ans, tol: 0.01, pct: false, unit: 'MPa', errorCode: 'z_instead_of_t',
         wrongs: [[d.xbar + d.t * (d.s / Math.sqrt(d.n)), 'upper_instead_of_lower', 'Đó là cận trên (x̄ + t*·SE), đề hỏi CẬN DƯỚI (x̄ − t*·SE)!']],
         hint: 'Cận dưới = x̄ − t* × (s / √n).',
-        why: `SE = ${d.s / Math.sqrt(d.n)} MPa → cận dưới = ${d.xbar} − ${d.t}×${d.s / Math.sqrt(d.n)} ≈ ${ans.toFixed(3)} MPa.`
+        why: `SE = ${d.s / Math.sqrt(d.n)} MPa → cận dưới = ${d.xbar} − ${d.t}×${d.s / Math.sqrt(d.n)} ≈ ${ans.toFixed(3).replace('.', ',')} MPa.`
       };
     },
     teachBack: {
@@ -725,10 +725,10 @@ export const SELF_SPECS_2 = {
         const se = Math.sqrt((d.ph * (1 - d.ph)) / d.n);
         const me = d.z * se;
         return {
-          story: `Khảo sát ngẫu nhiên độc lập n = ${d.n} người dùng thu được tỷ lệ hài lòng mẫu p̂ = ${d.ph.toFixed(2)} (số thành công n·p̂ = ${Math.round(d.n * d.ph)}, số thất bại n(1 − p̂) = ${Math.round(d.n * (1 - d.ph))}). Xét khoảng tin cậy chuẩn (Wald) 95% với z* = ${d.z}.`,
+          story: `Khảo sát ngẫu nhiên độc lập n = ${d.n} người dùng thu được tỷ lệ hài lòng mẫu p̂ = ${d.ph.toFixed(2).replace('.', ',')} (số thành công n·p̂ = ${Math.round(d.n * d.ph)}, số thất bại n(1 − p̂) = ${Math.round(d.n * (1 - d.ph))}). Xét khoảng tin cậy chuẩn (Wald) 95% với z* = ${d.z}.`,
           buildAsk: 'Chọn đúng các bước kiểm tra điều kiện và tính bán kính sai số ME của tỷ lệ:',
           pieces: [
-            ['check10', 'Kiểm tra cả số thành công n·p̂ lẫn số thất bại n(1 − p̂) đều đủ lớn (≥ 10) trước khi dùng xấp xỉ chuẩn Wald'],
+            ['check10', 'Kiểm tra cả số thành công n·p̂ lẫn số thất bại n(1 − p̂) đều đủ lớn (≥ 5) trước khi dùng xấp xỉ chuẩn Wald'],
             ['seFormula', 'Tính SE(p̂) = √[p̂(1 − p̂) / n] và bán kính sai số ME = z* · SE(p̂)'],
             ['wilsonNote', 'Nếu x gần 0 hoặc gần n (như x = 0 trên mẫu nhỏ), phải chuyển sang khoảng Wilson/chính xác thay vì Wald'],
             ['ignoreFailCount', 'Chỉ cần tổng cỡ mẫu n ≥ 30 là dùng được Wald ngay cả khi số ca lỗi x = 0']
@@ -737,11 +737,11 @@ export const SELF_SPECS_2 = {
           calcAsk: `Bán kính sai số ME = 1,96 · √[p̂(1 − p̂)/n] ở mẫu n = ${d.n}, p̂ = ${d.ph} bằng bao nhiêu? (Nhập số thập phân, dung sai ±0,001):`,
           answer: me, tol: 0.001, pct: false,
           wrongs: [
-            [se, 'forgot_z_multiplier', `Đó mới là SE ≈ ${se.toFixed(4)}, bạn chưa nhân với z* = 1,96 để ra bán kính sai số ME!`],
+            [se, 'forgot_z_multiplier', `Đó mới là SE ≈ ${se.toFixed(4).replace('.', ',')}, bạn chưa nhân với z* = 1,96 để ra bán kính sai số ME!`],
             [1.96 * ((d.ph * (1 - d.ph)) / d.n), 'forgot_sqrt', 'Bạn quên lấy căn bậc hai khi tính SE(p̂)!']
           ],
-          hint: `Tính SE = √(${d.ph} × ${(1 - d.ph).toFixed(2)} / ${d.n}) rồi nhân với 1,96.`,
-          why: `Cả n·p̂ và n(1−p̂) đều ≥ 10 → SE ≈ ${se.toFixed(4)}, bán kính sai số 95% ME ≈ ${me.toFixed(4)}.`
+          hint: `Tính SE = √(${d.ph} × ${(1 - d.ph).toFixed(2).replace('.', ',')} / ${d.n}) rồi nhân với 1,96.`,
+          why: `Cả n·p̂ và n(1−p̂) đều ≥ 5 → SE ≈ ${se.toFixed(4).replace('.', ',')}, bán kính sai số 95% ME ≈ ${me.toFixed(4).replace('.', ',')}.`
         };
       }
     },
@@ -756,7 +756,7 @@ export const SELF_SPECS_2 = {
         ],
         badStep: 1,
         violations: [
-          'Vi phạm điều kiện xấp xỉ chuẩn n·p̂ ≥ 10 (ở đây x = 0 < 10 làm SE_Wald suy biến giả tạo về 0; với khoảng Wilson 95% với z = 1,96, cận trên vẫn lên tới z²/(n + z²) ≈ 27,75%!)',
+          'Vi phạm điều kiện xấp xỉ chuẩn n·p̂ ≥ 5 (ở đây x = 0 < 5 làm SE_Wald suy biến giả tạo về 0; với khoảng Wilson 95% với z = 1,96, cận trên vẫn lên tới z²/(n + z²) ≈ 27,75%!)',
           'Lẽ ra với x = 0 thì p̂ phải bằng 0,5',
           'Chỉ cần nâng z* từ 1,96 lên 2,576 trong công thức Wald là khoảng không còn bằng 0'
         ],
@@ -798,14 +798,14 @@ export const SELF_SPECS_2 = {
         answer: hi, tol: 0.002, pct: true, errorCode: 'forgot_z_multiplier',
         wrongs: [[ph - 1.96 * Math.sqrt((ph * (1 - ph)) / d.n), 'lower_instead_of_upper', 'Đó là cận dưới, đề hỏi cận trên!']],
         hint: 'Cận trên = p̂ + 1,96 × √[p̂(1 − p̂)/n].',
-        why: `p̂ = ${ph.toFixed(2)} → cận trên 95% ≈ ${hi.toFixed(4)} (${(hi * 100).toFixed(2)}%).`
+        why: `p̂ = ${ph.toFixed(2).replace('.', ',')} → cận trên 95% ≈ ${hi.toFixed(4).replace('.', ',')} (${(hi * 100).toFixed(2).replace('.', ',')}%).`
       };
     },
     teachBack: {
       prompt: 'Giải thích bằng 2–3 câu: vì sao công thức KTC chuẩn p̂ ± z*√[p̂(1−p̂)/n] lại hỏng khi p̂ rất gần 0 hoặc 1 trên mẫu nhỏ, và khoảng Wilson khắc phục điều đó bằng ý tưởng gì?',
       criteria: [
         'Khi mẫu nhỏ và p̂ gần 0 hoặc 1, phân phối nhị thức rất lệch (không đối xứng như hình chuông) và SE_Wald tụt về 0 (thậm chí vượt ranh giới < 0 hoặc > 1).',
-        'Điều kiện an toàn tối thiểu cho Wald là cả số thành công n·p̂ và số thất bại n(1 − p̂) đều đủ lớn (≥ 10).',
+        'Điều kiện an toàn tối thiểu cho Wald là cả số thành công n·p̂ và số thất bại n(1 − p̂) đều đủ lớn (≥ 5).',
         'Khoảng Wilson giải bất phương trình từ SE dưới tham số p thay vì cắm cứng p̂ vào SE, nên luôn nằm trong [0; 1] và hợp lý ngay cả khi x = 0.'
       ],
       sample: 'Khi cỡ mẫu nhỏ mà số ca xảy ra bằng 0 (hoặc gần 0), phân phối thật bị dồn lệch sát vách 0 chứ không cân đối hình chuông, làm công thức Wald bị sập SE = 0 hoặc cho cận dưới âm vô nghĩa. Khoảng Wilson khắc phục bằng cách giữ tham số p trong mẫu số chuẩn hóa rồi giải ngược bất phương trình bậc hai, nhờ đó cận luôn nằm gọn trong [0; 1] ngay cả khi chưa gặp ca lỗi nào.'
@@ -902,7 +902,7 @@ export const SELF_SPECS_2 = {
         answer: hi, tol: 0.01, pct: false, unit: 'ms', errorCode: 'forgot_bound_swap_on_negation',
         wrongs: [[d.dMean - d.z * d.se, 'lower_instead_of_upper', `Số ${d.dMean - d.z * d.se} âm sâu hơn nên là cận dưới; cận trên là ${hi}!`]],
         hint: 'Trên trục số âm, −1 lớn hơn −7 nên Cận trên = hiệu ước lượng + hệ số × SE.',
-        why: `Khoảng là [${(d.dMean - d.z * d.se).toFixed(2)}; ${hi.toFixed(2)}] ms (toàn bộ nằm bên trái 0, xác nhận máy mới giảm thời gian tải).`
+        why: `Khoảng là [${(d.dMean - d.z * d.se).toFixed(2).replace('.', ',')}; ${hi.toFixed(2).replace('.', ',')}] ms (toàn bộ nằm bên trái 0, xác nhận máy mới giảm thời gian tải).`
       };
     },
     teachBack: {
@@ -942,11 +942,11 @@ export const SELF_SPECS_2 = {
           calcAsk: `Cỡ mẫu nguyên NHỎ NHẤT n thỏa mãn E ≤ ${d.E} là bao nhiêu?`,
           answer: ans, tol: 1e-6, pct: false, unit: 'quan sát',
           wrongs: [
-            [ans - 1, 'rounded_down_sample_size', `Bạn làm tròn xuống ${ans - 1}: kiểm lại tại n = ${ans - 1} thì ME = ${(d.z * d.sd / Math.sqrt(ans - 1)).toFixed(4)} > ${d.E} (vi phạm trần sai số!)`],
+            [ans - 1, 'rounded_down_sample_size', `Bạn làm tròn xuống ${ans - 1}: kiểm lại tại n = ${ans - 1} thì ME = ${(d.z * d.sd / Math.sqrt(ans - 1)).toFixed(4).replace('.', ',')} > ${d.E} (vi phạm trần sai số!)`],
             [Math.ceil((d.z * d.sd) / d.E), 'forgot_square_n', 'Bạn quên bình phương vế (z*·σ / E) khi bỏ dấu căn của √n!']
           ],
-          hint: `Tính (${d.z} × ${d.sd} / ${d.E})² = ${raw.toFixed(4)}, rồi làm tròn LÊN số nguyên kế tiếp.`,
-          why: `(z*·σ/E)² = ${raw.toFixed(4)} → làm tròn lên được n = ${ans} (kiểm tại n − 1 = ${ans - 1} cho ME = ${(d.z * d.sd / Math.sqrt(ans - 1)).toFixed(4)} > ${d.E}, không đạt!).`
+          hint: `Tính (${d.z} × ${d.sd} / ${d.E})² = ${raw.toFixed(4).replace('.', ',')}, rồi làm tròn LÊN số nguyên kế tiếp.`,
+          why: `(z*·σ/E)² = ${raw.toFixed(4).replace('.', ',')} → làm tròn lên được n = ${ans} (kiểm tại n − 1 = ${ans - 1} cho ME = ${(d.z * d.sd / Math.sqrt(ans - 1)).toFixed(4).replace('.', ',')} > ${d.E}, không đạt!).`
         };
       }
     },
@@ -998,7 +998,7 @@ export const SELF_SPECS_2 = {
         answer: ans, tol: 1e-6, pct: false, unit: 'người', errorCode: 'rounded_down_sample_size',
         wrongs: [[ans - 1, 'rounded_down_sample_size', 'Không được làm tròn xuống dưới ngưỡng bất phương trình!']],
         hint: `Tính (1,96 × 0,5 / ${E})² rồi làm tròn LÊN số nguyên tiếp theo.`,
-        why: `(0,98 / ${E})² = ${(((0.98) / E) ** 2).toFixed(2)} → làm tròn lên được n = ${ans}.`
+        why: `(0,98 / ${E})² = ${(((0.98) / E) ** 2).toFixed(2).replace('.', ',')} → làm tròn lên được n = ${ans}.`
       };
     },
     teachBack: {
@@ -1031,7 +1031,7 @@ export const SELF_SPECS_2 = {
             ['preAlpha', 'Ngưỡng α (trần xác suất sai lầm loại I khi H₀ đúng) phải ấn định TRƯỚC khi nhìn p-value'],
             ['pDef', 'p-value là xác suất gặp dữ liệu lệch ít nhất bằng mẫu vừa thấy NẾU giả định H₀ đúng'],
             ['notProveH0', 'Khi p > α, kết luận là “chưa đủ bằng chứng bác bỏ H₀”'],
-            ['pIsProbH0', `p = ${d.pval} nghĩa là H₀ có ${(d.pval * 100).toFixed(1)}% khả năng là đúng`]
+            ['pIsProbH0', `p = ${d.pval} nghĩa là H₀ có ${(d.pval * 100).toFixed(1).replace('.', ',')}% khả năng là đúng`]
           ],
           needPieces: ['preAlpha', 'pDef', 'notProveH0'],
           calcAsk: `Với α = ${d.alpha} và p = ${d.pval}, nhập 1 nếu quyết định BÁC BỎ H₀, hoặc nhập 0 nếu KHÔNG BÁC BỎ H₀:`,
@@ -1101,7 +1101,7 @@ export const SELF_SPECS_2 = {
         answer: power, tol: 0.001, pct: true, errorCode: 'power_vs_alpha',
         wrongs: [[beta, 'beta_as_power', 'Đó là xác suất bỏ lọt β, lực kiểm định là 1 − β!']],
         hint: 'Lực kiểm định = 1 − β(θ₁).',
-        why: `Lực kiểm định = 1 − ${beta} = ${power.toFixed(2)} (${(power * 100).toFixed(0)}%).`
+        why: `Lực kiểm định = 1 − ${beta} = ${power.toFixed(2).replace('.', ',')} (${(power * 100).toFixed(0)}%).`
       };
     },
     teachBack: {
@@ -1247,11 +1247,11 @@ export const SELF_SPECS_2 = {
           calcAsk: `Tính thống kê t ghép cặp t = d̄ / (s_d / √${n}) của dãy hiệu [${d.diffs.join('; ')}] (dung sai ±0,02):`,
           answer: tStat, tol: 0.02, pct: false,
           wrongs: [
-            [dbar, 'mean_diff_as_t', `Đó mới là hiệu trung bình d̄ = ${dbar} ms, chưa chia cho SE(d̄) ≈ ${se.toFixed(4)} ms!`],
+            [dbar, 'mean_diff_as_t', `Đó mới là hiệu trung bình d̄ = ${dbar} ms, chưa chia cho SE(d̄) ≈ ${se.toFixed(4).replace('.', ',')} ms!`],
             [dbar / Math.sqrt(sd2), 'forgot_sqrt_n', 'Bạn chia cho s_d mà quên chia s_d cho √n!']
           ],
-          hint: `Tính d̄ = ${dbar}, phương sai của dãy hiệu s²_d = Σ(dᵢ − d̄)² / ${n - 1} = ${sd2.toFixed(4)}, rồi t = d̄ / √(s²_d / ${n}).`,
-          why: `Ghép cặp khử sạch nhiễu chênh lệch nền giữa các máy: d̄ = ${dbar} ms, SE(d̄) ≈ ${se.toFixed(4)} ms → t ≈ ${tStat.toFixed(3)} (df = ${n - 1}).`
+          hint: `Tính d̄ = ${dbar}, phương sai của dãy hiệu s²_d = Σ(dᵢ − d̄)² / ${n - 1} = ${sd2.toFixed(4).replace('.', ',')}, rồi t = d̄ / √(s²_d / ${n}).`,
+          why: `Ghép cặp khử sạch nhiễu chênh lệch nền giữa các máy: d̄ = ${dbar} ms, SE(d̄) ≈ ${se.toFixed(4).replace('.', ',')} ms → t ≈ ${tStat.toFixed(3).replace('.', ',')} (df = ${n - 1}).`
         };
       }
     },
@@ -1340,7 +1340,7 @@ export const SELF_SPECS_2 = {
           story: `Kiểm định giả thuyết gốc H₀: p = ${d.p0} trên mẫu ngẫu nhiên độc lập cỡ n = ${d.n} có x = ${d.x} lần thành công (tỷ lệ mẫu p̂ = ${(ph).toLocaleString('vi-VN', { maximumFractionDigits: 4 })}).`,
           buildAsk: 'Chọn đúng điều kiện xấp xỉ và cách lập sai số chuẩn SE₀ cho kiểm định z một tỷ lệ:',
           pieces: [
-            ['checkNp0', `Kiểm tra điều kiện xấp xỉ chuẩn theo giả thuyết gốc: n·p₀ = ${d.n * d.p0} ≥ 10 và n(1 − p₀) = ${d.n * (1 - d.p0)} ≥ 10`],
+            ['checkNp0', `Kiểm tra điều kiện xấp xỉ chuẩn theo giả thuyết gốc: n·p₀ = ${d.n * d.p0} ≥ 5 và n(1 − p₀) = ${d.n * (1 - d.p0)} ≥ 5`],
             ['useP0inSe', `Vì thống kê kiểm định tính DƯỚI GIẢ ĐỊNH H₀ ĐÚNG nên mẫu số phải dùng p₀: SE₀ = √[p₀(1 − p₀) / n]`],
             ['usePhatInSe', 'Thay tỷ lệ mẫu p̂ vào mẫu số √[p̂(1 − p̂)/n] của kiểm định z cơ bản'],
             ['noSqrt', 'Chia (p̂ − p₀) cho p₀(1 − p₀)/n không lấy căn']
@@ -1349,10 +1349,10 @@ export const SELF_SPECS_2 = {
           calcAsk: `Tính thống kê kiểm định z = (p̂ − p₀) / √[p₀(1 − p₀)/n] (nhập số thập phân, dung sai ±0,005):`,
           answer: zStat, tol: 0.005, pct: false,
           wrongs: [
-            [(ph - d.p0) / Math.sqrt((ph * (1 - ph)) / d.n), 'used_phat_in_null_se', `Bạn đã thay p̂ = ${ph.toFixed(3)} vào SE (đó là SE của khoảng tin cậy); trong kiểm định H₀: p = ${d.p0}, ta giả định H₀ đang đúng nên SE₀ phải tính bằng p₀ = ${d.p0}!`]
+            [(ph - d.p0) / Math.sqrt((ph * (1 - ph)) / d.n), 'used_phat_in_null_se', `Bạn đã thay p̂ = ${ph.toFixed(3).replace('.', ',')} vào SE (đó là SE của khoảng tin cậy); trong kiểm định H₀: p = ${d.p0}, ta giả định H₀ đang đúng nên SE₀ phải tính bằng p₀ = ${d.p0}!`]
           ],
-          hint: `SE₀ = √[${d.p0} × ${(1 - d.p0).toFixed(2)} / ${d.n}] = ${se0.toFixed(4)}, rồi lấy (p̂ − ${d.p0}) / SE₀.`,
-          why: `SE₀ = ${se0.toFixed(4)} → z = (${ph.toFixed(4)} − ${d.p0}) / ${se0.toFixed(4)} ≈ ${zStat.toFixed(4)}.`
+          hint: `SE₀ = √[${d.p0} × ${(1 - d.p0).toFixed(2).replace('.', ',')} / ${d.n}] = ${se0.toFixed(4).replace('.', ',')}, rồi lấy (p̂ − ${d.p0}) / SE₀.`,
+          why: `SE₀ = ${se0.toFixed(4).replace('.', ',')} → z = (${ph.toFixed(4).replace('.', ',')} − ${d.p0}) / ${se0.toFixed(4).replace('.', ',')} ≈ ${zStat.toFixed(4).replace('.', ',')}.`
         };
       }
     },
@@ -1409,8 +1409,8 @@ export const SELF_SPECS_2 = {
         ask: 'Tính thống kê kiểm định z = (p̂ − p₀) / √[p₀(1 − p₀)/n] (giữ đúng dấu, dung sai ±0,01):',
         answer: ans, tol: 0.01, pct: false, errorCode: 'used_phat_in_null_se',
         wrongs: [[(ph - d.p0) / Math.sqrt((ph * (1 - ph)) / d.n), 'used_phat_in_null_se', 'Dùng p₀ ở mẫu số SE₀ dưới H₀, không dùng p̂!']],
-        hint: `Tính p̂ = ${d.x}/${d.n} = ${ph.toFixed(4)} và SE₀ = √[${d.p0}×${(1 - d.p0).toFixed(2)}/${d.n}].`,
-        why: `SE₀ = ${se0.toFixed(4)} → z = (${ph.toFixed(4)} − ${d.p0}) / ${se0.toFixed(4)} = ${ans.toFixed(2)}.`
+        hint: `Tính p̂ = ${d.x}/${d.n} = ${ph.toFixed(4).replace('.', ',')} và SE₀ = √[${d.p0}×${(1 - d.p0).toFixed(2).replace('.', ',')}/${d.n}].`,
+        why: `SE₀ = ${se0.toFixed(4).replace('.', ',')} → z = (${ph.toFixed(4).replace('.', ',')} − ${d.p0}) / ${se0.toFixed(4).replace('.', ',')} = ${ans.toFixed(2).replace('.', ',')}.`
       };
     },
     teachBack: {
@@ -1442,7 +1442,7 @@ export const SELF_SPECS_2 = {
         const relPct = ((pB - pA) / pA) * 100;
         const ans = d.askRel ? relPct : diffPts;
         return {
-          story: `Thử nghiệm A/B ngẫu nhiên độc lập: Bản gốc A có ${d.kA}/${d.nA} lượt chuyển đổi (${(pA * 100).toFixed(1)}%), Bản mới B có ${d.kB}/${d.nB} lượt chuyển đổi (${(pB * 100).toFixed(1)}%).`,
+          story: `Thử nghiệm A/B ngẫu nhiên độc lập: Bản gốc A có ${d.kA}/${d.nA} lượt chuyển đổi (${(pA * 100).toFixed(1).replace('.', ',')}%), Bản mới B có ${d.kB}/${d.nB} lượt chuyển đổi (${(pB * 100).toFixed(1).replace('.', ',')}%).`,
           buildAsk: 'Chọn đúng các quy tắc chuẩn mực khi báo cáo và suy luận thử nghiệm A/B:',
           pieces: [
             ['twoScales', `Tách rõ chênh lệch tuyệt đối (p̂_B − p̂_A tính bằng ĐIỂM PHẦN TRĂM) và mức tăng tương đối ((p̂_B − p̂_A)/p̂_A tính bằng % so với nền A, không xác định nếu p̂_A = 0)`],
@@ -1456,10 +1456,10 @@ export const SELF_SPECS_2 = {
             : 'Mức tăng TUYỆT ĐỐI (p̂_B − p̂_A) tính theo đơn vị ĐIỂM PHẦN TRĂM là bao nhiêu điểm phần trăm? (Nhập số điểm phần trăm, không nhập ký hiệu %):',
           answer: ans, tol: 0.01, pct: false, unit: d.askRel ? '% tương đối' : 'điểm %',
           wrongs: [
-            [d.askRel ? diffPts : relPct, 'pct_vs_pct_points', d.askRel ? `Đó là số điểm phần trăm (${diffPts}), còn mức tăng tương đối phải chia cho nền p̂_A = ${(pA * 100).toFixed(1)}%!` : `Đó là mức tăng tương đối (${relPct}%), còn hiệu tuyệt đối chỉ là ${diffPts} điểm phần trăm!`]
+            [d.askRel ? diffPts : relPct, 'pct_vs_pct_points', d.askRel ? `Đó là số điểm phần trăm (${diffPts}), còn mức tăng tương đối phải chia cho nền p̂_A = ${(pA * 100).toFixed(1).replace('.', ',')}%!` : `Đó là mức tăng tương đối (${relPct}%), còn hiệu tuyệt đối chỉ là ${diffPts} điểm phần trăm!`]
           ],
           hint: d.askRel ? 'Tăng tương đối (%) = [(p̂_B − p̂_A) / p̂_A] × 100.' : 'Điểm phần trăm = (p̂_B × 100) − (p̂_A × 100).',
-          why: `Từ ${(pA * 100).toFixed(1)}% lên ${(pB * 100).toFixed(1)}% là tăng +${diffPts} điểm phần trăm, tương ứng tăng tương đối +${relPct.toFixed(1)}% so với mức nền A.`
+          why: `Từ ${(pA * 100).toFixed(1).replace('.', ',')}% lên ${(pB * 100).toFixed(1).replace('.', ',')}% là tăng +${diffPts} điểm phần trăm, tương ứng tăng tương đối +${relPct.toFixed(1).replace('.', ',')}% so với mức nền A.`
         };
       }
     },
@@ -1510,12 +1510,12 @@ export const SELF_SPECS_2 = {
       ], seed);
       const ans = ((d.pB - d.pA) / d.pA) * 100;
       return {
-        story: `Bối cảnh mới (Tối ưu màn hình đăng ký): Thử nghiệm A/B độc lập ghi nhận tỷ lệ hoàn tất đăng ký tăng từ ${(d.pA * 100).toFixed(1)}% ở bản A lên ${(d.pB * 100).toFixed(1)}% ở bản B (tức tăng +${((d.pB - d.pA) * 100).toFixed(1)} điểm phần trăm).`,
+        story: `Bối cảnh mới (Tối ưu màn hình đăng ký): Thử nghiệm A/B độc lập ghi nhận tỷ lệ hoàn tất đăng ký tăng từ ${(d.pA * 100).toFixed(1).replace('.', ',')}% ở bản A lên ${(d.pB * 100).toFixed(1).replace('.', ',')}% ở bản B (tức tăng +${((d.pB - d.pA) * 100).toFixed(1).replace('.', ',')} điểm phần trăm).`,
         ask: 'Mức tăng TƯƠNG ĐỐI so với bản gốc A bằng bao nhiêu %? (Nhập con số theo %, ví dụ 25 cho 25%):',
         answer: ans, tol: 0.05, pct: false, unit: '%', errorCode: 'pct_vs_pct_points',
         wrongs: [[(d.pB - d.pA) * 100, 'pct_vs_pct_points', 'Đó là hiệu điểm phần trăm, chưa chia cho mức nền của bản A!']],
         hint: 'Lấy hiệu (p̂_B − p̂_A) chia cho p̂_A rồi nhân 100.',
-        why: `[(${d.pB} − ${d.pA}) / ${d.pA}] × 100 = ${ans.toFixed(1)}%.`
+        why: `[(${d.pB} − ${d.pA}) / ${d.pA}] × 100 = ${ans.toFixed(1).replace('.', ',')}%.`
       };
     },
     teachBack: {
@@ -1857,7 +1857,7 @@ export const SELF_SPECS_2 = {
             [Math.log(d.y1) + Math.log(d.y2), 'added_logs_instead_of_subtracted', 'Cộng hai logarit là ln(y₁·y₂); độ thay đổi cần lấy HIỆU ln(y₂) − ln(y₁)!']
           ],
           hint: `ln(${d.y2}) − ln(${d.y1}) = ln(${d.y2} / ${d.y1}) = ln(${d.y2 / d.y1}).`,
-          why: `ln(${d.y2}) − ln(${d.y1}) = ln(${d.y2 / d.y1}) ≈ ${ans.toFixed(4)} (mỗi chu kỳ nhân ${d.y2 / d.y1} đều cộng đúng ${ans.toFixed(4)} trên trục ln).`
+          why: `ln(${d.y2}) − ln(${d.y1}) = ln(${d.y2 / d.y1}) ≈ ${ans.toFixed(4).replace('.', ',')} (mỗi chu kỳ nhân ${d.y2 / d.y1} đều cộng đúng ${ans.toFixed(4).replace('.', ',')} trên trục ln).`
         };
       }
     },
@@ -1909,7 +1909,7 @@ export const SELF_SPECS_2 = {
         answer: mult, tol: 0.002, pct: false, errorCode: 'forgot_exp_backtransform',
         wrongs: [[b1, 'log_slope_as_raw_multiplier', `${b1} là hiệu cộng thêm trên thang ln(M); hệ số nhân trên thang gốc phải là e^(${b1}) > 1!`]],
         hint: `ln(M_{t+1}) − ln(M_t) = ${b1} ⇒ M_{t+1} / M_t = e^(${b1}).`,
-        why: `M_{t+1} / M_t = e^(${b1}) ≈ ${mult.toFixed(4)} lần (tức tăng tương đối khoảng ${((mult - 1) * 100).toFixed(2)}% mỗi giờ).`
+        why: `M_{t+1} / M_t = e^(${b1}) ≈ ${mult.toFixed(4).replace('.', ',')} lần (tức tăng tương đối khoảng ${((mult - 1) * 100).toFixed(2).replace('.', ',')}% mỗi giờ).`
       };
     },
     teachBack: {
@@ -1950,11 +1950,11 @@ export const SELF_SPECS_2 = {
           calcAsk: `Tính CẬN DƯỚI (b₁ − t* · SE(b₁)) của khoảng tin cậy 95% cho β₁ (giữ dấu âm nếu âm, dung sai ±0,005):`,
           answer: lo, tol: 0.005, pct: false,
           wrongs: [
-            [hi, 'upper_instead_of_lower', `Đó là cận trên (${hi.toFixed(3)}), đề hỏi cận dưới!`],
+            [hi, 'upper_instead_of_lower', `Đó là cận trên (${hi.toFixed(3).replace('.', ',')}), đề hỏi cận dưới!`],
             [d.b1 - d.se, 'forgot_t_multiplier', `Bạn quên nhân SE với giá trị tới hạn t* = ${d.tStar}!`]
           ],
           hint: `Lấy ${d.b1} − ${d.tStar} × ${d.se}.`,
-          why: `Khoảng 95% cho β₁ là [${lo.toFixed(3)}; ${hi.toFixed(3)}] (${lo <= 0 && hi >= 0 ? 'chứa 0 → chưa bác bỏ H₀: β₁ = 0 ở α = 5%' : 'không chứa 0 → bác bỏ H₀: β₁ = 0 ở α = 5%'}).`
+          why: `Khoảng 95% cho β₁ là [${lo.toFixed(3).replace('.', ',')}; ${hi.toFixed(3).replace('.', ',')}] (${lo <= 0 && hi >= 0 ? 'chứa 0 → chưa bác bỏ H₀: β₁ = 0 ở α = 5%' : 'không chứa 0 → bác bỏ H₀: β₁ = 0 ở α = 5%'}).`
         };
       }
     },
@@ -2010,7 +2010,7 @@ export const SELF_SPECS_2 = {
         answer: ans, tol: 0.01, pct: false, errorCode: 'ci_zero_means_beta_is_zero',
         wrongs: [[d.b1 * d.se, 'multiplied_instead_of_divided', 'Thống kê t là tỷ số b₁ chia cho SE(b₁), không phải nhân!']],
         hint: 'Chia độ lớn hệ số ước lượng b₁ cho sai số chuẩn SE(b₁).',
-        why: `t = ${d.b1} / ${d.se} = ${ans.toFixed(2)} (với df = 22 − 2 = 20).`
+        why: `t = ${d.b1} / ${d.se} = ${ans.toFixed(2).replace('.', ',')} (với df = 22 − 2 = 20).`
       };
     },
     teachBack: {
@@ -2043,7 +2043,7 @@ export const SELF_SPECS_2 = {
         const sePred = Math.sqrt(d.s2 + d.seMean * d.seMean);
         const ans = d.askPredSe ? sePred : yhat;
         return {
-          story: `Từ mẫu gốc n = 5 điểm (x = 1..5, x̄ = 3, Sxx = 10, df = 3) có đường hồi quy OLS nhất quán ŷ = 2,2 + 0,6·x và phương sai phần dư s² = ${d.s2}. Xét tại mốc x₀ = ${d.x0} có sai số chuẩn của trung bình ước lượng là SE_mean(x₀) = ${d.seMean.toFixed(4)}.`,
+          story: `Từ mẫu gốc n = 5 điểm (x = 1..5, x̄ = 3, Sxx = 10, df = 3) có đường hồi quy OLS nhất quán ŷ = 2,2 + 0,6·x và phương sai phần dư s² = ${d.s2}. Xét tại mốc x₀ = ${d.x0} có sai số chuẩn của trung bình ước lượng là SE_mean(x₀) = ${d.seMean.toFixed(4).replace('.', ',')}.`,
           buildAsk: 'Chọn đúng bản chất của hai loại dải khoảng tại cùng một giá trị đầu vào x₀:',
           pieces: [
             ['sameCenter', `Cả khoảng tin cậy cho trung bình E[Y|x₀] lẫn khoảng dự đoán cho một quan sát mới Y_new tại x₀ đều có CÙNG TÂM ŷ(x₀) = 2,2 + 0,6·x₀`],
@@ -2057,13 +2057,13 @@ export const SELF_SPECS_2 = {
             : `Tính giá trị dự báo tâm ŷ = 2,2 + 0,6·x₀ tại x₀ = ${d.x0} (lưu ý khác với đường sai 1 + x vốn cho 2 tại x₀ = 1!):`,
           answer: ans, tol: 0.005, pct: false,
           wrongs: [
-            [d.askPredSe ? d.seMean : 1 + d.x0, d.askPredSe ? 'ci_mean_used_for_individual' : 'wrong_line_equation', d.askPredSe ? `Đó là SE_mean = ${d.seMean.toFixed(4)} chỉ dành cho TRUNG BÌNH đám đông, thiếu phần biến thiên cá thể s² = ${d.s2}!` : 'Bạn đang tính theo đường sai 1 + x thay vì ŷ = 2,2 + 0,6x!'],
+            [d.askPredSe ? d.seMean : 1 + d.x0, d.askPredSe ? 'ci_mean_used_for_individual' : 'wrong_line_equation', d.askPredSe ? `Đó là SE_mean = ${d.seMean.toFixed(4).replace('.', ',')} chỉ dành cho TRUNG BÌNH đám đông, thiếu phần biến thiên cá thể s² = ${d.s2}!` : 'Bạn đang tính theo đường sai 1 + x thay vì ŷ = 2,2 + 0,6x!'],
             [d.askPredSe ? Math.sqrt(d.s2) + d.seMean : 4, 'added_sds_directly', d.askPredSe ? 'Phải cộng hai PHƯƠNG SAI s² + SE²_mean rồi mới lấy căn bậc hai, không cộng thẳng hai độ lệch chuẩn!' : '4 là giá trị tại x₀ = 3, không phải tại x₀ = ' + d.x0 + '!']
           ],
-          hint: d.askPredSe ? `Lấy căn bậc hai của (${d.s2} + ${d.seMean.toFixed(4)}²).` : `Thay x₀ = ${d.x0} vào ŷ = 2,2 + 0,6·x₀.`,
+          hint: d.askPredSe ? `Lấy căn bậc hai của (${d.s2} + ${d.seMean.toFixed(4).replace('.', ',')}²).` : `Thay x₀ = ${d.x0} vào ŷ = 2,2 + 0,6·x₀.`,
           why: d.askPredSe
-            ? `SE_pred = √(${d.s2} + ${(d.seMean * d.seMean).toFixed(4)}) ≈ ${sePred.toFixed(4)} > SE_mean = ${d.seMean.toFixed(4)}.`
-            : `Tại x₀ = ${d.x0}, ŷ = 2,2 + 0,6×${d.x0} = ${yhat.toFixed(1)} (kiểm đúng đường 2,2 + 0,6x trên toàn miền x = 1, 3, 5 → 2,8 / 4,0 / 5,2).`
+            ? `SE_pred = √(${d.s2} + ${(d.seMean * d.seMean).toFixed(4).replace('.', ',')}) ≈ ${sePred.toFixed(4).replace('.', ',')} > SE_mean = ${d.seMean.toFixed(4).replace('.', ',')}.`
+            : `Tại x₀ = ${d.x0}, ŷ = 2,2 + 0,6×${d.x0} = ${yhat.toFixed(1).replace('.', ',')} (kiểm đúng đường 2,2 + 0,6x trên toàn miền x = 1, 3, 5 → 2,8 / 4,0 / 5,2).`
         };
       }
     },

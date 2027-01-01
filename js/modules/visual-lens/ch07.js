@@ -11,7 +11,7 @@ const n4 = (v) => num(v, 4);
 const move = (from, to, digits = 4) => (Math.abs(from - to) < 1e-12 ? `giữ nguyên ${num(to, digits)}` : `đổi ${num(from, digits)} → ${num(to, digits)}`);
 const ALPHAS = [['0.01', '0,01'], ['0.05', '0,05'], ['0.10', '0,10']];
 const DESIGNS = { paired: 'Ghép cặp', welch: 'Welch (hai mẫu độc lập)', pooled: 'Pooled (hai mẫu độc lập)' };
-const pv = (v) => (v < 0.0001 ? v.toExponential(2).replace('.', ',') : num(v, 4));
+const pv = (v) => (v < 0.0001 ? v.toExponential(2).replace('.', ',').replace(/e-(\d+)/, (_, k) => ` × 10⁻${[...k].map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')}`) : num(v, 4));
 const TAILS = [['left', 'H₁: nhỏ hơn (đuôi trái)'], ['right', 'H₁: lớn hơn (đuôi phải)'], ['two', 'H₁: khác (hai phía)']];
 const tailP = (stat, cdf, tail) => ({ left: cdf(stat), right: 1 - cdf(stat), two: 2 * Math.min(cdf(stat), 1 - cdf(stat)) }[tail]);
 const tailShade = (stat, tail, lim) => ({ left: [[-lim, stat]], right: [[stat, lim]], two: [[-lim, -Math.abs(stat)], [Math.abs(stat), lim]] }[tail]);

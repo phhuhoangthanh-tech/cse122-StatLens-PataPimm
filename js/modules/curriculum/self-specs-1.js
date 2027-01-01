@@ -474,7 +474,7 @@ export const SELF_SPECS_1 = {
         answer: ans, tol: 0.001, pct: true, errorCode: 'add_without_overlap',
         wrongs: [[d.a + d.b - d.j, 'complement_missing', 'Đó là xác suất bị ít nhất một lỗi; đề hỏi kiện ĐẠT CHUẨN không bị lỗi nào.']],
         hint: 'Tính P(bị ít nhất một lỗi) = P(A) + P(B) − P(A ∩ B), rồi lấy 1 trừ đi kết quả đó.',
-        why: `P(ít nhất 1 lỗi) = ${(d.a + d.b - d.j).toFixed(2)} → P(đạt chuẩn) = 1 − ${(d.a + d.b - d.j).toFixed(2)} = ${ans.toFixed(2)}.`
+        why: `P(ít nhất 1 lỗi) = ${(d.a + d.b - d.j).toFixed(2).replace('.', ',')} → P(đạt chuẩn) = 1 − ${(d.a + d.b - d.j).toFixed(2).replace('.', ',')} = ${ans.toFixed(2).replace('.', ',')}.`
       };
     },
     teachBack: {
@@ -667,7 +667,7 @@ export const SELF_SPECS_1 = {
         answer: ans, tol: 0.001, pct: true, errorCode: 'indep_is_disjoint',
         wrongs: [[d.p1 * d.p2, 'complement_missing', 'Đó là xác suất cả hai cảm biến cùng hỏng (hệ thống tê liệt), chưa lấy phần bù.']],
         hint: 'Hệ thống chỉ tê liệt khi CẢ HAI cảm biến độc lập cùng hỏng: P(hoạt động) = 1 − P(hỏng 1)·P(hỏng 2).',
-        why: `Xác suất cả hai cùng hỏng là ${d.p1} × ${d.p2} = ${(d.p1 * d.p2).toFixed(4)} → xác suất ít nhất một cảm biến hoạt động là 1 − ${(d.p1 * d.p2).toFixed(4)} = ${ans.toFixed(4)}.`
+        why: `Xác suất cả hai cùng hỏng là ${d.p1} × ${d.p2} = ${(d.p1 * d.p2).toFixed(4).replace('.', ',')} → xác suất ít nhất một cảm biến hoạt động là 1 − ${(d.p1 * d.p2).toFixed(4).replace('.', ',')} = ${ans.toFixed(4).replace('.', ',')}.`
       };
     },
     teachBack: {
@@ -710,7 +710,7 @@ export const SELF_SPECS_1 = {
             [d.p1 + d.p2, 'cond_sum_error', 'Hai tỷ lệ lỗi thuộc hai mẫu số khác nhau nên không cộng thẳng được.']
           ],
           hint: 'P(Lỗi) = P(A)·P(Lỗi | A) + P(B)·P(Lỗi | B).',
-          why: `P(Lỗi) = ${d.w1}×${d.p1} + ${d.w2}×${d.p2} = ${ans.toFixed(4)} (${(ans * 100).toLocaleString('vi-VN', { maximumFractionDigits: 2 })}%).`
+          why: `P(Lỗi) = ${d.w1}×${d.p1} + ${d.w2}×${d.p2} = ${ans.toFixed(4).replace('.', ',')} (${(ans * 100).toLocaleString('vi-VN', { maximumFractionDigits: 2 })}%).`
         };
       }
     },
@@ -766,7 +766,7 @@ export const SELF_SPECS_1 = {
         answer: ans, tol: 0.0005, pct: true, errorCode: 'unweighted_average',
         wrongs: [[(d.p1 + d.p2 + d.p3) / 3, 'unweighted_average', 'Ba mức không có số bệnh nhân bằng nhau nên không lấy trung bình cộng chia 3.']],
         hint: 'Nhân tỷ trọng từng mức với tỷ lệ nhập viện trong mức đó rồi cộng đủ 3 nhánh.',
-        why: `Tổng có trọng số = ${ans.toFixed(4)} (${(ans * 100).toLocaleString('vi-VN', { maximumFractionDigits: 2 })}%).`
+        why: `Tổng có trọng số = ${ans.toFixed(4).replace('.', ',')} (${(ans * 100).toLocaleString('vi-VN', { maximumFractionDigits: 2 })}%).`
       };
     },
     teachBack: {
@@ -893,7 +893,7 @@ export const SELF_SPECS_1 = {
             [ans / 3, 'single_sequence_only', `Bạn mới tính 1 chuỗi thứ tự cố định mà quên cộng đủ 3 chuỗi cùng cho X = ${d.k}.`]
           ],
           hint: `Có 3 vị trí cho gói khác loại → 3 chuỗi rời nhau, mỗi chuỗi có xác suất ${d.k === 2 ? 'p²(1−p)' : 'p(1−p)²'}.`,
-          why: `Có 3 chuỗi rời nhau cho X = ${d.k}, cộng lại được 3 × ${(ans / 3).toFixed(4)} = ${ans.toFixed(4)}.`
+          why: `Có 3 chuỗi rời nhau cho X = ${d.k}, cộng lại được 3 × ${(ans / 3).toFixed(4).replace('.', ',')} = ${ans.toFixed(4).replace('.', ',')}.`
         };
       }
     },
@@ -944,7 +944,7 @@ export const SELF_SPECS_1 = {
         answer: ans, tol: 0.001, pct: true, errorCode: 'uniform_values_bias',
         wrongs: [[3 / 4, 'uniform_values_bias', 'Không được đếm 3 giá trị {1,2,3} chia 4 giá trị!']],
         hint: 'Dùng phần bù P(X ≥ 1) = 1 − P(X = 0), trong đó {X = 0} chỉ gồm duy nhất chuỗi (trượt, trượt, trượt).',
-        why: `P(X = 0) = (1 − ${p})³ = ${((1 - p) ** 3).toFixed(4)} → P(X ≥ 1) = 1 − ${((1 - p) ** 3).toFixed(4)} = ${ans.toFixed(4)}.`
+        why: `P(X = 0) = (1 − ${p})³ = ${((1 - p) ** 3).toFixed(4).replace('.', ',')} → P(X ≥ 1) = 1 − ${((1 - p) ** 3).toFixed(4).replace('.', ',')} = ${ans.toFixed(4).replace('.', ',')}.`
       };
     },
     teachBack: {
@@ -1081,7 +1081,7 @@ export const SELF_SPECS_1 = {
             [d.row0 * (1 - d.col0), 'unjustified_independence', 'Bạn tự nhân hai biên trong khi bảng đã khóa P(X=0, Y=0), hai biến ở đây không độc lập.']
           ],
           hint: 'Hàng X = 0 chỉ có hai ô rời nhau Y = 0 và Y = 1 cộng lại bằng tổng hàng P(X = 0).',
-          why: `P(X=0, Y=1) = P(X=0) − P(X=0, Y=0) = ${d.row0} − ${d.p00} = ${p01.toFixed(2)}.`
+          why: `P(X=0, Y=1) = P(X=0) − P(X=0, Y=0) = ${d.row0} − ${d.p00} = ${p01.toFixed(2).replace('.', ',')}.`
         };
       }
     },
@@ -1137,7 +1137,7 @@ export const SELF_SPECS_1 = {
         answer: p11, tol: 0.0005, pct: true, errorCode: 'marginal_vs_joint',
         wrongs: [[(1 - d.r0) * (1 - d.c0), 'unjustified_independence', 'Không được tự nhân hai biên khi ô (0,0) đã cố định bảng!']],
         hint: 'Tìm P(X=1, Y=0) = P(Y=0) − P(X=0, Y=0) trước, rồi lấy P(X=1) = 1 − P(X=0) trừ đi ô đó.',
-        why: `P(X=1) = ${(1 - d.r0).toFixed(2)}, P(X=1, Y=0) = ${(d.c0 - d.p00).toFixed(2)} → P(X=1, Y=1) = ${p11.toFixed(2)}.`
+        why: `P(X=1) = ${(1 - d.r0).toFixed(2).replace('.', ',')}, P(X=1, Y=0) = ${(d.c0 - d.p00).toFixed(2).replace('.', ',')} → P(X=1, Y=1) = ${p11.toFixed(2).replace('.', ',')}.`
       };
     },
     teachBack: {
@@ -1177,11 +1177,11 @@ export const SELF_SPECS_1 = {
           calcAsk: `Sau khi chuẩn hóa, xác suất có điều kiện P(Y = ${d.idx + 1} | ${d.name}) bằng bao nhiêu? (Dung sai ±0,001):`,
           answer: ans, tol: 0.001, pct: true,
           wrongs: [
-            [d.row[d.idx], 'unnormalized_row', `Bạn giữ nguyên ${d.row[d.idx]} (chia cho 1 của cả bảng): khi đó tổng ba xác suất của hàng chỉ bằng ${rSum.toFixed(2)} ≠ 1!`],
+            [d.row[d.idx], 'unnormalized_row', `Bạn giữ nguyên ${d.row[d.idx]} (chia cho 1 của cả bảng): khi đó tổng ba xác suất của hàng chỉ bằng ${rSum.toFixed(2).replace('.', ',')} ≠ 1!`],
             [rSum, 'row_marginal_only', 'Đó là xác suất biên của cả hàng, chưa phải tỷ lệ của Y ở cột đang hỏi trong hàng đó.']
           ],
           hint: 'Tổng hàng đang khóa là mẫu số chuẩn hóa mới: lấy ô cần tìm chia cho tổng hàng đó.',
-          why: `Tổng hàng “${d.name}” là ${rSum.toFixed(2)} → chuẩn hóa P(Y = ${d.idx + 1} | ${d.name}) = ${d.row[d.idx]} / ${rSum.toFixed(2)} = ${ans.toLocaleString('vi-VN', { maximumFractionDigits: 4 })}.`
+          why: `Tổng hàng “${d.name}” là ${rSum.toFixed(2).replace('.', ',')} → chuẩn hóa P(Y = ${d.idx + 1} | ${d.name}) = ${d.row[d.idx]} / ${rSum.toFixed(2).replace('.', ',')} = ${ans.toLocaleString('vi-VN', { maximumFractionDigits: 4 })}.`
         };
       }
     },
@@ -1243,7 +1243,7 @@ export const SELF_SPECS_1 = {
         answer: ans, tol: 0.001, pct: true, errorCode: 'unnormalized_row',
         wrongs: [[d.cells[d.askIdx] / 500, 'unnormalized_row', 'Bạn chia cho 500 truy vấn toàn cầu thay vì tổng hàng của riêng cụm Singapore!']],
         hint: 'Tổng số truy vấn của riêng hàng Singapore là mẫu số chuẩn hóa.',
-        why: `Tổng cụm Singapore là ${totRow} → P(Y = ${d.askIdx} | Singapore) = ${d.cells[d.askIdx]}/${totRow} = ${ans.toFixed(4)}.`
+        why: `Tổng cụm Singapore là ${totRow} → P(Y = ${d.askIdx} | Singapore) = ${d.cells[d.askIdx]}/${totRow} = ${ans.toFixed(4).replace('.', ',')}.`
       };
     },
     teachBack: {
@@ -1338,7 +1338,7 @@ export const SELF_SPECS_1 = {
       ], seed);
       const ans = d.p * d.fine;
       return {
-        story: `Bối cảnh mới (Cam kết SLA đám mây): Mỗi tháng cụm máy chủ có xác suất ${d.p} bị gián đoạn vượt ngưỡng cam kết và phải bồi thường ${d.fine} USD; với xác suất ${(1 - d.p).toFixed(2)} cụm chạy ổn định, bồi thường 0 USD.`,
+        story: `Bối cảnh mới (Cam kết SLA đám mây): Mỗi tháng cụm máy chủ có xác suất ${d.p} bị gián đoạn vượt ngưỡng cam kết và phải bồi thường ${d.fine} USD; với xác suất ${(1 - d.p).toFixed(2).replace('.', ',')} cụm chạy ổn định, bồi thường 0 USD.`,
         ask: 'Nếu có phương án thuê nút dự phòng giúp loại bỏ hoàn toàn rủi ro bồi thường này, mức phí thuê TỐI ĐA mỗi tháng để kỳ vọng chi phí không cao hơn tự chịu phạt là bao nhiêu USD?',
         answer: ans, tol: 0.01, pct: false, unit: 'USD', errorCode: 'unweighted_average',
         wrongs: [[d.fine / 2, 'unweighted_average', 'Không lấy trung bình chia 2 khi xác suất sự cố nhỏ hơn 50% rất nhiều.']],
@@ -1670,7 +1670,7 @@ export const SELF_SPECS_1 = {
             [d.p ** d.k, 'ignored_failures', `Bạn quên nhân xác suất (1 − p)^(${d.n - d.k}) cho ${d.n - d.k} lần thất bại còn lại.`]
           ],
           hint: `Số đường thỏa đúng ${d.k} thành công là C(${d.n}, ${d.k}) = ${ways}; nhân với p^${d.k}·(1−p)^${d.n - d.k}.`,
-          why: `C(${d.n}, ${d.k}) × ${d.p}^${d.k} × ${(1 - d.p).toFixed(1)}^${d.n - d.k} = ${ways} × ${(ans / ways).toFixed(4)} = ${ans.toFixed(4)}.`
+          why: `C(${d.n}, ${d.k}) × ${d.p}^${d.k} × ${(1 - d.p).toFixed(1).replace('.', ',')}^${d.n - d.k} = ${ways} × ${(ans / ways).toFixed(4).replace('.', ',')} = ${ans.toFixed(4).replace('.', ',')}.`
         };
       }
     },
@@ -1722,7 +1722,7 @@ export const SELF_SPECS_1 = {
         answer: ans, tol: 0.001, pct: true, errorCode: 'missing_binomial_coeff',
         wrongs: [[(p ** 3) * (1 - p) + (p ** 4), 'missing_binomial_coeff', 'Bạn quên nhân C(4, 3) = 4 cách chọn nút duy nhất bị trễ ở trường hợp k = 3!']],
         hint: 'Cộng hai biến cố rời nhau: P(X = 3) + P(X = 4) = 4·p³(1−p) + p⁴.',
-        why: `P(X = 3) + P(X = 4) = ${(4 * (p ** 3) * (1 - p)).toFixed(4)} + ${(p ** 4).toFixed(4)} = ${ans.toFixed(4)}.`
+        why: `P(X = 3) + P(X = 4) = ${(4 * (p ** 3) * (1 - p)).toFixed(4).replace('.', ',')} + ${(p ** 4).toFixed(4).replace('.', ',')} = ${ans.toFixed(4).replace('.', ',')}.`
       };
     },
     teachBack: {
@@ -1770,8 +1770,8 @@ export const SELF_SPECS_1 = {
           ],
           hint: d.askJoint ? 'P(L₁ ∩ L₂) = P(L₁) × P(L₂ | L₁) = (M/N) × ((M−1)/(N−1)).' : 'Lần 1 đã lấy đi 1 linh kiện lỗi nên lô còn N − 1 chiếc với M − 1 chiếc lỗi.',
           why: d.askJoint
-            ? `P(L₁ ∩ L₂) = (${d.M}/${d.N}) × (${d.M - 1}/${d.N - 1}) ≈ ${ans.toFixed(4)}.`
-            : `Sau lượt đầu lỗi, còn ${d.M - 1} lỗi trong ${d.N - 1} linh kiện → P(L₂ | L₁) = ${d.M - 1}/${d.N - 1} ≈ ${ans.toFixed(4)}.`
+            ? `P(L₁ ∩ L₂) = (${d.M}/${d.N}) × (${d.M - 1}/${d.N - 1}) ≈ ${ans.toFixed(4).replace('.', ',')}.`
+            : `Sau lượt đầu lỗi, còn ${d.M - 1} lỗi trong ${d.N - 1} linh kiện → P(L₂ | L₁) = ${d.M - 1}/${d.N - 1} ≈ ${ans.toFixed(4).replace('.', ',')}.`
         };
       }
     },
@@ -1827,7 +1827,7 @@ export const SELF_SPECS_1 = {
         answer: ans, tol: 0.001, pct: true, errorCode: 'forgot_without_replacement',
         wrongs: [[(d.M / d.N) ** 2, 'forgot_without_replacement', 'Chọn 2 hóa đơn khác nhau là không hoàn lại, không được dùng (M/N)²!']],
         hint: 'Dùng C(M, 2) / C(N, 2) hoặc tích (M / N) × ((M − 1) / (N − 1)).',
-        why: `(${d.M}/${d.N}) × (${d.M - 1}/${d.N - 1}) = ${comb(d.M, 2)}/${comb(d.N, 2)} ≈ ${ans.toFixed(4)}.`
+        why: `(${d.M}/${d.N}) × (${d.M - 1}/${d.N - 1}) = ${comb(d.M, 2)}/${comb(d.N, 2)} ≈ ${ans.toFixed(4).replace('.', ',')}.`
       };
     },
     teachBack: {
@@ -1871,7 +1871,7 @@ export const SELF_SPECS_1 = {
             [d.upper ? 1 - phi((d.x - d.mu) / (d.sd * d.sd)) : phi((d.x - d.mu) / (d.sd * d.sd)), 'variance_instead_of_sd', `Bạn đã chia cho phương sai σ² = ${d.sd * d.sd} thay vì độ lệch chuẩn σ = ${d.sd}!`]
           ],
           hint: `Tính z = (${d.x} − ${d.mu}) / ${d.sd} = ${z}, rồi dùng Φ(1) ≈ 0,8413; Φ(1,5) ≈ 0,9332; Φ(2) ≈ 0,9772.`,
-          why: `z = ${z} → diện tích đuôi cần tìm là ${ans.toFixed(4)} (${(ans * 100).toFixed(2)}%).`
+          why: `z = ${z} → diện tích đuôi cần tìm là ${ans.toFixed(4).replace('.', ',')} (${(ans * 100).toFixed(2).replace('.', ',')}%).`
         };
       }
     },
@@ -1928,7 +1928,7 @@ export const SELF_SPECS_1 = {
         answer: ans, tol: 0.002, pct: true, errorCode: 'tail_inversion',
         wrongs: [[1 - ans, 'tail_inversion', `Ngưỡng ${d.cut} nằm bên trái tâm ${d.mu} nên tỷ lệ thiếu hụt phải nhỏ hơn 50%!`]],
         hint: `Tính z = (${d.cut} − ${d.mu}) / ${d.sd} < 0; kiểm nhanh kết quả phải < 0,50.`,
-        why: `z = ${z} → Φ(${z}) ≈ ${ans.toFixed(4)} (${(ans * 100).toFixed(2)}%).`
+        why: `z = ${z} → Φ(${z}) ≈ ${ans.toFixed(4).replace('.', ',')} (${(ans * 100).toFixed(2).replace('.', ',')}%).`
       };
     },
     teachBack: {
@@ -1971,8 +1971,8 @@ export const SELF_SPECS_1 = {
           ],
           hint: d.replace ? 'Mỗi lượt độc lập đều có xác suất tốt (N − M)/N → lũy thừa n.' : 'Dùng C(N − M, n) / C(N, n).',
           why: d.replace
-            ? `Có hoàn lại → Nhị thức: ((${d.N - d.M})/${d.N})^${d.n} = ${ans.toFixed(4)}.`
-            : `Không hoàn lại → Siêu bội: C(${d.N - d.M}, ${d.n}) / C(${d.N}, ${d.n}) = ${comb(d.N - d.M, d.n)}/${comb(d.N, d.n)} ≈ ${ans.toFixed(4)}.`
+            ? `Có hoàn lại → Nhị thức: ((${d.N - d.M})/${d.N})^${d.n} = ${ans.toFixed(4).replace('.', ',')}.`
+            : `Không hoàn lại → Siêu bội: C(${d.N - d.M}, ${d.n}) / C(${d.N}, ${d.n}) = ${comb(d.N - d.M, d.n)}/${comb(d.N, d.n)} ≈ ${ans.toFixed(4).replace('.', ',')}.`
         };
       }
     },
@@ -2028,7 +2028,7 @@ export const SELF_SPECS_1 = {
         answer: ans, tol: 0.001, pct: true, errorCode: 'wrong_replacement_model',
         wrongs: [[2 * (d.M / d.N) * ((d.N - d.M) / d.N), 'wrong_replacement_model', 'Hai hồ sơ khác nhau được rút không hoàn lại từ tập nhỏ, phải dùng Siêu bội C(M,1)·C(N−M,1)/C(N,2)!']],
         hint: 'Chọn 1 trong M hồ sơ thiếu và 1 trong (N − M) hồ sơ đủ, chia cho C(N, 2).',
-        why: `[C(${d.M}, 1) × C(${d.N - d.M}, 1)] / C(${d.N}, 2) = ${d.M * (d.N - d.M)}/${comb(d.N, 2)} ≈ ${ans.toFixed(4)}.`
+        why: `[C(${d.M}, 1) × C(${d.N - d.M}, 1)] / C(${d.N}, 2) = ${d.M * (d.N - d.M)}/${comb(d.N, 2)} ≈ ${ans.toFixed(4).replace('.', ',')}.`
       };
     },
     teachBack: {

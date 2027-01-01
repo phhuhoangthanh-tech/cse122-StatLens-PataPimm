@@ -10,7 +10,7 @@ const format = (d) => (formats[d] ??= new Intl.NumberFormat('vi-VN', { maximumFr
 
 export const num = (v, d = 3) => (v === null || v === undefined || !Number.isFinite(v)
   ? 'không xác định'
-  : format(d).format(Number(v.toFixed(d))).replace('-', '−'));
+  : format(d).format(Number(v.toFixed(d)) + 0).replace('-', '−'));
 
 export const pct = (v, d = 1) => (Number.isFinite(v) ? `${num(v * 100, d)}%` : 'không xác định');
 
