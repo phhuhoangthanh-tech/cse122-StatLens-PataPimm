@@ -6,6 +6,7 @@ import { escapeHtml, icon, showToast } from '../../main.js';
 import { chapterStatus, checkedInToday, errorSummary, errorHeadline, nextMoves } from './progress.js';
 import { getMicroLesson, getChapterMicroLessons } from '../curriculum/registry.js';
 import { reviewHref, dueReviews } from '../curriculum/review.js';
+import { officialCards } from './flashcard-bank.js';
 
 function buildTasks(progress, db, next) {
   const tasks = [];
@@ -28,7 +29,7 @@ function buildTasks(progress, db, next) {
   }
   const known = new Set(progress.flashcardKnown || []);
   const deckId = next?.id || db.chapters[0]?.id;
-  const left = (db.flashcards || []).filter((c) => c.chapterId === deckId && !known.has(c.id)).length;
+  const left = officialCards(db.flashcards).filter((c) => c.chapterId === deckId && !known.has(c.id)).length;
   if (left) tasks.push({ href: `#quiz/${deckId}`, title: `Ôn ${left} thẻ ghi nhớ Chương ${deckId}`, note: 'Tự nhẩm trước khi lật thẻ' });
   return tasks.slice(0, 5);
 }
@@ -66,11 +67,11 @@ export function renderOverview(root, { user, db }) {
 
     <nav class="sv-sheet ov-paths" aria-label="Chọn lối đi">
       <strong>Bạn muốn làm gì?</strong>
-      <a class="btn btn-soft" href="#curriculum/intro">Học từ số 0</a>
-      <a class="btn btn-soft" href="#curriculum/1/lens/ch01-sample-space/L">Theo trường: Chương 1</a>
-      <a class="btn btn-soft" href="#quiz">Ôn thi</a>
-      <a class="btn btn-soft" href="#detective">Ứng dụng AI</a>
-      ${[primary, secondary].filter((m) => m && (m.kind === 'draft' || m.kind === 'last')).slice(0, 1).map((m) => `<a class="btn btn-soft" href="${escapeHtml(m.href)}">Tiếp tục bài dang dở</a>`).join('')}
+      <a class="btn btn-soft" href="#curriculum/intro">Học từ đầu</a>
+      <a class="btn btn-soft" href="#curriculum/1/lens/ch01-sample-space/L" aria-label="Học theo giáo trình, Chương 1">Học theo giáo trình</a>
+      <a class="btn btn-soft" href="#quiz">Flashcard &amp; Ôn thi</a>
+      <a class="btn btn-soft" href="#detective">Thử thách thực tế</a>
+      ${[primary, secondary].filter((m) => m && (m.kind === 'draft' || m.kind === 'last')).slice(0, 1).map((m) => `<a class="btn btn-soft" href="${escapeHtml(m.href)}">Tiếp tục học</a>`).join('')}
     </nav>
 
     <div class="ov-top">

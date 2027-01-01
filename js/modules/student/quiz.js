@@ -1,18 +1,30 @@
 /**
  * Flashcard theo chương và bài thi thử 5 phút.
- * Thẻ đã thuộc và kết quả thi lưu trong tiến độ; bài đang làm chỉ giữ trong phiên hiện tại.
+ * Thẻ đã thuộc và kết quả thi lưu trong tiến độ, lịch ôn thẻ lưu riêng; bài đang làm chỉ giữ trong phiên hiện tại.
  */
 import { getStudentProgress, saveStudentProgress, recordExamResult } from '../../api.js';
 import { escapeHtml, optionOrder, showToast, icon } from '../../main.js';
 import { nextChapter } from './progress.js';
+import { officialCards, CARD_META } from './flashcard-bank.js';
+import { RATINGS, schedule, isDue, errorMatch, filterCards, pickSession, readSchedule, writeSchedule } from './flashcard-review.js';
+import { getMicroLesson, getChapterMicroLessons } from '../curriculum/registry.js';
 
 const EXAM_SECONDS = 300;
 
 let deckId = null;
+let lessonId = '';
+let filterMode = 'all';
+let shuffle = false;
+let session = null; // { key, ids, rated: Map(cardId → mức) }
 let cardIndex = 0;
 let flipped = false;
 let hinted = false;
 let listMode = false;
+let notice = '';
+let lockedUntil = 0;
+
+const MODES = { all: 'Tất cả', unknown: 'Chưa nhớ', due: 'Đến hạn ôn', error: 'Lỗi Error DNA' };
+const when = (iso) => new Date(iso).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
 
 let exam = null; // { endsAt, current, answers, flags, result }
 let timer = null;
@@ -34,38 +46,152 @@ export function renderQuiz(root, ctx, [chapterArg] = []) {
 }
 
 /* ---------- Flashcard ---------- */
-function openDeck(id) {
-  deckId = id;
+function restart() {
+  session = null;
   cardIndex = 0;
   flipped = false;
   hinted = false;
+  notice = '';
+}
+
+function openDeck(id) {
+  deckId = id;
+  lessonId = '';
+  restart();
 }
 
 function renderCards(ctx) {
   const { user, db } = ctx;
   const root = document.getElementById('fc-root');
-  const cards = db.flashcards || [];
-  const known = new Set(getStudentProgress(user.id).flashcardKnown || []);
-  const deck = cards.filter((c) => c.chapterId === deckId);
+  const cards = officialCards(db.flashcards);
+  const progress = getStudentProgress(user.id);
+  const known = new Set(progress.flashcardKnown || []);
+  const now = Date.now();
+  const data = {
+    meta: CARD_META,
+    known,
+    entries: readSchedule(user.id),
+    records: progress.errorRecords || [],
+    lessonOf: (id) => getMicroLesson(id)?.id,
+    now
+  };
+  const lessons = getChapterMicroLessons(deckId);
+  const filter = { chapterId: deckId, lessonId, mode: filterMode };
+  const matched = filterCards(cards, filter, data);
+  const key = [user.id, deckId, lessonId, filterMode, shuffle].join('|');
+  if (session?.key !== key) {
+    session = { key, ids: pickSession(matched, { ...data, shuffle }), rated: new Map() };
+    cardIndex = 0;
+  }
+  const deck = session.ids.map((id) => cards.find((c) => c.id === id)).filter(Boolean);
+  if (cardIndex >= deck.length) cardIndex = 0;
   const card = deck[cardIndex];
-  const knownInDeck = deck.filter((c) => known.has(c.id)).length;
+  const done = deck.length > 0 && deck.every((c) => session.rated.has(c.id));
+  const chapterCards = cards.filter((c) => c.chapterId === deckId);
+  const knownInDeck = chapterCards.filter((c) => known.has(c.id)).length;
+  const inScope = filterCards(cards, { chapterId: deckId, lessonId }, data);
+  const nextDue = inScope.map((c) => data.entries[c.id]?.dueAt).filter((d) => d && Date.parse(d) > now).sort()[0];
+  const dueNote = (c) => {
+    const entry = data.entries[c.id];
+    if (!entry) return known.has(c.id) ? 'Đã thuộc, chưa có lịch ôn' : 'Chưa có lịch ôn';
+    return isDue(entry, now) ? `Đến hạn ôn từ ${when(entry.dueAt)}` : `Ôn lại lúc ${when(entry.dueAt)}`;
+  };
+  const errorNote = (c) => {
+    const match = errorMatch(data.records, CARD_META[c.id], data.lessonOf);
+    return match === 'code' ? 'Khớp lỗi đã lưu theo mã ngộ nhận.' : match === 'lesson' ? 'Khớp lỗi đã lưu chỉ theo bài.' : '';
+  };
+  const emptyReason = {
+    all: 'Phạm vi này chưa có thẻ.',
+    unknown: 'Bạn đã đánh dấu thuộc mọi thẻ trong phạm vi này.',
+    due: 'Chưa có thẻ nào đến hạn ôn.',
+    error: 'Không có lỗi Error DNA nào (kèm mã bài) khớp thẻ trong phạm vi này.'
+  }[filterMode];
 
-  const setKnown = (id, value) => {
-    if (value) known.add(id); else known.delete(id);
+  const readOnly = () => {
+    if (!user._readOnly && !user.impersonating) return false;
+    showToast('Đang xem ở chế độ chỉ đọc, không lưu được.', 'warning');
+    return true;
+  };
+  // Đọc lại tiến độ ngay trước khi ghi để không đè thay đổi của thẻ trình duyệt khác.
+  const setKnown = (ids, value) => {
     const p = getStudentProgress(user.id);
-    p.flashcardKnown = [...known];
-    saveStudentProgress(user.id, p);
+    const set = new Set(p.flashcardKnown || []);
+    ids.forEach((id) => (value ? set.add(id) : set.delete(id)));
+    p.flashcardKnown = [...set];
+    const saved = saveStudentProgress(user.id, p) !== false;
+    if (!saved) showToast('Không lưu được: bộ nhớ trình duyệt đầy hoặc bị chặn.', 'danger');
+    return saved;
+  };
+  const rate = (rating) => {
+    if (readOnly()) return false;
+    const before = readSchedule(user.id)[card.id];
+    const entry = schedule(Date.now(), rating.id);
+    if (!writeSchedule(user.id, card.id, entry)) {
+      showToast('Không lưu được: bộ nhớ trình duyệt đầy hoặc bị chặn.', 'danger');
+      return false;
+    }
+    if (!setKnown([card.id], rating.known)) {
+      writeSchedule(user.id, card.id, before);
+      return false;
+    }
+    session.rated.set(card.id, rating.id);
+    notice = `Đã lưu “${rating.label}”: ôn lại sau ${rating.after}, lúc ${when(entry.dueAt)}.`;
+    const order = deck.map((_, i) => (cardIndex + 1 + i) % deck.length);
+    cardIndex = order.find((i) => !session.rated.has(deck[i].id)) ?? cardIndex;
+    flipped = false;
+    hinted = false;
+    return true;
   };
   const move = (step) => {
     cardIndex = (cardIndex + step + deck.length) % deck.length;
     flipped = false;
     hinted = false;
+    notice = '';
   };
   // Vẽ lại rồi trả tiêu điểm về đúng nút vừa dùng để không đứt thao tác bàn phím
   const redraw = (focusSelector) => {
     renderCards(ctx);
     if (focusSelector) document.querySelector(`#fc-root ${focusSelector}`)?.focus({ preventScroll: true });
   };
+
+  const option = (value, current, label) => `<option value="${value}" ${value === current ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+  const emptyView = `
+    <p class="sv-empty">${emptyReason}${nextDue ? ` Giờ ôn gần nhất: ${when(nextDue)}.` : ''}</p>
+    ${lessonId || filterMode !== 'all' ? '<p><button type="button" class="btn btn-primary" data-fc="clear">Bỏ lọc bài và chế độ</button></p>' : ''}`;
+  const doneView = () => `
+    <div class="fc-study">
+      <p class="sv-empty" tabindex="-1" id="fc-done">Xong phiên: bạn đã ôn ${session.rated.size} thẻ. ${RATINGS.map((r) => `${r.label} ${[...session.rated.values()].filter((v) => v === r.id).length}`).join(', ')}.${nextDue ? ` Lần ôn gần nhất: ${when(nextDue)}.` : ''}</p>
+      <div class="fc-controls"><button type="button" class="btn btn-primary" data-fc="again-session">Phiên mới</button></div>
+    </div>`;
+  const listView = () => `
+    <dl class="fc-list">
+      ${matched.map((c) => `
+        <div class="${known.has(c.id) ? 'is-known' : ''}">
+          <dt>${escapeHtml(c.front)}</dt>
+          <dd><details><summary>Xem đáp án</summary><p>${escapeHtml(c.back)}</p></details><small>${escapeHtml(dueNote(c))}</small></dd>
+          <button type="button" class="btn btn-secondary btn-sm" data-toggle="${escapeHtml(c.id)}" aria-pressed="${known.has(c.id)}">${known.has(c.id) ? 'Đã thuộc' : 'Đánh dấu thuộc'}</button>
+        </div>`).join('')}
+    </dl>`;
+  const studyView = () => `
+    <div class="fc-study">
+      <button type="button" class="flip ${flipped ? 'is-flipped' : ''}" data-fc="flip" aria-label="${flipped ? 'Đáp án' : 'Câu hỏi'}: ${escapeHtml(flipped ? card.back : card.front)}. Bấm để lật.">
+        <span class="flip-inner" aria-hidden="true">
+          <span class="flip-face"><small>Câu hỏi</small><span>${escapeHtml(card.front)}</span><em>Tự nhẩm rồi bấm để lật</em></span>
+          <span class="flip-face flip-back"><small>Đáp án</small><span>${flipped ? escapeHtml(card.back) : ''}</span><em>Bấm để xem lại câu hỏi</em></span>
+        </span>
+      </button>
+      <div class="fc-hintline" aria-live="polite">${hinted && card.hint && !flipped ? escapeHtml(card.hint) : ''}${flipped ? escapeHtml(`${dueNote(card)}. ${errorNote(card)}`) : ''}</div>
+      <div class="fc-controls" role="group" aria-label="${flipped ? 'Bạn nhớ thẻ này thế nào?' : 'Điều khiển thẻ'}">
+        ${flipped
+          ? RATINGS.map((r) => `<button type="button" class="btn ${r.known ? 'btn-primary' : 'btn-secondary'}" data-rate="${r.id}">${r.label} <small>(${r.after})</small></button>`).join('')
+          : `<button type="button" class="btn btn-secondary" data-fc="hint" ${card.hint && !hinted ? '' : 'disabled'}>Gợi ý</button>
+             <button type="button" class="btn btn-primary" data-fc="flip2">Lật thẻ</button>`}
+      </div>
+      <div class="fc-controls mt-2">
+        <button type="button" class="btn btn-secondary btn-sm" data-fc="prev">Thẻ trước</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-fc="next">Thẻ sau</button>
+      </div>
+    </div>`;
 
   root.innerHTML = `
     <div class="sv-sheet-head">
@@ -75,79 +201,76 @@ function renderCards(ctx) {
         <select id="fc-chapter" class="form-control fc-select">
           ${db.chapters.map((c) => {
             const all = cards.filter((x) => x.chapterId === c.id);
-            return `<option value="${c.id}" ${c.id === deckId ? 'selected' : ''}>Chương ${c.id}. ${escapeHtml(c.shortTitle)} (thuộc ${all.filter((x) => known.has(x.id)).length}/${all.length})</option>`;
+            return option(c.id, deckId, `Chương ${c.id}. ${c.shortTitle} (thuộc ${all.filter((x) => known.has(x.id)).length}/${all.length})`);
           }).join('')}
         </select>
+        <label class="sr-only" for="fc-lesson">Lọc theo bài</label>
+        <select id="fc-lesson" class="form-control fc-select">
+          ${option('', lessonId, 'Mọi bài trong chương')}
+          ${lessons.map((l) => option(l.id, lessonId, `Bài ${l.code}. ${l.title}`)).join('')}
+        </select>
+        <label class="sr-only" for="fc-mode">Chế độ ôn</label>
+        <select id="fc-mode" class="form-control fc-select">
+          ${Object.entries(MODES).map(([value, label]) => option(value, filterMode, label)).join('')}
+        </select>
+        <label class="pick"><input type="checkbox" id="fc-shuffle" ${shuffle ? 'checked' : ''} /><span>Xáo trộn</span></label>
         <button type="button" class="btn btn-secondary btn-sm" data-fc="mode">${listMode ? 'Học từng thẻ' : 'Xem cả danh sách'}</button>
       </div>
     </div>
-    ${!deck.length ? '<p class="sv-empty">Chương này chưa có thẻ ghi nhớ.</p>' : (listMode ? `
-      <dl class="fc-list">
-        ${deck.map((c) => `
-          <div class="${known.has(c.id) ? 'is-known' : ''}">
-            <dt>${escapeHtml(c.front)}</dt>
-            <dd><details><summary>Xem đáp án</summary><p>${escapeHtml(c.back)}</p></details></dd>
-            <button type="button" class="btn btn-secondary btn-sm" data-toggle="${escapeHtml(c.id)}" aria-pressed="${known.has(c.id)}">${known.has(c.id) ? 'Đã thuộc' : 'Đánh dấu thuộc'}</button>
-          </div>`).join('')}
-      </dl>` : `
-      <div class="fc-study">
-        <button type="button" class="flip ${flipped ? 'is-flipped' : ''}" data-fc="flip" aria-label="${flipped ? 'Đáp án' : 'Câu hỏi'}: ${escapeHtml(flipped ? card.back : card.front)}. Bấm để lật.">
-          <span class="flip-inner" aria-hidden="true">
-            <span class="flip-face"><small>Câu hỏi</small><span>${escapeHtml(card.front)}</span><em>Tự nhẩm rồi bấm để lật</em></span>
-            <span class="flip-face flip-back"><small>Đáp án</small><span>${escapeHtml(card.back)}</span><em>Bấm để xem lại câu hỏi</em></span>
-          </span>
-        </button>
-        <div class="fc-hintline" aria-live="polite">${hinted && card.hint ? escapeHtml(card.hint) : ''}</div>
-        <div class="fc-controls">
-          <button type="button" class="btn btn-secondary" data-fc="prev">Thẻ trước</button>
-          ${flipped ? `
-            <button type="button" class="btn btn-secondary" data-fc="unknown">Chưa thuộc</button>
-            <button type="button" class="btn btn-primary" data-fc="known">Đã thuộc</button>` : `
-            <button type="button" class="btn btn-secondary" data-fc="hint" ${card.hint && !hinted ? '' : 'disabled'}>Gợi ý</button>
-            <button type="button" class="btn btn-primary" data-fc="flip2">Lật thẻ</button>`}
-          <button type="button" class="btn btn-secondary" data-fc="next">Thẻ sau</button>
-        </div>
-      </div>`)}
-    ${deck.length ? `
-      <div class="fc-foot">
-        <span>${listMode ? '' : `Thẻ ${cardIndex + 1}/${deck.length}${known.has(card.id) ? ', đã thuộc' : ''}. `}Thuộc ${knownInDeck}/${deck.length} thẻ của chương, ${cards.filter((c) => known.has(c.id)).length}/${cards.length} thẻ cả giáo trình.</span>
-        ${knownInDeck ? '<button type="button" class="btn btn-secondary btn-sm" data-fc="reset">Học lại chương này</button>' : ''}
-      </div>` : ''}`;
+    <p class="sv-hint" role="status">${escapeHtml(notice)}</p>
+    ${!(listMode ? matched : deck).length ? emptyView : listMode ? listView() : done ? doneView() : studyView()}
+    <div class="fc-foot">
+      <span>${!listMode && deck.length && !done ? `Thẻ ${cardIndex + 1}/${deck.length} của phiên, đã ôn ${session.rated.size}. ` : ''}Thuộc ${knownInDeck}/${chapterCards.length} thẻ của chương, ${cards.filter((c) => known.has(c.id)).length}/${cards.length} thẻ cả giáo trình.</span>
+      ${knownInDeck ? '<button type="button" class="btn btn-secondary btn-sm" data-fc="reset">Học lại chương này</button>' : ''}
+    </div>`;
 
-  document.getElementById('fc-chapter').addEventListener('change', (e) => {
-    openDeck(Number(e.target.value));
-    redraw('#fc-chapter');
+  const onChange = (id, apply) => document.getElementById(id).addEventListener('change', (e) => {
+    apply(e.target);
+    redraw(`#${id}`);
   });
+  onChange('fc-chapter', (el) => openDeck(Number(el.value)));
+  onChange('fc-lesson', (el) => { lessonId = el.value; restart(); });
+  onChange('fc-mode', (el) => { filterMode = el.value; restart(); });
+  onChange('fc-shuffle', (el) => { shuffle = el.checked; restart(); });
+
   root.onclick = (e) => {
     const toggle = e.target.closest('[data-toggle]')?.dataset.toggle;
     if (toggle) {
-      setKnown(toggle, !known.has(toggle));
+      if (!readOnly()) setKnown([toggle], !known.has(toggle));
       redraw(`[data-toggle="${CSS.escape(toggle)}"]`);
       return;
     }
+    const level = e.target.closest('[data-rate]')?.dataset.rate;
     const act = e.target.closest('[data-fc]')?.dataset.fc;
-    if (!act) return;
+    // Nhấn kép: lượt thứ hai rơi vào thẻ kế thì bỏ qua.
+    if ((!level && !act) || Date.now() < lockedUntil) return;
+    if (level) {
+      if (!flipped || !rate(RATINGS.find((r) => r.id === level))) return;
+      lockedUntil = Date.now() + 400;
+      const finished = deck.every((c) => session.rated.has(c.id));
+      redraw(finished ? '#fc-done' : '.flip');
+      return;
+    }
     if (act === 'flip' || act === 'flip2') {
       flipped = !flipped;
+      notice = '';
       // Đổi class trên thẻ đang có để hiệu ứng lật chạy, sau đó mới vẽ lại các nút
+      if (flipped) root.querySelector('.flip-back > span').textContent = card.back;
       root.querySelector('.flip').classList.toggle('is-flipped', flipped);
-      setTimeout(() => redraw(act === 'flip' ? '.flip' : '[data-fc="known"]'), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
+      setTimeout(() => redraw(act === 'flip' ? '.flip' : '[data-rate="good"]'), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
       return;
     }
     if (act === 'mode') listMode = !listMode;
     if (act === 'hint') hinted = true;
     if (act === 'prev') move(-1);
     if (act === 'next') move(1);
-    if (act === 'known' || act === 'unknown') {
-      setKnown(card.id, act === 'known');
-      move(1);
+    if (act === 'clear') { lessonId = ''; filterMode = 'all'; restart(); }
+    if (act === 'again-session') restart();
+    if (act === 'reset' && !readOnly()) {
+      setKnown(chapterCards.map((c) => c.id), false);
+      restart();
     }
-    if (act === 'reset') {
-      deck.forEach((c) => known.delete(c.id));
-      setKnown(null, false);
-      openDeck(deckId);
-    }
-    redraw({ mode: '[data-fc="mode"]', prev: '[data-fc="prev"]', next: '[data-fc="next"]' }[act] || '.flip');
+    redraw({ mode: '[data-fc="mode"]', prev: '[data-fc="prev"]', next: '[data-fc="next"]', clear: '#fc-lesson' }[act] || '.flip');
   };
 }
 

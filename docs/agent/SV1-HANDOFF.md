@@ -657,3 +657,52 @@ Thêm mục mới ở cuối, không thay lịch sử. Cập nhật trước khi
 - OBS ~40 giây: trang chủ → Đăng ký (thông tin giả) → tiến độ ban đầu → Đăng xuất → Đăng nhập lại bằng mã và lớp → tiếp kịch bản đợt 04 bằng tài khoản thử. Không quay thông tin thật.
 - ĐÃ DỪNG ghi, máy chủ thử đã tắt.
 - Theo yêu cầu chủ dự án: gỡ chữ "Bản demo"/"Demo" hiển thị trên giao diện (gồm tệp ngoài phạm vi SV1: header, trang giảng viên, quản trị). Giữ mã định danh statlens-admin-demo trong dữ liệu. node --test 596/596; quét 20 lượt trang, chỉ còn mã định danh này.
+
+## 2027-01-01 · Đợt 06A→06C: lối tắt Tổng quan, thẻ ghi nhớ, ôn theo lịch · Claude · ĐÃ DỪNG (chi tiết ở mục dưới)
+- Gốc dev 85958cf (= origin/dev), sửa trong thư mục, không commit/push. git-safety-check Start CHƯA được chạy. Bản sao đầu phiên: D:\Project\StatLens-SV1-QA\backup-06-85958cf.
+- Dự kiến sửa: js/modules/student/overview.js (nhãn lối tắt, đếm thẻ), quiz.js (chỉ phần Flashcard), db.json (chỉ mảng flashcards), module flashcard mới trong js/modules/student/, tests/sv1-flashcards*.test.mjs.
+
+## 2027-01-01 · Kết quả đợt 06A, 06B, 06C · Claude
+- Nhánh dev, HEAD 85958cf (= origin/dev). CHƯA stage/commit/push. git-safety-check Start/Check CHƯA chạy. Bản sao đầu phiên: D:\Project\StatLens-SV1-QA\backup-06-85958cf (SHA256.txt). File yêu cầu ghi "dùng nhánh SV1 được duyệt": phiên này sửa thẳng thư mục đang ở dev theo phiên giao việc, không tự đổi nhánh.
+- File sửa: js/modules/student/overview.js, quiz.js (phần Flashcard; phần Thi thử không đổi), db.json (chỉ mảng flashcards). Mới: js/modules/student/flashcard-bank.js, flashcard-review.js, tests/sv1-flashcards.test.mjs, tests/sv1-flashcard-review.test.mjs. Không đụng api.js, main.js, CSS, router, chatbot.
+- Bỏ: 4 nhãn lối tắt cũ; nút "Chưa thuộc"/"Đã thuộc" dưới thẻ (thay bằng 4 mức); thẻ fc-1-4 khỏi bộ ôn (vẫn còn trong db.json và trong flashcardKnown của người học).
+
+### 06A: PASS
+Đổi: Học từ đầu, Học theo giáo trình (aria-label thêm "Chương 1"), Flashcard & Ôn thi, Thử thách thực tế, Tiếp tục học. Đích giữ nguyên. Khác giả định của đề: đích "giáo trình" đang cố định Chương 1 (không động). "Tiếp tục học" chỉ hiện khi việc chính/phụ là bản nháp hoặc bài mở gần nhất (logic cũ). Kiểm Edge headless 360x800 và 1366x768, tài khoản mới và đang học, chuột, Tab + Enter, F5, Back: 53/53; chạy lại trên bản cuối (bỏ phần mốc #quiz): 51/51. Mốc trước 06B: 64 thẻ, 8/chương (accept06/baseline-old-profile.json).
+
+### 06B: PASS
+78 thẻ chính thức (64 cũ − 1 thôi dùng + 15 mới). Vượt mức ưu tiên 8/chương vì còn bài thiếu thẻ; mọi chương trong 5–10. 42/42 bài có thẻ, không trùng ID, không mồ côi, không trường rỗng, không cặp mặt trước gần trùng (ngưỡng 75% từ chung).
+- Ch1: 8 → 10. 1.1=1-9; 1.2=1-10; 1.3=1-6; 1.4=1-11; 1.5=1-2+1-7; 1.6=1-3; 1.7=1-1+1-8; 1.8=1-5
+- Ch2: 8 → 10. 2.1=2-9; 2.2=2-3+2-4+2-5; 2.3=2-1+2-2; 2.4=2-7+2-8; 2.5=2-6+2-10
+- Ch3: 8 → 9. 3.1=3-2+3-4+3-5; 3.2=3-3+3-6+3-7; 3.3=3-1+3-8; 3.4=3-9
+- Ch4: 8 → 10. 4.1=4-1+4-6; 4.2=4-9; 4.3=4-3+4-4+4-5; 4.4=4-2+4-7+4-8+4-10
+- Ch5: 8 → 10. 5.1=5-6; 5.2=5-2+5-3+5-7; 5.3=5-1+5-4+5-5+5-8; 5.4=5-9; 5.5=5-10
+- Ch6: 8 → 9. 6.1=6-7+6-8; 6.2=6-1+6-2+6-3+6-5; 6.3=6-4; 6.4=6-9; 6.5=6-6
+- Ch7: 8 → 10. 7.1=7-1+7-2+7-3+7-8; 7.2=7-4+7-6; 7.3=7-7+7-9; 7.4=7-5; 7.5=7-10
+- Ch8: 8 → 10. 8.1=8-9; 8.2=8-1+8-2+8-3; 8.3=8-4+8-5+8-8; 8.4=8-10; 8.5=8-6; 8.6=8-7
+- Mới: 1-9, 1-10, 1-11, 2-9, 2-10, 3-9, 4-9, 4-10, 5-9, 5-10, 6-9, 7-9, 7-10, 8-9, 8-10. Sửa nội dung, giữ ID: 1-1, 1-2, 1-7, 1-8, 2-3, 2-4, 3-1, 3-2, 3-6, 4-4, 4-5, 5-1, 5-4, 5-6, 6-1, 6-2, 6-3, 7-1, 7-5, 8-1, 8-4, 8-5, 8-6. Lỗi kiến thức đã sửa: gợi ý 1-8 (nói biến cố xung khắc vẫn độc lập), 2-4 "liên tục trái" (giáo trình dùng F(x)=P(X≤x) nên liên tục phải), 2-3 lỗi chữ, 7-1 "chấp nhận H0", 8-4 ρ² thành r².
+- Thôi dùng: fc-1-4 (Bayes thuộc bài 2.1, thay bằng fc-2-9). fc-1-6 không đổi.
+- Hồ sơ đã cache: phủ theo ID khi đọc (BANK_VERSION 06b-1), không ghi DB; db.json khớp ngân hàng (có test). Không dùng cơ chế ensureDB trong api.js vì tệp chung.
+- Kiểm: tests/sv1-flashcards 5/5; trình duyệt hồ sơ cũ và mới, tải lại hai lần, lật/gợi ý mọi thẻ 8 chương, Tổng quan khớp, thi thử: 85/85.
+- Nội dung thẻ do Agent tự soạn và tự đọc lại; CHƯA có giảng viên/người thứ hai duyệt.
+
+### 06C: PASS
+Lọc chương ∩ bài ∩ chế độ (Tất cả / Chưa nhớ / Đến hạn ôn / Lỗi Error DNA), xáo trộn, phiên tối đa 10, bốn mức 10 phút / 1 / 3 / 7 ngày, lịch ở khóa riêng statlens_flashcard_review_v1 theo userId rồi cardId. Error DNA chỉ ghép bản ghi có mã bài; lỗi thi thử/bài tập không có mã bài không ghép (mã ngộ nhận đi kèm là mã gán mặc định theo chương). Kiểm: đồng hồ giả trước hạn 1 ms/đúng/sau hạn trong tests/sv1-flashcard-review (7/7); trình duyệt 46/46 (42 bộ lọc bài; bộ 0/1/5/8/10; F5; A/B; hai tài liệu cùng gốc bằng iframe; nhấn kép; bàn phím; lỗi quota; dữ liệu cũ; thi thử; Thử thách thực tế).
+- node --test tests/: 609/609. git diff --check sạch (chỉ cảnh báo LF→CRLF của tệp này).
+- NOT_RUN: máy thật, hai tab thật của người dùng (mới mô phỏng bằng iframe), trình đọc màn hình, chế độ quản trị xem hộ (chỉ đọc) trên trình duyệt.
+
+### Còn mở (ngoài quyền SV1)
+- api.js resetDemoData chưa xóa khóa lịch ôn (reset xong vẫn còn lịch cũ). Bản vá một dòng: D:\Project\StatLens-SV1-QA\accept06\api-reset.patch. Sao lưu quản trị cũng chưa gồm khóa này. BLOCKED tích hợp, cần người phụ trách.
+- Trợ giảng AI đọc flashcards từ DB đã lưu: hồ sơ cũ còn câu chữ thẻ cũ (kể cả gợi ý 1-8 sai) ở phía AI.
+
+### Chạy lại
+node --test tests/ ; python -m http.server 8137 --bind 127.0.0.1 ; trong D:\Project\StatLens-SV1-QA\accept06: đặt QA_BASE=http://127.0.0.1:8137 rồi node a-regress.mjs, node b.mjs, node c.mjs. Kết quả: *-result.json, ảnh 06a-*.png, 06c-*.png.
+
+### Demo OBS ~40 giây (tài khoản thử)
+Tổng quan → "Flashcard & Ôn thi" → Chương 1 → Bài 1.2 → Gợi ý → Lật thẻ → "Đã nhớ" → màn "Xong phiên" kèm giờ ôn → chế độ "Đến hạn ôn" để thấy trạng thái trống và nút bỏ lọc.
+
+### Vấn đáp
+- filter ở đâu? flashcard-review.js filterCards: `cards.filter((c) => c.chapterId === chapterId && (!lessonId || meta[c.id]?.[0] === lessonId) && byMode(c))`; byMode là callback chọn theo chế độ trong một object, nên thêm chế độ không phải thêm if.
+- Callback? onChange trong quiz.js nhận hàm đổi trạng thái rồi vẽ lại; shuffled/pickSession dùng map, sort, flatMap.
+- DOM cập nhật khi nào? Sau change/click, renderCards dựng lại riêng #fc-root; lật thẻ đổi class trước, 260 ms sau mới vẽ lại nút. root.onclick gán đè nên không nhân listener.
+- Lịch lưu thế nào? writeSchedule đọc lại toàn bộ khóa rồi ghi đúng một thẻ; ghi lỗi trả false, không báo đã lưu; lưu tiến độ lỗi thì hoàn lại lịch.
