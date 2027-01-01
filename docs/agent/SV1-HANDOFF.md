@@ -225,3 +225,423 @@ Thêm mục mới ở cuối, không thay lịch sử. Cập nhật trước khi
   - **Chưa** tổ chức thực nghiệm trên sinh viên thật (pre-test / post-test / delayed 7-day test), chưa thử trên điện thoại vật lý, và chưa có giảng viên/chuyên gia XSTK độc lập thứ hai ký duyệt; không phát biểu rằng StatLens đã chứng minh hiệu quả học tập trên người thật.
 - Tác vụ còn ghi file: không còn. Agent đã dừng hoàn toàn.
 - Bước để Phú / Claude tiếp quản: Phú kiểm tra `git status` và `git diff` (hoặc chạy `./git-safety-check.ps1 -Mode Check` với tên phiên Start tương ứng nếu đã mở phiên), mở trình duyệt kiểm tra trực quan bài `1.1` và `2.1` ở bước E/N/S rồi quyết định checkpoint Git.
+## 2026-12-29 · Claude Code · FIX giáo trình sau khi gộp dev · ĐÃ DỪNG
+- Nơi sửa: worktree .claude/worktrees/fix-sv1-from-dev, nhánh cục bộ fix/sv1-curriculum-from-dev, gốc origin/dev 61b1677. Chưa stage/commit/push/PR/deploy. Không ghi vào dev.
+- dev cục bộ (6f842a3, gộp SV3+SV1+SV2) hơn origin/dev 7 commit, chưa push, không đụng tới. stash@{0} "pre-merge: ... SV1-HANDOFF.md" của chủ dự án giữ nguyên.
+- Đã đưa thay đổi js/ và tests/ của SV1 (5dab575..98c414a) vào worktree bằng diff áp trực tiếp; dev không sửa các tệp này.
+- Sửa thêm: E1 kèm đủ đề gốc bước L; 42 đề E và câu thử thách bỏ chữ cái trần; 1.6 (ảnh/thư), 1.1 (đơn hàng, xu–xúc xắc), 1.2 + 6.2 (dữ kiện một lần), 1.2 gợi ý nhập số đếm; ca tìm lỗi B bài 1.6 đủ dữ kiện.
+- Kiểm: node --test 555/555; 168/168 đường; 41/41 chuyển bài và quay lại; bước E 504/504; 1.1, 04H 84 lượt, N builder 420/420; đầu dò 42 bài không crash, không lỗi JS.
+- Ma trận (D:\Project\StatLens-SV1-QA\dev-fix): PASS 42 / FAIL 42 / IN_PROGRESS 420 / NOT_RUN 504; 0/42 bài đủ 24/24.
+- Cổng 00: BLOCKED, audit.mjs chỉ nhận nhánh feature/sv1-team-assignment (dòng 76). Không đổi luật.
+- Lỗi mở (tệp yêu cầu không sửa CSS): css/lens.css dòng 424, giao diện tối: nút .mode-btn.is-active (“Học hiểu sâu”) chữ trắng nền #60A5FA, tương phản 2,54 (< 4,5) ở cả 42 bài. Chủ: người làm Dark Mode trên dev.
+- Chưa làm: đọc riêng từng câu của mọi biến thể S/quiz/checkpoint (NH02 mới quét mẫu), REVIEW người thứ hai, sinh viên và điện thoại thật.
+- git-safety-check: chưa có phiên Start.
+- Đã commit 3d54c0e và push lên origin/dev theo yêu cầu của chủ dự án (gộp cả dev cục bộ); các dòng "chưa commit/push" ở trên là trạng thái trước đó.
+
+## 2026-12-29 · Claude Code · Đợt 00 EXECUTION-RULES (StatLens-FIX-dev-12-dot) · ĐÃ DỪNG
+- Chủ phiên: Claude Code. Không sửa code ứng dụng; không stage/commit/push.
+- Mốc: origin/dev = 3d54c0e. SV1 98c414a đã nằm trọn trong dev (merge-base = đầu SV1; dev hơn 16 commit, SV1 0).
+- Vùng ghi: .claude/worktrees/fix-sv1-from-dev, nhánh fix/sv1-curriculum-from-dev @ 3d54c0e (tái dùng, cây sạch trước mục này). Worktree gốc D:\Project\project-root ở dev, có 1 tệp chưa commit (biên bản này), giữ nguyên.
+- Sao lưu biên bản chưa commit: D:\Project\StatLens-SV1-QA\dot00-backup. stash@{0} của chủ dự án giữ nguyên.
+- Khóa: không thấy tệp khóa. Ứng dụng Antigravity đang mở, chưa xác minh được nó có ghi repo hay không. git-safety-check: chưa có phiên Start.
+- Test nền: node --test tests/ = 555/555 (Node 26.15.0). Chạy local: python -m http.server 8130 --bind 127.0.0.1 trong worktree.
+- QA: tests/qa-04d, D:\Project\StatLens-SV1-QA. Cổng 00 (audit.mjs dòng 76): BLOCKED vì chỉ nhận feature/sv1-team-assignment.
+- Bản công khai GitHub Pages: e-specs.js trùng origin/dev, nên push lên dev làm đổi trang công khai.
+- Quyền SV1: chỉ giáo trình; không CSS/dashboard/router/main.js/api.js/db.json/chatbot.
+- Trạng thái đợt: chờ chủ dự án nghiệm thu; chưa chạy 01-AUDIT.
+
+## 2026-12-29 · Claude Code · Đợt 01 AUDIT (chỉ đọc) · ĐÃ DỪNG
+- Chủ phiên: Claude Code. Revision 3d54c0e (origin/dev), worktree fix-sv1-from-dev. Không sửa ứng dụng; không commit/push.
+- Đầu vào: đợt 00 đã được chủ dự án chấp nhận hướng làm (theo tệp, không push).
+- Đối chiếu: 42/42 ID trùng registry, 8 chương, không thiếu/thừa.
+- Đường: 168 đường, lượt đầu 167 đạt; 1.1/L trắng 1 lần (đường mở đầu tiên sau đăng nhập), 5 lần mở lại đạt: KHÔNG TÁI HIỆN. Không NaN/undefined, không lỗi JS. 36 "đoạn lặp" là tên bài dài, loại.
+- Public so local: 134 tệp giáo trình, lens.css, dashboard trùng nội dung: mọi lỗi dưới đây có ở cả hai.
+- Bộ chấm trên revision này: bước E 504/504 (phụ 46); bài 1.1 0 ca lỗi; 04H 84/84; N builder 420/420; đầu dò 42 bài không crash/lộ đáp án/E hỏng/S hỏng/sai sau tải lại.
+- P0: không tái hiện được (không coi là chứng minh không có).
+- P1-a · 1.2/E, 6.2/E: khối E1 có hai câu hỏi liền nhau, câu thứ hai gần trùng câu thứ nhất; 1.2 mất chi tiết "lớp trưởng cộng 30 + 25 báo 55". Do sửa sameAsL trong c7b454c (lỗi do Claude). Thao tác: mở bước E, đọc khối E1. Kỳ vọng: một đề gốc bước L và một câu hỏi.
+- P1-b · 1.3, 2.1, 4.2, 5.3 /E: E1 và khối "Thí nghiệm ở E2" kể lại cùng tình huống gần nguyên văn.
+- P1-c · 1.1/E: hai khối cùng kể 1.000 đơn, mỗi khối một câu hỏi khác.
+- P1-d · 1.6/S "Tự dựng từ vùng trống", bước A: chỉ một mảnh gắn nhãn "Tử số", mảnh đúng ghi sẵn "Mẫu số tham chiếu ... đã biết": lộ lựa chọn đúng.
+- A11y ngoài quyền (CSS): giao diện tối, .mode-btn.is-active tương phản 2,54 (css/lens.css:424), đo ở ma trận cùng ngày.
+- So riêng 1.1/1.2/1.6: số liệu và phép tính bước E đúng; lỗi như trên. S: 1.1, 1.2 không thấy lỗi ở đoạn đã đọc.
+- NOT_RUN: thử từng "năng lực cần thử" bằng thao tác cho 42 bài; đọc hết chữ 168 đường bằng mắt (mới đọc E/S của 1.1, 1.2, 1.6 và khối đề E nghi lặp); quiz/checkpoint; người kiểm độc lập.
+- Cổng 00: BLOCKED (khóa tên nhánh).
+- Chứng cứ: D:\Project\StatLens-SV1-QA\dot01 (routes.json, text/, probe/, elab/). Chạy lại: node D:\Project\StatLens-SV1-QA\dot01\audit.mjs với QA_BASE trỏ máy chủ tĩnh của worktree.
+- Điểm tiếp tục: 02-FIX-LESSON-1.1.md khi chủ dự án giao.
+
+## 2026-12-29 · Claude Code · Đợt 02 FIX-LESSON-1.1 · ĐÃ DỪNG · đợt CHƯA ĐẠT ĐỦ 24 Ô
+- Gốc 3d54c0e, worktree fix-sv1-from-dev, thay đổi CHƯA commit (theo tệp). Public chưa có bản sửa này.
+- Tệp: js/modules/curriculum/e-lab.js, e-specs.js (chỉ 1.1); tests/v12-04m-context.test.mjs (+1 test); tests/qa-04d/elab.mjs (J01 nhận spec.bridge).
+- Trước -> sau (bước E 1.1): đề 1.000 đơn kể 3 lần -> 1 lần + câu cầu nối; lá "đơn kỳ vọng" ở dữ kiện đã ghi nhận -> "đơn" kèm dòng "đã ghi nhận" / "dự kiến theo mô hình"; nhánh rỗng "0% của nhánh" -> "nhánh rỗng, không có tỷ lệ"; đáp án câu 25% lộ trước khi hỏi -> đặt sau câu hỏi, đóng sẵn.
+- L, N, S không sửa. S: cây 150 chuyến nhận 9/81/15/45, 24/150; bác 2/4; hai lỗi cho hai giải thích.
+- Kiểm: node --test 556/556; lesson11 0 ca lỗi; elab 1.1 12/12; đầu dò 1.1; dot02/check.mjs 25/25, check2.mjs 12/12 (một lượt này không chạy lại bộ 42 bài).
+- 24 ô 1.1: PASS 11 (KT01-05, NH06, XS02, XS04-06, XS08) · FAIL 1 (KT08) · IN_PROGRESS 12 (KT06, KT07, NH01-05, NH07, NH08, XS01, XS03, XS07).
+- KT08 FAIL: css/lens.css:424 .mode-btn.is-active tương phản 2,54 ở giao diện tối; ngoài quyền (không sửa CSS).
+- IN_PROGRESS còn thiếu: hai tab/hai hồ sơ; đọc độc lập mọi câu N/ôn thi; người học/người kiểm thứ hai.
+- Lưu ý đợt sau: 1.2/E và 6.2/E còn câu hỏi lặp (1.2 ở đợt 03, 6.2 ở đợt 08).
+- Chứng cứ: D:\Project\StatLens-SV1-QA\dot02. Điểm tiếp: chủ dự án quyết định đợt 02 rồi mới giao 03.
+
+## 2026-12-29 · Claude Code · Đợt 03 FIX-CHAPTER-01 · ĐÃ DỪNG · đợt CHƯA ĐẠT ĐỦ 192 Ô
+- Đầu vào: đợt 02 chưa đủ 24 ô; chủ dự án giao tiếp đợt 03 (hiểu là chấp nhận phần dở).
+- Gốc 3d54c0e, worktree fix-sv1-from-dev, CHƯA commit (gồm cả đợt 02). Public chưa có.
+- Tệp đợt này: e-specs.js (bridge 1.2, 1.3, 1.6; bỏ sameAsL ở 1.2), e-lab.js (khối đáp án chỉ khi có), n-specs.js (story2 1.2, 1.3, 1.4, 1.7, 1.8), self-specs-1.js (nhãn mảnh 1.5, 1.6), tests/v12-04m-context.test.mjs.
+- Trước -> sau: 1.2/E hai câu hỏi gần trùng, mất "lớp trưởng báo 55" -> đề gốc + 1 câu dẫn; 1.3/E, 1.6/E dẫn ngắn, không kể lại; đề "Số mới" bước N của 1.2/1.4/1.7/1.8 thiếu dữ kiện -> đủ; mảnh 1.6 gắn sẵn "Tử số/Mẫu số tham chiếu", 1.5 ghi "đúng một lần" -> nhãn trung tính.
+- 1.6: 135->300 tổng 365, rác 16,44%; rác ngoài cờ 45 -> phát hiện 50%; thử thách 90% cần 5; 1.281 tổ hợp (unit). 1.2: j=10,12,20 -> 45,43,35; 26 bị chặn; xem 10 vẫn chấm theo 12->20.
+- Kiểm: node --test 557/557; dot03/check.mjs 24/24; dot02 25/25 + 12/12; đầu dò 8 bài (32/32 đường, tuần tự đạt, không lỗi JS/lộ/tải lại sai); elab 8 bài 96/96; 04H 84/84; N builder 420/420; lesson11 0 lỗi.
+- 192 ô: PASS 25 (1.1: 11; mỗi bài 1.2-1.8: KT01, KT05) · FAIL 8 (KT08, mỗi bài) · IN_PROGRESS 159.
+- KT08 FAIL: css/lens.css:424 tương phản 2,54 giao diện tối; ngoài quyền.
+- Chưa làm: thử bằng thao tác việc xóa lựa chọn khi đổi biểu thức ở hình tập hợp 1.2 (mới đọc mã); "năng lực cần thử" từng bài; hai tab/hai hồ sơ; người kiểm thứ hai; đường sang chương 2.
+- Chứng cứ: D:\Project\StatLens-SV1-QA\dot03. Điểm tiếp: chủ dự án quyết định, rồi giao 04-FIX-CHAPTER-02.
+
+## 2026-12-29 · Claude Code · Đợt 04 FIX-CHAPTER-02 · ĐÃ DỪNG · đợt CHƯA ĐẠT ĐỦ 120 Ô
+- Đầu vào: đợt 03 chưa đủ 192 ô; chủ dự án giao tiếp đợt 04 (hiểu là chấp nhận phần dở).
+- Gốc 3d54c0e = origin/dev, worktree fix-sv1-from-dev, CHƯA commit (gồm đợt 02, 03).
+- Tệp đợt này: e-specs.js (2.1 bridge, bỏ TPR/FPR ở thử thách, đề mở rộng bỏ "g", "t%"; 2.4, 2.5 bỏ "mobile/desktop" trong thử thách), n-specs.js (story2 2.1-2.5), self-specs-1.js (nhãn mảnh 2.4, 2.5), tests/v12-04m-context.test.mjs.
+- Trước -> sau: 2.1/E kể đề hai lần -> một lần + câu dẫn; đề "Số mới" bước N của 2.1-2.5 thiếu dữ kiện, 2.1 in sẵn đáp án 9/99 -> đủ dữ kiện, không in đáp án; nhãn mảnh S gợi lộ -> trung tính.
+- Kiểm: node --test 558/558; dot04/check.mjs 23/23; đầu dò 5 bài (20/20 đường, tuần tự đạt, không lỗi JS/lộ/tải lại sai); elab 2.1-2.5 60/60; 04H 84/84; N builder 420/420.
+- 120 ô: PASS 10 (mỗi bài KT01, KT05) · FAIL 5 (KT08, css/lens.css:424 tương phản 2,54, ngoài quyền) · IN_PROGRESS 105.
+- Chưa làm: thử từng "năng lực cần thử" và hai kiểu chọn sai ở mỗi bài; tự giải lại độc lập toàn bộ đáp án; hai tab/hai hồ sơ/quota; phóng 200%, bàn phím; người kiểm thứ hai; đường sang chương 3; chưa quét lại 1.1-1.8 bằng script riêng.
+- Lũy kế tới chương 2: 13 bài, 312 ô, chưa nghiệm thu.
+- Chứng cứ: D:\Project\StatLens-SV1-QA\dot04. Điểm tiếp: chủ dự án quyết định, rồi giao 05-FIX-CHAPTER-03.
+
+## 2026-12-29 · Claude Code · Đợt 05 FIX-CHAPTER-03 · ĐÃ DỪNG · đợt CHƯA ĐẠT ĐỦ 96 Ô
+- Đầu vào: đợt 04 chưa đủ 120 ô; chủ dự án giao tiếp đợt 05 (hiểu là chấp nhận phần dở).
+- Gốc 3d54c0e = origin/dev, worktree fix-sv1-from-dev, CHƯA commit (gồm đợt 02-04).
+- Tệp đợt này: e-specs.js (bridge 3.2, 3.3; thử thách 3.2 bỏ bộ số 80/100/120), n-specs.js (story2 3.1, 3.3, 3.4), self-specs-1.js (nhãn mảnh 3.1), tests/v12-04m-context.test.mjs.
+- Trước -> sau: 3.2/E, 3.3/E kể lại đề -> một câu dẫn; thử thách 3.2 cho sẵn đáp án d=20 -> chỉ cho mục tiêu s² = 400; đề "Số mới" thiếu dữ kiện -> đủ; nhãn "không cần nhân xác suất" -> trung tính.
+- Kiểm: node --test 559/559; dot05/check.mjs 24/24 (các ca độ lệch 0, a = 0 chỉ xác nhận không NaN/không lỗi); đầu dò 4 bài (16/16 đường, tuần tự đạt, không lỗi JS/lộ/tải lại sai); elab 3.1-3.4 48/48; 04H 84/84; N builder 420/420.
+- 96 ô: PASS 8 (mỗi bài KT01, KT05) · FAIL 4 (KT08, css/lens.css:424 tương phản 2,54, ngoài quyền) · IN_PROGRESS 84.
+- Chưa làm: thử từng "năng lực cần thử" và hai kiểu chọn sai; tự giải lại độc lập toàn bộ đáp án; hai tab/hai hồ sơ/quota; phóng 200%, bàn phím; người kiểm thứ hai; đường sang chương 4; chưa chạy lại script riêng của đợt 02-04.
+- Lũy kế tới chương 3: 17 bài, 408 ô, chưa nghiệm thu.
+- Chứng cứ: D:\Project\StatLens-SV1-QA\dot05. Điểm tiếp: chủ dự án quyết định, rồi giao 06-FIX-CHAPTER-04.
+
+## 2026-12-29 · Claude Code · Đợt 06 FIX-CHAPTER-04 · ĐÃ DỪNG · đợt CHƯA ĐẠT ĐỦ 96 Ô
+- Đầu vào: đợt 05 chưa đủ 96 ô; chủ dự án giao tiếp đợt 06 (hiểu là chấp nhận phần dở).
+- Gốc 3d54c0e = origin/dev, worktree fix-sv1-from-dev, CHƯA commit (gồm đợt 02-05).
+- Tệp đợt này: e-specs.js (bridge 4.2; đề mở rộng 4.2 bỏ chữ L), n-specs.js (story2 4.1-4.4), self-specs-1.js (4.3 đề và nhãn, 4.4 nhãn), tests/v12-04m-context.test.mjs.
+- Trước -> sau: 4.2/E kể đề hai lần -> một câu dẫn; đề "Số mới" thiếu dữ kiện, 4.2 in sẵn đáp án 1/4 và 1/10 -> đủ, không in đáp án; 4.3/S cho sẵn độ lệch chuẩn -> chỉ cho phương sai; nhãn 4.4 lộ lựa chọn sai -> trung tính.
+- Kiểm: node --test 560/560; dot06/check.mjs 23/23 (ca σ = 0 chỉ xác nhận không NaN/không lỗi); đầu dò 4 bài (16/16 đường, tuần tự đạt, không lỗi JS/lộ/tải lại sai); elab 4.1-4.4 48/48; 04H 84/84; N builder 420/420.
+- 96 ô: PASS 8 (mỗi bài KT01, KT05) · FAIL 4 (KT08, css/lens.css:424 tương phản 2,54, ngoài quyền) · IN_PROGRESS 84.
+- Ghi nhận, chưa sửa: thử thách 4.4 có đáp án trùng giá trị mặc định (4 cái lỗi).
+- Chưa làm: thử từng "năng lực cần thử" và hai kiểu chọn sai; tự giải lại độc lập toàn bộ đáp án; hai tab/hai hồ sơ/quota; phóng 200%, bàn phím; người kiểm thứ hai; đường sang chương 5; chưa chạy lại script riêng của đợt 02-05.
+- Lũy kế tới chương 4: 21 bài, 504 ô, chưa nghiệm thu.
+- Chứng cứ: D:\Project\StatLens-SV1-QA\dot06. Điểm tiếp: chủ dự án quyết định, rồi giao 07-FIX-CHAPTER-05.
+
+## 2026-12-29 · Claude Code · Đợt 07 FIX-CHAPTER-05 · ĐÃ DỪNG · đợt CHƯA ĐẠT ĐỦ 120 Ô
+- Đầu vào: đợt 06 chưa đủ 96 ô; chủ dự án giao tiếp đợt 07 (hiểu là chấp nhận phần dở).
+- Gốc 3d54c0e = origin/dev, worktree fix-sv1-from-dev, CHƯA commit (gồm đợt 02-06).
+- Tệp đợt này: e-specs.js (bridge 5.3, 5.5), n-specs.js (story2 5.1-5.5), self-specs-2.js (đề lỗi 5.1, đề mô hình 5.5, nhãn 5.1), tests/v12-04m-context.test.mjs.
+- Trước -> sau: 5.3/E, 5.5/E kể lại đề -> một câu dẫn; đề "Số mới" thiếu dữ kiện -> đủ; đề sửa lỗi 5.1 in sẵn đáp án 28% -> bỏ; đề mô hình 5.5 in (n − 1)S² tức lộ bậc tự do -> bỏ; nhãn 5.1 lộ lựa chọn sai -> trung tính.
+- Kiểm: node --test 561/561; dot07/check.mjs 26/26; đầu dò 5 bài (20/20 đường, tuần tự đạt, không lỗi JS/lộ/tải lại sai); elab 5.1-5.5 60/60; 04H 84/84; N builder 420/420.
+- 120 ô: PASS 10 (mỗi bài KT01, KT05) · FAIL 5 (KT08, css/lens.css:424 tương phản 2,54, ngoài quyền) · IN_PROGRESS 105.
+- Ghi nhận, chưa sửa: thử thách 5.5 có đáp án trùng giá trị mặc định (n = 10), giống 4.4.
+- Chưa làm: thử từng "năng lực cần thử" và hai kiểu chọn sai; tự giải lại độc lập toàn bộ đáp án; hai tab/hai hồ sơ/quota; phóng 200%, bàn phím; người kiểm thứ hai; đường sang chương 6; chưa chạy lại script riêng của đợt 02-06; chưa rà đáp án bị in sẵn trong đề sửa lỗi ở chương 1-4 bằng máy.
+- Lũy kế tới chương 5: 26 bài, 624 ô, chưa nghiệm thu.
+- Chứng cứ: D:\Project\StatLens-SV1-QA\dot07. Điểm tiếp: chủ dự án quyết định, rồi giao 08-FIX-CHAPTER-06.
+
+## 2026-12-29 · Claude Code · Đợt 08 FIX-CHAPTER-06 · ĐÃ DỪNG · đợt CHƯA ĐẠT ĐỦ 120 Ô
+- Đầu vào: đợt 07 chưa đủ 120 ô; chủ dự án giao tiếp đợt 08 (hiểu là chấp nhận phần dở).
+- Gốc 3d54c0e = origin/dev, worktree fix-sv1-from-dev, CHƯA commit (gồm đợt 02-07).
+- Tệp đợt này: e-specs.js (6.2 bỏ sameAsL, thêm bridge), e-lab.js (bỏ nhánh sameAsL không còn dùng), n-specs.js (story2 6.1, 6.2, 6.3, 6.5), self-specs-2.js (nhãn mảnh 6.2), tests/v12-04m-context.test.mjs.
+- Trước -> sau: 6.2/E hai câu hỏi gần trùng -> đề gốc + một câu dẫn; đề "Số mới" thiếu dữ kiện -> đủ; nhãn 6.2 mở đầu "Diễn giải đúng:" -> bỏ.
+- Kiểm: node --test 562/562; dot08/check.mjs 23/23 (ca tỷ lệ 0 chỉ xác nhận không NaN); đầu dò 5 bài (20/20 đường, tuần tự đạt, không lỗi JS/lộ/tải lại sai); elab 6.1-6.5 60/60; 04H 84/84; N builder 420/420.
+- Kiểm lại chương 1 do đổi e-lab: dot03 24/24, dot02/check2 12/12, dot02/check 25/25 khi chạy riêng (lần đầu trong chuỗi lệnh trượt ca đầu tiên rồi dừng, không tái hiện được khi chạy lại).
+- 120 ô: PASS 10 (mỗi bài KT01, KT05) · FAIL 5 (KT08, css/lens.css:424 tương phản 2,54, ngoài quyền) · IN_PROGRESS 105.
+- Chưa làm: thử từng "năng lực cần thử" và hai kiểu chọn sai; tự giải lại độc lập toàn bộ đáp án; hai tab/hai hồ sơ/quota; phóng 200%, bàn phím; người kiểm thứ hai; đường sang chương 7.
+- Lũy kế tới chương 6: 31 bài, 744 ô, chưa nghiệm thu.
+- Chứng cứ: D:\Project\StatLens-SV1-QA\dot08. Điểm tiếp: chủ dự án quyết định, rồi giao 09-FIX-CHAPTER-07.
+
+## 2026-12-30 · Claude Code · Đợt 09 FIX-CHAPTER-07 · ĐÃ DỪNG · đợt CHƯA ĐẠT ĐỦ 120 Ô
+- Đầu vào: đợt 08 chưa đủ 120 ô; chủ dự án giao tiếp đợt 09 (hiểu là chấp nhận phần dở).
+- Gốc 3d54c0e = origin/dev, worktree fix-sv1-from-dev, CHƯA commit (gồm đợt 02-08).
+- Tệp đợt này: e-specs.js (bridge 7.2, 7.5), n-specs.js (story2 7.2-7.5), self-specs-2.js (nhãn 7.1, 7.2; câu hỏi 7.5), tests/v12-04m-context.test.mjs.
+- Trước -> sau: 7.2/E, 7.5/E kể lại đề -> một câu dẫn; đề "Số mới" thiếu dữ kiện, 7.5 in sẵn đáp án -> đủ, không in đáp án; câu hỏi bước S 7.5 lấy đúng đáp án (3 và 30) làm ví dụ -> bỏ; nhãn 7.1, 7.2 lộ lựa chọn -> trung tính.
+- Kiểm: node --test 563/563; dot09/check.mjs 28/28 (ca 7.3 và 7.5 A = 0 chỉ xác nhận không lỗi); đầu dò 5 bài (20/20 đường, tuần tự đạt, không lỗi JS/lộ/tải lại sai); elab 7.1-7.5 60/60; 04H 84/84.
+- N builder: lần trong chuỗi lệnh 378/420 (42 ca I10 trượt ở mọi chương, gồm cả chương không đổi); chạy lại riêng 420/420. Chưa rõ nguyên nhân lần trượt.
+- 120 ô: PASS 10 (mỗi bài KT01, KT05) · FAIL 5 (KT08, css/lens.css:424 tương phản 2,54, ngoài quyền) · IN_PROGRESS 105.
+- Chưa làm: thử từng "năng lực cần thử" và hai kiểu chọn sai; tự giải lại độc lập toàn bộ đáp án; hai tab/hai hồ sơ/quota; phóng 200%, bàn phím (ngoài ca I10); người kiểm thứ hai; đường sang chương 8; rà ví dụ lộ đáp án trong câu hỏi ở chương 1-6 và 8.
+- Lũy kế tới chương 7: 36 bài, 864 ô, chưa nghiệm thu.
+- Chứng cứ: D:\Project\StatLens-SV1-QA\dot09. Điểm tiếp: chủ dự án quyết định, rồi giao 10-FIX-CHAPTER-08.
+
+## 2026-12-30 · Claude Code · Đợt 10 FIX-CHAPTER-08 · ĐÃ DỪNG · đợt CHƯA ĐẠT ĐỦ 144 Ô
+- Đầu vào: đợt 09 chưa đủ 120 ô; chủ dự án giao tiếp đợt 10 (hiểu là chấp nhận phần dở).
+- Gốc 3d54c0e = origin/dev (đã fetch), worktree fix-sv1-from-dev, CHƯA commit (gồm đợt 02-09).
+- Tệp đợt này: e-specs.js (goal 8.2, 8.4, 8.6; bridge 8.5, 8.6), n-specs.js (story2 8.2, 8.4, 8.5, 8.6), self-specs-2.js (đề tự sửa 8.1, 8.5, 8.6; nhãn S 8.1), tests/v12-04m-context.test.mjs.
+- Trước -> sau: thử thách 8.4, 8.6 đạt ngay ở mức gốc -> phải chỉnh mới đạt; 8.2 mức gốc đã là đáp án -> hỏi hệ số góc LỚN NHẤT có SSE <= 14; 8.5, 8.6/E2 kể lại đề -> một câu dẫn; đề 8.1 (r = 0), 8.5 (df = 8), 8.6 (bán kính 3,118) in sẵn đáp án -> bỏ; đề "Số mới" cụt -> đủ ý.
+- Lần sửa đầu đổi mốc gốc 8.2 làm test J4 trượt; đã trả lại mốc gốc, không sửa test cũ.
+- Kiểm: node --test 564/564; dot10/check.mjs 28/28; elab J 72/72; 04H 84 lượt 0 lỗi; N builder 420/420; đầu dò 6 bài không lỗi.
+- Lần chạy trượt: check.mjs 2 lần đầu lỗi vì script chờ trang 1,5-4 giây chưa đủ ở lần tải đầu (đã đổi sang chờ tới khi vẽ xong); 04H 1 lần dừng vì lỗi kết nối trong chuỗi lệnh, chạy riêng đạt.
+- 144 ô: PASS 12 (mỗi bài KT01, KT05) · FAIL 6 (KT08, css/lens.css:424 tương phản 2,54, ngoài quyền) · IN_PROGRESS 126.
+- Chưa làm: từng "năng lực cần thử" và hai kiểu chọn sai; 8.2 chưa có thao tác đánh dấu phần dư (không thêm tính năng); tự giải lại độc lập toàn bộ đáp án; hai tab/hai hồ sơ/quota; phóng 200% thật, bàn phím; người kiểm thứ hai; thử thách 4.4, 5.5 vẫn đạt sẵn ở mức gốc; chương 1-6 chưa rà đáp án in trong đề.
+- Lũy kế tới chương 8: 42 bài, 1008 ô, chưa nghiệm thu.
+- Chứng cứ: D:\Project\StatLens-SV1-QA\dot10. Điểm tiếp: chủ dự án quyết định có giao 11-FINAL-REGRESSION.
+
+## 2026-12-30 · Claude Code · Đợt 11 FINAL-REGRESSION · ĐÃ DỪNG · KHÔNG KÝ HOÀN TẤT
+- Nhánh fix/sv1-curriculum-from-dev, gốc 3d54c0e = origin/dev, worktree .claude/worktrees/fix-sv1-from-dev. CHƯA stage/commit/push/deploy (gồm toàn bộ đợt 02-11).
+- Lý do không ký: 1.008 ô gồm PASS 93, FAIL 42, IN_PROGRESS 873; chưa có người kiểm độc lập (người sửa và người kiểm cùng là Claude).
+- Lỗi tìm thấy và đã sửa ở đợt này:
+  - Thử thách đạt ngay khi vừa mở ở 12 bài (1.3, 1.4, 1.5, 1.7, 2.2, 2.3, 3.3, 4.3, 4.4, 5.5, 7.2, 7.4), thuộc đợt 03-07 và 09. Sửa một chỗ: e-lab.js thêm goalStart(), dùng khi vào Thử thách và khi Đặt lại. Đề, đáp án và test cũ giữ nguyên. Ghi chú đợt 10 "4.4, 5.5 còn đạt sẵn" hết hiệu lực.
+  - 7.3 đề tìm lỗi in sẵn hiệu trung bình 5 giây (hai chỗ), đúng đáp án câu tự sửa (đợt 09): self-specs-2.js.
+- Tệp toàn bộ đợt 02-11: e-lab.js, e-specs.js, n-specs.js, self-specs-1.js, self-specs-2.js (đều ở js/modules/curriculum/), tests/qa-04d/elab.mjs, tests/v12-04m-context.test.mjs, biên bản này.
+- Trước -> sau 1.1: E kể đề 1.000 đơn 3 lần -> 1 lần + câu dẫn; phân biệt "đã ghi nhận" / "dự kiến theo mô hình"; bỏ chữ "0% của nhánh" ở nhánh rỗng.
+- Trước -> sau 1.2: E hai câu hỏi gần trùng, mất "lớp trưởng báo 55" -> đề gốc + một câu dẫn; đề "Số mới" đủ dữ kiện.
+- Trước -> sau 1.6: E dẫn ngắn, không kể lại; bước S bỏ nhãn mảnh làm lộ lựa chọn đúng.
+- Kết quả theo chương (PASS/FAIL/IN_PROGRESS): CH01 25/8/159; CH02 10/5/105; CH03 8/4/84; CH04 8/4/84; CH05 10/5/105; CH06 10/5/105; CH07 10/5/105; CH08 12/6/126.
+- Kiểm trên bản cuối: node --test tests/ 565/565; 168/168 đường; 41/41 chuyển bài (gồm liên chương) và quay lại; bước E 504/504; N builder 420/420; 04H 84/84; bài 1.1 0 ca lỗi; hooks/ladders/checkpoints 0 lỗi; chuỗi 126 lượt sai 630 có 0 vấn đề; 242 hình 0 lỗi; visual 42 bài 0 vấn đề; script đợt 02-10 đều đạt ca; 42/42 thử thách không đạt sẵn (trên trình duyệt).
+- Trung thực về lần chạy: chuỗi đầy đủ sau sửa trả mã 1 ở routes và req02-09 (script chờ trang cố định 1,5 giây; req02 còn lỗi EPERM khi xóa thư mục tạm). Chạy riêng: routes, req04-09 đạt; req02 25 ca đạt, mã 1 do EPERM; req03 đạt 24/24 sau khi script kiểm chờ tới khi trang vẽ xong (không đổi ca kiểm). Trước đó một lần chuỗi bị ứng dụng dừng giữa chừng.
+- Còn mở: KT08 cả 42 bài, tương phản 2,54 ở css/lens.css:424 (chủ giao diện chung, ngoài quyền SV1); 6.2 đề tự sửa có t* trùng đáp án vì SE = 1; tests/qa-04d/cdp.mjs:52 thỉnh thoảng trả mã 1 khi dọn thư mục tạm trên Windows.
+- NOT_RUN/chưa đủ: người kiểm độc lập; phóng 200% thật; luồng bàn phím toàn bài; tự giải lại độc lập toàn bộ đáp án; từng "năng lực cần thử" và hai kiểu chọn sai; hai tab/hai hồ sơ/quota.
+- Lệnh chạy lại: bash D:/Project/StatLens-SV1-QA/dot11/run-all.sh (cổng 8126, khoảng 70 phút trở lên). Chứng cứ: D:\Project\StatLens-SV1-QA\dot11\logs.
+- Demo: tại thư mục worktree chạy máy chủ tĩnh, mở login.html?start=demo rồi student-dashboard.html#curriculum/1/lens/ch01-sample-space/E.
+- Phần chưa tích hợp: toàn bộ thay đổi trên chưa vào dev. Tác vụ ghi đã dừng, không còn máy chủ thử, không thấy khóa Git.
+
+- Cập nhật 2026-12-30: chủ dự án cho phép đưa lên dev. Đã commit ae4229c (7 tệp mã/test) và push origin dev (3d54c0e..ae4229c). Tệp bàn giao này không commit. Trạng thái nghiệm thu không đổi.
+
+## 2026-12-30 · Claude Code · PA2 đợt 00 EXECUTION-RULES (StatLens-PA2-8-chuong-12-dot) · ĐÃ DỪNG
+- Chủ phiên: Claude Code. Không sửa mã ứng dụng; không stage/commit/push.
+- Mốc: origin/dev = ae4229c (đã fetch). origin/feature/sv1-team-assignment 98c414a nằm trọn trong dev (dev hơn 17, SV1 0).
+- Vùng ghi: .claude/worktrees/fix-sv1-from-dev, nhánh fix/sv1-curriculum-from-dev @ ae4229c. Chỉ biên bản này chưa commit. Worktree gốc ở dev @ 3d54c0e (chậm hơn origin/dev), có biên bản chưa commit riêng, giữ nguyên; stash@{0} của chủ dự án giữ nguyên.
+- Khóa: không thấy tệp khóa Git; không thấy tiến trình Antigravity hay bộ kiểm khác đang chạy. git-safety-check: chưa có phiên Start.
+- Test nền: node --test tests/ = 565/565. Chạy local: python -m http.server <cổng> --bind 127.0.0.1 trong worktree.
+- Cổng 00 cũ (tên nhánh cứng): BLOCKED, giữ nguyên bộ kiểm.
+- Quyền SV1: chỉ giáo trình; không CSS/dashboard/router/main.js/api.js/db.json/chatbot.
+
+## 2026-12-30 · Claude Code · PA2 đợt 01 AUDIT (chỉ đọc) · ĐÃ DỪNG · kiểm kê xong, không phải nghiệm thu
+- Revision ae4229c. Bản công khai trùng ae4229c ở 10 tệp đã so (student-dashboard.html, main.js, e-lab, e-specs, n-specs, self-specs-1/2, deep-renderer, hooks, registry): không tách riêng lỗi public/local.
+- Đường: 168/168 mở thẳng và tuần tự, 41/41 chuyển bài và quay lại, không lỗi JS/NaN. Kiểm kê bước E 42/42 ID.
+- Chung cả 42 bài: bộ chọn Có hướng dẫn/Tự do/Thử thách; ô "Tôi thay…" (lưu trong state.note, vào CSV, không chặn tiến độ); nhãn E1/E2/E3; khối E1 kèm đề bước L; thử thách nằm ở E; Tự do có ghim A/B, lưu kịch bản.
+- Lưu/khôi phục: khóa statlens_wl:{user}:{lessonId}; tải lại giữ chế độ, dự đoán và ghi chú (42/42).
+- P0: không tái hiện lỗi mới. Phần chấm và số liệu dựa vào test đơn vị chạy lại và bộ trình duyệt đợt 11 cũ trên cùng nội dung; chưa tự giải lại độc lập.
+- P1 (đầu vào cho đợt sửa):
+  - Hai tình huống khác nhau trong một màn hình E: ít nhất 27 bài (cột "2 TH"); 1.6 cũng đổi từ ảnh sang email dù có câu dẫn.
+  - Lời dẫn trên 150 từ: 33/42 (đo tới dòng "Giữ cố định", gồm cả nhãn và nút nên là cận trên). Không thấy câu lặp nguyên văn trong cùng màn hình.
+  - Tiến độ bước E của phòng thí nghiệm chỉ ghi khi bấm dự đoán (e-lab.js data-guess); đợt sửa bỏ bắt dự đoán phải ghi minh chứng từ thao tác.
+- So riêng: 1.1 nhiều chữ nhất (218 từ trước thao tác, 466 cả màn hình, 8 phản ví dụ, có E1 và E2); 1.2 163/295, một tình huống; 1.6 186/326, hai tình huống.
+- Còn mở từ trước: KT08 tương phản css/lens.css:424 (ngoài quyền); 6.2/S đề tự sửa có t* trùng đáp án.
+- NOT_RUN: thử từng "năng lực cần thử" và "lỗi cần phân biệt"; đọc hết chữ L/N/S bằng mắt; bàn phím, phóng 200%, hai hồ sơ; người kiểm độc lập.
+- Chứng cứ: D:\Project\StatLens-SV1-QA\pa2-01 (inventory.json, summ.txt gồm lời dẫn và nhiệm vụ thử thách từng bài, shots, logs). Chạy lại: node inventory.mjs với QA_BASE.
+- Điểm tiếp: chủ dự án giao 02-FIX-LESSON-1.1.
+
+| Bài và ID | Từ | Điều khiển | Kịch bản | Phản ví dụ | 2 TH | Mở rộng | Mô phỏng |
+|---|---|---|---|---|---|---|---|
+| 1.1 ch01-sample-space | 218 | 3 | 0 | 8 |  |  | có |
+| 1.2 ch01-event-algebra | 163 | 1 | 0 | 2 |  |  | có |
+| 1.3 ch01-counting | 176 | 4 | 0 | 2 |  |  |  |
+| 1.4 ch01-probability-model | 174 | 1 | 0 | 2 | có |  | có |
+| 1.5 ch01-addition | 157 | 1 | 0 | 2 | có |  | có |
+| 1.6 ch01-conditional | 186 | 2 | 0 | 2 |  |  |  |
+| 1.7 ch01-independence | 169 | 1 | 0 | 2 | có |  | có |
+| 1.8 ch01-total-prob-bridge | 169 | 1 | 0 | 2 | có |  | có |
+| 2.1 ch02-bayes | 151 | 3 | 5 | 3 |  | có | có |
+| 2.2 ch02-discrete | 175 | 1 | 0 | 2 | có |  | có |
+| 2.3 ch02-continuous | 157 | 2 | 0 | 2 | có |  | có |
+| 2.4 ch02-joint | 163 | 1 | 0 | 2 | có |  |  |
+| 2.5 ch02-conditional-rv | 172 | 2 | 0 | 2 | có |  |  |
+| 3.1 ch03-expectation | 158 | 1 | 0 | 2 | có |  | có |
+| 3.2 ch03-variance | 148 | 1 | 2 | 2 |  | có |  |
+| 3.3 ch03-linear-transform | 170 | 2 | 0 | 3 |  |  |  |
+| 3.4 ch03-correlation | 173 | 2 | 0 | 2 | có |  |  |
+| 4.1 ch04-binomial | 149 | 1 | 0 | 2 | có |  | có |
+| 4.2 ch04-hypergeometric | 146 | 2 | 0 | 2 |  | có | có |
+| 4.3 ch04-normal | 150 | 2 | 0 | 2 | có |  | có |
+| 4.4 ch04-select-model | 173 | 3 | 0 | 2 | có |  | có |
+| 5.1 ch05-sampling | 190 | 3 | 0 | 2 | có |  |  |
+| 5.2 ch05-descriptive | 145 | 1 | 0 | 2 | có |  |  |
+| 5.3 ch05-clt | 155 | 1 | 2 | 2 |  | có | có |
+| 5.4 ch05-difference | 178 | 3 | 0 | 2 | có |  |  |
+| 5.5 ch05-chi-square | 143 | 3 | 0 | 2 |  |  | có |
+| 6.1 ch06-point-estimate | 163 | 2 | 0 | 2 | có |  |  |
+| 6.2 ch06-mean-ci | 146 | 3 | 0 | 2 |  |  | có |
+| 6.3 ch06-proportion-ci | 170 | 2 | 0 | 2 | có |  |  |
+| 6.4 ch06-difference-ci | 161 | 4 | 0 | 2 | có |  |  |
+| 6.5 ch06-sample-size | 156 | 1 | 0 | 2 | có |  |  |
+| 7.1 ch07-hypothesis-logic | 171 | 4 | 0 | 2 | có |  |  |
+| 7.2 ch07-one-mean | 160 | 3 | 0 | 2 |  |  |  |
+| 7.3 ch07-two-means | 161 | 1 | 0 | 2 | có |  |  |
+| 7.4 ch07-one-proportion | 153 | 1 | 0 | 2 | có |  | có |
+| 7.5 ch07-ab | 128 | 3 | 0 | 3 |  | có |  |
+| 8.1 ch08-scatter | 158 | 1 | 0 | 2 | có |  |  |
+| 8.2 ch08-ols | 161 | 2 | 0 | 2 | có |  |  |
+| 8.3 ch08-diagnostics | 168 | 1 | 0 | 2 | có |  |  |
+| 8.4 ch08-transform | 141 | 4 | 0 | 2 | có |  |  |
+| 8.5 ch08-coefficient-inference | 154 | 1 | 0 | 2 |  |  |  |
+| 8.6 ch08-intervals | 162 | 1 | 4 | 2 |  |  |  |
+
+## 2026-12-30 · PA2 đợt 02 FIX-LESSON-1.1 · Claude (một người ghi, worktree fix-sv1-from-dev)
+
+- Lệnh của Phú trong chat: chạy lần lượt 02→11, mỗi đợt tự commit và push dev (thay dòng "không commit/không chạy tiếp" trong tệp). Chưa có git-safety-check Start; bản đầu phiên ở D:\Project\StatLens-SV1-QA\pa2-02\backup.
+- Gốc ae4229c. Tệp đổi: js/modules/curriculum/{pa2.js (mới), e-lab.js, deep-renderer.js, lesson11.js, e-specs.js}, tests/qa-04d/{elab.mjs, lesson11.mjs}.
+- Cấu hình theo ID: PA2 trong pa2.js (đợt 03 thêm mã bài tại đây).
+- E 1.1: bỏ bộ chọn ba chế độ, ô "Tôi thay…", nhãn E1–E3 và khối lặp đề L; mở thẳng hình và điều khiển tự do, đặt lại, câu so với 70%, tự kiểm tùy chọn; dự đoán, phản ví dụ, mô phỏng, nhật ký nằm trong mục thu gọn. Tiến độ E ghi khi thao tác.
+- E → S: thử thách ngưỡng ≤120 đơn chuyển sang "Luyện nâng cao" ở S, khóa lưu riêng `…:{lessonId}:S`; bài dở ở phiên cũ được chép sang (state.goalDraft), không tự chấm. Ghi chú cũ giữ nguyên trong localStorage.
+- S: nhãn "Luyện cơ bản / Thử với dữ liệu mới / Áp dụng vào thực tế"; khung bốn nhóm in sẵn tên chuyển vào mục gợi ý (tính có hỗ trợ). Lượt tự dựng cây 150 chuyến (self-solve) giữ nguyên.
+- Chữ lời dẫn (đo bằng pa2/words.mjs, trước → sau): L 115→115, E 270→125, N 270→224, S 284→233. S còn trên mốc 120 vì số đo gồm cả đề bài bắt buộc (hai đề dài), chưa tách được.
+- Test chạy thật: node --test 565/565; pa2/qa.mjs 1.1 36/36, 0 lỗi JS; elab.mjs 1.1,1.2,1.6 J 36/36; lesson11.mjs 0 ca không đạt; 168/168 đường, 41/41 chuyển bài.
+- Test đổi theo yêu cầu mới: elab.mjs đi theo luồng hợp nhất cho bài PA2; lesson11.mjs: khung điền sẵn tính "có hỗ trợ".
+- NOT_RUN: k04-verify.mjs (còn giả định ba chế độ, sẽ xử lý ở đợt 11), 200% zoom trên máy thật, hai tab/quota, người kiểm độc lập. Nhãn "Kiểm tra bài làm/Thử bài tương tự/Xem gợi ý" ở thành phần dùng chung chưa đổi.
+- Trạng thái: đạt cục bộ, chưa ký nghiệm thu độc lập.
+
+## 2026-12-30 · PA2 đợt 03 FIX-CHAPTER-01 · Claude
+
+- Gốc c220775. Tệp đổi: pa2.js (thêm 1.2–1.8), e-lab.js (câu L khác tình huống nằm ở mục "Đối chiếu…", câu so với gốc dùng chung, đề thử thách ở S kèm dữ liệu), e-specs.js ("hai biên" → "hai tổng" ở 1.5, 1.7).
+- Câu thay ô ghi chú và đích thử thách (ở "Luyện nâng cao" bước S): 1.1 hai lá 70/630, ngưỡng ≤120; 1.2 12→20 bạn chung, tìm giao khi hợp 40; 1.3 đổi vai, số người khi mỗi nhóm 6 cách; 1.4 10 lượt ≠ 5 lần A; 1.5 trùng 8, tìm giao khi 0,42; 1.6 mẫu số 50, bắt 90% thư rác; 1.7 20/50 = 40/100, phần chung để độc lập; 1.8 trung bình có trọng số, lỗi ≤3%.
+- Chữ lời dẫn E trước → sau: 1.2 192→144, 1.3 219→122, 1.4 211→138, 1.5 179→125, 1.6 214→148, 1.7 187→134, 1.8 194→134. L, N giữ nguyên (≤120, ≤250); S 180–292, gồm cả đề bài bắt buộc.
+- Test chạy thật: node --test 565/565; pa2/qa.mjs 1.1–1.8 234/234, 0 lỗi JS; elab.mjs 1.1–1.8 J 96/96; phép tính mẫu 1.2 (45/43/35), 1.6 (365 thư, 16,44%), 1.7 (60%), 1.8 (3,2/3,5) khớp.
+- NOT_RUN: bảng miền 1.2 khi đổi biểu thức chỉ đọc mã, không sửa; 200% trên máy thật; hai tab/quota; người kiểm độc lập.
+- Trạng thái: đạt cục bộ, chưa ký nghiệm thu độc lập.
+
+## 2026-12-30 · PA2 đợt 04 FIX-CHAPTER-02 · Claude
+
+- Gốc eabc4c7. Tệp đổi: pa2.js (thêm 2.1–2.5). 2.1 giữ bối cảnh email cho mốc gốc; ví dụ mở rộng gian lận không kèm câu tự kiểm của email.
+- Câu tự kiểm và đích ở "Luyện nâng cao" S: 2.1 mẫu số cờ/rác, tỷ lệ nền nhỏ nhất để P>50%; 2.2 hai thứ tự, p cho P(X=1) lớn nhất; 2.3 dịch khoảng, độ dài cho 30%; 2.4 ô tự do (không lộ 12), ô cho độc lập; 2.5 hàng điều kiện, số mua desktop để P(mua)=0,5.
+- Chữ lời dẫn E trước → sau: 199→142, 188→132, 170→131, 181→131, 204→140. L ≤120, N ≤250 giữ nguyên; S 167–188 gồm đề bắt buộc.
+- Test chạy thật: node --test 565/565; pa2/qa.mjs 2.1–2.5 144/144; elab.mjs J 60/60; pa2/ext.mjs ví dụ mở rộng 2/2; 0 lỗi JS.
+- NOT_RUN: 200% máy thật, hai tab/quota, người kiểm độc lập. Trạng thái: đạt cục bộ, chưa ký.
+
+## 2026-12-30 · PA2 đợt 05 FIX-CHAPTER-03 · Claude
+
+- Gốc 7b7e670. Tệp đổi: pa2.js (thêm 3.1–3.4).
+- Câu tự kiểm: 3.1 kỳ vọng không phải giá trị từng lượt; 3.2 bình phương độ lệch; 3.3 phí cố định không đổi Var; 3.4 r=0 với quan hệ cong. Đích thử thách ở S: xác suất cho E=60, độ lệch cho s²=400, hệ số cho Var gấp bốn, điểm phải cho r=0.
+- Chữ lời dẫn E trước → sau: 180→119, 175→122, 187→129, 196→119. L ≤120, N ≤250; S 168–188 gồm đề bắt buộc.
+- Test chạy thật: node --test 565/565; pa2/qa.mjs 114/114; elab.mjs J 48/48; ví dụ mở rộng 2/2; 0 lỗi JS.
+- NOT_RUN: 200% máy thật, hai tab/quota, người kiểm độc lập. Trạng thái: đạt cục bộ, chưa ký.
+
+## 2026-12-30 · PA2 đợt 06 FIX-CHAPTER-04 (kèm sửa đợt 04, 05) · Claude
+
+- Gốc 235dfd9. Tệp đổi: pa2.js (thêm 4.1–4.4), e-lab.js (câu tự kiểm riêng cho ví dụ mở rộng), self-solve.js (nút bước S).
+- Sửa thiếu sót của đợt 04/05: khi đối chiếu lại bảng trong tệp, câu tự kiểm 2.4, 3.1–3.4 lệch câu yêu cầu; nay đúng bảng. 2.1 thêm câu gian lận (9/99 khác 9/10) cho ví dụ mở rộng. Nút S đổi thành "Kiểm tra bài làm / Xem gợi ý / Thử bài tương tự / Thử với dữ liệu mới" (ghi chú đợt 02 "chưa đổi" đã đóng).
+- 4.x câu tự kiểm đúng bảng tệp 06; 4.2 dùng lô 20/5 thật (mốc 5 chiếc/2 lỗi nằm ở ví dụ mở rộng).
+- Chữ lời dẫn E trước → sau: 4.1 172→134, 4.2 203→151 (hơn mốc ~150 một chữ), 4.3 169→131, 4.4 213→141.
+- Test chạy thật: node --test 565/565; pa2/qa.mjs 2.x/3.x/4.x 283/283; elab.mjs J 120/120; lesson11.mjs 0 ca không đạt; 0 lỗi JS. ext.mjs 5/6: ca "2.1 E" nay có 3 nút tự kiểm gian lận, đúng theo thay đổi (script cũ kỳ vọng 0).
+- NOT_RUN: 200% máy thật, hai tab/quota, người kiểm độc lập. Trạng thái: đạt cục bộ, chưa ký.
+
+## 2026-12-30 · PA2 đợt 07 FIX-CHAPTER-05 · Claude
+
+- Gốc e8b5696. Tệp đổi: pa2.js (thêm 5.1–5.5). Câu tự kiểm theo bảng tệp 07 (5.1 diễn theo dữ liệu thật: lượt ban ngày/ca tối).
+- Chữ lời dẫn E trước → sau: 237→150, 168→127, 191→132, 206→144, 174→132. L ≤120, N ≤250.
+- Test chạy thật: node --test 565/565; pa2/qa.mjs 140/140; elab.mjs J 60/60; ví dụ mở rộng 2/2; 0 lỗi JS.
+- NOT_RUN: 200% máy thật, hai tab/quota, người kiểm độc lập. Trạng thái: đạt cục bộ, chưa ký.
+
+## 2026-12-30 · PA2 đợt 08 FIX-CHAPTER-06 · Claude
+
+- Gốc af78418. Tệp đổi: pa2.js (thêm 6.1–6.5), câu tự kiểm theo bảng tệp 08. Mô phỏng 100 khoảng của 6.2 giữ trong mục "Mô phỏng và nhật ký kịch bản".
+- Chữ lời dẫn E trước → sau: 190→132, 169→138, 193→127, 193→124, 177→127. L ≤120, N ≤250.
+- Test chạy thật: node --test 565/565; pa2/qa.mjs 141/141; elab.mjs J 60/60; 0 lỗi JS. Chương 6 không có ví dụ mở rộng trong E.
+- NOT_RUN: 200% máy thật, hai tab/quota, người kiểm độc lập. Trạng thái: đạt cục bộ, chưa ký.
+
+## 2026-12-30 · PA2 đợt 09 FIX-CHAPTER-07 · Claude
+
+- Gốc a35a05b. Tệp đổi: pa2.js (thêm 7.1–7.5; 7.5 có câu riêng cho ví dụ mở rộng 10%→15%, dữ liệu gốc hỏi 10%→13% theo số thật).
+- Chữ lời dẫn E trước → sau: 186→122, 189→136, 196→134, 167→122, 184→140. L ≤120, N ≤250.
+- Test chạy thật: node --test 565/565; pa2/qa.mjs 142/142; elab.mjs J 60/60; 0 lỗi JS. ext.mjs 1/2: "7.5 E" có 3 nút tự kiểm mở rộng, đúng thiết kế.
+- NOT_RUN: 200% máy thật, hai tab/quota, người kiểm độc lập. Trạng thái: đạt cục bộ, chưa ký.
+
+## 2026-12-30 · PA2 đợt 10 FIX-CHAPTER-08 · Claude
+
+- Gốc 3f2c8ab. Tệp đổi: pa2.js (thêm 8.1–8.6, đủ 42/42 bài), câu tự kiểm theo bảng tệp 10.
+- Chữ lời dẫn E trước → sau: 166→115, 164→113, 191→132, 169→113, 165→128, 167→128. L ≤120, N ≤250.
+- Test chạy thật: node --test 565/565; pa2/qa.mjs 170/170; elab.mjs J 72/72; 0 lỗi JS.
+- Chưa làm: "tô nhóm theo biến nền" ở 8.1 (hình hiện không có, không thêm tính năng).
+- NOT_RUN: 200% máy thật, hai tab/quota, người kiểm độc lập. Trạng thái: đạt cục bộ, chưa ký.
+
+## 2026-12-30 · PA2 đợt 11 FINAL-REGRESSION · Claude (chỉ kiểm thử, không sửa ứng dụng)
+
+- Revision kiểm: 1f51754 trên origin/dev. Gốc loạt PA2: ae4229c.
+- Đạt: node --test 565/565; 168/168 đường; 41/41 chuyển bài và quay lại; pa2/qa.mjs 42 bài 1196/1196; elab.mjs J 504/504; nbuilder 420/420; nfigures 242 hình 0 lỗi; visual 1366x768, 360x800, 683x384 0/42 bài có vấn đề; lesson11.mjs 0 ca không đạt; 0 lỗi JS.
+- ext.mjs 8/10: "2.1 E" và "7.5 E" có nút tự kiểm cho ví dụ mở rộng (thêm có chủ ý, script còn kỳ vọng 0).
+- Chữ E: 164–270 -> 113–151 (chỉ 4.2 quá mốc 150, 1 chữ). L, N không đổi (<=115, <=230). S 163–292, gồm đề bắt buộc, chưa tách được.
+- NOT_RUN: k04-verify.mjs (giả định ba chế độ cũ và ghi file vào repo); ma trận 1.008 ô; KT06 hai tab/quota; phóng 200% trên máy thật (683x384 là mô phỏng); người kiểm độc lập; luồng đổi biểu thức vùng ở 1.2.
+- Còn mở: 8.1 chưa có tô nhóm theo biến nền (không thêm tính năng); tương phản KT08 ở css/lens.css có từ trước, ngoài quyền SV1.
+- Bằng chứng: D:\Project\StatLens-SV1-QA\pa2\logs\final. Hai máy chủ thử 8126/8127 đã dừng. Chưa deploy.
+- Trạng thái: đạt cục bộ, CHƯA ký nghiệm thu toàn bộ.
+
+## 2026-12-30 · Bộ 8 đợt · 01-CAU-HOI-42-BAI · Claude · ĐANG LÀM
+
+- Một người ghi, worktree fix-sv1-from-dev, gốc 1f51754 = origin/dev. Không commit/push (theo tệp đợt). Chưa có git-safety-check Start; sao lưu ở D:\Project\StatLens-SV1-QA\dot-8-01\backup.
+- Dự kiến sửa: js/modules/curriculum (câu hỏi, nhãn, phản hồi), ưu tiên e-specs.js, e-lab.js, hooks.js, pa2.js; test ở tests/.
+
+## 2026-12-30 · Bộ 8 đợt · 01-CAU-HOI-42-BAI · Claude · KẾT QUẢ ĐỢT 01 (chưa commit)
+- Base 1f51754 (= origin/dev). Đã sửa: 2.1 (tách câu định lượng, 15,38%/90%/5%/1%, precision–recall), nhãn Ghim→Lưu tình huống, Khóa→Giữ nguyên giá trị này, nút đổi trục, “S3/S2” trong giao diện, lỗi đề tự kiểm (“bài trên”), 10 câu hỏi phụ lộ đáp án, ký hiệu giải nghĩa dùng chung (glossary.js), panel.js câu tiêu chí đạt.
+- Test: node --test tests/ → 570/570 (có tests/sv1-question-text.test.mjs). routes 168/168; pa2/qa.mjs 1196/1196; elab 504/504; layout 360px 168 phần lỗi 0.
+- Ma trận: 1.008 ô, PASS 126 (KT01, NH02, NH03 cho 42 bài), NOT_RUN 882. Không tự ký PASS độc lập. Chứng cứ ngoài repo: D:\Project\StatLens-SV1-QA\dot-8-01\.
+- Lỗi còn lại: KT02–KT08, NH01, NH04–NH08, XS01–XS08 chưa chạy; 2 câu sinh lại ở 8.5-S2-b còn dùng cụm “Kiểm chứng từng bước trước khi tuyên bố” (không trỏ ngược, chấp nhận).
+- Chưa làm: đọc tay toàn bộ ~1.587 câu; bộ sinh chỉ seed 0–19.
+
+## 2026-12-30 · Bộ 8 đợt · 02-MAU-1.1 · Claude · PASS cục bộ
+- Đợt 01 đã commit/push dev `3f0e569` theo lệnh chủ dự án.
+- Sửa: E 1.1 gọn một thanh chính, thông số phụ/khóa/lưu/đồ thị vào “Mở rộng” (cờ `PA2[code].tidy`, đợt 03 bật thêm ở đây); không vẽ mốc 120 ở E; ghi “145 đơn đã hủy trong dữ liệu giả lập”; lưu kịch bản ở hai tab không ghi đè nhau; thanh kéo có aria-label (anchor-lab, quiz-lab); glossary không nhận nhầm “Var”.
+- Kiểm: node --test 571/571; accept.mjs 1.1 12/12; ma trận 02 24/24 PASS (12 ô do Agent tự đọc, chưa review độc lập); qa.mjs 1.1/1.2/1.6 đạt; elab 504/504.
+- Chứng cứ: D:\Project\StatLens-SV1-QA\accept\ và \dot-8-02\. Điểm tiếp: đợt 03 (chương 1).
+
+## 2026-12-30 · Bộ 8 đợt · 03-CHUONG-1 · Claude · PASS cục bộ
+- Đợt 02 đã commit/push dev `2d8128d`.
+- Sửa: bật bố cục E gọn cho 1.2–1.8; câu “làm quen” và câu kiểm tra hiểu ở E thu vào “Câu hỏi luyện thêm” (không bỏ); luyện nâng cao 1.5 đổi sang ca giao rỗng (không lặp mục tiêu 1.2), 1.7 đổi sang ca xung khắc (đáp án cũ nằm sẵn trong đề); thêm tests/sv1-ch01-answers.test.mjs (1.281 tổ hợp 1.6).
+- Kiểm: node --test 574/574; accept.mjs 1.1–1.8 đều 12/12; ma trận 03 192/192 PASS (phần đọc do Agent tự đọc, chưa review độc lập); qa.mjs chương 1 234/234, ngoài chương 2.1/3.2 58/58; elab 504/504; ca 1.2 đổi biểu thức khi đang tự kiểm xóa lựa chọn.
+- Còn để ý (chưa sửa): thí nghiệm mở rộng (visual-lens, dùng chung) và thí nghiệm case mở đầu còn ô ghi quan sát tùy chọn; hộp đối chiếu câu L ở 1.4/1.5/1.7 đang thu gọn; cần chủ dự án/người review quyết định.
+- Điểm tiếp: đợt 04 (chương 2–3); bật `PA2[code].tidy` cuối pa2.js.
+
+## 2026-12-30 · Bộ 8 đợt · 04-CHUONG-2-3 · Claude · PASS cục bộ
+- Đợt 03 đã commit/push dev `0a8daf4`.
+- Sửa: bật bố cục E gọn cho 2.1–3.4; đổi mục tiêu luyện nâng cao có đáp án lộ trong đề (2.2, 2.3, 3.2, 3.3; bổ sung cho đợt 03: 1.3, 1.4); 3.2 thêm câu “ba lần đo chưa đủ để kết luận”.
+- Kiểm: node --test 577/577; accept.mjs 2.1–3.4 đều 12/12; ma trận 04 216/216 PASS (phần đọc do Agent tự đọc, chưa review độc lập); qa.mjs 2.1–3.4 + hồi quy 1.2/4.1 314/314; elab 504/504.
+- Còn mở: đáp án trùng dữ kiện đề ở 4.3, 4.4, 5.5 (đợt 05), 7.2, 7.4 (đợt 06).
+
+## 2026-12-30 · Bộ 8 đợt · 05-CHUONG-4-5 · Claude · PASS cục bộ
+- Đợt 04 đã commit/push dev `c064a69`.
+- Sửa: bố cục E gọn cho 4.1–5.5; mục tiêu nâng cao 4.3 (≤7%), 4.4 (≥0,3), 5.3 (SE ≤2 ms), 5.5 (14 bậc tự do) vì đáp án cũ in sẵn trong đề; 4.1 chú giải T/B; 5.2 thêm ý “không suy ra cả công ty”. Cập nhật ba số kỳ vọng trong tests/v12-elab (85, 6, 36) theo mục tiêu mới.
+- Kiểm: node --test 579/579; accept.mjs 9/9 bài 12/12; ma trận 05 216/216 PASS (phần đọc do Agent tự đọc); qa.mjs chương 4–5 + 3.1/6.2 305/305; elab 504/504.
+
+## 2026-12-31 · Bộ 8 đợt · 06-CHUONG-6-7 · Claude · PASS cục bộ
+- Đợt 05 đã commit/push dev `1e4120d`.
+- Sửa: bố cục E gọn cho 6.1–7.5; mục tiêu nâng cao 6.3 (SE còn một phần ba), 6.5 (ngân sách 500), 7.2 (x̄ nhỏ nhất chưa đủ bằng chứng), 7.3 (SE vượt 0,6), 7.4 (z từ 3) vì đáp án cũ trùng dữ kiện đề hoặc trùng biên; viết đủ hai chú thích phản ví dụ 6.5, 7.4. Cập nhật số kỳ vọng trong tests/v12-elab theo mục tiêu mới.
+- Kiểm: node --test 581/581; accept.mjs 10/10 bài 12/12; ma trận 06 240/240 PASS (phần đọc do Agent tự đọc); qa.mjs chương 6–7 + 4.1/8.1 339/339; elab 504/504.
+
+## 2026-12-31 · Bộ 8 đợt · 07-CHUONG-8 · Claude · PASS cục bộ
+- Đợt 06 đã commit/push dev `cdf11c6`.
+- Sửa: bố cục E gọn cho 8.1–8.6; mục tiêu nâng cao 8.4 đổi câu hỏi (đáp án cũ in trong đề); 8.1 thêm hai cách giải thích cùng đám điểm.
+- Kiểm: node --test 581/581; accept.mjs 6/6 bài 12/12; ma trận 07 144/144 PASS (phần đọc do Agent tự đọc); qa.mjs chương 8 + 5.2/2.1 228/228; elab 504/504; 8.6 nửa rộng cá nhân 3,1182 → 4,7631 khớp.
+
+## 2026-12-31 · Bộ 8 đợt · 08-NGHIEM-THU · Claude · KIỂM MÁY ĐẠT, cổng toàn bộ BLOCKED (chưa có review độc lập)
+- Nhánh fix/sv1-curriculum-from-dev, mốc so sánh 1f51754, bản kiểm cffbef8 = origin/dev. Đợt 07 `cd1ebe1`.
+- Đợt 08 phát hiện thiếu câu nối cuối bài (chuẩn nội dung) → đã trả về và sửa: 42 câu kèm link bài kế (`cffbef8`), rồi chạy lại đợt 08.
+- 42/42 ID (registry = trình duyệt = nhật ký); đường trực tiếp 168/168; tuần tự 126/126; chuyển tiếp 41/41 (gồm 7 liên chương) kèm quay lại; lỗi JS 0.
+- Ma trận 1.008/1.008 PASS, không thiếu/trùng/thừa, một revision; bỏ 1 dòng và nhân đôi 1 dòng trên bản sao đều bị phát hiện. Ô đọc (NH01–03,05,07,08, XS01–04,07,08) do Agent tự đọc ở đợt 02–07, chưa đọc lại toàn bộ ở cffbef8 và chưa có người kiểm độc lập.
+- node --test 582/582; accept.mjs 42/42 bài 12/12; qa.mjs 1196/1196; elab 504/504; chains.mjs 126 chuỗi, 630 lượt sai, 0 vấn đề; tự giải không trợ giúp 126/126; 8 ca mẫu 22/22.
+- Chưa làm: review độc lập; phóng 200% và bàn phím trên máy thật (mới giả lập 683×384 và Tab tự động); so bản công khai GitHub Pages; dữ liệu người học thật.
+- Còn mở: ô "Ghi nhận quan sát" tùy chọn trong widget dùng chung và anchor lab (mục thu gọn).
+- Lệnh: `node --test tests/`; `python -m http.server 8126` tại gốc repo; trong D:\Project\StatLens-SV1-QA\accept: `node accept.mjs <mã…>`, `node routes.mjs`, `node matrix.mjs 08 <mã…>`, `node check.mjs`, `node cases8.mjs`, `node solo.mjs solo`.
+- Chứng cứ: D:\Project\StatLens-SV1-QA\accept (matrix-08.json, routes.json, accept-*.json, chains/, solo/).
+- Trạng thái ghi: ĐÃ DỪNG. Máy chủ thử đã tắt. Không deploy thủ công.
+
+## 2026-12-31 · Review độc lập và sửa theo review · Claude
+- Agent độc lập (chỉ đọc) review cffbef8: FAIL. Báo cáo: D:\Project\StatLens-SV1-QA\review-doc-lap\REPORT.md. Kết luận "1.008/1.008 PASS" trước đó không đứng được vì lời giải câu dự đoán 8.1–8.3, 8.5, 5.4 sai số.
+- Đã sửa (`f5a9f6d`, đã push dev): F1–F4, F8 (số sai trong cases/quiz-*), F6 (bộ dò ký hiệu), F7 (bảng dữ liệu hình 6.5), F9 (mục tiêu 4.3, 7.5), F10 (7.2 nêu bước), F5 bằng 26 câu đối chiếu L→E (chưa đổi ví dụ sang S); trả deep-renderer.js về LF. Thêm tests/sv1-review-fixes.
+- Kiểm lại trên f5a9f6d: node --test 585/585; accept 42/42 bài 12/12 (bộ kiểm được sửa để coi visual-lens/ch*.js thuộc SV1); ma trận 1008 ô (ô đọc vẫn là Agent viết tự đọc từ đợt 02–07); 168 đường, 41 chuyển tiếp; qa 1196/1196; elab 504/504; 8 ca 22/22; chains 126 (630 lượt sai) và solo 126, 0 vấn đề.
+- CHƯA: review độc lập lại sau khi sửa; phần reviewer ghi NOT_RUN (đáp án biến thể S, checkpoint, dự án, Ôn thi, CH00, tương phản/200%/trình đọc màn hình do reviewer kiểm).
+- Lỗi nhỏ còn mở: 6.3 ngưỡng điều kiện 5 và 10 không thống nhất; 1.4 S lặp vòng quay của L và "lệch 10%" nên là điểm %; 7.2 p-value dạng 4,09e-6; 8.3 trục "−0"; 4.2 ví dụ mở rộng mặc định P(X≥0); 1.1 phương án nhiễu yếu.
+- Trạng thái: cổng toàn bộ CHƯA ĐẠT (chờ review lại). ĐÃ DỪNG ghi, máy chủ thử đã tắt.
+
+## 2026-12-31 · Review độc lập lần 2 · Claude
+- Reviewer trên f5a9f6d: FAIL (xem REPORT.md, mục “Lần 2”). F1–F4, F8, F10 đã sửa; F6, F7, F9 sửa một phần; F5 chưa đạt yêu cầu 08.
+- Đã sửa (`ae5f2f5`, đã push dev): câu đối chiếu 2.5, 6.5, 7.3, 8.1, 8.4; số "420" ở 2.5 (F11); nhận nhầm Cov và P(A | B). node --test 588/588; 168 đường, 41 chuyển tiếp; qa 7 bài liên quan 196/196. Chưa chạy lại accept/ma trận 1008 trên ae5f2f5 và chưa được review lại.
+- Còn mở, cần chủ dự án: F5 (viết lại E của 26 bài cho cùng tình huống với L?); F12 tương phản .vl-key, .lens-letter, nút "Học hiểu sâu" (CSS, bộ đợt cấm sửa); xác nhận visual-lens/ch*.js thuộc SV1; số thập phân dấu chấm trong lời giải chuyển giao.
+- Trạng thái: cổng toàn bộ CHƯA ĐẠT. ĐÃ DỪNG ghi.
+
+## 2027-01-01 · Viết lại bước L của 26 bài · Claude
+- Chủ dự án chọn “Viết lại 26 bài”. Câu hỏi trước đó đề nghị viết lại E; đã làm ngược lại (viết lại L theo E) vì bảng đợt 01 chỉ định thao tác E theo dữ liệu E hiện có và N dùng dữ liệu E.
+- 09235d6 (đã push dev): hooks.js 26 bài (id lựa chọn mới có hậu tố e, lựa chọn đã lưu cho câu cũ được coi như chưa chọn, không xóa khóa LocalStorage); gỡ FROM_L; e-specs.js 3.3 câu nối; tests/v12-hooks cập nhật số kỳ vọng theo đề mới, tests/sv1-review-fixes thêm kiểm số liệu L khớp E.
+- Kiểm: node --test 588/588; accept 42/42; 168 đường, 41 chuyển tiếp; qa 1196/1196; What-if 504/504; chains 126 (630 lượt sai) và solo 126, 0 vấn đề.
+- CHƯA: review độc lập bản này; nội dung sư phạm 26 câu L chưa ai khác đọc. N của 2.2, 3.1, 3.4, 4.4, 6.1, 7.3, 8.1–8.4 vẫn dùng số liệu khác L/E dù trang ghi “dữ kiện gốc”. F12 tương phản (CSS) vẫn mở.
+- Trạng thái: cổng toàn bộ CHƯA ĐẠT. ĐÃ DỪNG ghi.
+
+## 2027-01-01 · Tự rà lại toàn bộ và sửa lỗi còn mở · Claude
+- 0c3b4a5 (đã push dev): bước N khớp E ở 2.2, 3.1, 3.4, 4.4, 5.2 (ghi rõ đổi từ 7 thành 70), 6.1, 7.3, 8.1, 8.2, 8.4 và hình phản ví dụ; viết lại câu L của 4.1, 5.2; 1.6 giữ ảnh→email vì có câu nối; ngưỡng Wald 6.3 về 5; dấu phẩy thập phân ở self-specs; “−0”, p-value rất nhỏ; tương phản .vl-key/.lens-letter.
+- Kiểm: node --test 588/588; 168 đường, 41 chuyển tiếp; qa 1196/1196; What-if 504/504; chains 126 (630 lượt sai), solo 126; tương phản .vl-key/.lens-letter ≥ 4,5 ở E/N, hai chế độ.
+- accept: 42/42 bài chỉ đạt 11/12. KT07 báo ngoài phạm vi vì css/lens.css và visual-lens/svg.js. Hai tệp chỉ giáo trình dùng; KHÔNG nới bộ kiểm, chờ chủ dự án xác nhận phạm vi.
+- CHƯA: review độc lập bản này; ma trận 1008 ô chưa lập lại. Không tìm thấy vị trí hai mục reviewer nêu (1.4/E “lệch 10%”, 4.2 mở rộng P(X ≥ 0)); 1.1 phương án nhiễu yếu chưa sửa; nút “Học hiểu sâu” chế độ tối thuộc giao diện chung.
+- Trạng thái: cổng toàn bộ CHƯA ĐẠT. ĐÃ DỪNG ghi.
+
+## 2027-01-01 · Chủ dự án xác nhận phạm vi · Claude
+- Chủ dự án xác nhận css/lens.css và visual-lens/svg.js (đoạn đã sửa) thuộc SV1. Thêm hai tệp vào phạm vi của bộ nghiệm thu: accept 42/42 bài 12/12 trên 0c3b4a5.
+- origin/dev = 0c3b4a5. origin/feature/sv2-team-assignment còn 5f6b134 (SV2) chưa nằm trong dev; không đụng.
+- CHƯA: review độc lập bản này, ma trận 1008 ô. ĐÃ DỪNG ghi.
