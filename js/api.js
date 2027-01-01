@@ -88,7 +88,7 @@ async function fetchSeedJson() {
       users: [
         { id: 'sv-01', role: 'student', name: 'Hoàng Thanh Phú', code: '23110123', className: '23CT1', email: 'thanhphu.23110123@sv.edu.vn', status: 'active', attendanceScore: 9.5, assignmentScore: 8.8, quizScore: 9.0 },
         { id: 'gv-01', role: 'lecturer', name: 'Nguyễn Quang Huy', code: 'GV001', phone: '0912345678', department: 'Khoa Toán - Thống kê', email: 'huy.nguyen@gv.edu.vn', status: 'active' },
-        { id: 'ad-01', role: 'admin', name: 'Nguyễn Việt Hoàn', githubHandle: 'statlens-admin-demo', email: 'admin@statlens.edu.vn', status: 'active' }
+        { id: 'ad-01', role: 'admin', name: 'Nguyễn Việt Hoàn', githubHandle: 'statlens-admin', email: 'admin@statlens.edu.vn', status: 'active' }
       ],
       classes: [{ id: '23CT1', name: 'Lớp 23CT1 - Xác suất Thống kê', lecturerId: 'gv-01', studentCount: 6, schedule: 'Thứ 2 (Tiết 1-3)' }],
       chapters: [],
@@ -245,6 +245,9 @@ function ensureProgressSeeded(db) {
 /**
  * Chuyển đổi cấu trúc dữ liệu LocalStorage cũ (v1 -> v2) không làm mất dữ liệu sinh viên/lớp đã có.
  */
+// Dữ liệu đã lưu từ bản cũ còn nhãn demo: đổi khi đọc, không đụng id hay khóa.
+const stripDemoText = (json) => json.replace(/statlens-admin-demo/g, 'statlens-admin').replace(/ \(Demo\)| qua GitHub Demo(?= *")/g, (m) => (m.includes('GitHub') ? ' qua GitHub' : '')).replace(/\(Demo A3\)/g, '(A3)');
+
 export function migrateDB(rawDb) {
   const db = rawDb && typeof rawDb === 'object' ? rawDb : {};
   const fromVersion = Number(db.schemaVersion) || 1;
@@ -431,7 +434,7 @@ export function migrateDB(rawDb) {
         id: 'log-demo-undo-1',
         time: '2026-12-21 14:20',
         isoTime: '2026-12-21T07:20:00.000Z',
-        actor: 'statlens-admin-demo',
+        actor: 'statlens-admin',
         actorRole: 'admin',
         action: 'Phân công giảng viên lớp 23CT3: Trần Minh Tuấn (GV002)',
         category: 'admin',
@@ -455,7 +458,9 @@ export function migrateDB(rawDb) {
     }
   });
 
-  return { db, changed };
+  const before = JSON.stringify(db);
+  const after = stripDemoText(before);
+  return after === before ? { db, changed } : { db: JSON.parse(after), changed: true };
 }
 
 export async function ensureDB() {
@@ -2363,7 +2368,7 @@ export function getCurrentUser() {
   const raw = localStorage.getItem(AUTH_KEY);
   if (!raw) return null;
   try {
-    const user = JSON.parse(raw);
+    const user = JSON.parse(stripDemoText(raw));
     // 'sv-new' là phiên hồ sơ trắng tự sinh của lối demo đã gỡ: không còn hiệu lực, dữ liệu học giữ nguyên.
     return user?.id === 'sv-new' ? null : user;
   } catch {
@@ -2434,7 +2439,7 @@ export async function loginLecturer(code, phone) {
   return user;
 }
 
-export async function loginAdminGithubDemo(githubHandle = 'statlens-admin-demo') {
+export async function loginAdminGithubDemo(githubHandle = 'statlens-admin') {
   const db = await ensureDB();
   const found = db.users.find((u) => u.role === 'admin');
   if (found && found.status === 'locked') {

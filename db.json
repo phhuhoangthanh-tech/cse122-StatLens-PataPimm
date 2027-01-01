@@ -228,7 +228,7 @@
       "id": "ad-01",
       "role": "admin",
       "name": "Nguyễn Việt Hoàn",
-      "githubHandle": "statlens-admin-demo",
+      "githubHandle": "statlens-admin",
       "email": "admin@statlens.edu.vn",
       "status": "active"
     }
@@ -1398,7 +1398,7 @@
       "studentId": "sv-06",
       "studentCode": "23110178",
       "studentName": "Võ Tấn Phát",
-      "title": "Nhắc nhở tiến độ học tập (Demo)",
+      "title": "Nhắc nhở tiến độ học tập",
       "message": "Em đã 9 ngày chưa vào đọc giáo trình và điểm quiz hiện tại dưới 5. Hãy hoàn thành lại Chương 2 và nhắn GV nếu cần hỗ trợ nhé.",
       "senderName": "Nguyễn Quang Huy (GV001)",
       "createdAt": "2026-12-03 08:30",
@@ -1520,7 +1520,7 @@
   ],
   "auditLogs": [
     { "id": "log-1", "time": "2026-12-01 09:10", "actor": "GV001 (Nguyễn Quang Huy)", "action": "Cập nhật giáo trình 8 chương theo tài liệu XSTK chính thức" },
-    { "id": "log-2", "time": "2026-12-01 10:25", "actor": "statlens-admin-demo", "action": "Xem báo cáo tín hiệu điểm danh buổi 8 (cần xem xét thủ công)" },
+    { "id": "log-2", "time": "2026-12-01 10:25", "actor": "statlens-admin", "action": "Xem báo cáo tín hiệu điểm danh buổi 8 (cần xem xét thủ công)" },
     { "id": "log-3", "time": "2026-12-01 14:05", "actor": "23110123 (Hoàng Thanh Phú)", "action": "Hoàn thành nhiệm vụ Statistical Detective #1" }
   ],
   "guestFeedback": [
