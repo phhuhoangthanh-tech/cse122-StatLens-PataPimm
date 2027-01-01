@@ -15,7 +15,7 @@ let current = null;
 
 /**
  * @param anchor phần tử của trang bài: nó rời tài liệu thì Lenzy được gỡ
- * @param render (body, { onState }) => { sync, destroy }
+ * @param render (body, { onState }) => { sync, destroy, clear }
  * @param beforeOpen đóng công cụ khác đang mở
  */
 export function mountLenzy({ anchor, render, beforeOpen }) {
@@ -81,11 +81,13 @@ export function mountLenzy({ anchor, render, beforeOpen }) {
         <span class="lenzy-avatar">${ICON}</span>
         <div class="lenzy-name"><h4 id="lenzy-title">Lenzy AI</h4><p>Trợ giảng của bạn</p></div>
         <button type="button" class="btn btn-soft btn-sm lenzy-side" data-lenzy-side aria-pressed="${box.classList.contains('is-left')}" title="Đổi bên để không che hình của bài">Đổi bên</button>
+        <button type="button" class="btn btn-soft btn-sm" data-new title="Xóa đoạn chat này, bắt đầu đoạn mới (gõ clear cũng được)">Đoạn mới</button>
         <button type="button" class="btn btn-soft btn-sm" data-collapse>Thu gọn</button>
         <button type="button" class="btn btn-secondary btn-sm" data-close>Đóng</button>
       </div><div class="lenzy-body" data-body></div>`;
     // Màn hẹp hơn 1024px khung vẫn nổi trên bài: khi che hình thì người học chuyển nó sang bên kia.
     box.querySelector('[data-lenzy-side]').addEventListener('click', ({ currentTarget }) => currentTarget.setAttribute('aria-pressed', String(box.classList.toggle('is-left'))));
+    box.querySelector('[data-new]').addEventListener('click', () => live?.clear?.());
     box.querySelector('[data-collapse]').addEventListener('click', () => collapse());
     box.querySelector('[data-close]').addEventListener('click', () => close());
     live = render(box.querySelector('[data-body]'), { onState });

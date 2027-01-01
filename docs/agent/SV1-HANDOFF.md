@@ -854,3 +854,10 @@ Chưa stage, commit hay push. HEAD vẫn f9bca78, nhánh dev.
 - Sửa: bài 1.2 trả lời bằng quy tắc ở mọi trạng thái (`ask-reason.js` `clubRule`); bài khác ở đề gốc nêu quy tắc của bài trước khi mời đổi số. Bỏ hẳn hàng câu gợi ý (theo yêu cầu, thay mục “tối đa ba câu” của 07). Khung `clamp(420px, min(48vw, 100vw - 600px), 780px)`.
 - Đã kiểm: `node --test tests/` 620/620; Edge headless hỏi đúng câu của chủ dự án ở L, E (trước và sau khi kéo 20), N: trả lời đúng; S vẫn khóa gợi ý (đúng luật tự làm). 1024/1366/1920 không phần tử nào nằm dưới khung.
 - Còn lại: ở bước L/N của các bài khác 1.2, câu “vì sao” ngoài quy tắc vẫn cần AI trực tuyến.
+
+## Lenzy: câu tự kiểm, xóa đoạn chat, xử lý khi AI lỗi (sau f5e960e)
+
+- Sửa: trả lời đúng thì câu tự kiểm tự đóng, kết quả vào hội thoại, có “Làm câu khác” (`ask-check.js`: đổi một dữ kiện thí nghiệm, đáp án do bộ tính của bài); thêm “Đóng câu hỏi”. Nút “Đoạn mới” và gõ `clear` / `/clear` xóa đoạn đang chat (giữ ghi chú và hội thoại cũ). Xin AI mà lỗi thì không in lại câu cũ, có “Gọi AI lại”; lỗi 502 tự thử lại một lần.
+- Đã kiểm: `node --test tests/` 622/622; Edge headless bấm từng nút trên 9 bài (8 chương) và bước S, 360px: 192/192, không lỗi JS (AI bị chặn trong đợt quét).
+- AI trực tuyến thật (2027-01-01): hai lần bấm đều lỗi `502 UPSTREAM_ERROR` và `504 UPSTREAM_TIMEOUT`. Lỗi ở `statlens-mentor-proxy`, ngoài quyền SV1; đề xuất cho chủ phần chatbot ở mục trước vẫn còn nguyên.
+- Câu tự kiểm đổi dữ kiện do máy sinh từ bộ tính, chưa có người duyệt độ hay của phương án nhiễu.

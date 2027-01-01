@@ -1222,6 +1222,10 @@ body.lenzy-on { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .ws-more > summary { display: flex; }
 }
 @media (max-width: 600px) {
+  /* Ba nút ở đầu khung: bớt phụ đề để tên không bị xuống dòng. */
+  .lenzy-name p { display: none; }
+  .lenzy-name h4 { white-space: nowrap; }
+  .lenzy-head .btn { padding-inline: 8px; }
   .lenzy-fab { right: calc(14px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); }
   .lenzy-window { z-index: 90; left: 0; right: 0; bottom: var(--lenzy-kb, 0px); width: 100%; height: min(85dvh, calc(100dvh - var(--lenzy-kb, 0px) - 8px)); border-radius: 16px 16px 0 0; border-width: 2px 0 0; }
 }

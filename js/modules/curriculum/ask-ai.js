@@ -14,6 +14,7 @@ import {
 import { DRILLS } from './drills.js';
 import { verifyAnswer } from '../student/tutor-verify.js';
 import { failedDimensions, DIMENSIONS } from './s-rubric.js';
+import { variantCheck } from './ask-check.js';
 import { show, reason, clubChoice, statusText, changeText, changeFacts, hasPrivateData } from './ask-reason.js';
 
 const STEP_NAMES = { L: 'Xác định', E: 'Khám phá', N: 'Lý thuyết', S: 'Vận dụng' };
@@ -173,6 +174,8 @@ export function mountAskAi(body, {
   let hints = 0;
   let askedKey = '';
   let check = newCheck();
+  /** 0 là câu tự kiểm soạn sẵn của bài; từ 1 là câu đổi dữ kiện. */
+  let round = 0;
   let stream = null;
   let lastQuestion = '';
   let revision = 0;
@@ -313,7 +316,7 @@ export function mountAskAi(body, {
         actions: [...(PROBES[lesson.code] ? [['probe', 'Kiểm tra bằng câu nhỏ']] : []), ['review', 'Xem lại bước này']]
       };
     }
-    if (need === 'apply') return { text: `Tình huống mới, bạn tự chọn trước: ${checkQuestion(lesson).text}`, actions: [['apply', 'Chọn đáp án']] };
+    if (need === 'apply') return { text: `Tình huống mới, bạn tự chọn trước: ${checkNow().text}`, actions: [['apply', 'Chọn đáp án']] };
     const number = numberReply(text, current.experiment);
     if (number) return { text: number, actions: [['full', 'Mở lời giải đầy đủ'], ...(PROBES[lesson.code] ? [['probe', 'Kiểm tra bằng câu nhỏ']] : [])] };
     if (need === 'symbol') return { text: `Ký hiệu của bài: ${(lesson.navigate.symbols || []).join('; ')}.`, actions: [['review', 'Xem lại bước này']] };
@@ -409,8 +412,13 @@ export function mountAskAi(body, {
       onState?.('busy');
       // Rời trang khi đang chờ thì hủy, không gắn phản hồi vào nơi khác.
       globalThis.window?.addEventListener?.('hashchange', stop, { signal: own.signal });
+      const send502 = async (request) => {
+        const first = await adapter(request);
+        // 502 trả về gần như ngay và thường qua ở lần sau.
+        return first?.fallbackReason === 'http-502' && !request.signal?.aborted ? adapter(request) : first;
+      };
       const result = await askRemote({
-        adapter,
+        adapter: send502,
         context,
         endpoint: config.endpoint,
         signal: own.signal,
@@ -441,6 +449,8 @@ export function mountAskAi(body, {
         downUntil = Date.now() + 60000;
         progress(`Không kết nối được trợ giảng, đang dùng gợi ý có sẵn (${FAILURES[result.fallbackReason] || 'máy chủ AI đang lỗi'})`);
         onState?.('error');
+        // Người học bấm xin AI sau khi đã có câu trả lời tại chỗ: đừng in lại câu đó.
+        if (live) return say({ role: 'bot', text: `AI trực tuyến chưa trả lời được: ${FAILURES[result.fallbackReason] || 'máy chủ AI đang lỗi'}. Lỗi ở máy chủ, không phải ở câu hỏi của bạn; câu trả lời phía trên vẫn dùng được.`, actions: [['retry', 'Gọi AI lại']] });
         return say({ role: 'bot', ...offline(question, current) });
       }
       downUntil = 0;
@@ -486,9 +496,29 @@ export function mountAskAi(body, {
     say({ role: 'user', text: question });
     reply(question).then(() => { seen = context().experiment?.change?.now ?? seen; });
   };
+  /** Như lệnh clear: bỏ đoạn đang chat và bắt đầu đoạn mới. Ghi chú đã lưu và hội thoại cũ không bị đụng. */
+  const clear = () => {
+    stop();
+    thread = [];
+    writeThread(user?.id, threadId, thread);
+    [hints, round, askedKey, lastQuestion, probeAt, seen, downUntil] = [0, 0, '', '', null, null, 0];
+    check = newCheck();
+    unsent.delete(draftId);
+    input.value = '';
+    input.style.height = 'auto';
+    progress();
+    onState?.('');
+    find('[data-again]').hidden = true;
+    find('[data-draft]').hidden = true;
+    find('[data-note-status]').textContent = '';
+    startButton();
+    draw();
+    input.focus();
+  };
   const send = () => {
     const question = input.value.trim();
     if (!question) { input.focus(); return; }
+    if (/^\/?(clear|cls)$|^xoa (doan )?chat$/.test(plain(question))) { clear(); return; }
     // Giữ nguyên câu trong ô để người học sửa.
     if (hasPrivateData(question, user?.name)) {
       say({ role: 'note', text: 'Câu hỏi có vẻ chứa email, số điện thoại, mã sinh viên, tên hoặc khóa bí mật. Bạn bỏ phần đó rồi gửi lại; chưa có gì được gửi đi.' });
@@ -499,14 +529,16 @@ export function mountAskAi(body, {
     ask(question);
   };
 
+  const checkNow = () => (round && variantCheck(lesson, round)) || checkQuestion(lesson);
   const startButton = () => {
-    find('[data-check-area]').innerHTML = !lesson || locked(context()) ? '' : '<button type="button" class="btn btn-soft btn-sm" data-check-start>Thử một câu tự kiểm</button>';
+    find('[data-check-area]').innerHTML = !lesson || locked(context()) ? '' : `<button type="button" class="btn btn-soft btn-sm" data-check-start>${round ? 'Làm câu khác' : 'Thử một câu tự kiểm'}</button>`;
   };
   const askCheck = () => {
-    const q = checkQuestion(lesson);
-    find('[data-check-area]').innerHTML = `<fieldset class="lab-changed"><legend>${escapeHtml(q.text)}</legend>
+    const q = checkNow();
+    find('[data-check-area]').innerHTML = `<fieldset class="lab-changed"><legend>${escapeHtml(q.text).replace(/\n\n/g, '<br><br>')}</legend>
       ${q.options.map((o) => `<button type="button" class="btn btn-secondary" data-option="${o.id}">${escapeHtml(o.text)}</button>`).join('')}</fieldset>
-      <div data-check-reply aria-live="polite"></div>`;
+      <div data-check-reply aria-live="polite"></div>
+      <button type="button" class="btn btn-secondary btn-sm" data-check-close>Đóng câu hỏi</button>`;
     find('[data-option]').focus();
   };
   const answerCheck = (button) => {
@@ -515,7 +547,13 @@ export function mountAskAi(body, {
     find('[data-check-reply]').innerHTML = `<p><strong class="${turn.reply.ok ? 'ok' : 'bad'}">${turn.reply.ok ? '✓' : '✗'}</strong> ${escapeHtml(turn.reply.text)}</p>
       ${turn.reply.example ? `<p class="lens-callout-box">${escapeHtml(turn.reply.example)}</p>` : ''}`;
     button.setAttribute('aria-pressed', 'true');
-    if (turn.reply.ok) body.querySelectorAll('[data-option]').forEach((b) => { b.disabled = true; });
+    if (!turn.reply.ok) return;
+    // Đúng thì đóng câu hỏi ngay, kết quả chuyển vào hội thoại.
+    const q = checkNow();
+    round += 1;
+    check = { ...newCheck(), support: check.support };
+    startButton();
+    say({ role: 'bot', text: `✓ ${turn.reply.text}\n\nĐáp án: ${q.options.find((o) => o.id === 0).text}.${q.why ? ` ${q.why}` : ''}`, actions: [['another', 'Làm câu khác']] });
   };
 
   /** Viền và cuộn tới hình đang hiện của bài. */
@@ -573,6 +611,8 @@ export function mountAskAi(body, {
     'hint-yes': () => { assist?.(); say({ role: 'bot', text: `Nhìn vào đâu: ${lesson.anchor.guide[0]}. Đề đang hỏi nhóm nào?`, meta: 'Lượt này có hỗ trợ' }); },
     'hint-no': () => say({ role: 'bot', text: 'Được. Làm xong rồi hỏi lại mình.' }),
     apply: () => (locked(context()) ? undefined : askCheck()),
+    another: () => (locked(context()) ? undefined : askCheck()),
+    retry: () => (lastQuestion && !locked(context()) ? reply(lastQuestion, { live: true }) : undefined),
     review: () => openReview?.(),
     practice: () => openPractice?.(),
     // Chỉ là phản hồi: không tính điểm, không ghi Error DNA.
@@ -716,11 +756,12 @@ export function mountAskAi(body, {
   find('[data-check-area]').addEventListener('click', ({ target }) => {
     const button = target.closest('button');
     if (button?.matches('[data-check-start]')) askCheck();
+    else if (button?.matches('[data-check-close]')) startButton();
     else if (button?.matches('[data-option]')) answerCheck(button);
   });
   draw();
   showNotes();
   sync();
   input.focus({ preventScroll: true });
-  return { sync, destroy: stop };
+  return { sync, destroy: stop, clear };
 }
