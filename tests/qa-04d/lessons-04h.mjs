@@ -51,7 +51,7 @@ async function sets() {
 const rows = [];
 for (const [w, h] of [[360, 800], [683, 384]]) {
   await page.viewport(w, h);
-  await page.go('login.html?start=demo', 2000);
+  await page.go('login.html', 1000); await page.run(async () => { await (await import('/js/api.js')).loginStudent('23110123', '23CT1'); });
   await page.run(() => { Object.keys(localStorage).filter((k) => /^statlens(_hook|_11e|_11s)/.test(k)).forEach((k) => localStorage.removeItem(k)); sessionStorage.clear(); });
   const lessons = await page.run(async () => Object.values((await import('/js/modules/curriculum/registry.js')).MICRO_LESSONS_BY_ID).map((l) => [l.id, l.code, l.chapterId]));
   for (const [id, code, ch] of lessons) {

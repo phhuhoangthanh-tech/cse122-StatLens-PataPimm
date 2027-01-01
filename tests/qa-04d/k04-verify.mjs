@@ -36,13 +36,16 @@ const page = await open();
 console.log('Browser opened on', process.env.QA_BASE);
 
 const login = async (kind) => {
-  await page.go('about:blank', 30);
-  await page.go(`login.html?start=${kind}`, 300);
-  for (let i = 0; i < 100; i += 1) {
-    try { if (await page.run(() => !location.pathname.endsWith('login.html') && document.readyState === 'complete')) break; } catch { /* redirecting */ }
-    await sleep(80);
-  }
-  await sleep(220);
+  await page.go('login.html', 300);
+  await page.run(async (k) => {
+    const a = await import('/js/api.js');
+    if (k === 'demo') return void await a.loginStudent('23110123', '23CT1');
+    const db = await a.ensureDB();
+    let u = db.users.find((x) => x.code === 'QANEW');
+    if (!u) { u = { id: 'sv-qa-new', role: 'student', name: 'Bạn', code: 'QANEW', className: '23CT1', status: 'active' }; db.users.push(u); a.saveDBSync(db); }
+    a.setCurrentUser(u);
+  }, kind);
+  await page.go(`student-dashboard.html${kind === 'new' ? '#curriculum/intro' : ''}`, 600);
 };
 const ready = (sel) => page.run(async (q) => { for (let i = 0; i < 90 && !document.querySelector(q); i += 1) await new Promise((r) => setTimeout(r, 55)); await new Promise((r) => setTimeout(r, 70)); return Boolean(document.querySelector(q)); }, sel);
 const click = async (sel) => { const ok = await page.run((s) => { const e = document.querySelector(s); if (!e || e.disabled) return false; e.dispatchEvent(new MouseEvent('click', { bubbles: true })); return true; }, sel); await sleep(30); return ok; };

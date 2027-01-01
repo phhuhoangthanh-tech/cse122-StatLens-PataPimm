@@ -30,7 +30,7 @@ const wide = () => page.run(() => document.documentElement.scrollWidth - innerWi
 for (const [w, h] of [[1366, 768], [360, 800], [683, 384]]) {
   const at = (name) => `${w}: ${name}`;
   await page.viewport(w, h);
-  await page.go('login.html?start=demo', 2000);
+  await page.go('login.html', 1000); await page.run(async () => { await (await import('/js/api.js')).loginStudent('23110123', '23CT1'); });
   await page.run(() => { Object.keys(localStorage).filter((k) => /^statlens(_hook|_11e|_11s)/.test(k)).forEach((k) => localStorage.removeItem(k)); sessionStorage.clear(); });
 
   await load('L', '#hook-ask');

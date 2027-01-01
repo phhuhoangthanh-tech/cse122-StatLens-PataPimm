@@ -13,8 +13,18 @@ const only = process.argv[3]?.split(',');
 const all = Object.entries(MICRO_LESSONS_BY_ID);
 const lessons = all.filter(([, l]) => !only || only.includes(l.code));
 const page = await open();
-/* Đăng nhập demo tự chuyển trang: chờ rời login.html rồi mới đánh giá tiếp. */
-const login = async (kind) => { await page.go('about:blank', 30); await page.go(`login.html?start=${kind}`, 300); for (let i = 0; i < 100; i += 1) { try { if (await page.run(() => !location.pathname.endsWith('login.html') && document.readyState === 'complete')) break; } catch { /* đang chuyển trang */ } await sleep(100); } await sleep(300); };
+const login = async (kind) => {
+  await page.go('login.html', 300);
+  await page.run(async (k) => {
+    const a = await import('/js/api.js');
+    if (k === 'demo') return void await a.loginStudent('23110123', '23CT1');
+    const db = await a.ensureDB();
+    let u = db.users.find((x) => x.code === 'QANEW');
+    if (!u) { u = { id: 'sv-qa-new', role: 'student', name: 'Bạn', code: 'QANEW', className: '23CT1', status: 'active' }; db.users.push(u); a.saveDBSync(db); }
+    a.setCurrentUser(u);
+  }, kind);
+  await page.go(`student-dashboard.html${kind === 'new' ? '#curriculum/intro' : ''}`, 600);
+};
 await page.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.confirm = () => true; const make = URL.createObjectURL; URL.createObjectURL = (b) => { b.text().then((t) => { window.__csv = t; }); return make.call(URL, b); }; HTMLAnchorElement.prototype.click = ((c) => function () { if (!this.download) c.call(this); })(HTMLAnchorElement.prototype.click);' });
 
 const url = (id, ch, step = 'E') => `student-dashboard.html#curriculum/${ch}/lens/${id}/${step}`;

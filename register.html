@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Đăng ký Demo — StatLens</title>
+  <title>Đăng ký — StatLens</title>
   <link rel="icon" type="image/svg+xml" href="./assets/images/icons/logo-bell-curve.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,7 +29,7 @@
       </div>
 
       <div class="notebook-callout success callout-sm">
-        <strong>Đăng ký demo nhanh:</strong> Hồ sơ mới bắt đầu từ Chương 1 để trải nghiệm trọn vẹn quy trình mở khóa từng chương. Không cần mật khẩu.
+        <strong>Bản mô phỏng:</strong> hồ sơ lưu trên trình duyệt này, không có mật khẩu, nên đừng nhập thông tin thật. Hồ sơ mới bắt đầu từ Chương 1.
       </div>
 
       <form id="reg-form">
@@ -44,7 +44,7 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="reg-class">Lớp</label>
-          <input id="reg-class" class="form-control" type="text" required value="23CT1" />
+          <input id="reg-class" class="form-control" type="text" required placeholder="VD: 23CT1" />
         </div>
         <button type="submit" class="btn btn-auth-register btn-auth-full">Đăng ký và vào học ngay</button>
       </form>
@@ -59,23 +59,38 @@
       e.preventDefault();
       const name = document.getElementById('reg-name').value.trim();
       const code = document.getElementById('reg-code').value.trim();
-      const className = document.getElementById('reg-class').value.trim();
-      const db = await ensureDB();
-      if (db.users.some((u) => u.role === 'student' && u.code.toLowerCase() === code.toLowerCase())) {
-        document.getElementById('reg-code-error').textContent = 'Mã sinh viên này đã có hồ sơ. Hãy đăng nhập hoặc dùng mã khác.';
-        document.getElementById('reg-code').focus();
+      const className = document.getElementById('reg-class').value.trim().toUpperCase();
+      const codeError = document.getElementById('reg-code-error');
+      const button = e.target.querySelector('[type=submit]');
+      codeError.textContent = '';
+      if (!name || !code || !className) return showToast('Vui lòng nhập đủ Họ tên, Mã sinh viên và Lớp.', 'danger');
+      if (!/^[A-Za-z0-9]{4,20}$/.test(code)) {
+        codeError.textContent = 'Mã sinh viên gồm 4–20 chữ cái hoặc chữ số, không có dấu cách.';
         return;
       }
-      const newUser = {
-        id: 'sv-' + Date.now(), role: 'student', name, code, className,
-        email: `${code.toLowerCase()}@sv.edu.vn`, status: 'active',
-        attendanceScore: null, assignmentScore: null, quizScore: null
-      };
-      db.users.push(newUser);
-      saveDBSync(db);
-      setCurrentUser(newUser);
-      showToast('Đăng ký tài khoản demo thành công!', 'success');
-      setTimeout(() => { window.location.href = './student-dashboard.html'; }, 500);
+      button.disabled = true;
+      try {
+        const db = await ensureDB();
+        if (db.users.some((u) => u.role === 'student' && u.code.toLowerCase() === code.toLowerCase())) {
+          codeError.textContent = 'Mã sinh viên này đã có hồ sơ. Hãy đăng nhập hoặc dùng mã khác.';
+          document.getElementById('reg-code').focus();
+          button.disabled = false;
+          return;
+        }
+        const newUser = {
+          id: 'sv-' + Date.now(), role: 'student', name, code, className,
+          email: `${code.toLowerCase()}@sv.edu.vn`, status: 'active',
+          attendanceScore: null, assignmentScore: null, quizScore: null
+        };
+        db.users.push(newUser);
+        saveDBSync(db);
+        setCurrentUser(newUser);
+        showToast('Đăng ký thành công!', 'success');
+        setTimeout(() => { window.location.href = './student-dashboard.html'; }, 500);
+      } catch {
+        showToast('Không lưu được hồ sơ. Hãy thử lại.', 'danger');
+        button.disabled = false;
+      }
     });
   </script>
 </body>

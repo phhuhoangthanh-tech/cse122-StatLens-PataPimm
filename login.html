@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Đăng nhập Demo — StatLens</title>
+  <title>Đăng nhập — StatLens</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -30,7 +30,7 @@
       </div>
 
       <div class="notebook-callout warning callout-sm">
-        <strong>Đăng nhập demo:</strong> không có mật khẩu và không có máy chủ xác thực. Phân quyền chạy trên trình duyệt (LocalStorage) để minh họa đồ án, nên đừng nhập thông tin thật.
+        <strong>Bản mô phỏng:</strong> không có mật khẩu và không có máy chủ xác thực. Phân quyền chạy trên trình duyệt (LocalStorage) để minh họa đồ án, nên đừng nhập thông tin thật.
       </div>
 
       <div class="tabs" role="tablist" aria-label="Chọn vai trò đăng nhập">
@@ -39,22 +39,15 @@
         <button class="tab-btn" type="button" data-role="admin">Quản trị viên</button>
       </div>
 
-      <div class="start-choices">
-        <button type="button" class="btn btn-primary btn-auth-full" data-start="new">Tôi mới bắt đầu</button>
-        <button type="button" class="btn btn-secondary btn-auth-full" data-start="demo">Xem hồ sơ mẫu đã có tiến độ</button>
-        <p class="form-hint">“Tôi mới bắt đầu” mở hồ sơ trắng, học từ bài nền. Hoặc đăng nhập bằng mã bên dưới.</p>
-      </div>
-
       <!-- Tab 1: Sinh viên -->
       <form id="form-student" class="role-form">
         <div class="form-group">
           <label class="form-label" for="sv-code">Mã sinh viên</label>
-          <input id="sv-code" class="form-control" type="text" value="23110123" placeholder="VD: 23110123" required />
-          <span class="form-hint"><code>23110123</code> đã học đến Chương 8. <code>23110145</code> đang ở Chương 5, phù hợp để xem cách mở khóa chương.</span>
+          <input id="sv-code" class="form-control" type="text" placeholder="VD: 23110999" autocomplete="off" required />
         </div>
         <div class="form-group">
           <label class="form-label" for="sv-class">Lớp</label>
-          <input id="sv-class" class="form-control" type="text" value="23CT1" placeholder="VD: 23CT1" required />
+          <input id="sv-class" class="form-control" type="text" placeholder="VD: 23CT1" required />
         </div>
         <button type="submit" class="btn btn-primary btn-auth-full">Đăng nhập Sinh viên</button>
       </form>
@@ -63,12 +56,11 @@
       <form id="form-lecturer" class="role-form" hidden>
         <div class="form-group">
           <label class="form-label" for="gv-code">Mã giảng viên</label>
-          <input id="gv-code" class="form-control" type="text" value="GV001" placeholder="VD: GV001" required />
-          <span class="form-hint">Tài khoản mẫu: <code>GV001</code> / <code>0912345678</code> (lớp 23CT1, 23CT2) hoặc <code>GV002</code> / <code>0987654321</code> (lớp 23CT3).</span>
+          <input id="gv-code" class="form-control" type="text" placeholder="Mã được cấp" autocomplete="off" required />
         </div>
         <div class="form-group">
           <label class="form-label" for="gv-phone">Số điện thoại</label>
-          <input id="gv-phone" class="form-control" type="tel" value="0912345678" placeholder="VD: 0912345678" required />
+          <input id="gv-phone" class="form-control" type="tel" placeholder="Số đã đăng ký với nhà trường" autocomplete="off" required />
         </div>
         <button type="submit" class="btn btn-primary btn-auth-full">Đăng nhập Giảng viên</button>
       </form>
@@ -76,14 +68,14 @@
       <!-- Tab 3: Quản trị viên -->
       <div id="form-admin" class="role-form" hidden>
         <div class="notebook-callout violet callout-sm">
-          <strong>GitHub Demo Authentication:</strong> Chưa kết nối OAuth GitHub thật. Nút bên dưới mô phỏng phiên đăng nhập Quản trị viên (<code>statlens-admin-demo</code>).
+          <strong>Đăng nhập GitHub mô phỏng:</strong> Chưa kết nối OAuth GitHub thật. Nút bên dưới mô phỏng phiên đăng nhập Quản trị viên.
         </div>
         <div class="form-group">
-          <label class="form-label" for="admin-handle">Tài khoản GitHub Demo</label>
-          <input id="admin-handle" class="form-control" type="text" value="statlens-admin-demo" />
+          <label class="form-label" for="admin-handle">Tài khoản GitHub</label>
+          <input id="admin-handle" class="form-control" type="text" autocomplete="off" />
         </div>
         <button id="btn-admin-github" type="button" class="btn btn-github-demo">
-          Đăng nhập bằng GitHub (Demo)
+          Đăng nhập bằng GitHub
         </button>
       </div>
     </section>
@@ -91,7 +83,7 @@
 
   <script type="module">
     import { BELL_CURVE_SVG, renderPublicHeader, showToast } from './js/main.js';
-    import { loginStudent, startNewLearner, loginLecturer, loginAdminGithubDemo } from './js/api.js';
+    import { loginStudent, loginLecturer, loginAdminGithubDemo } from './js/api.js';
 
     renderPublicHeader('login');
 
@@ -124,19 +116,6 @@
       });
     });
 
-    const start = async (kind) => {
-      try {
-        if (kind === 'new') await startNewLearner();
-        else await loginStudent('23110123', '23CT1');
-        window.location.href = kind === 'new' ? './student-dashboard.html#curriculum/intro' : './student-dashboard.html';
-      } catch (err) {
-        showToast(err.message || 'Không thể mở hồ sơ.', 'danger');
-      }
-    };
-    document.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => start(b.dataset.start)));
-    const wanted = new URLSearchParams(window.location.search).get('start');
-    if (wanted === 'new' || wanted === 'demo') start(wanted);
-
     forms.student.addEventListener('submit', async (e) => {
       e.preventDefault();
       const code = document.getElementById('sv-code').value.trim();
@@ -164,7 +143,8 @@
     });
 
     document.getElementById('btn-admin-github').addEventListener('click', async () => {
-      const handle = document.getElementById('admin-handle').value.trim() || 'statlens-admin-demo';
+      const handle = document.getElementById('admin-handle').value.trim();
+      if (!handle) return showToast('Vui lòng nhập tài khoản GitHub.', 'danger');
       try {
         await loginAdminGithubDemo(handle);
         window.location.href = './admin-dashboard.html';

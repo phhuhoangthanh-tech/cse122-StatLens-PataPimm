@@ -50,7 +50,7 @@ const attempt = (expr) => [['clear'], ...tokens(expr), ['check']];
 const rows = [];
 for (const [w, h] of [[1366, 768], [360, 800], [683, 384]]) {
   await page.viewport(w, h);
-  await page.go('login.html?start=demo', 2000);
+  await page.go('login.html', 1000); await page.run(async () => { await (await import('/js/api.js')).loginStudent('23110123', '23CT1'); });
   await page.run(() => { Object.keys(localStorage).filter((k) => k.startsWith('statlens_nb')).forEach((k) => localStorage.removeItem(k)); sessionStorage.clear(); });
   for (const [id, lesson] of lessons) {
     const spec = N_SPECS[lesson.code];

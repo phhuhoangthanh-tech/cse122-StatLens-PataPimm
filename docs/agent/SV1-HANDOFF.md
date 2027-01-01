@@ -645,3 +645,15 @@ Thêm mục mới ở cuối, không thay lịch sử. Cập nhật trước khi
 - Chủ dự án xác nhận css/lens.css và visual-lens/svg.js (đoạn đã sửa) thuộc SV1. Thêm hai tệp vào phạm vi của bộ nghiệm thu: accept 42/42 bài 12/12 trên 0c3b4a5.
 - origin/dev = 0c3b4a5. origin/feature/sv2-team-assignment còn 5f6b134 (SV2) chưa nằm trong dev; không đụng.
 - CHƯA: review độc lập bản này, ma trận 1008 ô. ĐÃ DỪNG ghi.
+
+## 2027-01-01 · Đợt 05: chỉ giữ Đăng ký và Đăng nhập · Claude
+- Nhánh feature/auth-remove-demo, gốc origin/dev 60aec84, commit và đẩy lên dev theo yêu cầu chủ dự án. Phiên git-safety-check Start chưa được mở.
+- Sửa: index.html, login.html, register.html, forgot-password.html, js/api.js, js/main.js (bỏ mục menu "Xem biểu đồ mẫu"; trang vẫn còn), tests/auth.test.mjs (mới), 11 kịch bản tests/qa-04d (thay lối ?start=; chỉ kiểm cú pháp elab/k04-verify, chưa chạy lại).
+- Đã gỡ: nút/đường ?start=new|demo, startNewLearner, phiên sv-new còn sót (dữ liệu học giữ), điền sẵn và gợi ý tài khoản mẫu, tự tạo tài khoản sinh viên/giảng viên khi đăng nhập mã lạ.
+- Sửa thêm: Back sau đăng xuất dựng lại dashboard cũ từ bfcache (api.js tải lại trang).
+- Kiểm: node --test 596/596; Edge headless (mô phỏng, không phải thiết bị thật), lỗi JS 0.
+- 05.01 PASS · 05.02 PASS · 05.03 PASS · 05.04 PASS (lỗi bộ nhớ giả lập) · 05.05 PASS · 05.06 PASS (sau khi sửa Back) · 05.07 PASS · 05.08 PASS (đăng nhập 3 vai trò; kịch bản OBS 04 chưa quay lại) · 05.09 PASS · 05.10 NOT_RUN (chưa có giao diện nộp bài; chỉ mở trang chấm, mockapi và local đọc được) · 05.11 PASS (43 → 35; Error DNA qua node test) · 05.12 PASS.
+- Giới hạn: xác thực mô phỏng, không có mật khẩu nên không có trường mật khẩu để giữ; ai cũng bấm được nút Quản trị viên demo; tài khoản tự đăng ký không gửi điểm danh lên MockAPI (ngoài danh sách mẫu); phiên hồ sơ mẫu sv-01 đã mở trước đây vẫn giữ vì không phân biệt được. Đợt 04 còn 04D2, 04J2 NOT_RUN.
+- OBS ~40 giây: trang chủ → Đăng ký (thông tin giả) → tiến độ ban đầu → Đăng xuất → Đăng nhập lại bằng mã và lớp → tiếp kịch bản đợt 04 bằng tài khoản thử. Không quay thông tin thật.
+- ĐÃ DỪNG ghi, máy chủ thử đã tắt.
+- Theo yêu cầu chủ dự án: gỡ chữ "Bản demo"/"Demo" hiển thị trên giao diện (gồm tệp ngoài phạm vi SV1: header, trang giảng viên, quản trị). Giữ mã định danh statlens-admin-demo trong dữ liệu. node --test 596/596; quét 20 lượt trang, chỉ còn mã định danh này.

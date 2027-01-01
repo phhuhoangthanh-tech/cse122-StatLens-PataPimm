@@ -14,7 +14,7 @@ const only = process.argv[3];
 const lessons = Object.entries(MICRO_LESSONS_BY_ID).filter(([id]) => !only || only.split(',').includes(id));
 const page = await open();
 await page.viewport(1366, 768);
-await page.go('login.html?start=demo', 2000);
+await page.go('login.html', 1000); await page.run(async () => { await (await import('/js/api.js')).loginStudent('23110123', '23CT1'); });
 
 async function chain(lessonId, chapterId, tab) {
   const wait = (ms = 60) => new Promise((r) => setTimeout(r, ms));

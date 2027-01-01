@@ -16,7 +16,7 @@
   <div id="app-shell">
     <div id="page-content">
       <section class="sv-sheet card-narrow" aria-labelledby="profile-title">
-        <h2 id="profile-title">Thông tin tài khoản (Demo)</h2>
+        <h2 id="profile-title">Thông tin tài khoản</h2>
         <p class="sv-hint">Phạm vi hiển thị và quyền thao tác được kiểm soát tập trung bởi <code>js/permissions.js</code>.</p>
         <div id="profile-info" class="mt-3"></div>
       </section>
@@ -54,7 +54,7 @@
             ${user.className ? `<tr><th>Lớp</th><td>${escapeHtml(user.className)}</td></tr>` : ''}
             ${user.department ? `<tr><th>Đơn vị</th><td>${escapeHtml(user.department)}</td></tr>` : ''}
             ${user.phone ? `<tr><th>Số điện thoại</th><td class="font-mono">${escapeHtml(user.phone)}</td></tr>` : ''}
-            ${user.githubHandle ? `<tr><th>GitHub Demo</th><td class="font-mono">${escapeHtml(user.githubHandle)}</td></tr>` : ''}
+            ${user.githubHandle ? `<tr><th>GitHub</th><td class="font-mono">${escapeHtml(user.githubHandle)}</td></tr>` : ''}
             <tr><th>Email</th><td>${escapeHtml(user.email || 'Chưa cập nhật')}</td></tr>
             <tr><th>Phạm vi quyền</th><td>${escapeHtml(scopeDesc)}</td></tr>
           </tbody>

@@ -1,5 +1,5 @@
 /**
- * Điểm danh bằng mã / QR kèm vị trí (bản demo: IP luôn mô phỏng, GPS mô phỏng khi không được cấp quyền).
+ * Điểm danh bằng mã / QR kèm vị trí (mô phỏng: IP luôn mô phỏng, GPS mô phỏng khi không được cấp quyền).
  */
 import { getDBSync, saveDBSync, getStudentProgress, saveStudentProgress, addAuditLog } from '../../api.js';
 import { showToast, escapeHtml } from '../../main.js';
@@ -69,7 +69,7 @@ export function renderAttendance(root, { user, db }) {
           </div>
         ` : `
           <div class="notebook-callout warning mb-3" style="font-size:0.85rem;">
-            Chưa có phiên điểm danh đang mở. Ở bản demo, bạn có thể nhập mã bất kỳ để thử, hoặc đăng nhập vai trò Giảng viên để mở phiên có mã QR.
+            Chưa có phiên điểm danh đang mở. Ở bản mô phỏng, bạn có thể nhập mã bất kỳ để thử, hoặc đăng nhập vai trò Giảng viên để mở phiên có mã QR.
           </div>
         `}
 
@@ -81,7 +81,7 @@ export function renderAttendance(root, { user, db }) {
           <div class="flex wrap gap-2">
             <button type="submit" class="btn btn-primary">Xác nhận điểm danh</button>
             <button type="button" id="btn-scan-qr" class="btn btn-soft">Quét mã QR</button>
-            ${activeSess ? `<button type="button" id="btn-quick-qr" class="btn btn-secondary btn-sm">Quét nhanh QR phiên GV (Demo)</button>` : ''}
+            ${activeSess ? `<button type="button" id="btn-quick-qr" class="btn btn-secondary btn-sm">Quét nhanh QR phiên GV</button>` : ''}
           </div>
         </form>
 
@@ -207,7 +207,7 @@ export function renderAttendance(root, { user, db }) {
   document.getElementById('btn-quick-qr')?.addEventListener('click', () => {
     if (activeSess) {
       document.getElementById('sv-att-code').value = activeSess.code;
-      submitCheckIn(activeSess.code, 'Quét QR (Demo)');
+      submitCheckIn(activeSess.code, 'Quét QR');
     }
   });
 

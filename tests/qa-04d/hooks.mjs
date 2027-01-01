@@ -75,7 +75,7 @@ async function cases(code, half) {
 const rows = [];
 for (const [w, h] of [[360, 800], [1366, 768]]) {
   await page.viewport(w, h);
-  await page.go('login.html?start=demo', 2000);
+  await page.go('login.html', 1000); await page.run(async () => { await (await import('/js/api.js')).loginStudent('23110123', '23CT1'); });
   const lessons = await page.run(async () => Object.values((await import('/js/modules/curriculum/registry.js')).MICRO_LESSONS_BY_ID).map((l) => [l.id, l.code, l.chapterId]));
   await page.run(() => Object.keys(localStorage).filter((k) => k.startsWith('statlens_hook')).forEach((k) => localStorage.removeItem(k)));
   for (const [id, code, ch] of lessons) {

@@ -287,7 +287,7 @@ export function buildDemoCorruptions(db, progressMap = {}) {
   if (!nextDb.classes.some((c) => c.id === '23CT-DEMO-ERR')) {
     nextDb.classes.push({
       id: '23CT-DEMO-ERR',
-      name: 'Lớp mẫu thiếu giảng viên (Demo A3)',
+      name: 'Lớp mẫu thiếu giảng viên (A3)',
       lecturerId: '',
       studentCount: 5,
       schedule: 'Chưa xếp lịch'
@@ -297,7 +297,7 @@ export function buildDemoCorruptions(db, progressMap = {}) {
     nextDb.users.push({
       id: 'sv-dup-demo',
       role: 'student',
-      name: 'Nguyễn Văn Trùng Mã (Demo A3)',
+      name: 'Nguyễn Văn Trùng Mã (A3)',
       code: '23110123',
       className: '23CT1',
       email: 'dup.demo@sv.edu.vn',

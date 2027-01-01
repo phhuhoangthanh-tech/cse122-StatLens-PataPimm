@@ -904,7 +904,7 @@ export const CH05_TO_CH08 = {
         objectiveId: 'ch6.difference-ci',
         objectiveText: 'Tính KTC cho (p₂ − p₁) bằng SE không gộp (unpooled) và giải thích ý nghĩa khi KTC hiệu chứa số 0.',
         prerequisiteIds: ['ch5.two-sample-diff', 'ch6.proportion-ci'], dataStatus: 'synthetic',
-        dataNote: 'A/B demo: A = 40/200 (20%) vs B = 54/200 (27%), Δ = +7 đpt, CI 95% ≈ [−1,28%; +15,28%].',
+        dataNote: 'A/B minh họa: A = 40/200 (20%) vs B = 54/200 (27%), Δ = +7 đpt, CI 95% ≈ [−1,28%; +15,28%].',
         refPages: { start: 4, end: 5 },
         locate: {
           scenario: 'Giao diện A có 40/200 (20%) người hoàn thành; giao diện B có 54/200 (27%) người hoàn thành (phân bổ ngẫu nhiên độc lập).',
@@ -1580,7 +1580,7 @@ export const CH05_TO_CH08 = {
         objectiveId: 'ch7.ab-test',
         objectiveText: 'Tính Z gộp hai tỷ lệ cho A/B test, phân biệt ý nghĩa thống kê với thực tiễn và nêu rủi ro peeking.',
         prerequisiteIds: ['ch6.difference-ci', 'ch7.one-proportion'], dataStatus: 'synthetic',
-        dataNote: 'A/B demo: 40/200 (20%) vs 54/200 (27%), Z gộp ≈ 1,651, p (2 phía) ≈ 0,0987.',
+        dataNote: 'A/B minh họa: 40/200 (20%) vs 54/200 (27%), Z gộp ≈ 1,651, p (2 phía) ≈ 0,0987.',
         refPages: { start: 6, end: 7 },
         locate: {
           scenario: 'Thử nghiệm A/B phân bổ ngẫu nhiên: giao diện A đạt 40/200 (20%), giao diện B đạt 54/200 (27%).',

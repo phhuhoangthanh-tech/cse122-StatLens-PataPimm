@@ -11,7 +11,7 @@ let checked = 0;
 const bad = [];
 for (const [w, h] of [[1366, 900], [360, 800]]) {
   await page.viewport(w, h);
-  await page.go('login.html?start=demo', 2000);
+  await page.go('login.html', 1000); await page.run(async () => { await (await import('/js/api.js')).loginStudent('23110123', '23CT1'); });
   for (const [id, lesson] of Object.entries(MICRO_LESSONS_BY_ID).filter(([, l]) => !process.argv[3] || process.argv[3].split(',').includes(l.code))) {
     for (const [i, step] of N_SPECS[lesson.code].steps.entries()) {
       const change = step.t === 'Đổi điều kiện' || step.t === 'Phản ví dụ';

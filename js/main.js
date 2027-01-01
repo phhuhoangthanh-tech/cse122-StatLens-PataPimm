@@ -168,19 +168,19 @@ export function optionOrder(id, count) {
 const ROLE_SPACE_META = {
   student: {
     spaceName: 'Không gian Sinh viên',
-    badgeLabel: 'Bản demo',
+    badgeLabel: '',
     navAria: 'Điều hướng chính sinh viên',
     homeHref: 'student-dashboard.html'
   },
   lecturer: {
     spaceName: 'Không gian Giảng dạy',
-    badgeLabel: 'Giảng viên · Demo',
+    badgeLabel: 'Giảng viên',
     navAria: 'Điều hướng chính giảng viên',
     homeHref: 'teacher-dashboard.html'
   },
   admin: {
     spaceName: 'Trung tâm Quản trị',
-    badgeLabel: 'Quản trị viên · Demo',
+    badgeLabel: 'Quản trị viên',
     navAria: 'Điều hướng chính quản trị viên',
     homeHref: 'admin-dashboard.html'
   }
@@ -319,7 +319,7 @@ export function setShellPage(activeId, title, roleOverride = null) {
 
 function headerToolsForRole(user, role) {
   const unread = getNotificationsForUser(user).filter((n) => !n.read).length;
-  const name = user?.name || ROLE_LABELS[role] || 'Người dùng Demo';
+  const name = user?.name || ROLE_LABELS[role] || 'Người dùng';
   const initials = name.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase() || 'SL';
   const space = ROLE_SPACE_META[role] || ROLE_SPACE_META.student;
   const metaLine = role === 'student'
@@ -330,7 +330,7 @@ function headerToolsForRole(user, role) {
   const canResetDemo = role === 'admin' || role === 'student';
 
   return `
-    <span class="role-pill-badge hide-mobile" title="Đăng nhập và phân quyền chạy trên trình duyệt này (chỉ minh họa)">${escapeHtml(space.badgeLabel)}</span>
+    ${space.badgeLabel ? `<span class="role-pill-badge hide-mobile">${escapeHtml(space.badgeLabel)}</span>` : ''}
     ${themeToggleHtml()}
     <a class="icon-btn" href="${resolvePath('notifications.html')}" aria-label="Thông báo${unread ? `, ${unread} chưa đọc` : ''}">
       ${icon('bell', 20)}${unread ? `<span class="icon-dot">${unread}</span>` : ''}
@@ -486,7 +486,6 @@ export function renderAppShell({ role, activeId, title, subtitle }) {
 
 const PUBLIC_LINKS = [
   { id: 'home', label: 'Trang chủ', href: 'index.html' },
-  { id: 'preview', label: 'Xem biểu đồ mẫu', href: 'pages/visitor/visitor-distribution-preview.html' },
   { id: 'methodology', label: 'Phương pháp & Nguồn', href: 'pages/visitor/methodology.html' },
   { id: 'feedback', label: 'Góp ý chủ đề', href: 'pages/visitor/visitor-topic-feedback.html' }
 ];
@@ -570,7 +569,7 @@ export function renderPublicFooter() {
           <img src="${resolvePath('assets/images/icons/logo-bell-curve.svg')}" alt="" width="26" height="26" />
           <span>StatLens</span>
         </a>
-        <p class="foot-note">Bản demo học tập: đăng nhập, tiến độ và góp ý chỉ lưu trên trình duyệt của bạn.</p>
+        <p class="foot-note">Đồ án học tập: đăng nhập, tiến độ và góp ý chỉ lưu trên trình duyệt của bạn.</p>
       </div>
       <nav aria-label="Liên kết chân trang">
         ${PUBLIC_LINKS.map((l) => `<a href="${resolvePath(l.href)}">${l.label}</a>`).join('')}

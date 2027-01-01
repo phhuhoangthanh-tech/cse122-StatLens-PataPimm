@@ -2363,7 +2363,9 @@ export function getCurrentUser() {
   const raw = localStorage.getItem(AUTH_KEY);
   if (!raw) return null;
   try {
-    return JSON.parse(raw);
+    const user = JSON.parse(raw);
+    // 'sv-new' là phiên hồ sơ trắng tự sinh của lối demo đã gỡ: không còn hiệu lực, dữ liệu học giữ nguyên.
+    return user?.id === 'sv-new' ? null : user;
   } catch {
     return null;
   }
@@ -2379,6 +2381,9 @@ export function setCurrentUser(user) {
   localStorage.setItem(AUTH_KEY, JSON.stringify(user));
 }
 
+// Trình duyệt có thể dựng lại trang cũ khi bấm Back (bfcache), lộ dữ liệu của phiên đã đăng xuất: tải lại để kiểm quyền.
+globalThis.addEventListener?.('pageshow', (e) => { if (e.persisted) globalThis.location.reload(); });
+
 export function logout() {
   localStorage.removeItem(AUTH_KEY);
   window.location.href = resolvePath('login.html');
@@ -2389,42 +2394,15 @@ export async function loginStudent(code, className) {
   const found = db.users.find(
     (u) => u.role === 'student' && u.code.toLowerCase() === code.trim().toLowerCase()
   );
-  if (found && found.status === 'locked') {
+  if (!found || String(found.className).toLowerCase() !== className.trim().toLowerCase()) {
+    throw new Error('Mã sinh viên hoặc lớp không đúng. Chưa có tài khoản thì hãy đăng ký.');
+  }
+  if (found.status === 'locked') {
     throw new Error('Tài khoản sinh viên này đang bị tạm khóa bởi Quản trị viên.');
   }
-  const user = found || {
-    id: 'sv-custom-' + code.trim().toLowerCase(),
-    role: 'student',
-    name: 'Sinh viên ' + code.trim(),
-    code: code.trim(),
-    className: className.trim() || '23CT1',
-    email: `${code.trim().toLowerCase()}@sv.edu.vn`,
-    status: 'active',
-    // Tài khoản tự nhập chưa có điểm, không gán điểm giả
-    attendanceScore: null,
-    assignmentScore: null,
-    quizScore: null
-  };
-  if (className.trim()) user.className = className.trim();
-  if (!found) {
-    db.users.push(user);
-    saveDBSync(db);
-  }
+  const user = found;
   setCurrentUser(user);
-  addAuditLog(`${user.code} (${user.name})`, 'Đăng nhập vai trò Sinh viên (Demo)', { category: 'auth' });
-  return user;
-}
-
-/** Hồ sơ trắng cho người mới: không điểm, không lịch sử. Bấm lại thì học tiếp đúng hồ sơ này, không xóa gì. */
-export async function startNewLearner() {
-  const db = await ensureDB();
-  let user = db.users.find((u) => u.id === 'sv-new');
-  if (!user) {
-    user = { id: 'sv-new', role: 'student', name: 'Bạn', code: 'NGUOIMOI', className: '', email: '', status: 'active', attendanceScore: null, assignmentScore: null, quizScore: null };
-    db.users.push(user);
-    saveDBSync(db);
-  }
-  setCurrentUser(user);
+  addAuditLog(`${user.code} (${user.name})`, 'Đăng nhập vai trò Sinh viên', { category: 'auth' });
   return user;
 }
 
@@ -2444,25 +2422,15 @@ export async function loginLecturer(code, phone) {
   const found = db.users.find(
     (u) => u.role === 'lecturer' && u.code.toLowerCase() === code.trim().toLowerCase()
   );
-  if (found && found.status === 'locked') {
+  if (!found || (found.phone && found.phone !== phone.trim())) {
+    throw new Error('Mã giảng viên hoặc số điện thoại không đúng.');
+  }
+  if (found.status === 'locked') {
     throw new Error('Tài khoản giảng viên này đang bị tạm khóa bởi Quản trị viên.');
   }
-  const user = found || {
-    id: 'gv-custom-' + Date.now(),
-    role: 'lecturer',
-    name: 'Giảng viên ' + code.trim(),
-    code: code.trim(),
-    phone: phone.trim(),
-    department: 'Khoa Toán - Thống kê',
-    email: `${code.trim().toLowerCase()}@gv.edu.vn`,
-    status: 'active'
-  };
-  if (!found) {
-    db.users.push(user);
-    saveDBSync(db);
-  }
+  const user = found;
   setCurrentUser(user);
-  addAuditLog(`${user.code} (${user.name})`, 'Đăng nhập vai trò Giảng viên (Demo)', { category: 'auth' });
+  addAuditLog(`${user.code} (${user.name})`, 'Đăng nhập vai trò Giảng viên', { category: 'auth' });
   return user;
 }
 
@@ -2477,7 +2445,7 @@ export async function loginAdminGithubDemo(githubHandle = 'statlens-admin-demo')
     githubHandle
   };
   setCurrentUser(user);
-  addAuditLog(githubHandle, 'Đăng nhập Quản trị viên qua GitHub Demo', { category: 'auth' });
+  addAuditLog(githubHandle, 'Đăng nhập Quản trị viên qua GitHub (mô phỏng)', { category: 'auth' });
   return user;
 }
 

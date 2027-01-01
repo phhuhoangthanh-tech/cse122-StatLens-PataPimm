@@ -17,7 +17,7 @@
   <div id="app-shell">
     <div id="page-content">
       <div class="notebook-callout warning mb-4 callout-sm">
-        <strong>Lưu ý minh bạch &amp; Chống gian lận (Demo Frontend):</strong> Các tín hiệu như <em>Trùng IP</em> hoặc <em>Ngoài bán kính GPS phòng học</em> chỉ là <strong>tín hiệu cảnh báo để giảng viên xem xét thủ công</strong>, không tự động kết luận gian lận. Bạn chỉ thấy các lượt điểm danh thuộc lớp mình phụ trách.
+        <strong>Lưu ý minh bạch &amp; Chống gian lận (mô phỏng):</strong> Các tín hiệu như <em>Trùng IP</em> hoặc <em>Ngoài bán kính GPS phòng học</em> chỉ là <strong>tín hiệu cảnh báo để giảng viên xem xét thủ công</strong>, không tự động kết luận gian lận. Bạn chỉ thấy các lượt điểm danh thuộc lớp mình phụ trách.
       </div>
 
       <div class="grid grid-3 mb-4">
@@ -89,7 +89,7 @@
                 <tr>
                   <th>Sinh viên</th>
                   <th>Buổi học</th>
-                  <th>IP (Demo)</th>
+                  <th>IP (mô phỏng)</th>
                   <th>GPS &amp; Khoảng cách</th>
                   <th>Tín hiệu</th>
                   <th>Xử lý của GV</th>
@@ -356,7 +356,7 @@
             out.innerHTML = `Vị trí hiện tại của bạn: <code class="font-mono">${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}</code> (cách phòng học cấu hình ${dist}m).`;
           },
           (err) => {
-            out.textContent = `Không lấy được GPS (${err.message}). Trong demo, hệ thống sử dụng tọa độ mẫu.`;
+            out.textContent = `Không lấy được GPS (${err.message}). Hệ thống sử dụng tọa độ mẫu.`;
           }
         );
       });

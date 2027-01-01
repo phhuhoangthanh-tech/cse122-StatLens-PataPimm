@@ -354,7 +354,7 @@
         try {
           const text = await file.text();
           const parsed = JSON.parse(text);
-          if (!window.confirm('Khôi phục dữ liệu từ tệp sao lưu này sẽ ghi đè dữ liệu demo hiện tại trên trình duyệt. Tiếp tục?')) {
+          if (!window.confirm('Khôi phục dữ liệu từ tệp sao lưu này sẽ ghi đè dữ liệu hiện tại trên trình duyệt. Tiếp tục?')) {
             e.target.value = '';
             return;
           }

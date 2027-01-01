@@ -157,7 +157,7 @@
         const r = roleSelectCreate.value;
         classGroupCreate.hidden = r !== 'student';
         phoneGroupCreate.hidden = r !== 'lecturer';
-        codeLabelCreate.textContent = r === 'admin' ? 'GitHub Demo Handle' : (r === 'lecturer' ? 'Mã giảng viên' : 'Mã sinh viên');
+        codeLabelCreate.textContent = r === 'admin' ? 'Tên tài khoản GitHub' : (r === 'lecturer' ? 'Mã giảng viên' : 'Mã sinh viên');
       }
       roleSelectCreate.addEventListener('change', syncCreateUserFields);
       syncCreateUserFields();

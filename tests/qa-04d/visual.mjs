@@ -13,7 +13,7 @@ const only = process.argv[5];
 const lessons = Object.entries(MICRO_LESSONS_BY_ID).filter(([id]) => !only || only.split(',').includes(id));
 const page = await open();
 await page.viewport(w, h);
-await page.go('login.html?start=demo', 2000);
+await page.go('login.html', 1000); await page.run(async () => { await (await import('/js/api.js')).loginStudent('23110123', '23CT1'); });
 
 const read = () => {
   const d = document.querySelector('#deep-e-widget');
