@@ -838,3 +838,12 @@ Chưa stage, commit hay push. HEAD vẫn f9bca78, nhánh dev.
 - Đã kiểm (Edge headless, bài 1.2 E và 8.2 N): 1024 / 1366 / 1920 không phần tử nào nằm dưới khung, không cuộn ngang, đóng thì bài rộng lại; không lỗi JS. `node --test tests/` đạt.
 - Chưa kiểm: thiết bị thật, các bài khác ở bố cục mới, máy tính mở cạnh Lenzy.
 - Bản sao trước khi sửa: `D:\Project\StatLens-SV1-QA\backup-07c-bc8932c`.
+
+## Lenzy: rộng hơn, ít câu mẫu, xử lý khi AI lỗi (sau d324222)
+
+- Yêu cầu chủ dự án: nới khung, hạn chế câu hỏi mẫu, cải thiện hỏi AI trực tuyến.
+- Đổi: khung 420–640px (40vw) từ màn 1024px; còn 2 câu gợi ý, ẩn sau khi người học tự hỏi (test 168 phần đổi từ 3 sang 2 câu theo yêu cầu này); AI lỗi thì nói lý do và trong 60 giây trả lời tại chỗ (“Thử lại” gọi lại ngay); câu “… là gì” lấy thẻ ôn khớp khi không có câu trả lời khác; bỏ dấu `$` thừa quanh số.
+- `node --test tests/`: 619/619. Trình duyệt: 1024/1366/1920 không phần tử nào nằm dưới khung.
+- AI trực tuyến (gọi thật, dữ kiện giả, 2027-01-01): 5 lần đầu lỗi (502, 504 `UPSTREAM_TIMEOUT`, mất 1–35 giây), lần sau trả lời đúng sau khoảng 14 giây. `/health` vẫn báo ok khi `/respond` lỗi.
+- **Đề xuất cho chủ phần chatbot/máy chủ** (chưa sửa, ngoài quyền SV1): xem log Cloudflare của `statlens-mentor-proxy`; kiểm model `gemini-helium`, `UPSTREAM_TIMEOUT_MS = 4000` và model dự phòng; cho `/health` phản ánh cả lời gọi mô hình. `ALLOWED_ORIGINS` chỉ có cổng 5500/5522 cho máy cá nhân, chạy cổng khác thì không gọi được AI.
+- Bản sao trước khi sửa: `D:\Project\StatLens-SV1-QA\backup-07d-d324222`.

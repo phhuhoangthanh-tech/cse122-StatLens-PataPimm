@@ -127,7 +127,7 @@ test('8 chương: mỗi chương một ca chuyên môn', () => {
   assert.match(ask('8.6', 'ch08-intervals', 'dự đoán ở x = 7 được không?'), /ngoại suy.*từ 1 đến 5.*6,4/s);
 });
 
-test('42 bài × 4 phần: gợi ý ≤ 3, dòng ngữ cảnh đúng bài; đổi dữ liệu ở E được nhắc đúng số mới', async () => {
+test('42 bài × 4 phần: gợi ý 2 câu, dòng ngữ cảnh đúng bài; đổi dữ liệu ở E được nhắc đúng số mới', async () => {
   const lessons = Object.values(MICRO_LESSONS_BY_ID);
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map((c) => lessons.filter((l) => l.chapterId === c).length), [8, 5, 4, 4, 5, 5, 5, 6]);
   let parts = 0;
@@ -138,7 +138,7 @@ test('42 bài × 4 phần: gợi ý ≤ 3, dòng ngữ cảnh đúng bài; đổ
     for (const step of ['L', 'E', 'N', 'S']) {
       const a = openAsk(lesson.id, step, { experiment: step === 'E' ? moved : null });
       assert.ok(a.find('[data-about]').textContent.startsWith(`Bài ${lesson.code} · `), lesson.code);
-      assert.equal((a.find('[data-suggest]').innerHTML.match(/data-ask/g) || []).length, 3, `${lesson.code} ${step}`);
+      assert.equal((a.find('[data-suggest]').innerHTML.match(/data-ask/g) || []).length, 2, `${lesson.code} ${step}`);
       parts += 1;
     }
     assert.match(statusText(lesson, moved), /^Đang thử /, lesson.code);

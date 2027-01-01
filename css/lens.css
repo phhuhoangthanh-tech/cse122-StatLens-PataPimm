@@ -1239,7 +1239,7 @@ body.lenzy-on { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 }
 /* Màn rộng: Lenzy là cột cao hết màn bên phải, bài học dạt sang trái nên không bị che. */
 @media (min-width: 1024px) {
-  body.lenzy-on { --lenzy-w: clamp(360px, 30vw, 440px); }
+  body.lenzy-on { --lenzy-w: clamp(420px, 40vw, 640px); }
   body.lenzy-open { padding-right: var(--lenzy-w); }
   .lenzy-window, .lenzy-window.is-left { top: 0; right: 0; bottom: 0; left: auto; width: var(--lenzy-w); height: auto; border-width: 0 0 0 1px; border-color: var(--border); border-radius: 0; box-shadow: none; }
   body.lenzy-open .lenzy-fab, .lenzy-side { display: none; }
