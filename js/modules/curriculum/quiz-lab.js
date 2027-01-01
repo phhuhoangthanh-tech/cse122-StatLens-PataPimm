@@ -3,6 +3,7 @@ import { drawFigure } from '../visual-lens/examples.js';
 import { escapeHtml } from '../../main.js';
 import { runCase, defaults, caseSteps, vi } from './cases/index.js';
 import { signsOf, fits } from './cases/quiz-ch1-2.js';
+import { compare } from './ask-reason.js';
 
 const WORD = { '+': '↑ tăng', '-': '↓ giảm', 0: '= giữ nguyên', '?': 'không so được' };
 const UNKNOWN = 'x';
@@ -192,7 +193,12 @@ export function mountQuizLab(host, lesson, quiz, { saved, storage = globalThis.s
         outOf: quiz.pick ? `${quiz.pick.total.toLocaleString('vi-VN')} ${quiz.pick.unit}` : '',
         picked: quiz.pick ? chosen.map((i) => parts()[i][0]) : [],
         say: open ? { did: find('[data-now]').textContent, why: find('[data-say]').textContent, mean: '' } : null,
-        rows: out.map(([label, value]) => [label, vi(value)])
+        rows: out.map(([label, value]) => [label, vi(value)]),
+        // Bài 1.2 cần gốc và hiện tại để giải thích “sao lại giảm”; chưa chốt dự đoán thì không có.
+        change: open && lesson.code === '1.2' ? compare({
+          controls: c.in.map((s) => ({ k: s.key, label: s.label })), base: defaults(c), now: params, yName: 'Số bạn ở ít nhất một CLB',
+          calc: (p) => { try { const rows = runCase(c, p).out; return { rows, y: rows[2][1] }; } catch (e) { return { err: e.message }; } }
+        }) : null
       };
     }
   };

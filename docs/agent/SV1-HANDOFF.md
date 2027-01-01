@@ -706,3 +706,47 @@ Tổng quan → "Flashcard & Ôn thi" → Chương 1 → Bài 1.2 → Gợi ý �
 - Callback? onChange trong quiz.js nhận hàm đổi trạng thái rồi vẽ lại; shuffled/pickSession dùng map, sort, flatMap.
 - DOM cập nhật khi nào? Sau change/click, renderCards dựng lại riêng #fc-root; lật thẻ đổi class trước, 260 ms sau mới vẽ lại nút. root.onclick gán đè nên không nhân listener.
 - Lịch lưu thế nào? writeSchedule đọc lại toàn bộ khóa rồi ghi đúng một thẻ; ghi lỗi trả false, không báo đã lưu; lưu tiến độ lỗi thì hoàn lại lịch.
+
+## 2027-01-01 · Đợt 07: Hỏi AI trong giáo trình · Claude (phiên claude07a) · ĐANG LÀM
+- Nhánh dev, HEAD 0438e8a, cây sạch lúc bắt đầu. git-safety-check Start từ chối ("Wrong branch: dev"); thay bằng bản sao ngoài repo D:\Project\StatLens-SV1-QA\backup-07-0438e8a (SHA256.txt).
+- Dự kiến sửa: js/modules/curriculum/ask-ai.js, e-lab.js (getSnapshot), quiz-lab.js (ảnh chụp thay đổi), deep-renderer.js (mentorContext), mới ask-reason.js, tests/sv1-ask-reason.test.mjs. Không đụng api.js, main.js, CSS toàn cục, tutor*.js, workers.
+
+## 2027-01-01 · Kết quả đợt 07: Hỏi AI trong giáo trình · Claude (claude07a) · ĐÃ DỪNG
+- Nhánh dev, HEAD 0438e8a. CHƯA stage/commit/push. git-safety-check không chạy được trên dev; bản đầu phiên: D:\Project\StatLens-SV1-QA\backup-07-0438e8a.
+- Sửa: js/modules/curriculum/ask-ai.js, e-lab.js (thêm getSnapshot), quiz-lab.js (ảnh chụp thay đổi cho 1.2), deep-renderer.js (đọc phòng thí nghiệm đang hiện), css/lens.css (chiều cao khung hội thoại). Mới: ask-reason.js, tests/sv1-ask-reason.test.mjs. Không đụng api.js, main.js, router, tutor*.js, workers, MockAPI, bộ chấm.
+- Lỗi gốc đã tái hiện qua mã: Hỏi AI không đọc phòng thí nghiệm chính ở bước E, chỉ đọc thí nghiệm case mở đầu trong khối thu gọn.
+- Đổi hành vi: hội thoại chỉ giữ trong phiên (sessionStorage); hội thoại cũ trong localStorage xem lại được, không ghi thêm. Bốn nút cũ chuyển vào "Thao tác khác", thay bằng tối đa 3 câu gợi ý theo bước. Câu về số đang thử trả lời tại chỗ theo quy tắc, có nút "Nhờ AI trực tuyến giải thích". Ghi chú tự nguyện: khóa statlens_ask_notes:<userId>.
+
+| Mục | Kết quả | Bằng chứng |
+|---|---|---|
+| Logic toán 1.2, x = 0..25, đếm từng người; 26/−1/12,5 bị từ chối | PASS | tests/sv1-ask-reason |
+| Hội thoại 12→20→10→ban đầu, không cả hai, 43/60, xung khắc | PASS | node test + Edge |
+| 8 chương mỗi chương một ca (2.1, 3.2, 4.1, 5.2, 6.2, 7.5, 8.6; 1.2) | PASS (cục bộ) | node test; lời soạn chưa có người thứ hai duyệt |
+| 42 bài × L/E/N/S | PASS 168/168 | accept07/sweep.mjs, Edge headless |
+| 360×800, 1366×768, Escape/focus, gửi kép, Dừng, HTML lạ, câu trống, ghi chú, đổi tài khoản, payload | PASS 44/44 | accept07/ask.mjs (dịch vụ AI là bản giả) |
+| Lỗi HTTP 500, mất mạng, JSON hỏng, stream đứt; đổi số/bước/bài khi đang chờ | PASS (bản giả) | accept07/ask.mjs, more.mjs 7/7 |
+| node --test tests/ | PASS 618/618 | |
+| AI trực tuyến thật | NOT_RUN | chưa được phép gọi endpoint; mọi lần chạy đều chặn workers.dev |
+| Timeout 20 s thật trên trình duyệt | NOT_RUN | đường timeout có sẵn, không đổi |
+| Viền đúng vùng đang chọn (hợp rồi giao) trên trình duyệt | NOT_RUN | tính năng có sẵn, không đổi |
+| Máy thật, trình đọc màn hình | NOT_RUN | |
+| Chỉ dẫn sư phạm cho mô hình phía máy chủ | BLOCKED | prompt ở workers/ ngoài quyền SV1; chỉ áp cho câu cục bộ |
+
+Theo chương (phần đạt): CH1 32/32, CH2 20/20, CH3 16/16, CH4 16/16, CH5 20/20, CH6 20/20, CH7 20/20, CH8 24/24; không thiếu, không trùng ID.
+
+### Hạn chế
+- "Tự suy luận" cục bộ là quy tắc: 1.2 có lời giải thích riêng; bài khác nêu số đã đổi, dòng thay đổi và điều cần nhớ, không giải thích trực giác riêng từng bài.
+- Bộ kiểm số chỉ bắt số lạ/phép tính sai; AI lý giải sai mà số đúng thì lọt.
+- Sao lưu/reset quản trị (api.js) chưa gồm khóa ghi chú mới.
+- "So với lần trước" tính từ lần hỏi trước, mất khi đóng khung.
+
+### Chạy lại
+node --test tests/ ; python -m http.server 8147 --bind 127.0.0.1 ; trong D:\Project\StatLens-SV1-QA\accept07: QA_BASE=http://127.0.0.1:8147 node ask.mjs, node sweep.mjs, node more.mjs.
+
+### Demo OBS ~45 giây
+Bài 1.2 bước E → kéo "Số bạn ở cả hai" từ 12 lên 20 → Hỏi AI → gõ "Sao nhiều hơn mà lại ít đi?" (chỉ dòng "không gọi AI") → kéo về 10 → "Còn bây giờ?" → "Ghi vào ghi chú" → sửa → Lưu.
+
+### Vấn đáp
+- Callback nào? mountAskAi nhận mentorContext () => dữ kiện đang mở; labSnapshot nhận spec.calc; askRemote nhận adapter và context.
+- Snapshot là gì, lấy lúc nào? Bản chụp {tham số, đề gốc, kết quả} lấy đúng lúc bấm gửi (context()), không lấy lúc mở khung.
+- Ngăn phản hồi cũ thế nào? AbortController khi đổi dữ kiện/bước/bài/đóng khung; so contextKey trước và sau khi chờ; bỏ nếu stream không còn là yêu cầu hiện tại.

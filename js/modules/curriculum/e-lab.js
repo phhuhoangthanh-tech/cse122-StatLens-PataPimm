@@ -9,6 +9,7 @@ import { E_SPECS, normal } from './e-specs.js';
 import { HOOKS, hookOptions } from './hooks.js';
 import { glossaryHtml as symbolList } from './glossary.js';
 import { PA2 } from './pa2.js';
+import { labSnapshot } from './ask-reason.js';
 
 export const VERSION = 1;
 const fmt = (v) => (typeof v === 'number' ? v.toLocaleString('vi-VN', { maximumFractionDigits: 4 }) : v);
@@ -671,5 +672,9 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     if (e.target.matches('[data-totalin]')) { state.total = e.target.value; state.totalMsg = ''; }
   };
   draw();
-  return { get renders() { return renders; } };
+  return {
+    get renders() { return renders; },
+    /** Cho Hỏi AI: dữ kiện đang thử, đề gốc và kết quả của cùng bộ tính. */
+    getSnapshot: () => labSnapshot(activeSpec(), baseOf(), state.params)
+  };
 }

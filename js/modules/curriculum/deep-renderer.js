@@ -525,13 +525,14 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
   let examples = [];
   const visible = (selector) => [...host.querySelectorAll(selector)].filter((el) => el.offsetParent !== null);
   let lab = null;
-  /** Hai thí nghiệm ở bước E: Mentor đọc cái người học vừa dùng. */
+  /** Ba thí nghiệm ở bước E: Mentor đọc cái người học vừa dùng, mặc định là phòng thí nghiệm đang hiện. */
+  let sandbox = null;
   let mainLab = null;
   let lastLab = 'main';
   const experiment = () => {
     if (step !== 'E') return null;
     const wide = host.querySelector('#deep-e-widget')?.closest('details')?.open ? lab?.getSnapshot?.() : null;
-    return (lastLab === 'widget' && wide) || mainLab?.getSnapshot() || wide || null;
+    return (lastLab === 'sandbox' && sandbox?.getSnapshot()) || (lastLab === 'widget' && wide) || mainLab?.getSnapshot() || wide || null;
   };
   const mentorContext = () => ({
     userId: user?.id, lessonId: lesson.id, step,
@@ -568,8 +569,11 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
   }));
 
   // Một bộ listener cho cả trang bài: đổi gì trong bài thì ngăn Mentor đối chiếu lại sau khi giao diện vẽ xong.
-  ['focusin', 'click', 'input', 'change'].forEach((type) => host.addEventListener(type, ({ target }) => {
-    if (target.closest('#deep-e-anchor')) lastLab = 'main';
+  ['focusin', 'click', 'input', 'change'].forEach((type) => host.addEventListener(type, (event) => {
+    const { target } = event;
+    // Phòng thí nghiệm vẽ lại ngay khi đổi số, nên dò theo đường đi của sự kiện.
+    if (event.composedPath().some((el) => el.id === 'deep-e-lab')) lastLab = 'sandbox';
+    else if (target.closest('#deep-e-anchor')) lastLab = 'main';
     else if (target.closest('details')?.querySelector('#deep-e-widget')) lastLab = 'widget';
     setTimeout(tools.sync, 0);
   }));
@@ -739,7 +743,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <button type="button" class="btn btn-primary" data-next="N">Sang bước N: Bài giảng toán học →</button>
           </div>
         </div>`;
-      mountLab(host.querySelector('#deep-e-lab'), lesson, { user, onObservation: (record) => markStepEvidence('E', record) });
+      sandbox = mountLab(host.querySelector('#deep-e-lab'), lesson, { user, onObservation: (record) => markStepEvidence('E', record) });
       if (lesson.code === '1.1') {
         /* 04J: ba câu ngắn là tùy chọn, không còn là cửa chặn thí nghiệm. */
         const cards = host.querySelector('#deep-e-cards');
@@ -750,7 +754,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
       } else mountLessonLadders(host.querySelector('#deep-e-ladders'), lesson.id, 'E');
       const quiz = ALL_QUIZ[lesson.code];
       const anchorOptions = { onObservation: (record) => markStepEvidence('E', record) };
-      lastLab = 'main';
+      lastLab = 'sandbox';
       mainLab = quiz ? mountQuizLab(host.querySelector('#deep-e-anchor'), lesson, quiz, anchorOptions) : null;
       if (!quiz) mountAnchorLab(host.querySelector('#deep-e-anchor'), lesson, anchorOptions);
       lab = mountVisualStage(host.querySelector('#deep-e-widget'), lesson, {
