@@ -26,16 +26,21 @@ export const PA2 = {
   },
   '1.2': {
     same: true,
-    q: 'Số bạn ở cả hai CLB đổi thì số bạn ở ít nhất một CLB đổi ra sao?',
-    data: 'Lớp 60 bạn (giả lập): 30 ở CLB AI, 25 ở CLB Web, 12 ở cả hai.',
-    read: 'Phần hai vòng chồng lên nhau là các bạn ở cả hai CLB; chỉ đếm họ một lần.',
+    q: 'Đặt suất ăn cho hai câu lạc bộ, mỗi người một suất. Có 55 cái tên thì có bao nhiêu người?',
+    data: 'Lớp có 60 người (giả lập). Danh sách AI có 30 tên, danh sách Web có 25 tên, 12 người có tên ở cả hai.',
+    read: 'Bấm vào vùng giữa hai vòng để xem 12 người này nằm ở đâu trong hai danh sách. Sau đó kéo thử số người chung.',
+    delta: (now, base) => {
+      const d = Math.abs(now - base);
+      return now < base ? `So với lúc đầu có 12 người chung: chung thêm ${d} người, số người khác nhau giảm ${d}, từ ${base} còn ${now}. Hai danh sách vẫn 30 và 25 tên.`
+        : `So với lúc đầu có 12 người chung: chung bớt ${d} người, số người khác nhau tăng ${d}, từ ${base} thành ${now}. Hai danh sách vẫn 30 và 25 tên.`;
+    },
     check: {
       at: 'Câu này xét dữ liệu gốc của bài.',
       q: 'Lớp 60 bạn, 30 ở AI, 25 ở Web. Vì sao số bạn ở ít nhất một CLB giảm khi số ở cả hai tăng từ 12 lên 20?',
       options: [
         ['Phần trùng lớn hơn nên còn ít người khác nhau hơn', 'Đúng. Số người khác nhau là 30 + 25 trừ phần trùng: từ 43 xuống 35.'],
         ['Vì số bạn ngoài hai CLB tăng nên phải trừ họ', 'Chưa đúng. Nhóm ngoài tăng là hệ quả. Hãy nhìn phần chồng: bạn ở cả hai chỉ được đếm một lần.'],
-        ['Chưa biết, cho xem giải thích', 'Trùng 12 bạn thì 30 + 25 − 12 = 43; trùng 20 bạn thì 35.']
+        ['Chưa biết, cho xem giải thích', 'Hai danh sách vẫn có 55 cái tên. Trùng 12 người thì còn 55 − 12 = 43 người; trùng 20 người thì còn 35.']
       ]
     }
   },

@@ -70,13 +70,13 @@ export const N_SPECS = {
     ]
   },
   '1.2': lesson({
-    title: 'đếm hợp không trùng người', story: 'Lớp 60 sinh viên: 30 bạn CLB AI, 25 bạn CLB Web, 12 bạn ở cả hai.',
+    title: 'đếm mỗi người đúng một lần', story: 'Lớp 60 người đặt suất ăn: danh sách AI có 30 tên, danh sách Web có 25 tên, 12 người có tên ở cả hai. Mỗi thành viên nhận một suất.',
     name: ['Nhóm nào bị đếm hai lần khi cộng 30 + 25?', ['12 bạn ở cả hai CLB', 'Họ có tên trong cả hai danh sách.'], ['Bạn không ở CLB nào', 'Họ không có trong danh sách nào nên không được đếm lần nào.'], ['30 bạn CLB AI', 'Chỉ phần chung trong đó mới bị lặp.']],
-    ask: 'Dựng số bạn ở ít nhất một CLB.', v: { a: ['CLB AI', 30], b: ['CLB Web', 25], j: ['cả hai', 12] }, f: 'a+b-j',
+    ask: 'Dựng số suất cần đặt, tức số người ở ít nhất một CLB.', v: { a: ['CLB AI', 30], b: ['CLB Web', 25], j: ['cả hai', 12] }, f: 'a+b-j',
     wrongs: [['a+b', 'Phần chung đang được đếm hai lần.'], ['a+b-2*j', 'Trừ hai lần là bỏ hẳn nhóm chung; đây là số bạn chỉ ở đúng một CLB.']], k: [2],
     hint: 'Cộng hai danh sách rồi trả lại số tên bị lặp.', why: 'Mỗi người trong phần chung bị cộng hai lần nên trừ đúng một lần.',
-    change: ['Nếu hai CLB không có bạn chung thì sao?', ['Cộng thẳng được vì phần giao bằng 0', 'Biến cố xung khắc: P(A∪B) = P(A) + P(B).'], ['Vẫn phải trừ 12', 'Không còn ai ở cả hai thì không có gì để trừ.'], ['Không tính được hợp', 'Vẫn tính được, còn đơn giản hơn.']],
-    story2: 'Lớp 60 sinh viên: 30 bạn CLB AI, 25 bạn CLB Web, 20 bạn ở cả hai.', v2: { a: ['CLB AI', 30], b: ['CLB Web', 25], j: ['cả hai', 20] }
+    change: ['Nếu hai CLB không có bạn chung thì sao?', ['Cộng thẳng được vì phần giao bằng 0', 'Không ai có tên hai lần: 30 + 25 = 55 người. Hai biến cố không thể cùng xảy ra gọi là xung khắc, khi đó P(A∪B) = P(A) + P(B); học kỹ ở bài 1.5. Quay lại đề gốc có 12 người chung thì vẫn phải trừ 12.'], ['Vẫn phải trừ 12', 'Không còn ai ở cả hai thì không có gì để trừ.'], ['Không tính được hợp', 'Vẫn tính được, còn đơn giản hơn.']],
+    story2: 'Đổi dữ kiện: lớp 60 người, danh sách AI 30 tên, danh sách Web 25 tên, nhưng có 20 người ở cả hai (đề gốc là 12).', v2: { a: ['CLB AI', 30], b: ['CLB Web', 25], j: ['cả hai', 20] }
   }),
   '1.3': lesson({
     title: 'chọn có vai và không vai', story: 'Đội 8 người, chọn 3 người khác nhau nhận ba vai: trưởng nhóm, ghi lỗi, xác nhận.',

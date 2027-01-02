@@ -35,6 +35,7 @@ export const ORACLE_12 = {
   '1.2-S2-a': (p) => ({ notBoth: many(crowd(p), (x, y) => !(x && y)) }),
   '1.2-S2-b': ({ N, a, b, none }) => { const ab = upTo(Math.min(a, b) + 1).find((k) => many(crowd({ N: N * 2, a, b, ab: k }), or) === N - none); return { union: upTo(N).filter((i) => i >= none).length, both: ab }; },
   '1.2-S2-c': ({ m, k, c }) => { const all = upTo(m).map((i) => [(i + 1) % k === 0, i + 1 >= c]); return { both: many(all, and), prob: many(all, or) / m }; },
+  '1.2-S3-d': (p) => ({ check: many(crowd(p), or) }),
   '1.2-S3-a': (p) => ({ or: many(crowd(p), or), free: many(crowd(p), nor) }),
   '1.2-S3-b': (p) => ({ send: many(crowd(p), nor) }),
   '1.2-S3-c': (p) => ({ drop: many(crowd(p), or), clean: many(crowd(p), nor) }),

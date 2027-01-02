@@ -14,16 +14,25 @@ const MAIL = 'Hộp thư giả lập có 300 thư, 60 thư là thư rác. Bộ l
 
 export const LADDERS = {
   club: {
-    title: 'Làm quen: đọc báo cáo tham gia câu lạc bộ',
+    title: 'Làm quen: đếm tên và đếm người',
     steps: [
-      { ask: `${CLUB} Lớp trưởng báo: “55 bạn tham gia ít nhất một câu lạc bộ”. Nhận xét nào đúng?`, simpler: 'Một bạn ở cả hai câu lạc bộ nằm trong mấy danh sách?',
-        options: [['Đúng, vì 30 + 25 = 55', false, '55 là số lượt có tên trong hai danh sách: 12 bạn ở cả hai bị tính hai lần.'], ['Sai: 55 tính 12 bạn chung hai lần; chỉ có 43 người khác nhau', true, '18 chỉ AI + 12 cả hai + 13 chỉ Web = 43 người. Còn 31 là số bạn ở đúng một câu lạc bộ, 17 bạn không ở câu lạc bộ nào.'], ['Sai: chỉ 12 bạn tham gia ít nhất một câu lạc bộ', false, '12 là số bạn ở cả hai. “Ít nhất một” gồm cả bạn chỉ ở một câu lạc bộ.']] },
+      { ask: 'Danh sách AI ghi An, Bình, Chi. Danh sách Web ghi Chi, Dũng. Hai danh sách có 5 cái tên. Có mấy người khác nhau?', simpler: 'Chi có tên ở mấy danh sách?',
+        options: [['5 người', false, 'Chi có tên ở cả hai danh sách nên bị tính hai lần.'], ['4 người', true, 'An, Bình, Chi, Dũng. Chi chỉ là một người.'], ['3 người', false, 'Chi có tên hai lần nhưng vẫn là một người, không bỏ hẳn Chi.']] },
       { ask: 'Hai phương án đăng ký cho một lớp 60 sinh viên, phương án nào cũng có 30 bạn ở CLB AI và 25 bạn ở CLB Web. Phương án I có 12 bạn ở cả hai, phương án II có 20 bạn ở cả hai. Phương án nào tiếp cận nhiều sinh viên khác nhau hơn?', simpler: 'Phần chung càng lớn thì càng nhiều người bị tính trùng.',
-        options: [['Phương án I, nhiều hơn 8 bạn', true, 'I: 30 + 25 − 12 = 43 người. II: 30 + 25 − 20 = 35 người. Chênh 8.'], ['Phương án II, nhiều hơn 8 bạn', false, 'Phần chung lớn hơn nghĩa là trùng nhiều hơn, nên số người khác nhau ít đi.'], ['Bằng nhau, đều 55 bạn', false, '55 là số lượt đăng ký, chưa trừ những bạn có tên ở cả hai.']] },
-      { ask: `${CLUB} Một thông báo gọi “17 bạn không tham gia câu lạc bộ nào” là “nhóm không ở cả hai cùng lúc”. Cách gọi đó có đúng không?`, simpler: 'Bạn chỉ ở CLB AI có ở cả hai cùng lúc không?',
-        options: [['Đúng, hai cách nói cùng một nhóm', false, 'Bạn chỉ ở một câu lạc bộ cũng “không ở cả hai cùng lúc”.'], ['Sai: không ở cả hai cùng lúc gồm 48 bạn, rộng hơn 17 bạn', true, '60 − 43 = 17 bạn không ở đâu; 60 − 12 = 48 bạn không ở cả hai. Chênh 31 bạn ở đúng một câu lạc bộ.']] }
+        options: [['Phương án I, nhiều hơn 8 bạn', true, 'I: 30 + 25 − 12 = 43 người. II: 30 + 25 − 20 = 35 người. Chênh 8.'], ['Phương án II, nhiều hơn 8 bạn', false, 'Phần chung lớn hơn nghĩa là trùng nhiều hơn, nên số người khác nhau ít đi.'], ['Bằng nhau, đều 55 bạn', false, '55 là số lượt đăng ký, chưa trừ những bạn có tên ở cả hai.']] }
     ],
-    end: `${CLUB} Ký hiệu: cả hai là <strong>A∩B</strong> (12), ít nhất một là <strong>A∪B</strong> (43), không nơi nào là <strong>(A∪B)ᶜ</strong> (17), không cả hai là <strong>(A∩B)ᶜ</strong> (48).`
+    end: 'Cộng hai danh sách là đếm tên. Muốn đếm người thì mỗi người chỉ được tính một lần.'
+  },
+  /* Bước N của 1.2: hai câu phủ định nghe giống nhau trên cùng bốn vùng. */
+  negations: {
+    title: 'Hai câu nghe giống nhau, hai nhóm khác nhau',
+    steps: [
+      { ask: `${CLUB} Bao nhiêu bạn không tham gia câu lạc bộ nào?`, simpler: 'Lấy cả lớp, bỏ mọi bạn có tên ở ít nhất một danh sách.',
+        options: [['17 bạn', true, '60 − 43 = 17: chỉ vùng ngoài cả hai vòng.'], ['48 bạn', false, '48 = 60 − 12 vẫn còn 31 bạn ở đúng một câu lạc bộ.'], ['5 bạn', false, '60 − 30 − 25 đã trừ 12 bạn chung hai lần.']] },
+      { ask: `${CLUB} Bao nhiêu bạn không cùng lúc tham gia cả hai?`, simpler: 'Bạn chỉ ở CLB AI có ở cả hai cùng lúc không?',
+        options: [['17 bạn', false, 'Còn thiếu 31 bạn ở đúng một câu lạc bộ: họ cũng không ở cả hai cùng lúc.'], ['48 bạn', true, '60 − 12 = 48: mọi vùng trừ vùng chung. Nhiều hơn 17 đúng 31 bạn, là những bạn ở đúng một câu lạc bộ.'], ['31 bạn', false, '31 là bạn ở đúng một câu lạc bộ, còn thiếu 17 bạn không ở đâu.']] }
+    ],
+    end: `${CLUB} Viết gọn: cả hai là <strong>A∩B</strong> (12), ít nhất một là <strong>A∪B</strong> (43), không nơi nào là <strong>(A∪B)ᶜ</strong> (17), không cùng lúc cả hai là <strong>(A∩B)ᶜ</strong> (48).`
   },
   friends: {
     title: 'Sửa lỗi: phân biệt “ít nhất một” và “đúng một”',

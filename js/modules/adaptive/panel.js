@@ -1,6 +1,6 @@
 /** Giao diện luyện từng câu. Một listener cho cả khung; vẽ lại chỉ thay nội dung bên trong. */
 import { escapeHtml } from '../../main.js';
-import { getAdaptive, saveAdaptive, recordLensAttempt, getItemExposure } from '../../api.js';
+import { getAdaptive, saveAdaptive, recordLensAttempt, getItemExposure, getCurrentUser, getDBSync } from '../../api.js';
 import { pairName } from '../curriculum/n-stage.js';
 import { repairTarget, DIMENSIONS } from '../curriculum/s-rubric.js';
 import { createAdaptive, normalizeState } from './engine.js';
@@ -10,6 +10,8 @@ import { catalogFor } from './catalog.js';
 import { inputNote } from './grade.js';
 import { precheckFor } from '../curriculum/foundation.js';
 import { mountLadder, LADDERS } from '../curriculum/warmups.js';
+import { repairFor, mountRepair, trialGroup } from './repair.js';
+import { getMentorConfig, streamMentorResponse } from '../student/tutor-remote.js';
 
 const stagesOf = buildSteps(renderFigure);
 const figureOf = openFigure(renderFigure);
@@ -38,9 +40,10 @@ export function engineFor(lesson, user) {
  * @param goSlot(slot) mở nhiệm vụ khác; goRepair(target) về đúng cặp N; goReview() nhận lượt ôn mới
  * @param onDone({ ok }) sau khi một đề khép lại; onRender() sau mỗi lần vẽ
  */
-export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot = () => {}, goRepair = () => {}, onDone = () => {}, onRender = () => {} }) {
+export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot = () => {}, goRepair = () => {}, onDone = () => {}, onRender = () => {}, adapter = streamMentorResponse }) {
   const { engine, contrasts } = kit;
-  const local = { stage: 0, note: '', unsaved: false };
+  const local = { stage: 0, note: '', unsaved: false, solution: false };
+  let repairing = null;
   const draftKey = (cur) => `statlens_ad_draft:${user?.id || 'guest'}:${cur.id}:${cur.step}`;
   const uid = `ad-${lesson.id}-${slot}`;
 
@@ -102,10 +105,11 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
     if (!last.ok) return '<strong class="bad">Chưa đúng.</strong>';
     if (cur.status !== 'done') return '<strong class="ok">Đúng.</strong>';
     if (task.practiced) return '<strong class="ok">Đúng cả bài.</strong> Đây là bài mở đầu đã giải ở N nên tính là luyện tập.';
-    return cur.support === 'solo' && !cur.hints && !cur.flags.length ? '<strong class="ok">Đúng cả bài, tự làm.</strong>' : '<strong class="ok">Đúng cả bài, có hỗ trợ.</strong> Bài sau sẽ bớt gợi ý để bạn tự làm.';
+    return cur.support === 'solo' && !cur.hints && !cur.flags.length ? `<strong class="ok">Đúng cả bài, tự làm.</strong>${lesson.code === '1.2' ? ' Thử nói bằng một câu: vì sao phần chung chỉ được tính một lần? (không bắt buộc)' : ''}` : '<strong class="ok">Đúng cả bài, có hỗ trợ.</strong> Bài sau sẽ bớt gợi ý để bạn tự làm.';
   };
-  const whyHtml = ({ last, step }) => {
+  const whyHtml = ({ last, step, task }) => {
     if (last.ok) return '';
+    if (repairFor(task, step)) return '<div data-repair-loop></div>';
     if (last.certain) return `<p><strong>Chỗ lệch đầu tiên:</strong> ${escapeHtml(last.why)} <span class="badge badge-muted">${DIMENSIONS[engine.errorInfo(last.code).dim || step.dim].label}</span></p>`;
     if (last.probed) return `<p>${last.code === 'unsure' ? 'Chưa đủ căn cứ để gọi tên lỗi, nên máy chỉ ghi là giả thuyết.' : `Theo lời bạn: ${escapeHtml(engine.errorInfo(last.code).label.toLowerCase())}. Ví dụ sau sẽ luyện đúng chỗ này.`}</p>`;
     return `<fieldset class="ad-options" data-ad-probe><legend>Máy chưa biết bạn lệch ở đâu. ${lesson.chapterId === 1 ? 'Bạn đang xét ai, và đã làm thế nào?' : 'Bạn đã làm thế nào?'}</legend>
@@ -150,6 +154,7 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
       return;
     }
     const asking = cur.status === 'open';
+    const repair = !asking && last?.ok === false ? repairFor(task, step) : null;
     const stages = asking ? [] : stagesOf(task, cur.step, { over: cur.status !== 'review' });
     local.stage = Math.min(local.stage, Math.max(0, stages.length - 1));
     host.innerHTML = `<article class="lens-q-card ad-card" data-ad-status="${cur.status}">
@@ -163,17 +168,28 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
         ${asking ? formHtml(view) : `<div class="ad-fb" data-ad-focus tabindex="-1">
           <p>${verdict(view)}</p>
           <dl class="ad-recap"><div><dt>Câu hỏi</dt><dd>${escapeHtml(step.ask)}</dd></div><div><dt>Bạn trả lời</dt><dd>${escapeHtml(last.shown)}</dd></div></dl>
-          ${whyHtml(view)}</div>${stageHtml(stages)}${optionsHtml(view)}
+          ${whyHtml(view)}</div>${repair ? `<details class="worked-box" data-ad-solution ${local.solution ? 'open' : ''}><summary>Xem lời giải từng bước</summary>${stageHtml(stages)}<div data-ad-more></div></details>` : `${stageHtml(stages)}${optionsHtml(view)}`}
           <div class="flex wrap gap-2 ad-actions">${actionsHtml(view)}</div>`}
-      </div><figure class="s-fig" data-ad-fig>${asking ? figureOf(task, cur.step) : stages[local.stage].figure()}
-        <figcaption class="sv-hint">${asking ? 'Dữ kiện của đề. Phần “?” là phần bạn tự tìm.' : `Hình của bước “${stages[local.stage].title}”.`}</figcaption></figure></div>
+      </div><figure class="s-fig" data-ad-fig>${asking || (repair && !local.solution) ? figureOf(task, cur.step) : stages[local.stage].figure()}
+        <figcaption class="sv-hint">${asking || (repair && !local.solution) ? 'Dữ kiện của đề. Phần “?” là phần bạn tự tìm.' : `Hình của bước “${stages[local.stage].title}”.`}</figcaption></figure></div>
     </article>`;
     // 1.2 sai ở S1: phân biệt lại “ít nhất một” và “đúng một”, không chỉ đổi số rồi lặp đáp án.
     // 1.1 và 1.6 sai lặp: đọc lại cây hoặc nhóm điều kiện trước khi làm tiếp.
     const repeat = (view.state.streaks[view.state.focus] || 0) >= 2;
     const help = !asking && last?.ok === false && (task.template.id.startsWith('1.2-S1') ? 'friends'
       : repeat && { 'ch01-sample-space': 'orders', 'ch01-conditional': 'inbox' }[lesson.id]);
-    if (help) mountLadder(host.querySelector('.ad-main').appendChild(host.ownerDocument.createElement('div')), LADDERS[help]);
+    if (help) mountLadder((host.querySelector('[data-ad-more]') || host.querySelector('.ad-main')).appendChild(host.ownerDocument.createElement('div')), LADDERS[help]);
+    repairing?.stop();
+    repairing = null;
+    if (repair) {
+      const config = getMentorConfig(getDBSync());
+      repairing = mountRepair(host.querySelector('[data-repair-loop]'), {
+        r: repair, cur, last, user, seen: local.solution, service: trialGroup() === 'co-dinh' ? null : { ...config, adapter },
+        stillHere: () => engine.view(slot).cur?.id === cur.id && (getCurrentUser()?.id || '') === (user?.id || '')
+      });
+      const box = host.querySelector('[data-ad-solution]');
+      box.addEventListener('toggle', () => { if (box.open !== local.solution) { local.solution = box.open; draw(); } });
+    }
     if (focus) host.querySelector(focus)?.focus({ preventScroll: focus === '[data-ad-stage]' });
     onRender(view);
   };
@@ -182,7 +198,7 @@ export function mountAdaptive(host, { lesson, user, kit, slot, rid = '', goSlot 
   const settle = (result, { reset = true } = {}) => {
     local.note = result.message || '';
     local.unsaved = result.saved === false;
-    if (reset && !result.message) local.stage = 0;
+    if (reset && !result.message) Object.assign(local, { stage: 0, solution: false });
     return result;
   };
   const act = (work) => () => {

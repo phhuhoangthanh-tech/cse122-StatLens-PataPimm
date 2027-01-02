@@ -61,6 +61,7 @@ export const E_SPECS = {
     q: 'Lớp 60 sinh viên (giả lập): 30 bạn ở CLB AI, 25 bạn ở CLB Web, 12 bạn ở cả hai. Có bao nhiêu bạn ở ít nhất một CLB, và con số đó đổi thế nào khi số bạn ở cả hai thay đổi?',
     controls: [c('j', 'Số bạn ở cả hai CLB', 12, 0, 25)],
     calc: ({ j }) => ({ y: 55 - j, rows: [['Chỉ AI', 30 - j], ['Chỉ Web', 25 - j], ['Cả hai', j], ['Hợp AI ∪ Web', 55 - j], ['Ngoài cả hai', 5 + j]], venn: [30 - j, 25 - j, j, 5 + j], names: ['AI', 'Web'] }),
+    shared: ({ j }) => ({ lists: [['AI', 30 - j, j, 30], ['Web', 25 - j, j, 25]], say: j ? `55 lượt tên, ${55 - j} người. Đặt theo tổng hai danh sách sẽ dư ${j} suất.` : '55 lượt tên, 55 người. Không ai có tên hai lần nên đặt 55 suất là vừa đủ.' }),
     y: 'Số bạn ở ít nhất một CLB', sweep: 'j', holds: 'Lớp 60, CLB AI 30, CLB Web 25.', predict: ['j', 20],
     goal: { k: 'j', ask: 'Muốn đúng 40 bạn ở ít nhất một CLB thì phần giao bằng bao nhiêu?', ok: (r) => r.y === 40 },
     errs: [['Cộng thẳng 30 + 25', { j: 0 }, 'Chỉ đúng khi hai CLB không có bạn chung.'], ['Tưởng hợp luôn lớn hơn 30', { j: 25 }, 'Cả CLB Web nằm trong AI: hợp chỉ còn 30.']],

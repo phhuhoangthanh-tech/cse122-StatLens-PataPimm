@@ -2,7 +2,7 @@
 /** [Học được gì, Hiểu được gì, Dùng ra sao] */
 export const OUTCOMES = {
   '1.1': ['Liệt kê outcome, biến cố và đọc xác suất theo cây có trọng số.', 'Số lá cây không đại diện xác suất nếu các lá không đồng khả năng.', 'Kiểm tra luồng phân bổ nhiệm vụ ngẫu nhiên của app; xác định nhóm người dùng có cơ hội nhận nhiệm vụ mong muốn.'],
-  '1.2': ['Dùng giao, hợp, phần bù, XOR và luật De Morgan với bảng/diagram.', 'Một người có thể thuộc nhiều nhóm; đếm vùng logic thay vì cộng mù.', 'Lọc danh sách sinh viên CLB theo yêu cầu, không gửi thông báo trùng hoặc loại nhầm người đủ điều kiện.'],
+  '1.2': ['Dùng giao, hợp, phần bù, “đúng một” và luật De Morgan với bảng/diagram.', 'Một người có thể thuộc nhiều nhóm; đếm vùng logic thay vì cộng mù.', 'Lọc danh sách sinh viên CLB theo yêu cầu, không gửi thông báo trùng hoặc loại nhầm người đủ điều kiện.'],
   '1.3': ['Chọn quy tắc nhân, chỉnh hợp, tổ hợp theo thứ tự/lặp.', 'Phân biệt đổi vai trò với đổi thành viên; tránh đếm nhiều lần cùng nhóm.', 'Tính phương án phân công đội thi AI hay chọn mẫu kiểm thử; chọn cơ chế phù hợp chi phí.'],
   '1.4': ['Chuẩn hóa trọng số, tính xác suất mô hình và tần suất thực nghiệm.', 'Tần suất mẫu dao động và phụ thuộc cơ chế sinh dữ liệu, khác xác suất lý thuyết.', 'Dùng log request đại diện để ước lượng tỷ lệ lỗi và so với mô hình đã giả định; báo bất định.'],
   '1.5': ['Dùng cộng xác suất, giao và phần bù để tính ít nhất một biến cố.', 'Vùng giao đã được tính hai lần khi cộng hai nhóm; không tự giả độc lập.', 'Ước tính số request gặp ít nhất một sự cố, tránh đếm trùng báo cáo để ưu tiên xử lý.'],
@@ -48,7 +48,7 @@ export const OUTCOMES = {
 /** [Nhìn đâu, Hiểu gì, Thử đọc] */
 export const GUIDES = {
   '1.1': ['Trọng số A/B, từng nhánh tới lá', 'Lá không đồng khả năng; nhân dọc một đường, cộng các lá của biến cố', 'Đổi trọng số A/B; hai lá B5,B6 đổi xác suất như thế nào?'],
-  '1.2': ['Bốn vùng AI-only/both/Web-only/neither', 'Giao chỉ là vùng chung; hợp gồm cả vùng chung một lần', 'Chọn XOR và so với hợp; đọc số ô còn lại'],
+  '1.2': ['Bốn vùng: chỉ AI, cả hai, chỉ Web, không CLB nào', 'Giao chỉ là vùng chung; hợp gồm cả vùng chung một lần', 'So “đúng một” với “ít nhất một”; đọc số ở ô còn lại'],
   '1.3': ['Hai ghế có vai trò, các cặp AB/BA', 'Đổi vị trí tạo phân công mới nhưng không tạo nhóm mới', 'Gộp các cặp đảo; đếm số nhóm khác nhau'],
   '1.4': ['Tổng trọng số, đường tần suất, đường lý thuyết', 'Tần suất mẫu dao động; không phải xác suất mô hình', 'Chạy thêm lượt cùng cơ chế, so dao động, không đòi hội tụ đơn điệu'],
   '1.5': ['Hai vùng lỗi và phần giao', 'Giao xuất hiện hai lần trong tổng hai nhóm', 'Tô hợp rồi đọc số request duy nhất'],

@@ -18,7 +18,7 @@ test('V11-05 Adaptive: đủ 42 bài toàn khóa (378 S + 126 F), CH07–08 có 
   assert.equal(CH78.length, 11);
 
   const allTemplates = AUTHORED.flatMap((id) => catalogFor(getMicroLesson(id)).templates);
-  assert.equal(allTemplates.filter((t) => /^S[123]$/.test(t.level)).length, 378);
+  assert.equal(allTemplates.filter((t) => /^S[123]$/.test(t.level)).length, 379); // 42 × 9, thêm 1.2-S3-d
   assert.equal(allTemplates.filter((t) => t.level === 'F').length, 126);
 
   let ch78S = 0;

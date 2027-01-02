@@ -91,9 +91,10 @@ test('1.6 và 8.6: mỗi cấp S1/S2/S3 có 3 mẫu khác cấu trúc và bối 
     const { templates, errors } = catalogFor(getMicroLesson(id));
     ['S1', 'S2', 'S3', 'F'].forEach((level) => {
       const own = templates.filter((t) => t.level === level);
-      assert.equal(own.length, 3, `${id} ${level}`);
-      assert.equal(new Set(own.map((t) => t.structure)).size, 3);
-      assert.equal(new Set(own.map((t) => t.context)).size, 3);
+      const want = id === 'ch01-event-algebra' && level === 'S3' ? 4 : 3; // 1.2 thêm ca ảnh huấn luyện (đợt 08)
+      assert.equal(own.length, want, `${id} ${level}`);
+      assert.equal(new Set(own.map((t) => t.structure)).size, want);
+      assert.equal(new Set(own.map((t) => t.context)).size, want);
       assert.ok(own.every((t) => Boolean(t.transfer) === (level === 'S3')));
     });
     templates.forEach((t) => {
@@ -117,7 +118,7 @@ test('Đáp số của mọi mẫu, mọi bộ số khớp kỳ vọng tính b�
       checked.add(`${t.id}.${s.id}`);
     });
   });
-  assert.equal(new Set([...checked].map((k) => k.split('.').slice(0, 2).join('.'))).size, AUTHORED.length * 12);
+  assert.equal(new Set([...checked].map((k) => k.split('.').slice(0, 2).join('.'))).size, AUTHORED.length * 12 + 1);
   Object.entries(T975).forEach(([n, t]) => assert.ok(Math.abs(studentTCDF(t, n - 2) - 0.975) < 1e-4, `t với n = ${n}`));
 });
 

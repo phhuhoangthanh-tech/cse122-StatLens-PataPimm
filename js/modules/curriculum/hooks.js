@@ -6,6 +6,7 @@
 /* right: [lời, vì sao]; wrong: [lời, gợi ý lần đầu, giải thích đơn giản hơn]; a: hàng hiện trước dự đoán
    (hàng đầu là tiêu đề cột); b: {label, rows} đổi qua lại, hoặc b: {label, min, max, step, value, rows(v)}. */
 import { mountOrderTree } from './lesson11.js';
+import { venn } from '../visual-lens/svg.js';
 
 const h = (title, s, ask, right, wrong, start, look, a, b, go) => ({ title, s, ask, right, wrong, start, look, a, b, go });
 const n = (x, d = 2) => x.toLocaleString('vi-VN', { maximumFractionDigits: d });
@@ -23,17 +24,17 @@ export const HOOKS = {
     { label: 'Mở nhánh', rows: [['Lá', 'Cách ghi'], ['1', 'Trả trước · hủy'], ['2', 'Trả trước · không hủy'], ['3', 'Trả khi nhận · hủy'], ['4', 'Trả khi nhận · không hủy']] },
     'Bốn nhóm có cùng chiếm 25% không? Kiểm ở bước E'),
 
-  '1.2': h('“55 bạn tham gia câu lạc bộ”: báo cáo này có tin được không?',
-    'Lớp 60 sinh viên (giả lập): 30 bạn ở CLB AI, 25 bạn ở CLB Web, 12 bạn ở cả hai. Lớp trưởng cộng 30 + 25 và báo có 55 bạn tham gia ít nhất một câu lạc bộ.',
-    'Thực tế có bao nhiêu bạn khác nhau tham gia ít nhất một câu lạc bộ?',
-    ['43 bạn', '12 bạn ở cả hai đã nằm trong cả 30 lẫn 25, nên chỉ được tính một lần.'],
-    [['55 bạn, báo cáo đúng', '55 là số lượt có tên trong hai danh sách, chưa phải số người.', 'Một bạn ở cả hai câu lạc bộ xuất hiện trong mấy danh sách?'],
-      ['31 bạn', '31 mới là số bạn chỉ ở đúng một câu lạc bộ.', '“Ít nhất một” có gồm cả bạn tham gia cả hai không?']],
-    'Đề hỏi số người, không hỏi số lượt đăng ký. Một người có thể đăng ký hai nơi.',
-    'Ba vùng không chồng lên nhau cộng lại mới là số người.',
+  '1.2': h('Hai danh sách có 55 cái tên: đặt 55 suất ăn có vừa đủ không?',
+    'Em phụ trách đặt suất ăn cho buổi gặp mặt hai câu lạc bộ (dữ liệu giả lập). Lớp có 60 người. Danh sách AI có 30 tên, danh sách Web có 25 tên, trong đó 12 người có tên ở cả hai. Tất cả thành viên đều dự, mỗi người nhận một suất.',
+    'Cần đặt vừa đủ bao nhiêu suất?',
+    ['43 suất', '12 người ở giữa có tên ở cả hai danh sách nhưng mỗi người chỉ ăn một suất, nên 12 cái tên bị lặp phải bỏ đi một lần.'],
+    [['55 suất', '55 là số cái tên, chưa phải số người. Nhìn vùng giữa hai vòng: ai đang được đặt hai suất?', 'Giả sử An có tên ở cả hai danh sách. Cộng 30 với 25 thì An được tính mấy lần?'],
+      ['31 suất', 'Với 31 suất, 12 người ở vùng giữa không có suất nào. Họ cũng đến dự.', 'Bỏ tên bị lặp khác với bỏ cả người đó. Mỗi người ở vùng giữa vẫn cần mấy suất?']],
+    'Đếm người, không đếm tên. Thử hỏi: một người có tên ở cả hai danh sách cần mấy suất?',
+    'Cộng ba nhóm không trùng nhau thì mỗi người được tính đúng một lần.',
     [['Danh sách', 'Số tên'], ['CLB AI', '30'], ['CLB Web', '25'], ['Có tên ở cả hai', '12']],
     { label: 'Tách thành các nhóm không trùng nhau', rows: [['Nhóm người', 'Số bạn'], ['Chỉ CLB AI', '18'], ['Cả hai', '12'], ['Chỉ CLB Web', '13'], ['Không câu lạc bộ nào', '17']] },
-    'Xem sơ đồ Venn ở bước E'),
+    'Bấm vào vùng chung ở bước E'),
 
   '1.3': h('Đổi người phụ trách có làm thay đổi đội kiểm thử?',
     'StatLens có 8 thành viên, ai cũng có thể làm mọi nhiệm vụ. Bạn chọn 3 người khác nhau để kiểm thử. Ở phương án A, cả ba cùng kiểm thử, không phân vai. Ở phương án B, mỗi người nhận một vai riêng. An, Bình và Chi đang được chọn.',
@@ -548,6 +549,10 @@ export const GAINS = {
   "8.6":"đưa ra đúng khoảng khi dự đoán cho một trường hợp"
 };
 
+/* Hình chỉ ghi dữ kiện của đề; ba vùng còn lại để “?” nên không lộ đáp án trước khi chọn. */
+HOOKS['1.2'].fig = venn([['a', 'a', '?'], ['b', 'b', '?'], ['ab', 'c', '12'], ['none', 'd', '?']].map(([id, cls, text]) => ({ id, cls, text })),
+  { nameA: 'AI: 30 tên', nameB: 'Web: 25 tên', label: 'Hai vòng tròn chồng nhau: danh sách AI 30 tên, danh sách Web 25 tên, vùng chung 12 người, cả khung là lớp 60 người' });
+
 /** Phương án theo thứ tự hiển thị; id đi theo nội dung nên gợi ý không phụ thuộc vị trí nút. */
 /* Bài đã đổi câu L cho khớp tình huống bước E: id mới để lựa chọn đã lưu cho câu cũ không bị gán sang. */
 const REWRITTEN = '4.1 5.2 1.4 1.5 1.7 1.8 2.2 2.3 2.4 2.5 3.1 3.3 3.4 4.3 4.4 5.1 5.4 6.1 6.3 6.4 6.5 7.1 7.3 7.4 8.1 8.2 8.3 8.4'.split(' ');
@@ -614,7 +619,7 @@ export function mountHook(host, lesson, { user, storage = globalThis.localStorag
       <h3 id="hook-title">${esc(hook.title)}</h3>
       <div class="s-cols">
         <p>${esc(hook.s)}</p>
-        <figure class="s-fig">${table(hook.a)}</figure>
+        <figure class="s-fig">${hook.fig || table(hook.a)}</figure>
       </div>
       <p id="hook-ask" class="mt-2"><strong>${esc(hook.ask)}</strong></p>
       <p class="sv-hint">Đoán trước khi học công thức, không tính điểm. Học xong bạn ${GAINS[lesson.code]}.</p>

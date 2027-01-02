@@ -14,9 +14,9 @@ export default {
     g: [R([['S', '1/2', [['SS', '1/2'], ['SN', '1/2']]], ['N', '1/2', [['N1', '1/6'], ['N2', '1/6'], ['N3', '1/6'], ['N4', '1/6'], ['N5', '1/6'], ['N6', '1/6']]]]), 'Đọc xác suất ghi trên từng nhánh và từng lá.']
   },
   '1.2': {
-    c: ['Trong 60 sinh viên: 30 vào CLB AI, 25 vào CLB Web, 10 vào cả hai. Cần gửi một thông báo cho mọi sinh viên thuộc ít nhất một CLB, mỗi người đúng một lần. Danh sách nhận có bao nhiêu người? (dữ liệu giả lập)',
-      T(['', 'Web', 'không Web', 'Tổng'], [['AI', '10', '=20', '30'], ['không AI', '=15', '=15', '30'], ['Tổng', '25', '35', '60']]),
-      [['Giao AI ∩ Web là một ô: 10 người.', '0.1'], ['Điền các miền còn lại từ các tổng: chỉ AI 30 − 10 = 20, chỉ Web 25 − 10 = 15, không CLB nào 15.', '0.2 1.1 1.2 0.3 2.1'], ['Hợp AI ∪ Web = 10 + 20 + 15 = 45; phần bù của hợp là ô 15.', '0.1 0.2 1.1'], ['Chỉ một CLB = 35. “Không đồng thời cả hai” = 60 − 10 = 50, khác “không CLB nào” = 15.', '0.2 1.1 1.2']],
+    c: ['Trong 60 sinh viên: 30 vào CLB AI, 25 vào CLB Web, 12 vào cả hai. Cần gửi một thông báo cho mọi sinh viên thuộc ít nhất một CLB, mỗi người đúng một lần. Danh sách nhận có bao nhiêu người? (dữ liệu giả lập)',
+      T(['', 'Web', 'không Web', 'Tổng'], [['AI', '12', '=18', '30'], ['không AI', '=13', '=17', '30'], ['Tổng', '25', '35', '60']]),
+      [['Giao AI ∩ Web là một ô: 12 người.', '0.1'], ['Điền các miền còn lại từ các tổng: chỉ AI 30 − 12 = 18, chỉ Web 25 − 12 = 13, không CLB nào 17.', '0.2 1.1 1.2 0.3 2.1'], ['Hợp AI ∪ Web = 12 + 18 + 13 = 43; phần bù của hợp là ô 17.', '0.1 0.2 1.1'], ['Chỉ một CLB = 31. “Không đồng thời cả hai” = 60 − 12 = 48, khác “không CLB nào” = 17.', '0.2 1.1 1.2']],
       'OR bao gồm cả giao, XOR thì không. De Morgan: phần bù của hợp bằng giao hai phần bù. Chọn đều một sinh viên thì xác suất là số người chia 60.'],
     w: [[T(['Phần tử', '1', '2', '3', '4', '5', '6'], [['A chẵn', '·', 'A', '·', 'A', '·', 'A'], ['B > 3', '·', '·', '·', 'B', 'B', 'B']]), 'c4 c6|c1 c3|c2 c5', 'Mỗi cột là một phần tử; hàng cho biết thuộc tập nào.'],
       [T(['', 'SQL', 'không SQL', 'Tổng'], [['Python', '40', '=70', '110'], ['không Python', '=40', '=50', '90'], ['Tổng', '80', '120', '200']]), '0.3 2.1 0.1|0.1 0.2 1.1|1.2|1.2 2.3', 'Bốn ô rời nhau cộng đúng 200.']],

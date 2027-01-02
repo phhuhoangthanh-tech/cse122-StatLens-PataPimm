@@ -26,8 +26,8 @@ export default {
     limit: 'Tỷ lệ là giả lập; hai nhóm đơn phải phủ hết và không chồng nhau.'
   },
   '1.2': {
-    s: 'Lớp 60 sinh viên (giả lập): 30 bạn ở CLB AI (A), 25 bạn ở CLB Web (B), 12 bạn ở cả hai.',
-    ask: 'Có bao nhiêu bạn ở ít nhất một câu lạc bộ, không đếm ai hai lần?',
+    s: 'Đặt suất ăn cho lớp 60 người (giả lập): danh sách CLB AI (A) có 30 tên, CLB Web (B) có 25 tên, 12 người có tên ở cả hai. Mỗi thành viên nhận một suất.',
+    ask: 'Cần đặt vừa đủ bao nhiêu suất?',
     pred: ['Ít hơn 55 bạn', 'Đúng 55 bạn', 'Đúng 12 bạn'],
     reveal: 'Hợp = 30 + 25 − 12 = 43; không CLB nào còn 17.',
     in: [slide('a', 'Số bạn CLB AI |A|', 0, 60, 1, 30), slide('b', 'Số bạn CLB Web |B|', 0, 60, 1, 25), slide('j', 'Số bạn ở cả hai', 0, 60, 1, 12)],
@@ -39,7 +39,7 @@ export default {
         out: [['Chỉ A', a - j], ['Chỉ B', b - j], ['A ∪ B', or], ['Ngoài cả hai', 60 - or]]
       };
     },
-    steps: [['Ô chung: 12 bạn vừa ở CLB AI vừa ở CLB Web.', '0.1'], ['Chỉ AI = 30 − 12 = 18; chỉ Web = 25 − 12 = 13. 12 bạn chung đã nằm trong cả |A| lẫn |B|.', '0.2 1.1'], ['Hợp gồm ba ô rời nhau: 12 + 18 + 13 = 43.', '0.1 0.2 1.1'], ['Luật De Morgan: ngoài A ∪ B chính là (không A) và (không B) = 60 − 43 = 17.', '1.2']],
+    steps: [['12 người có tên ở cả hai danh sách. Đây là ô chung, viết gọn A ∩ B.', '0.1'], ['Chỉ ở AI: 30 − 12 = 18. Chỉ ở Web: 25 − 12 = 13.', '0.2 1.1'], ['Cách 1, cộng ba nhóm không trùng: 18 + 12 + 13 = 43 người ở ít nhất một CLB, viết gọn A ∪ B.', '0.1 0.2 1.1'], ['Cách 2, cộng hai danh sách rồi bỏ tên lặp: 30 + 25 − 12 = 43. 12 người này được tính hai lần, bỏ bớt một lần thì mỗi người còn đúng một lần. Trừ hai lần là bỏ hẳn họ.', '0.3 2.1 0.1'], ['Chọn ngẫu nhiên đều một người trong lớp: xác suất người đó ở ít nhất một CLB là 43/60. Mẫu số là cả lớp 60 người.', '0.1 0.2 1.1 2.3'], ['Còn lại 60 − 43 = 17 người không ở CLB nào: không ở A và cũng không ở B.', '1.2']],
     guide: ['Bốn ô của bảng phân vùng', 'Mỗi bạn nằm đúng một ô nên cộng ô không trùng', 'Chọn ô theo câu hỏi “hoặc”, “chỉ”, “không”'],
     k: [2, 3],
     c: ['Vì sao phải trừ 12 khi tính hợp?', '12 bạn đã được đếm trong cả |A| và |B|', 'Vì A và B xung khắc', 'Vì 12 bạn không hợp lệ'],

@@ -152,7 +152,7 @@ const treeFig = (p, r, chosen, ratio, recorded) => {
     <div class="choices" role="group" aria-label="Bấm các lá thuộc biến cố hủy">${names.map((n, i) => `<button type="button" class="choice" data-leaf="${i}" aria-pressed="${chosen.includes(i)}">${chosen.includes(i) ? '● ' : '○ '}${n}: ${esc(show(r.leaves[i], parents[i]))}</button>`).join('')}</div>`;
 };
 
-const figure = (spec, r) => (r.venn ? `${venn([{ id: 'a', cls: 'a', text: fmt(r.venn[0]) }, { id: 'b', cls: 'b', text: fmt(r.venn[1]) }, { id: 'ab', cls: 'c', text: fmt(r.venn[2]) }, { id: 'none', cls: 'd', text: fmt(r.venn[3]) }], { nameA: r.names[0], nameB: r.names[1], label: `Venn: chỉ ${r.names[0]} ${r.venn[0]}, chỉ ${r.names[1]} ${r.venn[1]}, cả hai ${r.venn[2]}, ngoài ${r.venn[3]}` })}`
+const figure = (spec, r, hot = false) => (r.venn ? `${venn([{ id: 'a', cls: 'a', text: fmt(r.venn[0]) }, { id: 'b', cls: 'b', text: fmt(r.venn[1]) }, { id: 'ab', cls: 'c', text: fmt(r.venn[2]), hot }, { id: 'none', cls: 'd', text: fmt(r.venn[3]) }], { nameA: r.names[0], nameB: r.names[1], label: `Venn: chỉ ${r.names[0]} ${r.venn[0]}, chỉ ${r.names[1]} ${r.venn[1]}, cả hai ${r.venn[2]}, ngoài ${r.venn[3]}` })}`
   : r.curve ? bell(r.curve) : r.pts ? pointFig(r) : r.iv ? intervalFig(r.iv) : barFig(r.bars || []));
 
 /** Đồ thị đại lượng chính theo biến quét; mỗi điểm bấm được. */
@@ -286,7 +286,17 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
   }).join('');
 
   const result = () => activeSpec().calc(state.params);
-  const picture = (r) => (lesson.code === '1.1' && !state.ext ? `${treeFig(state.params, r, state.leaves, state.ratio, Object.entries(baseOf()).every(([k, v]) => near(state.params[k], v)))}<button type="button" class="btn btn-soft btn-sm mb-2" data-ratio aria-pressed="${state.ratio}">${state.ratio ? 'Chuyển sang xem số đơn' : 'Chuyển sang xem tỷ lệ (%)'}</button>` : figure(activeSpec(), r));
+  const picture = (r) => (lesson.code === '1.1' && !state.ext ? `${treeFig(state.params, r, state.leaves, state.ratio, Object.entries(baseOf()).every(([k, v]) => near(state.params[k], v)))}<button type="button" class="btn btn-soft btn-sm mb-2" data-ratio aria-pressed="${state.ratio}">${state.ratio ? 'Chuyển sang xem số đơn' : 'Chuyển sang xem tỷ lệ (%)'}</button>` : `${figure(activeSpec(), r, Boolean(state.shared))}${sharedHtml()}`);
+  /* 1.2: vùng chung được tính mấy lần? Bấm vùng (hoặc nút) thì thấy nó nằm ở cả hai danh sách. */
+  const sharedHtml = () => {
+    const sp = activeSpec();
+    if (!sp.shared || part === 'goal') return '';
+    const j = state.params[sp.sweep];
+    const ask = `<p class="mb-1"><strong>${fmt(j)} người giữa hai vòng được tính mấy lần khi cộng hai danh sách?</strong></p>`;
+    if (!state.shared) return `${ask}<button type="button" class="btn btn-primary btn-sm mb-2" data-shared>Xem vùng chung trong hai danh sách</button>`;
+    const { lists, say } = sp.shared(state.params);
+    return `${ask}<div class="table-wrap" data-shared-view><table class="data-table"><thead><tr><th scope="col">Danh sách</th><th scope="col">Chỉ ở đây</th><th scope="col">Người chung</th><th scope="col">Số tên</th></tr></thead><tbody>${lists.map(([name, only, both, all]) => `<tr><th scope="row">${esc(name)}</th><td>${fmt(only)}</td><td><strong>${fmt(both)}</strong></td><td>${fmt(all)}</td></tr>`).join('')}</tbody></table></div><p role="status"><strong>${esc(say)}</strong></p>`;
+  };
   const view = (r, compare) => {
     const sp = activeSpec(); const b = baseOf();
     return (r.err ? `<p class="form-error" role="alert">${esc(r.err)}</p>` : `<p><strong>${esc(sp.y)}: ${fmt(r.y)}</strong>${compare ? ` (gốc ${fmt(sp.calc(b).y)})` : ''}</p>
@@ -600,6 +610,7 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
     'data-trials': (v) => { state.trials = Number(v); },
     'data-run': () => { state.ran = { n: state.trials, seed: state.seed, key: JSON.stringify(state.params) }; },
     'data-ratio': () => { state.ratio = !state.ratio; },
+    'data-shared': () => { state.shared = true; },
     'data-unit': () => { state.unit = !state.unit; },
     'data-total': () => {
       const typed = Number(state.total.replace(',', '.'));
@@ -641,7 +652,8 @@ export function mountLab(host, lesson, { user, storage = globalThis.localStorage
   };
   host.onclick = (e) => {
     syncSaves();
-    const el = e.target.closest(selector);
+    const inShared = activeSpec().shared && e.target.closest('[data-region="ab"]');
+    const el = inShared ? host.querySelector('[data-shared]') : e.target.closest(selector);
     if (!el || el.disabled || el.matches('input')) return;
     const name = el.getAttributeNames().find((a) => actions[a]);
     const focus = again(el);

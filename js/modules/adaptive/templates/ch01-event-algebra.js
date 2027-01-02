@@ -1,4 +1,4 @@
-/** Bài 1.2 · Phép toán biến cố và De Morgan. 9 mẫu S và 3 bài nền. Mọi dữ liệu là giả lập. */
+/** Bài 1.2 · Phép toán biến cố và De Morgan. 10 mẫu S và 3 bài nền. Mọi dữ liệu là giả lập. */
 import { T, B, C, F } from '../../visual-lens/examples.js';
 import { numQ, pickQ, drawFrom, span, pc } from './steps.js';
 
@@ -136,6 +136,28 @@ const templates = [
           numQ('prob', 'K', 'P(A ∪ B) bằng bao nhiêu?', u / m, 'c0 c1 c2', 'Đếm thẻ có ít nhất một dấu.',
             [`|A| = ${a}, |B| = ${b}, phần chung ${ab}.`, 'Mọi hàng trong bảng đều thuộc hợp.', 'Đồng khả năng nên P = số thẻ thuộc hợp / tổng số thẻ.', `(${a} + ${b} − ${ab})/${m} = ${pc(u / m)}`, `Đếm hàng của bảng: ${u}.`, 'Bảng chỉ liệt kê thẻ thuộc hợp nên số hàng chính là tử số.'],
             { pct: true, wrongs: [['double-count', (a + b) / m, 'Cộng thẳng hai nhóm', `${ab} thẻ chung bị đếm hai lần.`], ['union-as-intersection', ab / m, 'Tính P(A ∩ B)', 'Đó là thỏa cả hai điều kiện.']] })
+        ]
+      };
+    }
+  },
+  {
+    id: '1.2-S3-d', level: 'S3', transfer: true, context: 'ảnh huấn luyện bị lỗi', structure: 'image-check', skills: ['double-count', 'exactly-one', 'union-as-intersection'],
+    sample: { N: 240, a: 70, b: 45, ab: 15, cap: 95 },
+    draw: drawFrom({ N: [240, 300, 360], a: span(50, 110, 5), b: span(30, 80, 5), ab: span(10, 30, 5), cap: span(60, 150, 5) }),
+    // Năng lực xử lý nằm giữa hai cách đếm sai, nên đếm sai thì kết luận cũng sai.
+    valid: ({ N, a, b, ab, cap }) => a + b < N && ab < Math.min(a, b) - 10 && cap > a + b - 2 * ab && cap < a + b - ab && distinct(a + b - ab, a + b, ab, a + b - 2 * ab, a, b, cap) && ![N - a, N - b].includes(a + b - ab), // tổng cột trong bảng không được trùng đáp số
+    build: ({ N, a, b, ab, cap }) => {
+      const u = a + b - ab;
+      return {
+        prompt: `${DATA}Trong ${N} ảnh huấn luyện, ${a} ảnh mờ, ${b} ảnh thiếu sáng, ${ab} ảnh gặp cả hai lỗi. Mỗi ảnh có lỗi cần kiểm tra một lần. Nhóm chỉ xử lý được ${cap} ảnh hôm nay.`,
+        fig: grid('Mờ', 'Thiếu sáng', { N, a, b, ab }),
+        steps: [
+          numQ('check', 'K', 'Có bao nhiêu ảnh khác nhau cần kiểm tra?', u, '0.1 0.2 1.1', 'Một ảnh gặp cả hai lỗi vẫn chỉ kiểm tra một lần.',
+            [`${a} ảnh mờ, ${b} ảnh thiếu sáng, ${ab} ảnh nằm trong cả hai số này.`, 'Ba ô có ít nhất một lỗi.', 'Ảnh có ít nhất một lỗi: cộng hai nhóm rồi bớt phần chung một lần.', `${a} + ${b} − ${ab} = ${u}`, `Cộng ba ô không trùng: ${a - ab} + ${ab} + ${b - ab} = ${u}.`],
+            { unit: 'ảnh', wrongs: [['double-count', a + b, 'Cộng hai nhóm lỗi', `${ab} ảnh bị đếm hai lần.`], ['exactly-one', a + b - 2 * ab, 'Bỏ hẳn ảnh gặp cả hai lỗi', `${ab} ảnh gặp cả hai lỗi cũng cần kiểm tra.`], ['union-as-intersection', ab, 'Chỉ lấy ảnh gặp cả hai lỗi', 'Ảnh chỉ gặp một lỗi cũng cần kiểm tra.']] }),
+          pickQ('act', 'T', `Hôm nay nhóm xử lý được ${cap} ảnh. Có xử lý hết không? Vì sao?`, [[`Không, còn lại ${u - cap} ảnh vì có ${u} ảnh khác nhau bị lỗi`, null, 'Đúng: so năng lực xử lý với số ảnh khác nhau.'], [`Không, còn lại ${a + b - cap} ảnh vì có ${a + b} lỗi`, 'double-count', `${a + b} là số lỗi, không phải số ảnh: ảnh gặp cả hai lỗi chỉ kiểm tra một lần.`], [`Có, vì chỉ ${a + b - 2 * ab} ảnh cần kiểm tra`, 'exactly-one', `Còn thiếu ${ab} ảnh gặp cả hai lỗi.`]],
+            '0.1 0.2 1.1', 'So số ảnh xử lý được với số ảnh khác nhau bị lỗi.',
+            [`${u} ảnh cần kiểm tra, xử lý được ${cap}.`, 'Ba ô có lỗi.', 'So cùng một đơn vị: ảnh với ảnh.', `${u} − ${cap} = ${u - cap} ảnh để lại hôm sau.`, `Nếu mỗi lỗi phải sửa riêng thì phải đếm ${a + b} việc, không phải ${u} ảnh.`, 'Hỏi: đang đếm ảnh hay đếm lỗi?', 'Đây vẫn là quy tắc ở bài đặt suất ăn: người có tên ở hai danh sách chỉ tính một lần. Khi làm sạch dữ liệu cho AI, ảnh dính hai lỗi cũng vậy.'])
         ]
       };
     }

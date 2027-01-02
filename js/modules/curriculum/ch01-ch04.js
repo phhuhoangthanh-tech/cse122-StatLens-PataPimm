@@ -179,7 +179,7 @@ export const CH01_TO_CH04 = {
           }
         },
         navigate: {
-          intuition: 'Ngôn ngữ thống kê phân biệt rạch ròi “ít nhất một” (OR bao hàm: A ∪ B) với “đúng một” (XOR: (A∩Bᶜ) ∪ (Aᶜ∩B)) và “không có cái nào” (Aᶜ ∩ Bᶜ).',
+          intuition: '12 người có tên ở cả hai danh sách được tính hai lần khi cộng 30 + 25, nên bỏ bớt đúng một lần. Trước khi tính, đọc kỹ đề hỏi “ít nhất một”, “đúng một” hay “không nhóm nào”.',
           definition: 'Với A, B ⊂ Ω: hợp A ∪ B (ít nhất một xảy ra), giao A ∩ B (cả hai cùng xảy ra), phần bù Aᶜ = Ω \\ A. Hai biến cố xung khắc nếu A ∩ B = ∅.',
           symbols: ['A ∪ B (hay A + B): hợp', 'A ∩ B (hay AB): giao', 'Aᶜ (hay Ā): phần bù', 'A ∩ B = ∅: xung khắc'],
           assumptions: ['4 ô của bảng 2×2 (A∩B, A∩Bᶜ, Aᶜ∩B, Aᶜ∩Bᶜ) đôi một xung khắc và cộng đúng bằng N.', 'Số phần tử giao luôn thỏa max(0, |A|+|B|−N) ≤ |A∩B| ≤ min(|A|,|B|).'],

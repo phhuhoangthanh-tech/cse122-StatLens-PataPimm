@@ -22,7 +22,7 @@ import { MICRO_LESSONS_BY_ID } from './registry.js';
 import { glossaryHtml } from './glossary.js';
 import { N_SPECS } from './n-specs.js';
 import { mountOrderCards, mountPaths, mountBuildGroups } from './lesson11.js';
-import { mountLessonLadders } from './warmups.js';
+import { mountLessonLadders, mountLadder, LADDERS } from './warmups.js';
 import { VISUAL_SPECS, createVisualWidget } from '../visual-lens/index.js';
 import { mountNExamples, extraExample, outcomesHtml, pairName } from './n-stage.js';
 import { mountMechanism } from './mechanisms/index.js';
@@ -810,7 +810,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
             <button type="button" class="btn btn-soft btn-sm" data-n-all aria-pressed="false">Xem đầy đủ lý thuyết</button>
           </div>
           <div class="lens-prose">
-            <div data-n-panel="0"><div data-ex></div><div data-mech></div></div>
+            <div data-n-panel="0"><div data-ex></div>${lesson.code === '1.2' ? '<div data-negations></div>' : ''}<div data-mech></div></div>
             <div data-n-panel="1"><div data-ex></div></div>
             <div data-n-panel="2"><div data-ex></div></div>
             <div data-n-panel="3"><div data-builder></div><div data-ex></div></div>
@@ -893,6 +893,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
         e.currentTarget.setAttribute('aria-pressed', String(on));
         pairTabs.showAll(on);
       });
+      if (lesson.code === '1.2') mountLadder(host.querySelector('[data-negations]'), LADDERS.negations);
       mountMechanism(host.querySelector('[data-mech]'), lesson);
       mountBuilder(host.querySelector('[data-builder]'), lesson, { user });
       host.querySelectorAll('[data-n-jump]').forEach((btn) => btn.addEventListener('click', () => {
@@ -975,7 +976,7 @@ export function renderMicroLessonWorkspace(container, { lesson, plan, db, user, 
               <a class="btn btn-soft btn-sm" href="#errordna">Để hôm khác (Xem lịch ôn)</a>
             </div>
           </div>
-          <div class="mt-3" data-self-solve></div>
+          ${lesson.code === '1.2' ? '<details class="worked-box mt-3"><summary><strong>Làm thêm: tự dựng, tìm lỗi, dạy lại</strong></summary><div data-self-solve></div></details>' : '<div class="mt-3" data-self-solve></div>'}
           <details class="worked-box mt-3" data-role="R" data-after>
             <summary><strong>Truy hồi sau khi học: dựng lại sơ đồ với dữ kiện mới</strong></summary>
             <div id="deep-s-recall" class="mt-2"></div>
