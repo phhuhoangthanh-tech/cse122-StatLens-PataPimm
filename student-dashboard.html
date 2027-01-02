@@ -18,6 +18,7 @@
 <body>
   <div id="app-shell">
     <div id="page-content">
+      <div id="sv-live-poll-host"></div>
       <div id="panel" class="sv-panel">
         <div class="state-box is-loading" role="status" aria-live="polite">
           <span class="state-spinner" aria-hidden="true"></span>
@@ -30,7 +31,7 @@
   <script type="module">
     import { ACTIONS, requirePermission, ensureDB, getDBSync } from './js/api.js';
     import { renderAppShell, setShellPage } from './js/main.js';
-    import { renderOverview } from './js/modules/student/overview.js';
+    import { renderOverview, mountStudentLivePoll } from './js/modules/student/overview.js';
     import { renderAttendance, stopCamera } from './js/modules/student/attendance.js';
     import { renderCurriculum, closeChapter, startReadingTimer } from './js/modules/student/curriculum.js';
     import { redirectOldTutor } from './js/modules/student/tutor-redirect.js';
@@ -51,6 +52,7 @@
     if (user) {
       renderAppShell({ role: user.role, activeId: 'dashboard', title: 'Tổng quan' });
       const loaded = await ensureDB();
+      mountStudentLivePoll(document.getElementById('sv-live-poll-host'), user);
       const panel = document.getElementById('panel');
       let current = null;
 

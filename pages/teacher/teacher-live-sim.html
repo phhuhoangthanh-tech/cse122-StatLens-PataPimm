@@ -58,6 +58,7 @@
               <button type="submit" class="btn btn-primary btn-sm">1. Mở &amp; Phát câu hỏi tới tab Sinh viên</button>
               <button type="button" id="btn-sim-votes" class="btn btn-soft btn-sm">Thêm 8 phiếu đoán mẫu (Demo 1 tab)</button>
               <button type="button" id="btn-run-sim" class="btn btn-secondary btn-sm">2. Chạy mô phỏng &amp; So sánh kết quả</button>
+              <button type="button" id="btn-close-poll" class="btn btn-secondary btn-sm">Đóng phiên hiện tại</button>
             </div>
           </form>
           <div id="g2-flag-notice" class="mt-3" hidden></div>
@@ -83,8 +84,8 @@
         <h2 id="g2-sync-title">Cách thử đồng bộ trực tiếp giữa hai tab (BroadcastChannel)</h2>
         <ol class="text-sm mb-0">
           <li>Ở tab này (Giảng viên), chọn lớp (VD: <code>23CT1</code>) rồi bấm <strong>1. Mở &amp; Phát câu hỏi tới tab Sinh viên</strong>.</li>
-          <li>Mở thêm một tab khác và đăng nhập tài khoản Sinh viên lớp <code>23CT1</code> (VD: <code>23110123</code>) tại <code>student-dashboard.html</code> — khung <em>Dự đoán nhanh từ Giảng viên</em> sẽ tự xuất hiện.</li>
-          <li>Bấm chọn phương án ở tab Sinh viên → biểu đồ dự đoán ở tab Giảng viên tự cập nhật tức thì qua <code>BroadcastChannel</code> (hoặc dùng nút <em>Thêm 8 phiếu đoán mẫu</em> để xem nhanh ngay trong 1 tab).</li>
+          <li>Mở thêm một tab khác trong <strong>cùng trình duyệt thường</strong> (không dùng cửa sổ Ẩn danh vì bị tách <code>LocalStorage</code>/<code>BroadcastChannel</code>), đăng nhập Sinh viên cùng lớp (VD: <code>23110123</code> lớp <code>23CT1</code>, hoặc <em>Tôi mới bắt đầu</em>) tại <code>student-dashboard.html</code> — khung <em>Dự đoán nhanh trên lớp (G2)</em> sẽ hiện ngay phía trên mọi tab học của sinh viên.</li>
+          <li>Bấm chọn phương án ở tab Sinh viên → biểu đồ dự đoán ở tab Giảng viên tự cập nhật tức thì (hoặc dùng nút <em>Thêm 8 phiếu đoán mẫu</em> để minh họa nhanh ngay trong 1 tab).</li>
         </ol>
       </section>
     </div>
@@ -155,6 +156,7 @@
         const badge = document.getElementById('g2-vote-badge');
         if (!activePoll) {
           badge.textContent = '0 phiếu đoán';
+          document.getElementById('g2-status-line').textContent = 'Chưa mở phiên. Bấm nút 1 để phát câu hỏi sang tab Sinh viên.';
           wrap.innerHTML = stateBoxHtml('empty', 'Chưa có phiên dự đoán nào được phát. Hãy bấm "1. Mở & Phát câu hỏi tới tab Sinh viên".');
           return;
         }
@@ -364,17 +366,40 @@
         showToast('Đã chạy mô phỏng và đối chiếu với dự đoán của lớp!', 'success');
       });
 
+      document.getElementById('btn-close-poll').addEventListener('click', () => {
+        if (!activePoll) return showToast('Hiện không có phiên nào đang mở.', 'info');
+        try {
+          activePoll.status = 'closed';
+          saveLivePollSession(activePoll, user);
+          channel?.postMessage({ type: 'POLL_UPDATED', poll: activePoll });
+          activePoll = null;
+          renderPredictions();
+          showToast('Đã đóng phiên dự đoán hiện tại.', 'info');
+        } catch (err) {
+          showToast(err.message || 'Không thể đóng phiên.', 'danger');
+        }
+      });
+
+      const refreshActivePollFromDb = (toastName = '') => {
+        if (!activePoll) return;
+        const latestDb = getDBSync();
+        const refreshed = (latestDb?.livePolls || []).find((p) => p.id === activePoll.id);
+        if (refreshed) {
+          activePoll = refreshed;
+          renderPredictions();
+          if (lastSimResult) renderSimComparison();
+          if (toastName) showToast(`Vừa nhận dự đoán mới từ ${toastName}!`, 'info');
+        }
+      };
+
       channel?.addEventListener('message', (ev) => {
         if (ev.data?.type === 'VOTE_SUBMITTED' && activePoll && ev.data.pollId === activePoll.id) {
-          const latestDb = getDBSync();
-          const refreshed = (latestDb?.livePolls || []).find((p) => p.id === activePoll.id);
-          if (refreshed) {
-            activePoll = refreshed;
-            renderPredictions();
-            if (lastSimResult) renderSimComparison();
-            showToast(`Vừa nhận dự đoán mới từ ${ev.data.studentName || 'sinh viên'}!`, 'info');
-          }
+          refreshActivePollFromDb(ev.data.studentName || 'sinh viên');
         }
+      });
+
+      window.addEventListener('storage', (ev) => {
+        if (!ev.key || ev.key === 'statlens_db_v1') refreshActivePollFromDb();
       });
     }
   </script>

@@ -2352,6 +2352,11 @@ export function saveLivePollSession(poll, actorUser = null) {
   if (!db) throw new Error('CSDL chưa sẵn sàng.');
   assertCan(user, ACTIONS.USE_TEACHER_G2, { classId: poll.classId, db });
   db.livePolls = db.livePolls || [];
+  if (poll.status === 'open') {
+    db.livePolls.forEach((p) => {
+      if (p.id !== poll.id && p.classId === poll.classId && p.status === 'open') p.status = 'closed';
+    });
+  }
   const idx = db.livePolls.findIndex((p) => p.id === poll.id);
   if (idx >= 0) db.livePolls[idx] = poll;
   else db.livePolls.unshift(poll);

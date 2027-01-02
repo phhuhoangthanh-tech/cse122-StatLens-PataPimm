@@ -51,12 +51,9 @@ export function renderOverview(root, { user, db }) {
   const lastExam = p.quizHistory?.[0];
   const lensSummary = getLensEvidenceSummary(p);
   const firstName = user.name.trim().split(/\s+/).pop();
-  const livePolls = (db.livePolls || []).filter((pl) => pl.status === 'open' && (!pl.classId || pl.classId === user.className));
-  const activePoll = livePolls[0] || null;
   const evidence = (n, unit) => (lensSummary.evaluatedQuestions ? `${n}/${lensSummary.evaluatedQuestions} ${unit}` : 'Chưa đủ dữ liệu');
 
   root.innerHTML = `
-    <div id="sv-live-poll-host"></div>
     ${notifs.length ? `
       <a class="sv-notice" href="./notifications.html">
         ${icon('bell')}
@@ -150,18 +147,29 @@ export function renderOverview(root, { user, db }) {
         </ol>
       </section>
     </div>`;
-  // G2: Đồng bộ phiên Dự đoán rồi mô phỏng từ Giảng viên qua BroadcastChannel
-  const pollHost = document.getElementById('sv-live-poll-host');
+}
+
+/**
+ * G2: Gắn khung Dự đoán nhanh từ Giảng viên dùng chung cho mọi tab trong Không gian Sinh viên.
+ * Đồng bộ tức thì qua cả BroadcastChannel lẫn sự kiện storage (LocalStorage).
+ */
+export function mountStudentLivePoll(pollHost, user) {
+  if (!pollHost || !user) return;
+  const normClass = (c) => String(c || '').trim().toUpperCase();
+  const myClass = normClass(user.className);
+  const matchesPoll = (pl) => Boolean(
+    pl && pl.status === 'open' && (!pl.classId || !myClass || normClass(pl.classId) === myClass)
+  );
   const liveChan = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('statlens_live_sim_v1') : null;
+
   const renderLivePoll = (poll) => {
-    if (!pollHost) return;
-    if (!poll || poll.status !== 'open' || (poll.classId && poll.classId !== user.className)) {
+    if (!matchesPoll(poll)) {
       pollHost.innerHTML = '';
       return;
     }
     const myVote = (poll.votes || []).find((v) => v.studentId === user.id);
     pollHost.innerHTML = `
-      <section class="sv-sheet" aria-labelledby="sv-g2-title">
+      <section class="sv-sheet mb-3" aria-labelledby="sv-g2-title">
         <div class="sv-sheet-head">
           <div>
             <h2 id="sv-g2-title">Dự đoán nhanh trên lớp (G2): ${escapeHtml(poll.title)}</h2>
@@ -176,7 +184,7 @@ export function renderOverview(root, { user, db }) {
               ${myVote?.choice === o.id ? '✓ ' : ''}${escapeHtml(o.label)}
             </button>`).join('')}
         </div>
-        ${myVote ? `<p class="sv-hint mt-2 mb-0">✓ Đã gửi dự đoán của bạn lúc ${escapeHtml(myVote.at)}. Kết quả sẽ đồng bộ trực tiếp sang màn hình giảng viên.</p>` : ''}
+        ${myVote ? `<p class="sv-hint mt-2 mb-0">✓ Đã gửi dự đoán của bạn lúc ${escapeHtml(myVote.at)}. Kết quả đã đồng bộ trực tiếp sang màn hình giảng viên.</p>` : ''}
       </section>`;
     pollHost.querySelectorAll('.sv-g2-choice').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -196,12 +204,20 @@ export function renderOverview(root, { user, db }) {
       });
     });
   };
-  renderLivePoll(activePoll);
+
+  const refreshFromDb = (fallbackPoll = null) => {
+    const latestDb = getDBSync();
+    const freshPoll = (latestDb?.livePolls || []).find(matchesPoll) || (matchesPoll(fallbackPoll) ? fallbackPoll : null);
+    renderLivePoll(freshPoll);
+  };
+
+  refreshFromDb();
   liveChan?.addEventListener('message', (ev) => {
     if (ev.data?.type === 'POLL_UPDATED') {
-      const latestDb = getDBSync();
-      const freshPoll = (latestDb?.livePolls || []).find((pl) => pl.status === 'open' && pl.classId === user.className) || ev.data.poll;
-      renderLivePoll(freshPoll);
+      refreshFromDb(ev.data.poll);
     }
+  });
+  window.addEventListener('storage', (ev) => {
+    if (!ev.key || ev.key === 'statlens_db_v1') refreshFromDb();
   });
 }
