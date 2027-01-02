@@ -13,6 +13,7 @@ import {
 import { escapeHtml, sanitizeUrl, renderKatexIn, showToast, optionOrder, icon } from '../../main.js';
 import { chapterStatus, nextChapter, CHAPTER_STATES } from './progress.js';
 import { createReader, readerHtml } from './pdf-reader.js';
+import { isIdbUrl, resolveIdbBlobUrl } from '../lecturer-content-io.js';
 import { getChapterPlan, getMicroLesson, getFullCourseMockExam } from '../curriculum/registry.js';
 import { renderMicroLessonWorkspace, renderV4Question } from '../curriculum/deep-renderer.js';
 import { mountExamCalculator } from '../curriculum/workspace.js';
@@ -495,8 +496,13 @@ function renderReferencesPanel(mount, { ctx, ch, plan, autoOpenReader = false })
       ${materials.length ? `
         <ul class="mat-list mt-2">
           ${materials.map((m) => {
-            const title = `<span>${escapeHtml(m.title)} ${m.type === 'pdf' ? `<small class="text-muted">(${m.pages} trang vật lý · in ${escapeHtml(plan.reference.printedRange)})</small>` : ''}</span>`;
-            if (m.type === 'pdf') return `<li>${title}<a href="${href(m)}" download>Tải PDF</a></li>`;
+            const title = `<span>${escapeHtml(m.title)} ${m.type === 'pdf' ? `<small class="text-muted">(${m.pages ? `${m.pages} trang` : 'PDF'}${isIdbUrl(m.url) ? ' · tệp giảng viên tải lên' : ` · in ${escapeHtml(plan.reference.printedRange)}`})</small>` : ''}</span>`;
+            if (m.type === 'pdf') {
+              if (isIdbUrl(m.url)) {
+                return `<li>${title}<span class="flex gap-1 wrap"><button type="button" class="btn btn-soft btn-sm" data-open-idb-reader="${escapeHtml(m.url)}">Đọc trên web</button><button type="button" class="btn btn-secondary btn-sm" data-dl-idb="${escapeHtml(m.url)}">Tải PDF</button></span></li>`;
+              }
+              return `<li>${title}<a href="${href(m)}" download>Tải PDF</a></li>`;
+            }
             if (m.type === 'video') return `<li>${title}<a href="${href(m)}" target="_blank" rel="noopener noreferrer">Mở video</a></li>`;
             return `<li class="mat-note"><strong>${escapeHtml(m.title)}</strong><span>${escapeHtml(m.url)}</span></li>`;
           }).join('')}
@@ -525,7 +531,7 @@ function renderReferencesPanel(mount, { ctx, ch, plan, autoOpenReader = false })
 
   renderQuestions(ch.id);
 
-  const openLazyReader = () => {
+  const openLazyReader = (targetUrl = null) => {
     const stage = mount.querySelector('#lazy-pdf-stage');
     if (!stage || !pdfs.length) return;
     stage.hidden = false;
@@ -537,10 +543,27 @@ function renderReferencesPanel(mount, { ctx, ch, plan, autoOpenReader = false })
       studentId: user.id,
       onPage() {}
     });
-    reader.open(pdfs[0].url, s.resumePage);
+    reader.open(targetUrl || pdfs[0].url, targetUrl ? 1 : s.resumePage);
   };
 
-  mount.querySelector('#btn-lazy-pdf')?.addEventListener('click', openLazyReader);
+  mount.querySelector('#btn-lazy-pdf')?.addEventListener('click', () => openLazyReader());
+  mount.querySelectorAll('[data-open-idb-reader]').forEach((btn) => {
+    btn.addEventListener('click', () => openLazyReader(btn.dataset.openIdbReader));
+  });
+  mount.querySelectorAll('[data-dl-idb]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const resolved = await resolveIdbBlobUrl(btn.dataset.dlIdb);
+      if (!resolved?.objectUrl) {
+        showToast('File PDF cục bộ không có trên trình duyệt này. Hãy tải từ máy đã đăng tài liệu.', 'warning');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = resolved.objectUrl;
+      a.download = resolved.name || 'tai-lieu.pdf';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(resolved.objectUrl), 15000);
+    });
+  });
   if (autoOpenReader && pdfs.length) openLazyReader();
 
   mount.querySelector('#qa-form').addEventListener('submit', (e) => {

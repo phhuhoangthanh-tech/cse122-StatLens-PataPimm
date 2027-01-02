@@ -16,6 +16,7 @@ import {
 } from './permissions.js';
 import { applyDoctorFixes, buildDemoCorruptions } from './modules/data-doctor.js';
 import { generateVariantExam, gradeVariantExam, generateSyntheticClass } from './modules/analytics-math.js';
+import { buildCoursePackageObject, isIdbUrl } from './modules/lecturer-content-io.js';
 
 export {
   ACTIONS,
@@ -70,7 +71,7 @@ function getRootPrefix() {
 
 export function resolvePath(relativePath) {
   if (!relativePath) return '';
-  if (/^https?:\/\//i.test(relativePath)) return relativePath;
+  if (/^(https?|blob|idb):\/\//i.test(relativePath)) return relativePath;
   return getRootPrefix() + relativePath.replace(/^\.\//, '');
 }
 
@@ -1423,14 +1424,17 @@ export function exportAnonymizedPilotCSV(progress, anonCode = 'ANON-001') {
   return [headers.join(','), ...rows].join('\r\n');
 }
 
-/* ---------- Materials Service (Stage 2) ---------- */
+/* ---------- Materials Service (Stage 2 + IndexedDB Local PDF) ---------- */
 function assertSafeMaterialUrl(url) {
   const trimmed = (url || '').trim();
   if (/^data:/i.test(trimmed)) {
-    throw new Error('Không lưu file nhị phân (base64/data URL) vào LocalStorage. Hãy dùng đường dẫn file (vd: assets/materials/chuong-1.pdf) hoặc liên kết URL.');
+    throw new Error('Không lưu file nhị phân (base64/data URL) vào LocalStorage. Hãy chọn file PDF bằng nút tải file (lưu IndexedDB) hoặc nhập đường dẫn/URL.');
   }
-  if (/^javascript:/i.test(trimmed)) {
+  if (/^(javascript|vbscript):/i.test(trimmed)) {
     throw new Error('Đường dẫn không hợp lệ.');
+  }
+  if (/^idb:/i.test(trimmed) && !isIdbUrl(trimmed)) {
+    throw new Error('Mã tệp cục bộ IndexedDB không hợp lệ.');
   }
   return trimmed;
 }
@@ -1679,6 +1683,197 @@ export function createLecturerExercise({ chapterId, question, options, correctIn
   saveDBSync(db);
   addAuditLog(user.code || user.name, `Thêm câu hỏi mới vào Chương ${cid}`, { category: 'lecturer' });
   return newQ;
+}
+
+export function updateLecturerExercise(quizId, patch = {}, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.WRITE_EXERCISES);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const idx = (db.quizzes || []).findIndex((q) => q.id === quizId);
+  if (idx === -1) throw new Error('Không tìm thấy câu hỏi cần sửa.');
+  const prev = db.quizzes[idx];
+  const nextCid = patch.chapterId !== undefined ? Number(patch.chapterId) : prev.chapterId;
+  const updated = {
+    ...prev,
+    chapterId: nextCid,
+    question: patch.question !== undefined ? String(patch.question).trim() : prev.question,
+    options: Array.isArray(patch.options) ? patch.options.map((o) => String(o || '').trim()) : prev.options,
+    correctIndex: patch.correctIndex !== undefined ? (Number(patch.correctIndex) || 0) : prev.correctIndex,
+    errorType: patch.errorType !== undefined ? String(patch.errorType || 'Sai suy luận') : prev.errorType,
+    misconceptionId: patch.misconceptionId !== undefined ? String(patch.misconceptionId || '') : prev.misconceptionId,
+    distractorMisconceptions: patch.distractorMisconceptions && typeof patch.distractorMisconceptions === 'object'
+      ? { ...patch.distractorMisconceptions }
+      : prev.distractorMisconceptions,
+    explanation: patch.explanation !== undefined ? String(patch.explanation).trim() : prev.explanation,
+    updatedAt: new Date().toLocaleString('vi-VN')
+  };
+  db.quizzes[idx] = updated;
+  (db.chapters || []).forEach((ch) => {
+    if (!Array.isArray(ch.exercises)) return;
+    ch.exercises = ch.exercises.filter((e) => e.id !== quizId);
+    if (ch.id === nextCid) ch.exercises.push(updated);
+  });
+  saveDBSync(db);
+  addAuditLog(user.code || user.name, `Cập nhật câu hỏi ${quizId} (Chương ${nextCid})`, { category: 'lecturer' });
+  return updated;
+}
+
+export function deleteLecturerExercise(quizId, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.WRITE_EXERCISES);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  const target = (db.quizzes || []).find((q) => q.id === quizId);
+  if (!target) return false;
+  db.quizzes = (db.quizzes || []).filter((q) => q.id !== quizId);
+  (db.chapters || []).forEach((ch) => {
+    if (Array.isArray(ch.exercises)) {
+      ch.exercises = ch.exercises.filter((e) => e.id !== quizId);
+    }
+  });
+  saveDBSync(db);
+  addAuditLog(user.code || user.name, `Xóa câu hỏi khỏi Chương ${target.chapterId}`, { category: 'lecturer' });
+  return true;
+}
+
+export function bulkImportLecturerExercises(items = [], actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.WRITE_EXERCISES);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  if (!Array.isArray(items) || !items.length) {
+    throw new Error('Không có câu hỏi hợp lệ để nhập.');
+  }
+  const baseTs = Date.now();
+  const created = [];
+  items.forEach((raw, idx) => {
+    const cid = Number(raw.chapterId) || 1;
+    const miscId = String(raw.misconceptionId || '').trim();
+    const correctIdx = Number(raw.correctIndex) || 0;
+    const newQ = {
+      id: `q-${baseTs}-${idx}`,
+      chapterId: cid,
+      question: String(raw.question || '').trim(),
+      options: (raw.options || []).map((o) => String(o || '').trim()),
+      correctIndex: correctIdx,
+      errorType: String(raw.errorType || 'Sai suy luận'),
+      misconceptionId: miscId,
+      distractorMisconceptions: raw.distractorMisconceptions && typeof raw.distractorMisconceptions === 'object'
+        ? { ...raw.distractorMisconceptions }
+        : Object.fromEntries([0, 1, 2, 3].filter((k) => k !== correctIdx).map((k) => [k, miscId])),
+      explanation: String(raw.explanation || '').trim(),
+      createdBy: user.code || user.id
+    };
+    db.quizzes.unshift(newQ);
+    const ch = (db.chapters || []).find((c) => c.id === cid);
+    if (ch) {
+      ch.exercises = ch.exercises || [];
+      ch.exercises.push(newQ);
+    }
+    created.push(newQ);
+  });
+  saveDBSync(db);
+  addAuditLog(user.code || user.name, `Nhập hàng loạt ${created.length} câu hỏi bài tập / đề thi`, { category: 'lecturer' });
+  return created;
+}
+
+export function exportLecturerCoursePackage(actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.WRITE_MATERIALS);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  return buildCoursePackageObject(db, user.name || user.code || 'Giảng viên');
+}
+
+export function importLecturerCoursePackage(pkg, { mode = 'merge' } = {}, actorUser = null) {
+  const user = actorUser || getCurrentUser();
+  assertCan(user, ACTIONS.WRITE_MATERIALS);
+  assertCan(user, ACTIONS.WRITE_EXERCISES);
+  const db = getDBSync();
+  if (!db) throw new Error('CSDL chưa sẵn sàng.');
+  if (!pkg || !Array.isArray(pkg.chapters) || !Array.isArray(pkg.quizzes)) {
+    throw new Error('Gói học liệu không hợp lệ.');
+  }
+
+  let updatedChapters = 0;
+  let addedMaterials = 0;
+  pkg.chapters.forEach((inc) => {
+    const ch = (db.chapters || []).find((c) => c.id === Number(inc.id));
+    if (!ch) return;
+    if (typeof inc.theory === 'string' && inc.theory.trim()) ch.theory = inc.theory;
+    if (typeof inc.example === 'string' && inc.example.trim()) ch.example = inc.example;
+    if (inc.openAt !== undefined) ch.openAt = String(inc.openAt || '');
+    if (inc.dueAt !== undefined) ch.dueAt = String(inc.dueAt || '');
+
+    const safeMats = (Array.isArray(inc.materials) ? inc.materials : []).map((m) => ({
+      id: m.id || `mat-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      title: String(m.title || '').trim(),
+      type: ['pdf', 'video', 'note'].includes(m.type) ? m.type : 'note',
+      url: m.type === 'note' ? String(m.url || '').trim() : assertSafeMaterialUrl(m.url),
+      pages: Number(m.pages) || 0,
+      status: m.status === 'draft' ? 'draft' : 'published',
+      updatedAt: m.updatedAt || new Date().toLocaleString('vi-VN')
+    })).filter((m) => m.title && m.url);
+
+    if (mode === 'replace') {
+      ch.materials = safeMats;
+      addedMaterials += safeMats.length;
+    } else {
+      ch.materials = ch.materials || [];
+      const existingKeys = new Set(ch.materials.map((x) => `${x.type}|${x.title}|${x.url}`));
+      safeMats.forEach((m) => {
+        const key = `${m.type}|${m.title}|${m.url}`;
+        if (!existingKeys.has(key)) {
+          ch.materials.push(m);
+          existingKeys.add(key);
+          addedMaterials++;
+        }
+      });
+    }
+    updatedChapters++;
+  });
+
+  const cleanQuizzes = pkg.quizzes
+    .filter((q) => q && typeof q.question === 'string' && q.question.trim() && Array.isArray(q.options) && q.options.length === 4)
+    .map((q, idx) => ({
+      id: q.id || `q-pkg-${Date.now()}-${idx}`,
+      chapterId: Math.max(1, Math.min(8, Number(q.chapterId) || 1)),
+      question: q.question.trim(),
+      options: q.options.map((o) => String(o || '').trim()),
+      correctIndex: Math.max(0, Math.min(3, Number(q.correctIndex) || 0)),
+      errorType: String(q.errorType || 'Sai suy luận'),
+      misconceptionId: String(q.misconceptionId || ''),
+      distractorMisconceptions: q.distractorMisconceptions && typeof q.distractorMisconceptions === 'object'
+        ? { ...q.distractorMisconceptions }
+        : {},
+      explanation: String(q.explanation || '').trim(),
+      createdBy: q.createdBy || user.code || user.id
+    }));
+
+  let addedQuizzes = 0;
+  if (mode === 'replace') {
+    db.quizzes = cleanQuizzes;
+    addedQuizzes = cleanQuizzes.length;
+  } else {
+    const existingQ = new Set((db.quizzes || []).map((x) => `${x.chapterId}|${x.question}`));
+    cleanQuizzes.forEach((q) => {
+      const key = `${q.chapterId}|${q.question}`;
+      if (!existingQ.has(key)) {
+        db.quizzes.unshift(q);
+        existingQ.add(key);
+        addedQuizzes++;
+      }
+    });
+  }
+
+  saveDBSync(db);
+  addAuditLog(
+    user.code || user.name,
+    `Nhập gói giáo trình & đề thi (${mode === 'replace' ? 'thay thế' : 'gộp'}): ${updatedChapters} chương, ${addedMaterials} tài liệu, ${addedQuizzes} câu hỏi`,
+    { category: 'lecturer' }
+  );
+  return { updatedChapters, addedMaterials, addedQuizzes };
 }
 
 export function gradeStudentSubmission(submissionId, { score, feedback }, actorUser = null) {

@@ -16,7 +16,7 @@
   <div id="app-shell">
     <div id="page-content">
       <div class="notebook-callout mb-4 callout-sm">
-        <strong>Nguyên tắc lưu trữ tài liệu:</strong> Hệ thống chỉ lưu <strong>đường dẫn file</strong> (ví dụ <code>assets/materials/chuong-1.pdf</code>), link video hoặc ghi chú vào <code>LocalStorage</code> — không lưu file PDF nhị phân trực tiếp để tránh vượt giới hạn bộ nhớ trình duyệt. Sinh viên chỉ nhìn thấy tài liệu ở trạng thái <strong>Đã xuất bản</strong>.
+        <strong>Tải tài liệu &amp; bàn giao không cần sửa code:</strong> Giảng viên có thể <strong>chọn file PDF trực tiếp từ máy tính</strong> (lưu an toàn vào IndexedDB của trình duyệt, tối đa 15 MB/file để sinh viên mở đọc &amp; tải ngay) hoặc dán link PDF, video, ghi chú. Sinh viên chỉ thấy tài liệu ở trạng thái <strong>Đã xuất bản</strong>.
       </div>
 
       <div class="grid grid-3 mb-4">
@@ -29,6 +29,7 @@
           <form id="mat-form">
             <input type="hidden" id="mat-edit-id" value="" />
             <input type="hidden" id="mat-edit-orig-chap" value="" />
+            <input type="hidden" id="mat-edit-orig-url" value="" />
 
             <div class="form-group">
               <label class="form-label" for="mat-chap">Chương học</label>
@@ -44,7 +45,7 @@
               <div class="form-group">
                 <label class="form-label" for="mat-type">Loại tài liệu</label>
                 <select id="mat-type" class="form-control">
-                  <option value="pdf">📄 Link / File PDF</option>
+                  <option value="pdf">📄 File / Link PDF</option>
                   <option value="video">🎬 Video bài giảng</option>
                   <option value="note">📝 Ghi chú / Tóm tắt</option>
                 </select>
@@ -58,10 +59,17 @@
               </div>
             </div>
 
+            <div class="form-group" id="mat-file-group">
+              <label class="form-label" for="mat-file">Tải file PDF trực tiếp từ máy (≤ 15 MB)</label>
+              <input id="mat-file" class="form-control" type="file" accept="application/pdf,.pdf" />
+              <div id="mat-file-info" class="text-xs text-muted mt-1 is-hidden"></div>
+              <button type="button" id="btn-clear-file" class="btn btn-secondary btn-sm mt-1 is-hidden">Bỏ file đã chọn</button>
+            </div>
+
             <div class="form-group">
-              <label class="form-label" id="mat-url-label" for="mat-url">Đường dẫn PDF hoặc URL</label>
-              <textarea id="mat-url" class="form-control" rows="2" placeholder="VD: assets/materials/chuong-1.pdf hoặc https://..." required></textarea>
-              <span class="form-hint" id="mat-url-hint">Đặt file PDF trong thư mục <code>assets/materials/</code> rồi nhập đường dẫn tương đối.</span>
+              <label class="form-label" id="mat-url-label" for="mat-url">Hoặc nhập đường dẫn / URL PDF</label>
+              <textarea id="mat-url" class="form-control" rows="2" placeholder="VD: https://... hoặc assets/materials/chuong-1.pdf"></textarea>
+              <span class="form-hint" id="mat-url-hint">Có thể bỏ trống nếu bạn đã chọn file PDF trực tiếp từ máy ở trên.</span>
             </div>
 
             <div class="form-group" id="mat-pages-group">
@@ -116,6 +124,60 @@
           </div>
         </section>
       </div>
+
+      <!-- Khối soạn lý thuyết theo chương & Bàn giao gói giáo trình + đề thi -->
+      <div class="grid grid-2 gap-md mb-4">
+        <section class="card" aria-labelledby="chap-editor-title">
+          <div class="flex justify-between items-center wrap gap-2 mb-3">
+            <div>
+              <h2 class="card-title" id="chap-editor-title">Soạn &amp; Xuất bản lý thuyết bài giảng</h2>
+              <p class="card-subtitle">Chỉnh sửa trực tiếp phần lý thuyết và ví dụ minh họa của 8 chương giáo trình.</p>
+            </div>
+          </div>
+          <form id="chap-editor-form">
+            <div class="form-group">
+              <label class="form-label" for="chap-edit-id">Chọn chương cần cập nhật</label>
+              <select id="chap-edit-id" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="chap-theory">Nội dung lý thuyết trọng tâm</label>
+              <textarea id="chap-theory" class="form-control" rows="4" required placeholder="Nhập tóm tắt lý thuyết, định nghĩa và công thức chính của chương..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="chap-example">Ví dụ thực tế minh họa</label>
+              <textarea id="chap-example" class="form-control" rows="3" required placeholder="Nhập ví dụ gần gũi và lời giải ngắn..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Lưu &amp; Xuất bản lên Giáo trình</button>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="pkg-handoff-title">
+          <div class="mb-3">
+            <h2 class="card-title" id="pkg-handoff-title">Bàn giao gói Giáo trình &amp; Đề thi (.json)</h2>
+            <p class="card-subtitle">Xuất toàn bộ giáo trình, tài liệu và ngân hàng đề thi ra 1 file <code>.json</code> để giảng viên khác nạp vào web không cần sửa mã nguồn.</p>
+          </div>
+          <div id="pkg-summary" class="notebook-callout callout-sm mb-3 text-sm">Đang thống kê gói học liệu...</div>
+          <div class="mb-4">
+            <button type="button" id="btn-export-pkg" class="btn btn-primary w-full">⬇ Xuất gói giáo trình &amp; đề thi (.json)</button>
+          </div>
+
+          <div class="pt-3 bt-border">
+            <h3 class="section-subhead">⬆ Nạp gói học liệu đã bàn giao</h3>
+            <div class="form-group">
+              <label class="form-label" for="pkg-import-file">Chọn file gói <code>.json</code></label>
+              <input id="pkg-import-file" class="form-control" type="file" accept=".json,application/json" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pkg-import-mode">Chế độ nạp</label>
+              <select id="pkg-import-mode" class="form-control">
+                <option value="merge">Gộp thêm vào dữ liệu hiện có (khuyến nghị)</option>
+                <option value="replace">Thay thế toàn bộ tài liệu &amp; ngân hàng đề</option>
+              </select>
+            </div>
+            <button type="button" id="btn-import-pkg" class="btn btn-soft w-full">Nạp gói học liệu vào hệ thống</button>
+          </div>
+        </section>
+      </div>
     </div>
   </div>
 
@@ -123,8 +185,13 @@
     import {
       ACTIONS, requirePermission, ensureDB, getDBSync, resolvePath,
       addChapterMaterial, updateChapterMaterial, deleteChapterMaterial,
-      moveChapterMaterial, updateChapterContent
+      moveChapterMaterial, updateChapterContent,
+      exportLecturerCoursePackage, importLecturerCoursePackage
     } from '../../js/api.js';
+    import {
+      saveLocalPdfFile, deleteLocalPdfFile, resolveIdbBlobUrl,
+      isIdbUrl, formatFileSize, MAX_LOCAL_PDF_BYTES, parseCoursePackageJson
+    } from '../../js/modules/lecturer-content-io.js';
     import { renderAppShell, showToast, escapeHtml, sanitizeUrl, stateBoxHtml } from '../../js/main.js';
 
     const user = requirePermission(ACTIONS.WRITE_MATERIALS);
@@ -132,14 +199,15 @@
       renderAppShell({
         role: user.role,
         activeId: 'materials',
-        title: 'Quản lý tài liệu theo chương',
-        subtitle: 'Đăng giáo trình PDF, video bài giảng, ghi chú và điều chỉnh trạng thái xuất bản'
+        title: 'Quản lý tài liệu & Giáo trình',
+        subtitle: 'Tải lên PDF trực tiếp, soạn lý thuyết theo chương và bàn giao gói học liệu'
       });
 
       const container = document.getElementById('materials-container');
       const actor = `${user.code || user.githubHandle || user.name}`;
 
       const chapSel = document.getElementById('mat-chap');
+      const chapEditSel = document.getElementById('chap-edit-id');
       const filterChap = document.getElementById('filter-chap');
       const filterStatus = document.getElementById('filter-status');
       const typeSel = document.getElementById('mat-type');
@@ -147,8 +215,15 @@
       const urlLabel = document.getElementById('mat-url-label');
       const urlHint = document.getElementById('mat-url-hint');
       const pagesGroup = document.getElementById('mat-pages-group');
+      const fileGroup = document.getElementById('mat-file-group');
+      const fileInput = document.getElementById('mat-file');
+      const fileInfo = document.getElementById('mat-file-info');
+      const btnClearFile = document.getElementById('btn-clear-file');
+      const submitBtn = document.getElementById('mat-submit-btn');
 
       let db = null;
+      let selectedPdfFile = null;
+
       try {
         db = await ensureDB();
         (db.chapters || []).forEach((c) => {
@@ -161,28 +236,74 @@
           opt2.value = c.id;
           opt2.textContent = `${c.code}: ${c.shortTitle}`;
           filterChap.appendChild(opt2);
+
+          const opt3 = document.createElement('option');
+          opt3.value = c.id;
+          opt3.textContent = `${c.code}: ${c.title}`;
+          chapEditSel.appendChild(opt3);
         });
       } catch {
         container.innerHTML = stateBoxHtml('error', 'Không tải được dữ liệu tài liệu. Vui lòng thử lại.');
         showToast('Lỗi tải danh sách tài liệu.', 'danger');
       }
 
+      function clearSelectedPdf() {
+        selectedPdfFile = null;
+        fileInput.value = '';
+        fileInfo.textContent = '';
+        fileInfo.classList.add('is-hidden');
+        btnClearFile.classList.add('is-hidden');
+      }
+      btnClearFile.addEventListener('click', clearSelectedPdf);
+
+      fileInput.addEventListener('change', () => {
+        const f = fileInput.files?.[0];
+        if (!f) { clearSelectedPdf(); return; }
+        const isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
+        if (!isPdf) {
+          clearSelectedPdf();
+          showToast('Chỉ chấp nhận file định dạng .pdf.', 'danger');
+          return;
+        }
+        if (f.size > MAX_LOCAL_PDF_BYTES) {
+          clearSelectedPdf();
+          showToast(`File vượt quá giới hạn ${formatFileSize(MAX_LOCAL_PDF_BYTES)}.`, 'danger');
+          return;
+        }
+        selectedPdfFile = f;
+        fileInfo.textContent = `Đã chọn: ${f.name} (${formatFileSize(f.size)}) — sẽ lưu vào IndexedDB khi bấm lưu.`;
+        fileInfo.classList.remove('is-hidden');
+        btnClearFile.classList.remove('is-hidden');
+        const titleEl = document.getElementById('mat-title');
+        if (!titleEl.value.trim()) {
+          titleEl.value = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+        }
+      });
+
       function syncTypeHints() {
         const t = typeSel.value;
         if (t === 'pdf') {
-          urlLabel.textContent = 'Đường dẫn PDF hoặc URL';
-          urlInput.placeholder = 'VD: assets/materials/chuong-1.pdf hoặc https://...';
-          urlHint.textContent = 'Chỉ lưu đường dẫn file hoặc URL (không dán chuỗi base64).';
+          fileGroup.classList.remove('is-hidden');
+          urlLabel.textContent = 'Hoặc nhập đường dẫn / URL PDF';
+          urlInput.placeholder = 'VD: https://... hoặc assets/materials/chuong-1.pdf';
+          urlHint.textContent = 'Có thể bỏ trống ô này nếu bạn đã chọn file PDF trực tiếp từ máy ở trên.';
+          urlInput.required = false;
           pagesGroup.classList.remove('is-hidden');
         } else if (t === 'video') {
+          clearSelectedPdf();
+          fileGroup.classList.add('is-hidden');
           urlLabel.textContent = 'Link Video bài giảng';
           urlInput.placeholder = 'VD: https://www.youtube.com/watch?v=...';
           urlHint.textContent = 'Dán đường dẫn YouTube, Google Drive hoặc video bài giảng.';
+          urlInput.required = true;
           pagesGroup.classList.add('is-hidden');
         } else {
+          clearSelectedPdf();
+          fileGroup.classList.add('is-hidden');
           urlLabel.textContent = 'Nội dung ghi chú / hướng dẫn';
           urlInput.placeholder = 'Nhập ghi chú ngắn hoặc lưu ý quan trọng cho sinh viên...';
           urlHint.textContent = 'Nội dung sẽ được hiển thị an toàn dưới dạng thẻ ghi chú trong chương.';
+          urlInput.required = true;
           pagesGroup.classList.add('is-hidden');
         }
       }
@@ -195,6 +316,94 @@
         document.getElementById('sched-open').value = ch?.openAt || '';
         document.getElementById('sched-due').value = ch?.dueAt || '';
       }
+
+      function loadChapterTheoryFields() {
+        db = getDBSync() || db;
+        if (!db) return;
+        const cid = Number(chapEditSel.value);
+        const ch = (db.chapters || []).find((c) => c.id === cid);
+        document.getElementById('chap-theory').value = ch?.theory || '';
+        document.getElementById('chap-example').value = ch?.example || '';
+      }
+      chapEditSel.addEventListener('change', loadChapterTheoryFields);
+
+      document.getElementById('chap-editor-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!db) return;
+        const cid = Number(chapEditSel.value);
+        const theory = document.getElementById('chap-theory').value.trim();
+        const example = document.getElementById('chap-example').value.trim();
+        if (!theory || !example) {
+          return showToast('Vui lòng nhập đầy đủ nội dung lý thuyết và ví dụ minh họa.', 'danger');
+        }
+        try {
+          updateChapterContent(cid, { theory, example }, actor, user);
+          db = getDBSync() || db;
+          renderPackageSummary();
+          showToast(`Đã lưu & xuất bản lý thuyết Chương ${cid} cho sinh viên!`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Không thể cập nhật nội dung chương.', 'danger');
+        }
+      });
+
+      function renderPackageSummary() {
+        db = getDBSync() || db;
+        const box = document.getElementById('pkg-summary');
+        if (!db || !box) return;
+        const chs = db.chapters || [];
+        const matCount = chs.reduce((s, c) => s + (c.materials?.length || 0), 0);
+        const localPdfCount = chs.reduce((s, c) => s + (c.materials || []).filter((m) => isIdbUrl(m.url)).length, 0);
+        const quizCount = (db.quizzes || []).length;
+        box.innerHTML = `Hiện có <strong>${chs.length} chương</strong>, <strong>${matCount} tài liệu</strong>${localPdfCount ? ` (gồm <strong>${localPdfCount} PDF lưu cục bộ</strong>)` : ''} và <strong>${quizCount} câu hỏi Quiz</strong> sẵn sàng bàn giao.`;
+      }
+
+      document.getElementById('btn-export-pkg').addEventListener('click', () => {
+        try {
+          const pkg = exportLecturerCoursePackage(user);
+          const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `statlens-course-package-${stamp}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          const localNote = pkg.summary.localPdfCount > 0
+            ? ` (Lưu ý: ${pkg.summary.localPdfCount} file PDF tải từ máy chỉ lưu trên trình duyệt này; hãy gửi kèm file PDF hoặc dùng link trực tuyến nếu chuyển máy khác.)`
+            : '';
+          showToast(`Đã xuất gói gồm ${pkg.summary.materialCount} tài liệu & ${pkg.summary.quizCount} câu hỏi!${localNote}`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Không thể xuất gói học liệu.', 'danger');
+        }
+      });
+
+      document.getElementById('btn-import-pkg').addEventListener('click', async () => {
+        const input = document.getElementById('pkg-import-file');
+        const f = input.files?.[0];
+        if (!f) return showToast('Vui lòng chọn file gói .json trước khi nạp.', 'warning');
+        const mode = document.getElementById('pkg-import-mode').value;
+        try {
+          const text = await f.text();
+          const parsed = parseCoursePackageJson(text);
+          if (!parsed.ok) return showToast(parsed.error, 'danger');
+          if (mode === 'replace' && !confirm('Chế độ Thay thế sẽ ghi đè toàn bộ danh sách tài liệu và ngân hàng câu hỏi hiện tại (giữ nguyên tài khoản & điểm sinh viên). Tiếp tục?')) {
+            return;
+          }
+          const res = importLecturerCoursePackage(parsed.pkg, { mode }, user);
+          db = getDBSync() || db;
+          input.value = '';
+          renderMaterials();
+          loadChapterTheoryFields();
+          loadScheduleFields();
+          renderPackageSummary();
+          showToast(`Đã nạp xong: ${res.updatedChapters} chương, ${res.addedMaterials} tài liệu, ${res.addedQuizzes} câu hỏi!`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Không thể nạp gói học liệu.', 'danger');
+        }
+      });
+
       chapSel.addEventListener('change', () => {
         loadScheduleFields();
         const ch = (db?.chapters || []).find((c) => c.id === Number(chapSel.value));
@@ -222,14 +431,16 @@
       function resetForm() {
         document.getElementById('mat-edit-id').value = '';
         document.getElementById('mat-edit-orig-chap').value = '';
+        document.getElementById('mat-edit-orig-url').value = '';
         document.getElementById('mat-form-title').textContent = 'Thêm tài liệu mới';
-        document.getElementById('mat-submit-btn').textContent = '+ Thêm tài liệu vào chương';
+        submitBtn.textContent = '+ Thêm tài liệu vào chương';
         document.getElementById('btn-cancel-edit').classList.add('is-hidden');
         document.getElementById('mat-title').value = '';
         document.getElementById('mat-url').value = '';
         document.getElementById('mat-type').value = 'pdf';
         document.getElementById('mat-status').value = 'published';
         document.getElementById('mat-pages').value = '7';
+        clearSelectedPdf();
         syncTypeHints();
       }
       document.getElementById('btn-cancel-edit').addEventListener('click', resetForm);
@@ -243,6 +454,7 @@
       function renderMaterials() {
         db = getDBSync() || db;
         if (!db) return;
+        renderPackageSummary();
         const selectedChap = filterChap.value;
         const selectedStatus = filterStatus.value;
 
@@ -270,9 +482,10 @@
                 const isFirst = idxInFull === 0;
                 const isLast = idxInFull === allMats.length - 1;
                 const isPub = m.status === 'published';
+                const isLocalPdf = m.type === 'pdf' && isIdbUrl(m.url);
                 const safeTitle = escapeHtml(m.title);
                 const safeUrl = escapeHtml(m.url);
-                const hrefUrl = m.type !== 'note' ? resolvePath(sanitizeUrl(m.url)) : '';
+                const hrefUrl = (m.type !== 'note' && !isLocalPdf) ? resolvePath(sanitizeUrl(m.url)) : '';
 
                 return `
                   <div class="material-item-card">
@@ -281,9 +494,11 @@
                         ${TYPE_BADGES[m.type] || TYPE_BADGES.note}
                         <strong class="text-base-sm">${safeTitle}</strong>
                         <span class="badge ${isPub ? 'badge-success' : 'badge-warning'}">${isPub ? 'Đã xuất bản' : 'Bản nháp'}</span>
+                        ${isLocalPdf ? '<span class="badge badge-info">💾 Tải từ máy</span>' : ''}
                         ${m.type === 'pdf' && m.pages ? `<span class="badge badge-muted font-mono">${Number(m.pages)} trang</span>` : ''}
                       </div>
                       <div class="flex items-center gap-1 wrap">
+                        ${isLocalPdf ? `<button type="button" class="btn btn-soft btn-sm mat-open-local" data-url="${safeUrl}">Mở PDF</button>` : ''}
                         <button type="button" class="btn btn-secondary btn-sm mat-move" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}" data-dir="up" ${isFirst ? 'disabled' : ''} title="Đưa lên">↑</button>
                         <button type="button" class="btn btn-secondary btn-sm mat-move" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}" data-dir="down" ${isLast ? 'disabled' : ''} title="Đưa xuống">↓</button>
                         <button type="button" class="btn btn-soft btn-sm mat-toggle" data-chap="${ch.id}" data-id="${escapeHtml(m.id)}">${isPub ? 'Ẩn về nháp' : 'Xuất bản'}</button>
@@ -294,7 +509,9 @@
                     <div class="text-sm text-muted break-word">
                       ${m.type === 'note'
                         ? `<span>${safeUrl}</span>`
-                        : `<a href="${escapeHtml(hrefUrl)}" target="_blank" rel="noopener noreferrer" class="font-mono">${safeUrl}</a>`
+                        : isLocalPdf
+                          ? `<span class="font-mono">Lưu trên trình duyệt (${safeUrl})</span>`
+                          : `<a href="${escapeHtml(hrefUrl)}" target="_blank" rel="noopener noreferrer" class="font-mono">${safeUrl}</a>`
                       }
                     </div>
                   </div>
@@ -319,6 +536,22 @@
         }).join('');
 
         container.innerHTML = html || stateBoxHtml('empty', 'Không tìm thấy tài liệu nào phù hợp bộ lọc hiện tại.');
+
+        container.querySelectorAll('.mat-open-local').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            try {
+              const resolved = await resolveIdbBlobUrl(btn.dataset.url);
+              if (!resolved) {
+                showToast('Không tìm thấy file PDF cục bộ này trên trình duyệt hiện tại.', 'warning');
+                return;
+              }
+              window.open(resolved.objectUrl, '_blank', 'noopener');
+              setTimeout(() => URL.revokeObjectURL(resolved.objectUrl), 60000);
+            } catch (err) {
+              showToast(err.message || 'Không mở được file PDF cục bộ.', 'danger');
+            }
+          });
+        });
 
         container.querySelectorAll('.mat-move').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -354,8 +587,10 @@
             const ch = db.chapters.find((c) => c.id === cid);
             const m = ch?.materials?.find((x) => x.id === btn.dataset.id);
             if (!m) return;
+            clearSelectedPdf();
             document.getElementById('mat-edit-id').value = m.id;
             document.getElementById('mat-edit-orig-chap').value = String(cid);
+            document.getElementById('mat-edit-orig-url').value = m.url || '';
             document.getElementById('mat-chap').value = String(cid);
             document.getElementById('mat-title').value = m.title;
             document.getElementById('mat-type').value = m.type;
@@ -363,7 +598,7 @@
             document.getElementById('mat-url').value = m.url;
             document.getElementById('mat-pages').value = m.pages || 0;
             document.getElementById('mat-form-title').textContent = 'Chỉnh sửa tài liệu';
-            document.getElementById('mat-submit-btn').textContent = 'Lưu thay đổi';
+            submitBtn.textContent = 'Lưu thay đổi';
             document.getElementById('btn-cancel-edit').classList.remove('is-hidden');
             syncTypeHints();
             loadScheduleFields();
@@ -372,10 +607,16 @@
         });
 
         container.querySelectorAll('.mat-del').forEach((btn) => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             if (!confirm('Xác nhận xóa tài liệu này khỏi chương?')) return;
+            const cid = Number(btn.dataset.chap);
+            const ch = db.chapters.find((c) => c.id === cid);
+            const target = ch?.materials?.find((x) => x.id === btn.dataset.id);
             try {
-              deleteChapterMaterial(Number(btn.dataset.chap), btn.dataset.id, actor, user);
+              deleteChapterMaterial(cid, btn.dataset.id, actor, user);
+              if (target && isIdbUrl(target.url)) {
+                await deleteLocalPdfFile(target.url);
+              }
               showToast('Đã xóa tài liệu.', 'info');
               renderMaterials();
             } catch (err) {
@@ -385,41 +626,73 @@
         });
       }
 
-      document.getElementById('mat-form').addEventListener('submit', (e) => {
+      document.getElementById('mat-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!db) return;
         const editId = document.getElementById('mat-edit-id').value;
         const origChap = Number(document.getElementById('mat-edit-orig-chap').value);
+        const origUrl = document.getElementById('mat-edit-orig-url').value;
         const cid = Number(chapSel.value);
-        const payload = {
-          title: document.getElementById('mat-title').value.trim(),
-          type: typeSel.value,
-          url: urlInput.value.trim(),
-          pages: typeSel.value === 'pdf' ? (Number(document.getElementById('mat-pages').value) || 0) : 0,
-          status: document.getElementById('mat-status').value
-        };
+        const title = document.getElementById('mat-title').value.trim();
+        const type = typeSel.value;
+        let finalUrl = urlInput.value.trim();
 
-        if (!payload.title || !payload.url) {
-          return showToast('Vui lòng nhập đầy đủ tiêu đề và đường dẫn/nội dung.', 'danger');
+        if (!title) {
+          return showToast('Vui lòng nhập tiêu đề tài liệu.', 'danger');
         }
 
+        const prevBtnText = submitBtn.textContent;
         try {
+          if (type === 'pdf' && selectedPdfFile) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Đang lưu file PDF...';
+            const saved = await saveLocalPdfFile(selectedPdfFile);
+            finalUrl = saved.url;
+          }
+
+          if (!finalUrl) {
+            return showToast(
+              type === 'pdf'
+                ? 'Vui lòng chọn file PDF từ máy hoặc nhập đường dẫn/URL.'
+                : 'Vui lòng nhập đường dẫn hoặc nội dung ghi chú.',
+              'danger'
+            );
+          }
+
+          const payload = {
+            title,
+            type,
+            url: finalUrl,
+            pages: type === 'pdf' ? (Number(document.getElementById('mat-pages').value) || 0) : 0,
+            status: document.getElementById('mat-status').value
+          };
+
           if (editId) {
             if (origChap && origChap !== cid) {
-              deleteChapterMaterial(origChap, editId, actor);
-              addChapterMaterial(cid, payload, actor);
+              deleteChapterMaterial(origChap, editId, actor, user);
+              addChapterMaterial(cid, payload, actor, user);
             } else {
-              updateChapterMaterial(cid, editId, payload, actor);
+              updateChapterMaterial(cid, editId, payload, actor, user);
+            }
+            if (origUrl && origUrl !== finalUrl && isIdbUrl(origUrl)) {
+              await deleteLocalPdfFile(origUrl);
             }
             showToast('Đã cập nhật tài liệu thành công!', 'success');
           } else {
-            addChapterMaterial(cid, payload, actor);
+            addChapterMaterial(cid, payload, actor, user);
             showToast('Đã thêm tài liệu mới vào chương!', 'success');
           }
           resetForm();
           renderMaterials();
         } catch (err) {
           showToast(err.message || 'Không thể lưu tài liệu.', 'danger');
+        } finally {
+          submitBtn.disabled = false;
+          if (!document.getElementById('mat-edit-id').value) {
+            submitBtn.textContent = '+ Thêm tài liệu vào chương';
+          } else {
+            submitBtn.textContent = prevBtnText;
+          }
         }
       });
 
@@ -427,6 +700,7 @@
       filterStatus.addEventListener('change', renderMaterials);
       syncTypeHints();
       loadScheduleFields();
+      loadChapterTheoryFields();
       if (db) renderMaterials();
     }
   </script>

@@ -3,6 +3,7 @@
  */
 import { recordPageViewed, resolvePath } from '../../api.js';
 import { escapeHtml, sanitizeUrl } from '../../main.js';
+import { isIdbUrl, resolveIdbBlobUrl } from '../lecturer-content-io.js';
 
 const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 const WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -65,6 +66,14 @@ export function createReader({ chapterId, studentId, onPage }) {
   let openSeq = 0;
   let drawSeq = 0;
   let resizeTimer;
+  let activeObjectUrl = '';
+
+  function revokeActiveBlob() {
+    if (activeObjectUrl) {
+      try { URL.revokeObjectURL(activeObjectUrl); } catch { /* ignore */ }
+      activeObjectUrl = '';
+    }
+  }
 
   async function show(number) {
     if (!doc) return;
@@ -115,11 +124,14 @@ export function createReader({ chapterId, studentId, onPage }) {
   async function open(rawUrl, startPage = 1) {
     const mine = ++openSeq;
     drawSeq++;
-    const url = resolvePath(sanitizeUrl(rawUrl));
-    const fail = (text) => {
+    revokeActiveBlob();
+    let url = resolvePath(sanitizeUrl(rawUrl));
+    const fail = (text, showDirectLink = true) => {
       canvas.hidden = true;
       msg.hidden = false;
-      msg.innerHTML = `${text} <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Mở trực tiếp file PDF</a>`;
+      msg.innerHTML = showDirectLink
+        ? `${text} <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Mở trực tiếp file PDF</a>`
+        : text;
     };
     doc = null;
     page = 0;
@@ -127,6 +139,26 @@ export function createReader({ chapterId, studentId, onPage }) {
     canvas.hidden = true;
     msg.hidden = false;
     msg.textContent = 'Đang tải thư viện đọc PDF tham khảo…';
+
+    if (isIdbUrl(rawUrl)) {
+      try {
+        const resolved = await resolveIdbBlobUrl(rawUrl);
+        if (mine !== openSeq) {
+          if (resolved?.objectUrl) URL.revokeObjectURL(resolved.objectUrl);
+          return;
+        }
+        if (!resolved?.objectUrl) {
+          fail('File PDF này được giảng viên tải cục bộ trên một trình duyệt/máy khác. Hãy yêu cầu giảng viên gửi file PDF hoặc chia sẻ bằng đường dẫn URL công khai.', false);
+          return;
+        }
+        activeObjectUrl = resolved.objectUrl;
+        url = resolved.objectUrl;
+      } catch {
+        if (mine !== openSeq) return;
+        fail('Không đọc được file PDF cục bộ từ trình duyệt này.', false);
+        return;
+      }
+    }
     try {
       await ensurePdfJsLoaded();
     } catch {
@@ -180,6 +212,7 @@ export function createReader({ chapterId, studentId, onPage }) {
       openSeq++;
       drawSeq++;
       task?.cancel();
+      revokeActiveBlob();
       clearTimeout(resizeTimer);
       window.removeEventListener('resize', onResize);
     }
