@@ -861,3 +861,11 @@ Chưa stage, commit hay push. HEAD vẫn f9bca78, nhánh dev.
 - Đã kiểm: `node --test tests/` 622/622; Edge headless bấm từng nút trên 9 bài (8 chương) và bước S, 360px: 192/192, không lỗi JS (AI bị chặn trong đợt quét).
 - AI trực tuyến thật (2027-01-01): hai lần bấm đều lỗi `502 UPSTREAM_ERROR` và `504 UPSTREAM_TIMEOUT`. Lỗi ở `statlens-mentor-proxy`, ngoài quyền SV1; đề xuất cho chủ phần chatbot ở mục trước vẫn còn nguyên.
 - Câu tự kiểm đổi dữ kiện do máy sinh từ bộ tính, chưa có người duyệt độ hay của phương án nhiễu.
+
+## Lenzy: đọc phép tính người học ở bài 1.2, xử lý đúng từng kiểu lỗi AI (đợt 09, sau ea6267e)
+
+- Lỗi tái hiện: hỏi “sai ở đâu” luôn nhận đoạn De Morgan soạn sẵn; AI bị ngắt giữa câu vẫn ghi “Đã trả lời”; thông báo lỗi lưu được thành ghi chú.
+- Sửa: `ask-work.js` (mới) đọc phép tính, tên nhóm, con số và câu trước; tách sai số học, sai khái niệm, sai mốc, thiếu dữ kiện; kiểm AI gắn nhầm tên nhóm (chỉ bài 1.2). `ask-reason.js` gọi phần này trước. `ask-ai.js`: thông báo theo đúng nguyên nhân, một nút gọi lại ghi rõ dữ kiện, tin lỗi không lưu và không gửi kèm lịch sử.
+- Đã kiểm: `tests/sv1-09-lenzy.test.mjs` 22 ca mới, toàn bộ 652/652; Edge headless 1366 và 360px với AI giả lập; mở 168 trang bài × bước; 41 bài khác giữ nguyên câu trả lời cục bộ.
+- AI trực tuyến thật (2027-01-02): sau khi sửa 5/5 lần lỗi `504 UPSTREAM_TIMEOUT` ở giây 12, kể cả câu 182 byte không kèm bài học. Nguyên nhân nằm sau proxy, ngoài quyền SV1. Mã yêu cầu để tra log: `52b710b5-ed0a-499d-9dd2-f64fe856bade`, `46ae5a95-b593-475e-9d41-6dc33c6b37d2`.
+- Giới hạn: nhận theo mẫu câu; số viết hoàn toàn bằng chữ thì hỏi lại phép tính.

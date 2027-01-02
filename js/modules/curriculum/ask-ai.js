@@ -16,6 +16,7 @@ import { verifyAnswer } from '../student/tutor-verify.js';
 import { failedDimensions, DIMENSIONS } from './s-rubric.js';
 import { variantCheck } from './ask-check.js';
 import { show, reason, clubChoice, statusText, changeText, changeFacts, hasPrivateData } from './ask-reason.js';
+import { clubFacts, clubsOf, topicOf, twiceReply, wrongLabels } from './ask-work.js';
 
 const STEP_NAMES = { L: 'Xác định', E: 'Khám phá', N: 'Lý thuyết', S: 'Vận dụng' };
 export const LOCAL_LABEL = 'Gợi ý có sẵn • tính theo quy tắc, không gọi AI';
@@ -83,7 +84,18 @@ export function cardFor(question, cards = [], chapterId = 0) {
   return hits.sort((a, b) => (b.chapterId === chapterId) - (a.chapterId === chapterId) || a.front.length - b.front.length)[0];
 }
 
-const FAILURES = { timeout: 'máy chủ AI quá thời gian chờ', 'http-504': 'máy chủ AI quá thời gian chờ', 'rate-limited': 'đã hết lượt hỏi tạm thời, chờ một phút', network: 'mạng hoặc máy chủ không cho kết nối' };
+/** Chỉ nói điều biết chắc: trang tự ngừng chờ khác với dịch vụ báo lỗi; mất kết nối thì chưa rõ do bên nào. */
+const FAILURES = {
+  timeout: 'trang đã chờ lâu mà chưa nhận được phản hồi', 'http-504': 'dịch vụ AI xử lý quá lâu nên tự ngừng (mã 504)', 'rate-limited': 'đã hết lượt hỏi tạm thời, chờ một phút',
+  network: 'không kết nối được, có thể do mạng hoặc do dịch vụ AI', forbidden: 'dịch vụ AI từ chối yêu cầu từ trang này (mã 403)', 'bad-request': 'dịch vụ AI không nhận nội dung này (mã 400)',
+  'empty-response': 'dịch vụ AI trả về phản hồi rỗng', 'stream-error': 'dịch vụ AI bị ngắt khi vừa bắt đầu trả lời'
+};
+const failureOf = (reason = '') => FAILURES[reason] || (/^http-/.test(reason) ? `dịch vụ AI báo lỗi (mã ${reason.slice(5)})` : 'dịch vụ AI đang lỗi');
+/** Phần đã đủ câu của một câu trả lời bị ngắt; không để công thức hở dấu $. */
+export function wholePart(text) {
+  const ends = [...text.matchAll(/[.!?](?=\s|$)|\n/g)].map((m) => m.index + 1).reverse();
+  return text.slice(0, ends.find((i) => text.slice(0, i).split('$').length % 2 === 1) ?? 0).trim();
+}
 
 /** Câu soạn sẵn cho bốn thao tác, chỉ từ nội dung bài và lỗi đã lưu. */
 export function chipReply(id, { lesson, step, wrong, locked, seeing }) {
@@ -131,15 +143,18 @@ const howHtml = (m) => {
   return `<details class="lenzy-how"><summary>Xem cách Lenzy giải</summary>${line('Dữ kiện', h?.data)}${table}${steps}${line('Vì sao', h?.reason)}${line('Điều kiện', h?.condition)}${line('Ghi nhớ', h?.takeaway)}</details>`;
 };
 
-const bubble = (m, index, list = []) => {
+/** Gọi AI chỉ có ở tin mới nhất: nút ở tin cũ sẽ gửi nhầm câu hỏi khác. */
+const CALLS = ['retry', 'live'];
+const bubble = (m, index, list = [], data = '') => {
   // Dòng ghi chú “dữ kiện đã đổi” không làm mất nút của câu trả lời mới nhất.
   const latest = m === list.findLast((x) => x.role === 'bot');
   if (m.role === 'user') return `<div class="chat-user">${escapeHtml(m.text)}</div>`;
   return `<div class="chat-bot">${m.markdown ? formatSafeMentorMarkdown(m.text.replace(/\$(\d+(?:[.,]\d+)?)\$/g, '$1')) : `<p>${escapeHtml(m.text).replace(/\n\n/g, '</p><p>')}</p>`}
     ${(m.formulas || []).map((f) => `<div class="side-formula" data-katex="${escapeHtml(f)}" data-display="true">${escapeHtml(f)}</div>`).join('')}
     ${howHtml(m)}
+    ${m.cut ? '<p class="sv-hint">AI bị ngắt giữa chừng nên câu trả lời chưa trọn. Mình chỉ giữ phần đã đủ câu.</p>' : ''}
     ${m.meta ? `<div class="tutor-stream-meta">${escapeHtml(m.meta)}</div>` : ''}
-    <div class="ask-actions">${(m.actions || []).map(([act, label]) => `<button type="button" class="btn btn-soft btn-sm" data-act="${escapeHtml(act)}">${escapeHtml(label)}</button>`).join('')}${index === undefined || m.role !== 'bot' ? '' : `<button type="button" class="btn btn-soft btn-sm" data-note-from="${index}">Lưu kiến thức</button>`}${latest && m.how ? `${m.understood ? '<span class="sv-hint">Bạn đã báo là hiểu.</span>' : '<button type="button" class="btn btn-soft btn-sm" data-act="got">Đã hiểu</button>'}<button type="button" class="btn btn-soft btn-sm" data-act="other">Giải thích cách khác</button>` : ''}</div></div>`;
+    <div class="ask-actions">${(m.actions || []).filter(([act]) => latest || !CALLS.includes(act)).map(([act, label]) => `<button type="button" class="btn btn-soft btn-sm" data-act="${escapeHtml(act)}">${escapeHtml(act === 'retry' && data ? `${label} · ${data}` : label)}</button>`).join('')}${index === undefined || m.role !== 'bot' || m.noSave ? '' : `<button type="button" class="btn btn-soft btn-sm" data-note-from="${index}">Lưu kiến thức</button>`}${latest && m.how ? `${m.understood ? '<span class="sv-hint">Bạn đã báo là hiểu.</span>' : '<button type="button" class="btn btn-soft btn-sm" data-act="got">Đã hiểu</button>'}<button type="button" class="btn btn-soft btn-sm" data-act="other">Giải thích cách khác</button>` : ''}</div></div>`;
 };
 
 /**
@@ -178,6 +193,7 @@ export function mountAskAi(body, {
   let round = 0;
   let stream = null;
   let lastQuestion = '';
+  let lastLive = false;
   let revision = 0;
   let seenKey = '';
   let probeAt = null;
@@ -252,11 +268,30 @@ export function mountAskAi(body, {
     return lesson ? `${lesson.title}. Mục tiêu: ${lesson.objectiveText}` : 'Phần khởi động: phép thử tung đồng xu và bản đồ 8 chương.';
   };
 
+  /** Dữ kiện mà lần gọi lại sẽ dùng, ghi ngay trên nút. */
+  const dataLabel = () => {
+    const text = lesson && !general() ? statusText(lesson, context().experiment).slice(0, 60) : '';
+    return text && text[0].toLowerCase() + text.slice(1);
+  };
+  const withData = (label) => [label, dataLabel()].filter(Boolean).join(' · ');
+  /** Đổi số thì chỉ sửa chữ trên nút, không vẽ lại hội thoại đang đọc. */
+  const paintData = () => {
+    find('[data-again]').textContent = withData('Thử lại');
+    log.querySelectorAll('[data-act="retry"]').forEach((b) => { b.textContent = withData('Gọi AI lại'); });
+  };
+  const offerAgain = (on) => { find('[data-again]').hidden = !on; paintData(); };
+  /** Mạch hội thoại ở bước này, để câu hỏi nối tiếp không bị đọc rời. */
+  const talkOf = (question) => {
+    const asked = thread.filter((m) => m.role === 'user' && m.step === step).map((m) => m.text);
+    if (asked.at(-1) === question) asked.pop();
+    return { topic: topicOf(asked), earlier: asked.at(-1) || '', pending: thread.findLast((m) => m.role === 'bot')?.pending || '', guess: step === 'L' };
+  };
+
   const draw = () => {
     // Đang đọc tin cũ thì giữ nguyên chỗ.
     const stick = !(scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 40) || thread.at(-1)?.role === 'user';
     const top = scroller.scrollTop;
-    log.innerHTML = thread.length ? thread.map(bubble).join('')
+    log.innerHTML = thread.length ? thread.map((m, i, list) => bubble(m, i, list, dataLabel())).join('')
       : `<div class="chat-bot"><p>Chào bạn, mình là Lenzy. ${lesson ? `Mình đang xem cùng bạn bài “${escapeHtml(lesson.title)}”.` : 'Hỏi mình điều đầu tiên làm bạn khựng lại nhé.'}</p></div>`;
     renderKatexIn(log);
     // Câu trả lời dài thì đưa phần đầu của nó lên, không nhảy xuống cuối.
@@ -286,14 +321,16 @@ export function mountAskAi(body, {
     const text = plain(question);
     const need = needOf(text);
     const practice = ['practice', 'Luyện thêm'];
-    if (need === 'keys') {
+    const talk = talkOf(question);
+    // Đang được mời sửa lại phép tính thì “55 − 20” là bài làm, không phải câu hỏi bấm máy.
+    if (need === 'keys' && !talk.pending) {
       const keys = keySteps(question);
       return { text: 'Bấm lần lượt trong “Tính nhanh”:', detail: keys.map((k, i) => `${i + 1}. Phím ${k.label} (${k.name})`), meta: 'Mình không tính hộ kết quả' };
     }
     if (locked(current)) {
       return need === 'solution' ? { text: 'Bạn đang tự làm nên mình chưa mở lời giải. Chốt câu trả lời trước, hoặc xin một câu gợi mở.', actions: step === 'S' ? [['hint', 'Xin một gợi mở (tính là có hỗ trợ)']] : [] } : null;
     }
-    const reasoned = reason(question, { lesson, experiment: current.experiment, seen });
+    const reasoned = reason(question, { lesson, experiment: current.experiment, seen, talk });
     if (reasoned) return reasoned;
     // Ba câu gợi ý ở bước L.
     if (step === 'L' && /de dang hoi gi/.test(text)) return { text: `Đề đang hỏi: ${lesson.locate.decisionQuestion}` };
@@ -367,6 +404,7 @@ export function mountAskAi(body, {
   const stop = () => {
     if (stream) {
       progress('Đã dừng');
+      offerAgain(true);
       onState?.('');
     }
     stream?.abort();
@@ -374,22 +412,36 @@ export function mountAskAi(body, {
     busy(false);
   };
 
+  const RETRY = ['retry', 'Gọi AI lại'];
+  const withRetry = (answer) => ({ ...answer, actions: [...(answer.actions || []), RETRY] });
+  /** Bài hai CLB, và khung đang mở có cho biết cả ba số. */
+  const isClubs = (current) => lesson?.code === '1.2' && !general() && Boolean(current.experiment?.change || !current.experiment);
+  const states = ({ experiment }) => ({ now: clubsOf(experiment?.change?.now), base: clubsOf(experiment?.change?.base) });
+
   const reply = async (question, { live = false, retry = false } = {}) => {
     // Enter liên tiếp cùng một câu khi còn đang chờ thì không gửi trùng.
     if (stream && question === lastQuestion && contextKey(context()) === askedKey) return undefined;
     stop();
     progress();
-    lastQuestion = question;
-    find('[data-again]').hidden = false;
+    [lastQuestion, lastLive] = [question, live];
+    offerAgain(false);
     const current = context();
     askedKey = contextKey(current);
     const config = service();
     const shared = !general();
+    /** Lỗi của AI nói một lần, kèm một nút gọi lại; lời giải tại chỗ vẫn giữ. */
+    const failed = (reason) => {
+      onState?.('error');
+      // Người học bấm xin AI sau khi đã có câu trả lời tại chỗ: đừng in lại câu đó.
+      if (live) { progress(); return say({ role: 'bot', text: `AI trực tuyến chưa trả lời được: ${failureOf(reason)}. Gợi ý phía trên vẫn dùng được.`, noSave: true, actions: [RETRY] }); }
+      progress(`Đang dùng gợi ý có sẵn: ${failureOf(reason)}`);
+      return say({ role: 'bot', ...withRetry(offline(question, current)) });
+    };
     try {
       const ready = !live && taught(question, current);
       // Trả lời tại chỗ thì hiện ngay, không dựng tiến trình giả.
       const local = (answer) => {
-        const asks = (answer.actions || []).some(([a]) => ['point', 'neither'].includes(a));
+        const asks = (answer.actions || []).some(([a]) => ['point', 'neither'].includes(a)) || answer.pending;
         say({ role: 'bot', ...answer, ...(shared && lesson && !locked(current) && !asks ? { how: howOf(lesson, current.experiment) } : {}) });
         progress('Đã trả lời');
         onState?.('done');
@@ -401,7 +453,7 @@ export function mountAskAi(body, {
         const more = !locked(current) && shared && lesson ? [['live', 'Nhờ AI trực tuyến giải thích']] : [];
         return local({ ...answer, actions: [...(answer.actions || []), ...more] });
       }
-      if (!live && !retry && Date.now() < downUntil) return local(offline(question, current, 'AI trực tuyến vừa lỗi • bấm “Thử lại” để gọi lại'));
+      if (!live && !retry && Date.now() < downUntil) return local(withRetry(offline(question, current, 'AI trực tuyến vừa lỗi • đang dùng gợi ý có sẵn')));
       const own = new AbortController();
       stream = own;
       busy(true);
@@ -428,10 +480,10 @@ export function mountAskAi(body, {
           onState?.('receiving');
         },
         payload: buildSafeRemotePayload({
-          question, mode: 'socratic', assessmentMode: 'practice', db: getDBSync(), stream: true,
+          question, mode: needOf(plain(question)) === 'error' ? 'diagnose' : 'socratic', assessmentMode: 'practice', db: getDBSync(), stream: true,
           chapterId: shared ? lesson?.chapterId : null, lessonId: shared ? lesson?.id || '' : '',
-          history: shared ? thread.filter((m) => m.step === step && !hasPrivateData(m.text, user?.name)).slice(0, -1).slice(-8).map(({ role, text }) => ({ role, text })) : [],
-          live: shared ? [changeText(current.experiment), contextText(buildTutorContext({ lesson, step, context: current, revision }))].filter(Boolean).join(' ') : ''
+          history: shared ? thread.filter((m) => m.step === step && !m.noSave && !hasPrivateData(m.text, user?.name)).slice(0, -1).slice(-8).map(({ role, text }) => ({ role, text })) : [],
+          live: shared ? [changeText(current.experiment), isClubs(current) && current.experiment ? clubFacts(current.experiment.change.now) : '', contextText(buildTutorContext({ lesson, step, context: current, revision }))].filter(Boolean).join(' ') : ''
         }),
         localFallback: () => offline(question, current)
       });
@@ -443,18 +495,16 @@ export function mountAskAi(body, {
       if (result.blocked) {
         progress('Đã trả lời');
         onState?.('done');
-        return say({ role: 'bot', text: result.text, meta: liveLabel });
+        return say({ role: 'bot', text: result.text, meta: liveLabel, noSave: true });
       }
       if (result.source !== 'gemini' || !result.text) {
         downUntil = Date.now() + 60000;
-        progress(`Không kết nối được trợ giảng, đang dùng gợi ý có sẵn (${FAILURES[result.fallbackReason] || 'máy chủ AI đang lỗi'})`);
-        onState?.('error');
-        // Người học bấm xin AI sau khi đã có câu trả lời tại chỗ: đừng in lại câu đó.
-        if (live) return say({ role: 'bot', text: `AI trực tuyến chưa trả lời được: ${FAILURES[result.fallbackReason] || 'máy chủ AI đang lỗi'}. Lỗi ở máy chủ, không phải ở câu hỏi của bạn; câu trả lời phía trên vẫn dùng được.`, actions: [['retry', 'Gọi AI lại']] });
-        return say({ role: 'bot', ...offline(question, current) });
+        return failed(result.fallbackReason);
       }
+      const text = result.truncated ? wholePart(result.text) : result.text;
+      if (!text) return failed('stream-error');
       downUntil = 0;
-      const { ok } = verifyAnswer(result.text, grounds(question, current));
+      const ok = verifyAnswer(text, grounds(question, current)).ok && !(isClubs(current) && wrongLabels(text, states(current)).length);
       if (!ok) {
         progress('Chưa kiểm chứng được câu trả lời trực tuyến');
         onState?.('error');
@@ -462,22 +512,24 @@ export function mountAskAi(body, {
         const rows = current.experiment?.open ? current.experiment.rows || [] : [];
         return say({
           role: 'bot',
-          text: `Câu trả lời của AI có số không khớp bộ tính hoặc bài học nên mình đã bỏ.\n\n${rows.length ? 'Bộ tính với dữ kiện đang xem:' : 'Chưa có kết quả nào của bộ tính đang mở; bạn chốt một dự đoán hoặc hỏi rõ dữ kiện cần tính.'}`,
+          text: `Câu trả lời của AI có số không khớp hoặc gắn sai nhóm so với bộ tính và bài học nên mình đã bỏ.\n\n${rows.length ? 'Bộ tính với dữ kiện đang xem:' : 'Chưa có kết quả nào của bộ tính đang mở; bạn chốt một dự đoán hoặc hỏi rõ dữ kiện cần tính.'}`,
           detail: rows.map(([k, v]) => `${k} = ${v}`),
           actions: lesson ? [['full', 'Mở lời giải đầy đủ'], ['review', 'Xem lại bước này']] : [],
-          meta: OFFLINE_LABEL
+          meta: OFFLINE_LABEL,
+          noSave: true
         });
       }
       const source = shared && lesson ? ` · Đối chiếu: Bài ${lesson.code} “${lesson.title}”` : '';
       // Chỉ đối chiếu con số, không nói là đã kiểm cả lời giải.
-      progress('Đã trả lời', /\d/.test(result.text) ? 'đã đối chiếu con số, chưa kiểm toàn bộ lời giải' : '');
+      progress(...(result.truncated ? [] : ['Đã trả lời', /\d/.test(text) ? 'đã đối chiếu con số, chưa kiểm toàn bộ lời giải' : '']));
       onState?.('done');
-      return say({ role: 'bot', text: result.text, markdown: true, meta: `${liveLabel}${source}`, ...(shared && lesson ? { how: howOf(lesson, current.experiment) } : {}) });
+      return say({ role: 'bot', text, markdown: true, meta: `${liveLabel}${source}`, ...(result.truncated ? { cut: true, noSave: true, actions: [RETRY] } : {}), ...(shared && lesson ? { how: howOf(lesson, current.experiment) } : {}) });
     } catch {
       busy(false);
-      progress('Không kết nối được');
+      stream = null;
+      progress();
       onState?.('error');
-      return say({ role: 'bot', text: 'Chưa tạo được gợi ý. Bấm “Thử lại”; bài làm của bạn vẫn giữ nguyên.' });
+      return say({ role: 'bot', text: 'Chưa tạo được gợi ý. Bài làm của bạn vẫn giữ nguyên.', noSave: true, actions: [RETRY] });
     }
   };
 
@@ -488,6 +540,7 @@ export function mountAskAi(body, {
     const { s: story, reveal, steps, ...method } = lesson?.anchor || {};
     return [
       question, given, outOf, JSON.stringify([rows, parts.map(([, v]) => v)]), current.task?.prompt || '', changeFacts(current.experiment).join(' '),
+      isClubs(current) && current.experiment ? `${clubFacts(current.experiment.change.now)} ${clubFacts(current.experiment.change.base)}` : '',
       ...(general() || !lesson ? [] : [lesson.code, JSON.stringify([method, lesson.navigate, atBase ? [story, reveal, steps] : ''])])
     ];
   };
@@ -508,7 +561,7 @@ export function mountAskAi(body, {
     input.style.height = 'auto';
     progress();
     onState?.('');
-    find('[data-again]').hidden = true;
+    offerAgain(false);
     find('[data-draft]').hidden = true;
     find('[data-note-status]').textContent = '';
     startButton();
@@ -524,6 +577,8 @@ export function mountAskAi(body, {
       say({ role: 'note', text: 'Câu hỏi có vẻ chứa email, số điện thoại, mã sinh viên, tên hoặc khóa bí mật. Bạn bỏ phần đó rồi gửi lại; chưa có gì được gửi đi.' });
       return;
     }
+    // Enter lặp cùng một câu khi còn đang chờ: không nhân đôi câu hỏi.
+    if (stream && question === lastQuestion && contextKey(context()) === askedKey) { input.value = ''; return; }
     input.value = '';
     unsent.delete(draftId);
     ask(question);
@@ -612,7 +667,11 @@ export function mountAskAi(body, {
     'hint-no': () => say({ role: 'bot', text: 'Được. Làm xong rồi hỏi lại mình.' }),
     apply: () => (locked(context()) ? undefined : askCheck()),
     another: () => (locked(context()) ? undefined : askCheck()),
-    retry: () => (lastQuestion && !locked(context()) ? reply(lastQuestion, { live: true }) : undefined),
+    retry: () => ACTIONS.live(),
+    twice: (choice) => {
+      say({ role: 'user', text: choice === '2' ? 'Hai lần' : 'Một lần' });
+      return say({ role: 'bot', ...twiceReply(choice, clubsOf(context().experiment?.change?.now)), meta: LOCAL_LABEL });
+    },
     review: () => openReview?.(),
     practice: () => openPractice?.(),
     // Chỉ là phản hồi: không tính điểm, không ghi Error DNA.
@@ -641,7 +700,11 @@ export function mountAskAi(body, {
     },
     neither: () => say({ role: 'bot', ...clubChoice('neither', context().experiment), meta: LOCAL_LABEL }),
     notboth: () => say({ role: 'bot', ...clubChoice('notboth', context().experiment), meta: LOCAL_LABEL }),
-    live: () => (lastQuestion && !locked(context()) ? reply(lastQuestion, { live: true }) : undefined)
+    // Tải lại trang thì câu hỏi cuối lấy từ hội thoại còn giữ.
+    live: () => {
+      const question = lastQuestion || thread.findLast((m) => m.role === 'user')?.text;
+      return question && !locked(context()) ? reply(question, { live: true }) : undefined;
+    }
   };
 
   const showNotes = () => {
@@ -703,7 +766,7 @@ export function mountAskAi(body, {
 
   const sync = () => {
     const current = context();
-    if (contextKey(current) !== seenKey) { seenKey = contextKey(current); revision += 1; }
+    if (contextKey(current) !== seenKey) { seenKey = contextKey(current); revision += 1; paintData(); }
     const about = seeing(current);
     find('[data-seeing]').textContent = about;
     // Tóm tắt luôn thấy được, kể cả khi khung che đề trên điện thoại.
@@ -732,7 +795,7 @@ export function mountAskAi(body, {
     input.style.height = `${Math.min(input.scrollHeight + 2, 160)}px`;
   });
   find('[data-stop]').addEventListener('click', stop);
-  find('[data-again]').addEventListener('click', () => reply(lastQuestion, { retry: true }));
+  find('[data-again]').addEventListener('click', () => reply(lastQuestion, { live: lastLive, retry: true }));
   const confirm = (on) => {
     find('[data-confirm]').hidden = !on;
     find('[data-clear]').hidden = on;

@@ -2,6 +2,8 @@
  * Hỏi AI: suy luận cục bộ theo quy tắc trên dữ kiện đang thử. Toàn hàm thuần, không đọc DOM, không gọi mạng.
  * Số lấy từ chính bộ tính của thí nghiệm bước E; đây không phải mô hình AI tạo sinh.
  */
+import { clubs, clubsOf, clubAsk, clubWork } from './ask-work.js';
+
 export const show = (v) => (typeof v === 'number' ? String(Number(v.toFixed(4))).replace('.', ',') : String(v));
 const plainLower = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 
@@ -69,9 +71,7 @@ export function changeFacts(experiment) {
 
 /* ---------- Bài 1.2: hai danh sách và vùng chồng nhau ---------- */
 
-const CLUBS = 60;
-const clubs = ({ a = 30, b = 25, j }) => ({ a, b, j, union: a + b - j, one: a + b - 2 * j, none: CLUBS - (a + b - j), notBoth: CLUBS - j });
-const valid = ({ a, b, j }) => j >= 0 && j <= Math.min(a, b) && a + b - j <= CLUBS;
+const valid = ({ N, a, b, j, union }) => j >= 0 && j <= Math.min(a, b) && union <= N;
 
 const moveWord = (d) => (d > 0 ? 'tăng' : 'giảm');
 
@@ -85,18 +85,21 @@ function clubWhy(from, now) {
     detail: [
       `Số bạn ở cả hai: ${from.j} → ${now.j}${now.j !== from.j ? ` (${moveWord(now.j - from.j)} ${Math.abs(now.j - from.j)})` : ''}`,
       `Số người khác nhau: ${now.a} + ${now.b} − ${now.j} = ${now.union}`,
-      `Chỉ AI = ${now.a} − ${now.j} = ${now.a - now.j}; chỉ Web = ${now.b} − ${now.j} = ${now.b - now.j}; không CLB nào = ${CLUBS} − ${now.union} = ${now.none}`
+      `Chỉ AI = ${now.a} − ${now.j} = ${now.a - now.j}; chỉ Web = ${now.b} − ${now.j} = ${now.b - now.j}; không CLB nào = ${now.N} − ${now.union} = ${now.none}`
     ]
   };
 }
 
-const clubLine = (c, when) => ({
+const clubLine = (c, when, topic = '') => (topic === 'one' ? {
+  text: `${when} có ${c.j} bạn ở cả hai. Số bạn ở đúng một CLB là ${c.a - c.j} + ${c.b - c.j} = ${c.one}. Còn ít nhất một CLB là ${c.a} + ${c.b} − ${c.j} = ${c.union} người.`,
+  detail: [`Không CLB nào: ${c.none}`]
+} : {
   text: `${when} có ${c.j} bạn ở cả hai. Hai danh sách có ${c.a + c.b} lượt tên, trừ ${c.j} lượt trùng còn ${c.union} người ở ít nhất một CLB.`,
   detail: [`Đúng một CLB: ${c.one}`, `Không CLB nào: ${c.none}`]
 });
 
-const NEITHER = (c) => ({ text: `Không vào CLB nào là phần ngoài cả hai vòng tròn: ${CLUBS} − ${c.union} = ${c.none} bạn.` });
-const NOT_BOTH = (c) => ({ text: `Không đồng thời ở cả hai là mọi người trừ vùng chồng nhau: ${CLUBS} − ${c.j} = ${c.notBoth} bạn, gồm cả người chỉ ở một CLB và người không ở CLB nào.` });
+const NEITHER = (c) => ({ text: `Không vào CLB nào là phần ngoài cả hai vòng tròn: ${c.N} − ${c.union} = ${c.none} bạn.` });
+const NOT_BOTH = (c) => ({ text: `Không đồng thời ở cả hai là mọi người trừ vùng chồng nhau: ${c.N} − ${c.j} = ${c.notBoth} bạn, gồm cả người chỉ ở một CLB và người không ở CLB nào.` });
 
 /** “Vì sao giao tăng mà hợp giảm?” là câu hỏi về quy tắc: trả lời được cả khi chưa kéo thanh trượt. */
 const BOTH = /ca (hai|2)\b|\bgiao\b|\bchung\b|trung nhau|chong (nhau|len)/;
@@ -122,13 +125,13 @@ function clubReply(text, now) {
   }
   if (/khong (vao |o |thuoc )?(clb|cau lac bo) nao|ngoai ca hai/.test(text)) return NEITHER(now);
   if (/(xac suat|phan tram|ti le|ty le).*it nhat mot|it nhat mot.*(xac suat|phan tram|ti le|ty le)/.test(text)) {
-    return { text: `Chọn đều một sinh viên: xác suất ở ít nhất một CLB là ${now.union}/${CLUBS} ≈ ${(Math.round((now.union / CLUBS) * 10000) / 100).toString().replace('.', ',')}%.` };
+    return { text: `Chọn đều một sinh viên: xác suất ở ít nhất một CLB là ${now.union}/${now.N} ≈ ${(Math.round((now.union / now.N) * 10000) / 100).toString().replace('.', ',')}%.` };
   }
   if (/xung khac|doc lap/.test(text)) {
     return {
       text: now.j === 0
         ? `Đang có 0 bạn ở cả hai nên hai biến cố xung khắc: đã vào CLB này thì chắc chắn không ở CLB kia. Vì vậy chúng không độc lập; xung khắc và độc lập là hai chuyện khác nhau.`
-        : `Đang có ${now.j} bạn ở cả hai nên hai biến cố không xung khắc. Muốn độc lập thì phải có đúng ${show((now.a * now.b) / CLUBS)} bạn chung, đây là điều kiện khác hẳn.`
+        : `Đang có ${now.j} bạn ở cả hai nên hai biến cố không xung khắc. Muốn độc lập thì phải có đúng ${show((now.a * now.b) / now.N)} bạn chung, đây là điều kiện khác hẳn.`
     };
   }
   const asked = (text.match(/\d+/g) || []).map(Number);
@@ -218,21 +221,27 @@ const genericState = (change, view, when) => ({
  * @param question câu người học gõ
  * @param experiment ảnh chụp đang mở (có `change` khi là thí nghiệm bước E)
  * @param seen trạng thái ở lần hỏi trước, để trả lời “so với lần trước”
+ * @param talk { topic, earlier, pending, guess } mạch hội thoại, xem clubWork
  * @returns {{text, detail?, actions?}|null} null: không thuộc loại suy luận này
  */
-export function reason(question, { lesson, experiment, seen = null } = {}) {
+export function reason(question, { lesson, experiment, seen = null, talk = {} } = {}) {
   if (!lesson) return null;
   const text = plainLower(question).trim();
-  // “Em làm thế này sai ở đâu” đã có luồng chỉ lỗi riêng, nêu là nghi vấn.
-  if (/sai (o|cho) (dau|nao)|sai gi/.test(text)) return null;
   const change = experiment?.change;
   const now = change?.now;
+  const isClubs = lesson.code === '1.2';
+  const club = isClubs ? clubsOf(now) : null;
+  // Có bài làm của người học thì đọc bài làm trước. Khung đang mở mà không cho số thì không đoán.
+  if (isClubs && valid(club) && !now?.err && (change || !experiment)) {
+    const work = clubWork(question, { ...talk, now: club, base: clubsOf(change?.base) });
+    if (work) return work;
+  }
+  // “Em làm thế này sai ở đâu” ở bài khác đã có luồng chỉ lỗi riêng, nêu là nghi vấn.
+  if (/sai (o|cho) (dau|nao)|sai gi/.test(text)) return null;
   if (now?.err) return NOW.test(text) || WHY.test(text) ? { text: `Dữ kiện đang thử không tính được: ${now.err}` } : null;
 
-  const isClubs = lesson.code === '1.2';
-  const club = isClubs ? clubs(now?.params ?? { j: 12 }) : null;
   if (isClubs && valid(club)) {
-    const special = clubReply(text, club);
+    const special = (change && clubAsk(question, club)) || clubReply(text, club);
     if (special) return special;
   }
   const concept = CONCEPTS.find(([code, pattern]) => code === lesson.code && pattern.test(text));
@@ -243,21 +252,21 @@ export function reason(question, { lesson, experiment, seen = null } = {}) {
   const previous = PREVIOUS.test(text) && seen ? seen : null;
   const from = previous ?? change.base;
   const when = previous ? 'Lần hỏi trước' : 'Lúc ban đầu';
-  if (INITIAL.test(text) && !COMPARE.test(text) && !WHY.test(text)) return isClubs ? clubLine(clubs(from.params), when) : genericState(change, from, when);
+  if (INITIAL.test(text) && !COMPARE.test(text) && !WHY.test(text)) return isClubs ? clubLine(clubsOf(from), when, talk.topic) : genericState(change, from, when);
   if (WHY.test(text) || COMPARE.test(text) || (previous && NOW.test(text))) {
     if (sameState(from, now)) {
       const still = `Dữ kiện đang xem trùng ${previous ? 'lần hỏi trước' : 'đề gốc'} nên chưa có gì tăng hay giảm.`;
       // Vẫn trả lời cái “vì sao” bằng quy tắc của bài, rồi mới mời đổi số.
       return /giam|tang|it|nhieu|chenh|so voi/.test(text) ? { text: [change.rule, change.holds && `Phần giữ cố định: ${change.holds}`, `${still} Đổi một con số rồi hỏi lại để mình chỉ ra bằng số.`].filter(Boolean).join('\n\n') } : null;
     }
-    const answer = isClubs ? clubWhy(clubs(from.params), club) : genericWhy(change, from);
+    const answer = isClubs ? clubWhy(clubsOf(from), club) : genericWhy(change, from);
     return previous ? { ...answer, text: answer.text.replace(/lúc đầu/g, 'lần hỏi trước') } : answer;
   }
-  if (NOW.test(text)) return isClubs ? clubLine(club, 'Bây giờ') : genericState(change, now, 'Đang thử');
+  if (NOW.test(text)) return isClubs ? clubLine(club, 'Bây giờ', talk.topic) : genericState(change, now, 'Đang thử');
   return null;
 }
 
-export const clubChoice = (choice, experiment) => (choice === 'neither' ? NEITHER : NOT_BOTH)(clubs(experiment?.change?.now.params ?? { j: 12 }));
+export const clubChoice = (choice, experiment) => (choice === 'neither' ? NEITHER : NOT_BOTH)(clubsOf(experiment?.change?.now));
 
 /* ---------- Thông tin riêng tư ---------- */
 
