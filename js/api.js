@@ -2080,7 +2080,7 @@ export function adminRunDataDoctor(selectedIssueIds, actorUser = null) {
   saveProgressMap(result.nextProgress);
   addAuditLog(
     user.githubHandle || user.name,
-    `Bác sĩ dữ liệu (A3) đã sửa ${result.applied.length} lỗi: ${result.applied.map((a) => a.title).slice(0, 3).join('; ')}${result.applied.length > 3 ? '...' : ''}`,
+    `Kiểm tra dữ liệu (A3) đã sửa ${result.applied.length} lỗi: ${result.applied.map((a) => a.title).slice(0, 3).join('; ')}${result.applied.length > 3 ? '...' : ''}`,
     {
       category: 'admin',
       entityType: 'doctorBatch',
@@ -2102,7 +2102,7 @@ export function adminInjectDemoCorruptions(actorUser = null) {
   const { nextDb, nextProgress } = buildDemoCorruptions(db, progressMap);
   saveDBSync(nextDb);
   saveProgressMap(nextProgress);
-  addAuditLog(user.githubHandle || user.name, 'Tạo bộ lỗi dữ liệu mẫu để thử nghiệm Bác sĩ dữ liệu (A3)', { category: 'admin' });
+  addAuditLog(user.githubHandle || user.name, 'Tạo bộ lỗi dữ liệu mẫu để thử nghiệm Kiểm tra dữ liệu (A3)', { category: 'admin' });
   return { db: nextDb, progress: nextProgress };
 }
 

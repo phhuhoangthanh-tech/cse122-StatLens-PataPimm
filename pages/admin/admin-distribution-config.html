@@ -291,7 +291,7 @@
         try {
           adminUpdateMentorConfig({ enabled, endpoint }, user);
           renderMentorConfig();
-          showToast('Đã lưu cấu hình Chatbot AI (có thể hoàn tác tại Cỗ máy thời gian A2).', 'success');
+          showToast('Đã lưu cấu hình Chatbot AI (có thể hoàn tác tại Lịch sử & Khôi phục dữ liệu A2).', 'success');
         } catch (err) {
           showToast(err.message || 'Không thể lưu cấu hình Chatbot AI.', 'danger');
         }
